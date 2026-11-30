@@ -2,7 +2,10 @@
 
    - The page: from the network whenever it answers within a few seconds (so a new version shows on the next opening),
      otherwise the copy kept from the last visit. The copy is replaced only when the page has changed.
-   - The engine's files, the icons and the manifest never change under their names: kept the first time they are used.
+   - The engine's files never change under their names: kept the first time they are used.
+   - The manifest and the pictures can change under theirs (the app's name did). The manifest comes from the network,
+     and its kept copy only when there is none; a picture comes from its kept copy at once, with a fresh one fetched
+     behind it for the next time.
    - The fonts and the accounts library come from other hosts under addresses that don't change either: kept, and
      looked up again in the background.
    - Everything else is left alone: accounts and progress (Supabase), games from chess.com and Lichess.
@@ -44,16 +47,29 @@ async function kept(req){
   if (res.ok) c.put(req.url, res.clone()).catch(() => {});
   return res;
 }
-// from another host: the kept copy at once, and a fresh one fetched behind it
-async function cdn(req){
+// the kept copy at once, and a fresh one fetched behind it: what comes from another host, and this site's pictures
+async function renew(req, own){
   const c = await caches.open(KEPT), hit = await c.match(req.url);
-  const net = fetch(req.url, {mode: 'cors', credentials: 'omit'}).then(res => { if (res.ok) c.put(req.url, res.clone()).catch(() => {}); return res; });
+  const net = (own ? fetch(req) : fetch(req.url, {mode: 'cors', credentials: 'omit'})).then(res => { if (res.ok) c.put(req.url, res.clone()).catch(() => {}); return res; });
   if (!hit) return net;
   net.catch(() => {});
   return hit;
 }
+// the manifest: the network's, so a new name or icon is there at once; the kept copy with no connection
+async function fresh(req){
+  const c = await caches.open(KEPT);
+  try {
+    const res = await fetch(req);
+    if (res.ok){ c.put(req.url, res.clone()).catch(() => {}); return res; }
+    return (await c.match(req.url)) || res;
+  } catch(err){
+    const hit = await c.match(req.url); if (hit) return hit;
+    throw err;
+  }
+}
 
-const KEEP = /\/engine\/[^/]+\.(js|wasm)$|\.(png|svg|webmanifest)$/;
+const ENGINE = /\/engine\/[^/]+\.(js|wasm)$/, PICTURE = /\.(png|svg)$/, MANIFEST = /\.webmanifest$/;
+const keepable = p => ENGINE.test(p) || PICTURE.test(p) || MANIFEST.test(p);
 // the page's list of what loaded before this worker was in charge: each kept once, whatever fails left for next time
 self.addEventListener('message', e => {
   const list = e.data && e.data.keep; if (!Array.isArray(list)) return;
@@ -63,7 +79,7 @@ self.addEventListener('message', e => {
         const u = new URL(raw, self.registration.scope);
         if (u.origin === location.origin){
           if (!u.pathname.startsWith(SCOPE)) continue;
-          if (KEEP.test(u.pathname)){ await kept(new Request(u.href)); continue; }
+          if (keepable(u.pathname)){ await kept(new Request(u.href)); continue; }
           if (!(u.pathname.endsWith('/') || u.pathname.endsWith('.html'))) continue;
           const c = await caches.open(PAGES), key = u.origin + u.pathname; if (await c.match(key)) continue;
           const res = await fetch(new Request(key, {cache: 'force-cache'}));       // the copy the browser has just loaded, not a second download
@@ -83,8 +99,10 @@ self.addEventListener('fetch', e => {
   if (u.origin === location.origin){
     if (!u.pathname.startsWith(SCOPE)) return;
     if (req.mode === 'navigate') return e.respondWith(page(req));
-    if (KEEP.test(u.pathname)) return e.respondWith(kept(req));
+    if (ENGINE.test(u.pathname)) return e.respondWith(kept(req));
+    if (MANIFEST.test(u.pathname)) return e.respondWith(fresh(req));
+    if (PICTURE.test(u.pathname)) return e.respondWith(renew(req, true));
     return;
   }
-  if (CDN.includes(u.hostname)) e.respondWith(cdn(req));
+  if (CDN.includes(u.hostname)) e.respondWith(renew(req));
 });

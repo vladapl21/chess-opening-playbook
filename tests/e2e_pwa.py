@@ -106,6 +106,21 @@ try:
         assert pg.title() == 'My Chess Prep 2', 'the kept copy is the newer page'
         ctx.set_offline(False); idx.write_text(old)
 
+        # ---- the manifest is never held back by its kept copy (the app's name changed once): a new one is read at once,
+        #      and the kept one answers with no connection. A picture: its kept copy now, the new one the next time
+        name = "fetch('manifest.webmanifest', {cache: 'no-store'}).then(r => r.json()).then(j => j.name)"
+        assert pg.evaluate(name) == 'My Chess Prep'
+        mf = Path(site.dir) / 'manifest.webmanifest'; mold = mf.read_text(); mf.write_text(mold.replace('"My Chess Prep"', '"My Chess Prep 3"', 1))
+        assert pg.evaluate(name) == 'My Chess Prep 3', 'a changed manifest is read from the network'
+        ctx.set_offline(True); assert pg.evaluate(name) == 'My Chess Prep 3', 'and kept for when there is no connection'
+        ctx.set_offline(False); mf.write_text(mold); assert pg.evaluate(name) == 'My Chess Prep'
+        size = "fetch('icon-192.png', {cache: 'no-store'}).then(r => r.arrayBuffer()).then(b => b.byteLength)"
+        ic = Path(site.dir) / 'icon-192.png'; iold = ic.read_bytes(); n0 = pg.evaluate(size); assert n0 == len(iold)
+        ic.write_bytes(iold + b'\0' * 7); first = pg.evaluate(size); pg.wait_for_timeout(500); second = pg.evaluate(size)
+        ctx.set_offline(True); third = pg.evaluate(size); ctx.set_offline(False); ic.write_bytes(iold)
+        print('a changed picture:', n0, first, second, third); assert first == n0 and second == n0 + 7 and third == n0 + 7
+        pg.evaluate(size); pg.wait_for_timeout(400)
+
         # ---- the player's data is never answered from a copy: a request to another host goes to the network
         seen = []
         ctx.route('https://api.chess.com/**', lambda r: (seen.append(r.request.url), r.fulfill(status=200, content_type='application/json', body=json.dumps({'n': len(seen)})))[-1])
