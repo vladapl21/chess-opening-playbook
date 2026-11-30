@@ -1,6 +1,6 @@
 {
-  "name": "My Chess Prep",
-  "short_name": "Chess Prep",
+  "name": "mychessprep",
+  "short_name": "mychessprep",
   "description": "Chess openings built from your own games: a course, drills, practice games and endings, with no notation.",
   "id": "./",
   "start_url": "./",

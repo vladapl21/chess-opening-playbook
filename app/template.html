@@ -1,4 +1,4 @@
-<title>My Chess Prep</title>
+<title>mychessprep</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -99,8 +99,8 @@ p{margin:0}
 .brand{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;cursor:pointer;text-align:left;flex:none}
 .brand .mark{width:40px;height:40px;border-radius:4px;background:var(--accent);display:grid;place-items:center;flex:none}
 .brand .mark svg{width:30px;height:30px}
-.wordmark{font-family:var(--f-display);font-weight:700;font-size:24px;line-height:1.05;letter-spacing:.005em;white-space:nowrap}
-.wordmark em{font-style:italic;font-weight:600;color:var(--accent)}
+.wordmark{font-family:var(--f-body);font-weight:400;font-size:23px;line-height:1.05;letter-spacing:-.015em;white-space:nowrap;color:var(--ink)}
+.wordmark b{font-weight:700} .wordmark em{font-style:normal;font-weight:700;color:var(--accent)}
 .corner{grid-area:util;display:flex;justify-content:flex-end;align-items:center;gap:8px;min-width:0}
 .tabs{grid-area:tabs;display:flex;gap:2px;margin-bottom:-1px;overflow-x:auto;scrollbar-width:none;max-width:100%}
 .tabs::-webkit-scrollbar{display:none}
@@ -826,9 +826,9 @@ footer.foot .fcopy{margin-left:auto}
 <div class="app" id="app">
   <header class="top">
     <div class="brandrow">
-      <button class="brand" data-go="course" aria-label="My Chess Prep home">
+      <button class="brand" data-go="course" aria-label="mychessprep home">
         <span class="mark" aria-hidden="true"><svg viewBox="0 0 45 45"><use id="brandPiece" href="#p-wb"/></svg></span>
-        <span><h1 class="wordmark">My Chess <em>Prep</em></h1></span>
+        <span><h1 class="wordmark">my<b>chess</b><em>prep</em></h1></span>
       </button>
     </div>
     <div class="corner">
@@ -1612,9 +1612,11 @@ const Cloud = {
     try { this.sb = window.supabase.createClient(SITE.supabaseUrl, SITE.supabaseKey, {auth: {flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true}}); }
     catch(e){ this.sb = null; return; }
     this.state = 'out';
-    // arriving from an email link: ?code=… (sign-up or password reset) or ?error_description=…
-    const q = new URLSearchParams(location.search);
-    if (q.has('code') || q.has('error_description') || q.has('reset')) this.link = {reset: q.has('reset'), error: q.get('error_description')};
+    // arriving from an email link: ?code=… (sign-up or password reset), or a link that has expired or was used, which
+    // says so after the ? or, clicked straight from the email, after the # (#error=…&error_description=…)
+    const q = new URLSearchParams(location.search), hq = /^#error(_code)?=/.test(location.hash) ? new URLSearchParams(location.hash.slice(1)) : null;
+    const lerr = q.get('error_description') || (hq ? hq.get('error_description') || hq.get('error') : null);
+    if (q.has('code') || lerr || q.has('reset')) this.link = {reset: q.has('reset'), error: lerr, hash: !!hq};
     this.sb.auth.onAuthStateChange((ev, session) => setTimeout(() => this.onAuth(ev, session), 0));
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && this.user) this.pull(); });
     window.addEventListener('online', () => { if (this.user) this.pull(); });
@@ -1624,7 +1626,7 @@ const Cloud = {
     this.user = u;
     if (this.link && (ev === 'INITIAL_SESSION' || ev === 'SIGNED_IN' || ev === 'PASSWORD_RECOVERY')){
       const L = this.link; this.link = null;
-      try { history.replaceState(null, '', location.pathname + location.hash); } catch(e){}
+      try { history.replaceState(null, '', location.pathname + (L.hash ? '' : location.hash)); } catch(e){}
       if (L.error) Acct.open('signin', 'That link has expired or was already used. Sign in, or ask for a new one.', true);
       else if (L.reset) { if (u) Acct.open('newpass'); else Acct.open('forgot', 'Open the reset link on the device where you asked for it, or send yourself a new one here.', true); }
       else if (!u) Acct.open('signin', 'Your email is confirmed. Sign in with your password.');
@@ -1838,7 +1840,7 @@ function renderChrome(){
   if (lb){ lb.hidden = np; const c = document.getElementById('lvN'); c.textContent = L.n; c.style.setProperty('--p', Math.round(L.into / L.need * 100));
     lb.setAttribute('aria-label', `Level ${L.n}: ${L.into} of ${L.need} points to level ${L.n + 1}`); }
   const et = document.querySelector('.tabs [data-view="endings"]'); if (et) et.hidden = !egOn();
-  document.getElementById('foot').innerHTML = `${FOOT ? `<span class="fmine">${esc(FOOT)}</span>` : ''}<span class="fcopy">© ${new Date().getFullYear()} My Chess Prep</span>`;
+  document.getElementById('foot').innerHTML = `${FOOT ? `<span class="fmine">${esc(FOOT)}</span>` : ''}<span class="fcopy">© ${new Date().getFullYear()} mychessprep</span>`;
 }
 // one line about whose playbook this is (app/product.js writes it for a personal playbook), then the copyright
 let FOOT = '';
@@ -2586,6 +2588,7 @@ function renderDrillBoard(anim){
   if (D.hint && !D.demo) o.hint = D.hint;
   if (D.why && !D.demo && (D.kind === 'line' || D.kind === 'sb')) o.arrows = (o.arrows || []).concat(Why.arrows(D.why));
   o.aria = 'Drill board';
+  el.classList.toggle('wynext', !!(D.why && !D.demo && D.hint));       // the coach's word is up: the green arrow is the move to play now
   el.innerHTML = boardSVG(fen.split(' ')[0], o); matUpdate(el, fen, FLIP, D.kind === 'eg' || D.kind === 'egq');
   if (drillOver(D)) drillEngine();
   else { drillCtl(); if (EngineUI.host && EngineUI.host.board === 'db'){ if (sbOver(D)) EngineUI.arrows(); else EngineUI.detach(); } }

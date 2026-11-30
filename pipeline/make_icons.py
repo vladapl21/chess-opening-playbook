@@ -46,10 +46,10 @@ def main():
     (out / 'favicon.svg').write_text(mark(64, .12, .74))
     jobs = [('apple-touch-icon.png', 180, mark(180, 0, .68)), ('icon-192.png', 192, mark(192, .2, .72)), ('icon-512.png', 512, mark(512, .2, .72)),
             ('icon-maskable-512.png', 512, mark(512, 0, .56)), ('favicon-32.png', 32, mark(32, .14, .8))]
-    og = f'''<div style="width:1200px;height:630px;background:{PAGE};display:flex;align-items:center;gap:64px;padding:0 72px;box-sizing:border-box;font-family:'Barlow Condensed','Arial Narrow',sans-serif;color:{INK}">
+    og = f'''<div style="width:1200px;height:630px;background:{PAGE};display:flex;align-items:center;gap:64px;padding:0 72px;box-sizing:border-box;font-family:Barlow,'Segoe UI',sans-serif;color:{INK}">
       <div style="flex:none;border-radius:10px;overflow:hidden;box-shadow:0 0 0 2px #D0D9D2;line-height:0">{board(58)}</div>
-      <div><div style="display:flex;align-items:center;gap:18px;margin-bottom:26px">{mark(84, .12, .74)}</div>
-        <div style="font-size:88px;font-weight:700;line-height:.98;letter-spacing:.005em">My Chess<br><span style="font-style:italic;font-weight:600;color:{GREEN}">Prep</span></div>
+      <div><div style="margin-bottom:30px;line-height:0">{mark(76, .12, .74)}</div>
+        <div style="font:400 82px/1 Barlow,'Segoe UI',sans-serif;letter-spacing:-.025em;white-space:nowrap">my<b style="font-weight:700">chess</b><b style="font-weight:700;color:{GREEN}">prep</b></div>
         <div style="font:500 31px/1.3 Barlow,'Segoe UI',sans-serif;color:#566960;margin-top:26px;max-width:520px">Chess openings built from your own games. No notation.</div></div></div>'''
     from e2e_white import CH
     with sync_playwright() as p:
@@ -64,7 +64,7 @@ def main():
         css = ''
         if fonts.exists():
             import base64
-            for fam, f, w, st in (('Barlow Condensed', 'barlowcondensed/BarlowCondensed-Bold.ttf', 700, 'normal'), ('Barlow Condensed', 'barlowcondensed/BarlowCondensed-SemiBoldItalic.ttf', 600, 'italic'), ('Barlow', 'barlow/Barlow-Medium.ttf', 500, 'normal')):
+            for fam, f, w, st in (('Barlow', 'barlow/Barlow-Regular.ttf', 400, 'normal'), ('Barlow', 'barlow/Barlow-Bold.ttf', 700, 'normal'), ('Barlow', 'barlow/Barlow-Medium.ttf', 500, 'normal')):
                 if (fonts / f).exists(): css += f"@font-face{{font-family:'{fam}';font-weight:{w};font-style:{st};src:url(data:font/ttf;base64,{base64.b64encode((fonts / f).read_bytes()).decode()})}}"
         pg.set_content(f'<style>{css}</style><body style="margin:0">{og}</body>'); pg.wait_for_timeout(400)
         pg.screenshot(path=str(out / 'og.png')); print('og.png', (out / 'og.png').stat().st_size)

@@ -406,27 +406,27 @@ const Ideas = (() => {
   function vline(x, N, a0, a1, aB, mv){
     const Opp = N.opp;
     switch (x.k){
-      case 'ignoredmate': return `${Opp} was threatening mate, and still is. The book's move stops it`;
+      case 'ignoredmate': return `${Opp} was threatening mate, and still is. Your book's move stops it`;
       case 'ignored': { const how = {guard: 'guards it', block: 'blocks the attack', takeatt: 'takes the attacker', guard2: 'adds a guard', cut: 'cuts off one of the pieces aiming at it'}[x.how] || 'deals with it';
-        return `${cap(N.pn(a0, x.att))} was already attacking ${N.pn(a0, x.t)}. The book's move ${how}. Yours leaves it to be taken`; }
-      case 'missed': return `The book's move does more: ${low1(x.s)}`;
-      case 'tempo': return `The book's move comes with a threat (${low1(x.s)}), so ${Opp} has to answer it. Yours gives ${Opp} a free move`;
-      case 'square': return `Your line wants that square for another move${x.now ? ' right now' : ''}: “${x.l}”`;
-      case 'path': return `It stands in the way of a move your line plays ${x.now ? 'right now' : 'soon'}: “${x.l}”`;
-      case 'samepiece': return `Your line has another job for that ${NAME[x.pc]}: “${x.l}”`;
-      case 'queen': return `The queen is out before your pieces. ${Opp} can bring pieces out by attacking it, and you lose time moving it again`;
+        return `${cap(N.pn(a0, x.att))} was already attacking ${N.pn(a0, x.t)}. Your book's move ${how}. Yours leaves it to be taken`; }
+      case 'missed': return `Your book's move does more: ${low1(x.s)}`;
+      case 'tempo': return `Your book's move ${low1(x.s.split(':')[0])}, so ${Opp} has to deal with it. Yours leaves ${Opp} free to do anything`;
+      case 'square': return `That square is needed for ${x.now ? 'your next move' : 'a move you play soon'}: “${x.l}”`;
+      case 'path': return `It blocks ${x.now ? 'your next move' : 'a move you play soon'}: “${x.l}”`;
+      case 'samepiece': return `That ${NAME[x.pc]} is needed for a move you play soon: “${x.l}”`;
+      case 'queen': return `The queen comes out too early. ${Opp} brings pieces out by chasing it, and you lose moves running away`;
       case 'twice': return `That ${NAME[x.pc]} has moved already, and you still have ${x.home} at home. In the opening, each move should bring a new piece out`;
       case 'undev': return `The ${NAME[x.pc]} goes back to where it started: a move spent and nothing gained`;
-      case 'fpawn': return 'Moving the f-pawn opens the diagonal to your king before it has castled';
+      case 'fpawn': return 'Moving the f-pawn opens a line to your king before it has castled';
       case 'edge': return `A pawn move on the edge does nothing for your pieces or the center${x.short ? '' : `. It hands ${Opp} a free move`}`;
       case 'rim': return 'A knight on the edge reaches half the squares it would from the middle';
       case 'kingmove': return 'Moving the king gives up castling for good';
-      case 'kingpawn': return 'It loosens the pawns in front of your king';
+      case 'kingpawn': return 'It weakens the pawns that shield your king';
       case 'blockpawn': return `It stands in front of your ${x.f}-pawn, which can't move now`;
-      case 'shuts': return `It shuts ${N.pn(a1, x.at)} in at home`;
+      case 'shuts': return `It locks ${N.pn(a1, x.at)} in`;
       case 'trade': return `The trade helps ${Opp}: taking back brings ${N.pn(a1, x.by)} into play`;
-      case 'nodev': return x.castle ? 'The book castles here: the king gets safe and a rook comes toward the middle. Your move does neither' : 'The book\'s move brings a new piece out. Yours doesn\'t';
-      case 'center': return `The book's move takes space in the center. Yours leaves the center to ${Opp}`;
+      case 'nodev': return x.castle ? 'Your book castles here: the king gets safe and a rook comes toward the middle. Your move does neither' : 'Your book\'s move brings a new piece out. Yours doesn\'t';
+      case 'center': return `Your book's move takes space in the center. Yours leaves the center to ${Opp}`;
     }
     return '';
   }

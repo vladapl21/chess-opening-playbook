@@ -46,7 +46,7 @@ HEAD = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">'
         '<link rel="apple-touch-icon" href="apple-touch-icon.png">'
         '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">'
-        '<meta name="apple-mobile-web-app-title" content="Chess Prep">'
+        '<meta name="apple-mobile-web-app-title" content="mychessprep">'
         '<!--__SHARE__-->'
         '<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}'
         'body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>')
@@ -74,17 +74,22 @@ def share_tags(home):
     if not home: return ''
     home = home if home.endswith('/') else home + '/'
     return (f'<link rel="canonical" href="{home}"><meta property="og:type" content="website"><meta property="og:url" content="{home}">'
-            '<meta property="og:title" content="My Chess Prep"><meta property="og:site_name" content="My Chess Prep"><meta property="og:description" content="Chess openings built from your own games. No notation.">'
+            '<meta property="og:title" content="mychessprep"><meta property="og:site_name" content="mychessprep"><meta property="og:description" content="Chess openings built from your own games. No notation.">'
             f'<meta property="og:image" content="{home}og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
             '<meta name="twitter:card" content="summary_large_image">')
 
 
 def forward(home):
     """The site lived at a github.io address before it had a domain, and GitHub Pages still serves this same folder
-    there: a visit to that address goes on to the site's own, keeping the place in the app (the part after #)."""
+    there: a visit to that address goes on to the site's own, keeping the place in the app (the part after #) and
+    whatever a link carried (the part after ?: the code in an account email's link). The same from the domain's www
+    name and from plain http, so there is one address, one sign-in and one kept copy, and it is the encrypted one."""
     if not home or 'github.io' in home: return ''
     home = home if home.endswith('/') else home + '/'
-    return ('<script>(function(){try{if(/\\.github\\.io$/.test(location.hostname))location.replace(' + json.dumps(home) + '+location.hash)}catch(e){}})()</script>')
+    from urllib.parse import urlparse
+    host = urlparse(home).hostname or ''; www = 'www.' + host
+    return ('<script>(function(){try{var h=location.hostname;if(/\\.github\\.io$/.test(h)||h===' + json.dumps(www) + '||(h===' + json.dumps(host) + '&&location.protocol==="http:"))'
+            'location.replace(' + json.dumps(home) + '+location.search+location.hash)}catch(e){}})()</script>')
 
 
 def site_html(body, site=None):

@@ -29,9 +29,9 @@
   .linkish{padding-block:8px}
   /* the coach's word on a wrong move comes straight under the board: the panel's heading waits */
   .dpanel:has(.wycard) > .kicker,.dpanel:has(.wycard) > .opn,.dpanel:has(.wycard) > .progressbar,.dpanel:has(.wycard) > .status,.dpanel:has(.wycard) > h3{display:none}
-  .dpanel:has(.wycard) .coachnote.wycard{margin-top:0}
+  .dpanel:has(.wycard) .wycard{margin-top:0}
   #view:has(.wycard) #sbwhere{display:none}
-  .wycard .wyt{font-size:19px} .coachnote.wycard{grid-template-columns:minmax(0,1fr);padding:12px 14px} .wycard .cnface{display:none}
+  .wycard .wyord .wyk{flex-basis:100%;margin:0 0 1px} .wycard .wyt{font-size:22px} .wycard .wyface{width:42px;height:42px} .wycard .wyhd{gap:11px} .wycard .wyshow{min-height:40px;padding:9px 14px 9px 11px}
   /* Settings: every choice a full target */
   .setseg button{min-height:44px;font-size:14px}
 }

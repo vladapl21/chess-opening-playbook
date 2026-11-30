@@ -293,6 +293,9 @@ with sync_playwright() as p:
     print('expired link:', c.inner_text('#acctPanel .formmsg'))
     assert c.evaluate('Acct.mode') == 'signin' and c.evaluate('location.search') == ''
     c.screenshot(path=out + 'acct_expired_dark.png')
+    # (clicked straight from the email, the same news comes after the #: the real service's own answer, word for word)
+    c.goto(f'{APP}#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired&sb='); c.reload(); c.wait_for_timeout(900)
+    assert c.evaluate('Acct.mode') == 'signin' and 'expired' in c.inner_text('#acctPanel .formmsg') and c.evaluate('location.hash') == '', (c.evaluate('Acct.mode'), c.evaluate('location.hash'))
     # phone, light: the sheet sits at the bottom and nothing scrolls sideways
     bp.click('#acctBtn'); bp.click('#acctPanel [data-act="signout"]'); bp.wait_for_timeout(200)
     bp.click('#acctBtn'); bp.wait_for_timeout(200)

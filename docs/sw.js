@@ -1,4 +1,4 @@
-/* My Chess Prep's service worker: the app opens without a connection, and a second visit doesn't wait.
+/* mychessprep's service worker: the app opens without a connection, and a second visit doesn't wait.
 
    - The page: from the network whenever it answers within a few seconds (so a new version shows on the next opening),
      otherwise the copy kept from the last visit. The copy is replaced only when the page has changed.

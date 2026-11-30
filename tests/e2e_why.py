@@ -57,21 +57,27 @@ try:
         # ---- an order slip: the bishop before the knight. Named as that, and nothing held against the move itself
         my_turn(pg, 2)
         t = wrong(pg, 'Bc4'); print('the order:', t[:230])
-        assert 'Right move, wrong moment' in t and 'played too soon: it comes one move later' in t, t
-        assert "The book's move: knight out, hits the pawn" in t and 'Develop with a threat' in t, ('the book\'s move, with its note', t)
+        assert 'Right move, wrong moment' in t and 'Right idea, too early: your line plays it one move later' in t, t
+        assert 'YOUR BOOK PLAYS Knight out, hits the pawn' in t and 'Develop with a threat' in t, ('the book\'s move, with its note', t)
 
         # ---- a quiet move on move three: a pawn that shuts the bishop's road. What the board shows, the engine's
         # word, the book's move with its note in full, where it comes in the order, and both moves as arrows
         my_turn(pg, 3); before = pieces(pg); m0 = pg.evaluate('S.drill.mistakes')
         t = wrong(pg, 'd3'); print('a quiet move:', t)
-        assert 'Your move: d-pawn one square' in t and 'It stands in the way of a move your line plays right now: “Bishop aims at f7”' in t, t
-        assert "The book's move brings a new piece out. Yours doesn't" in t, t
-        assert "The book's move: bishop aims at f7" in t and 'It aims at f7, the one pawn that only Black\'s king protects' in t, ('the book\'s note, in full', t)
-        assert 'In your line it comes after “Knight out, hits the pawn” and before “Knight jumps at f7”' in t and 'Italian Game' in t, ('the order and the name', t)
+        assert 'YOU PLAYED D-pawn one square' in t and 'It blocks your next move: “Bishop aims at f7”' in t, t
+        assert "Your book's move brings a new piece out. Yours doesn't" in t, t
+        assert 'YOUR BOOK PLAYS Bishop aims at f7' in t and 'It aims at f7, the one pawn that only Black\'s king protects' in t, ('the book\'s note, in full', t)
+        assert 'THE ORDER Knight out, hits the pawn → Bishop aims at f7 → Knight jumps at f7' in t and 'Italian Game' in t, ('the order and the name', t)
+        assert pg.locator('.wycard .wyord .wyst.now').inner_text() .endswith('Bishop aims at f7'), 'the move to play is the one lit in the order'
         eng = pg.evaluate("(e => e && {dp: e.dp, give: e.give, reply: e.reply})(S.drill.why.eng)"); print('  the engine:', eng)
-        assert eng and abs(eng['dp']) < 70 and 'by the engine' in t.lower(), ('searched side by side with the book\'s move', eng, t)
+        assert eng and abs(eng['dp']) < 70 and ('as good as your book' in t or 'Costs about half a pawn' in t) and 'engine' not in t.lower(), ('searched side by side with the book\'s move, and said without its name', eng, t)
+        # ---- what to do now is said first: the move went back, the green arrow is the move, and it breathes on the board
+        go = pg.evaluate("""(() => { const c = document.querySelector('.wycard'), g = c.querySelector('.wygo'), R = e => e.getBoundingClientRect(); return {txt: g.innerText.replace(/\\s+/g, ' ').trim(), first: R(g).top < R(c.querySelector('.wyside')).top, next: document.getElementById('db').classList.contains('wynext'), anim: getComputedStyle(document.querySelector('#db .arr.hint')).animationName,
+          status: [...document.querySelectorAll('#dpanel .dpanel > .status')].filter(e => getComputedStyle(e).display !== 'none').length, coach: [...document.querySelectorAll('#coach')].filter(e => getComputedStyle(e).display !== 'none').length}; })()""")
+        print('  what now:', go)
+        assert go['txt'] == 'Your turn again. Your move went back: play the green arrow to carry on.' and go['first'] and go['next'] and go['anim'] == 'wynext' and go['status'] == 0 and go['coach'] == 0, go
         st = pg.evaluate("""({red: [...document.querySelectorAll('#db .arr.r')].length, green: document.querySelectorAll('#db .arr.g.hint').length, hint: S.drill.hint, exp: expectedMove()[0], mistakes: S.drill.mistakes,
-          fb: document.querySelectorAll('#dpanel .feedback').length, bubble: document.querySelectorAll('#coach .cbub').length, engineUI: !!EngineUI.host, card: !!document.getElementById('engcard'), kids: document.querySelectorAll('.wycard .wbad li').length, good: document.querySelectorAll('.wycard .wgood li').length})""")
+          fb: document.querySelectorAll('#dpanel .feedback').length, bubble: document.querySelectorAll('#coach .cbub').length, engineUI: !!EngineUI.host, card: !!document.getElementById('engcard'), kids: document.querySelectorAll('.wycard .wyside.you .wyl li').length, good: document.querySelectorAll('.wycard .wyside.bk .wyl li').length})""")
         print('  on the page:', st)
         assert st['red'] == 1 and st['green'] == 1 and st['hint'] == st['exp'], ('the move played in red, the book\'s in green', st)
         assert st['mistakes'] == m0 + 1 and st['fb'] == 0 and st['bubble'] == 0 and not st['engineUI'] and st['kids'] >= 2 and st['good'] >= 3, st
@@ -79,21 +85,22 @@ try:
         pg.screenshot(path=out + 'why_quiet.png')
         # a second try, another move: its own word, and still one slip
         t2 = wrong(pg, 'h3'); print('  a second try:', t2[:200])
-        assert 'Your move: h-pawn one square' in t2 and 'A pawn move on the edge does nothing for your pieces or the center' in t2 and pg.evaluate('S.drill.mistakes') == m0 + 1, ('a position counts one slip, however many tries', t2)
+        assert 'YOU PLAYED H-pawn one square' in t2 and 'A pawn move on the edge does nothing for your pieces or the center' in t2 and pg.evaluate('S.drill.mistakes') == m0 + 1, ('a position counts one slip, however many tries', t2)
         # a sound move is called one: another opening has its name, and there is nothing to show
         t3 = wrong(pg, 'Bb5'); print('  a sound move:', t3[:260])
-        assert "A fair move, but not your book's" in t3 and 'Nothing wrong with it by the engine' in t3 and 'the Ruy Lopez' in t3 and pg.locator('#whyShow').count() == 0, t3
-        assert pg.locator('.wycard .mkc').count() == 0, 'no sign on a move the engine has nothing against'
+        assert "A fine move, just not your book's" in t3 and 'It loses nothing' in t3 and 'the Ruy Lopez' in t3 and pg.locator('#whyShow').count() == 0, t3
+        assert pg.locator('.wycard .wyhd .mki').count() == 0 and pg.get_attribute('.wycard', 'data-why') == 'fine', 'no sign on a move the engine has nothing against'
         # the book's move: the card goes, the arrows go, the line goes on
         u = pg.evaluate('expectedMove()[0]'); pg.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); pg.wait_for_timeout(500)
         assert pg.locator('.wycard').count() == 0 and pg.locator('#db .arr.r').count() == 0 and pg.evaluate('S.drill.why') is None and pg.evaluate('S.drill.state') == 'play'
+        assert not pg.evaluate("document.getElementById('db').classList.contains('wynext')") and pg.locator('#dpanel .dpanel > .status').count() == 1, 'the right move: the card goes and the line carries on'
 
         # ---- a move that loses a piece: the sign, the answer that punishes it, the threat it left standing, and Show me
         my_turn(pg, 5); before = pieces(pg)
         t = wrong(pg, 'd3'); print('a blunder:', t)
-        assert 'Blunder' in t and 'That loses material' in t and 'Black answers: pawn takes the bishop' in t, t
-        assert "Black's d-pawn was already attacking your bishop. The book's move takes the attacker" in t and 'By the engine you are losing after it' in t, t
-        assert pg.locator('.wycard[data-why="blunder"] .mkc.mk-blunder').count() == 1 and pg.locator('#whyShow').count() == 1
+        assert 'BLUNDER' in t and 'A serious mistake' in t and 'Black answers: pawn takes the bishop' in t, t
+        assert "Black's d-pawn was already attacking your bishop. Your book's move takes the attacker" in t and 'You are losing after it' in t and 'engine' not in t.lower(), t
+        assert pg.locator('.wycard[data-why="blunder"] .wyhd .mki.mk-blunder').count() == 1 and pg.locator('#whyShow').count() == 1
         pg.screenshot(path=out + 'why_blunder.png')
         pg.click('#whyShow'); pg.wait_for_timeout(1500)
         mid = pg.evaluate("({k: S.drill.demo && S.drill.demo.k, us: S.drill.demo && S.drill.demo.us, busy: S.drill.busy, btn: document.getElementById('whyShow').textContent, off: document.getElementById('whyShow').disabled, arrows: document.querySelectorAll('#db .arr').length})")
@@ -119,7 +126,7 @@ try:
             u = pg.evaluate("N[LINES[S.drill.id].n[S.drill.i + 1]].u"); pg.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); pg.wait_for_timeout(250)
         pg.evaluate(f"tryMove('{case[2][:2]}', '{case[2][2:4]}')"); pg.wait_for_selector('.wycard'); pg.wait_for_function("S.drill.why.eng !== undefined", timeout=20000); pg.wait_for_timeout(150)
         t = ' '.join(pg.inner_text('.wycard').split()); print('  ', t[:260])
-        assert 'The move to avoid here' in t and case[3].rstrip('.') in t and 'Nothing wrong with it by the engine' not in t, t
+        assert 'The move to avoid here' in t and case[3].rstrip('.') in t and 'It loses nothing' not in t, t
         assert pg.locator('#whyShow').count() == 1, 'the book has the line that follows: it can be shown'
 
         # ---- the Sandbox: the same word when a move leaves the book, and the game goes on with the book's move
@@ -129,7 +136,7 @@ try:
             pg.wait_for_timeout(100)
         t = wrong(pg, 'h3', '#sbpanel'); print('in the Sandbox:', t[:300])
         sb = pg.evaluate("({hint: S.drill.hint, book: N[sbMyKids(S.drill.node)[0]].u, slips: S.drill.slips.length, red: document.querySelectorAll('#db .arr.r').length, green: document.querySelectorAll('#db .arr.g.hint').length, fb: document.querySelectorAll('#sbpanel .feedback').length})")
-        assert 'Your move: h-pawn one square' in t and "The book's move:" in t and 'A pawn move on the edge' in t, t
+        assert 'YOU PLAYED H-pawn one square' in t and 'YOUR BOOK PLAYS' in t and 'A pawn move on the edge' in t and 'play the green arrow to carry on' in t, t
         assert sb['hint'] == sb['book'] and sb['slips'] == 1 and sb['red'] == 1 and sb['green'] == 1 and sb['fb'] == 0, sb
         pg.evaluate(f"tryMove('{sb['book'][:2]}', '{sb['book'][2:4]}')"); pg.wait_for_timeout(500)
         assert pg.locator('.wycard').count() == 0 and pg.evaluate('S.drill.state') == 'play' and pg.evaluate('S.drill.why') is None
@@ -158,7 +165,7 @@ try:
         f.evaluate("useSide('w'); startDrillLine('fried-liver', '', null, {from0: true})"); f.wait_for_timeout(400)
         my_turn(f, 5); t = wrong(f, 'd3', wait=False); print('with no engine:', t[:220])
         assert f.evaluate('S.drill.why.eng') is None and 'Black answers: pawn takes the bishop' in t and 'engine' not in t.lower() and 'Looking at it' not in t, t
-        assert f.locator('.wycard .mkc').count() == 1 and f.locator('#whyShow').count() == 1, 'the answer that wins a piece is its own proof'
+        assert f.locator('.wycard .wyhd .mki').count() == 1 and f.locator('#whyShow').count() == 1, 'the answer that wins a piece is its own proof'
         my_turn(f, 5); u = f.evaluate('expectedMove()[0]'); f.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); f.wait_for_timeout(400)
         my_turn(f, 6)
         fc.close()

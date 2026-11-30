@@ -1,4 +1,4 @@
--- My Chess Prep: reminder emails (supabase/functions/nudge). Run this after schema.sql, in the SQL editor.
+-- mychessprep: reminder emails (supabase/functions/nudge). Run this after schema.sql, in the SQL editor.
 -- Before running it, replace the two placeholders below:
 --   <PROJECT>       your project ref, the part before .supabase.co in the project URL
 --   <NUDGE_SECRET>  the same long random string you gave the function with `supabase secrets set NUDGE_SECRET=…`
