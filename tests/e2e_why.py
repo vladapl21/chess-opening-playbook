@@ -129,6 +129,8 @@ try:
         assert 'The move to avoid here' in t and case[3].rstrip('.') in t and 'It loses nothing' not in t, t
         assert pg.locator('#whyShow').count() == 1, 'the book has the line that follows: it can be shown'
 
+        # ---- the book's notes come in the card's plain words, and a queen lost is called a queen
+        assert pg.evaluate("[Why.plain('Develop with tempo: hit the queen'), Why.plain('Knight out with tempo, castle'), Why.plain('You are a tempo up')]") == ['Bring a piece out with a threat: hit the queen', 'Knight out with a threat, castle', 'You are a move up']
         # ---- the Sandbox: the same word when a move leaves the book, and the game goes on with the book's move
         pg.evaluate("(() => { SB_STATE.w.scope = 'all'; SB_STATE.b.scope = 'none'; S.sbState = S.drill = null; go('sandbox'); sbStart(); })()"); pg.wait_for_timeout(700)
         for _ in range(60):

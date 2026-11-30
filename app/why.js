@@ -79,6 +79,8 @@ const Why = {
       onFail: () => done(null)});
   },
   told(X){ clearTimeout(X.wait); if (this.cur === X && typeof X.tell === 'function') try { X.tell(X); } catch(e){} },
+  // the book's notes in the card's own plain words: a note may say "with tempo", the card says what that is
+  plain(t){ return String(t || '').replace(/\b([Dd])evelop with tempo\b/g, (m, d) => (d === 'D' ? 'Bring' : 'bring') + ' a piece out with a threat').replace(/\bwith tempo\b/g, 'with a threat').replace(/\ba tempo\b/g, 'a move').replace(/\btempo\b/g, 'move'); },
   cost(dp){ return dp >= 170 ? 'about two pawns' : dp >= 120 ? 'a pawn and a half' : dp >= 75 ? 'about a pawn' : 'about half a pawn'; },
   // what to say: {mark, title, sub (what it costs, in a few words), bad: [...], good: [...], order: [before, the move, after], demo: [uci, ...]}
   parts(X){
@@ -90,11 +92,13 @@ const Why = {
     else if (X.pun) mark = X.pun.kind === 'mate' || X.pun.gain - X.pun.took >= 3 ? 'blunder' : 'mistake';
     else if (warn) mark = (warn.g || []).includes('blunder') ? 'blunder' : 'mistake';
     // why not: the book's own word, the order, the answer that punishes it, what the board shows, the names, the habit
-    if (warn && warn.t) for (const s of sentences(warn.t).slice(0, 2)) bad.push(s);
+    if (warn && warn.t) for (const s of sentences(this.plain(warn.t)).slice(0, 2)) bad.push(s);
     const soon = X.early && X.early <= 3 ? X.early : 0;                 // a move of this line due in the next few moves: the order slipped, not the idea
     if (soon) bad.push(`Right idea, too early: your line plays it ${movesLater(soon)} later.`);
     let demo = null, reply = '';
-    if (X.pun && real){ bad.push(dot(X.pun.lines[0]) + (X.pun.lines[1] ? ' ' + dot(X.pun.lines[1]) : '') + (X.pun.kind === 'mate' ? '' : ` That costs ${X.pun.gain === 2 && !X.pun.took ? 'two pawns\' worth' : LOSTW(X.pun.gain)}${X.pun.took ? ` for ${TOOKW(X.pun.took)}` : ''}.`)); demo = [X.u, X.pun.u]; }
+    // a queen or a rook taken for nothing is named: "your queen", not its worth
+    const lost = (() => { try { const pc = X.pun && !X.pun.took && new Chess(X.fenP).get(X.pun.u.slice(2, 4)); if (pc && ((pc.type === 'q' && X.pun.gain === 9) || (pc.type === 'r' && X.pun.gain === 5))) return pc.type === 'q' ? 'your queen' : 'your rook'; } catch(e){} return ''; })();
+    if (X.pun && real){ bad.push(dot(X.pun.lines[0]) + (X.pun.lines[1] ? ' ' + dot(X.pun.lines[1]) : '') + (X.pun.kind === 'mate' ? '' : ` That costs ${lost || (X.pun.gain === 2 && !X.pun.took ? 'two pawns\' worth' : LOSTW(X.pun.gain))}${X.pun.took ? ` for ${TOOKW(X.pun.took)}` : ''}.`)); demo = [X.u, X.pun.u]; }
     else if (E && E.reply && (E.give >= .09 || E.mated)){
       // the reply in words, when it does something to point at (a threat, a capture, a fork), or when the next moves do
       let idea = '', on = ''; try { idea = Ideas.of(X.fenP, E.reply, {me: X.me, prev: X.u}).lines.find(x => IDEA_TACT.test(x)) || ''; } catch(e){}
@@ -127,11 +131,11 @@ const Why = {
     }
     if (!bad.length && reply) bad.push(reply);
     title = warn ? 'The move to avoid here' : soon && (!mark || mark === 'slip') ? 'Right move, wrong moment'
-      : mark === 'blunder' ? (E && E.mated || (X.pun && X.pun.kind === 'mate') ? 'That walks into mate' : X.pun && X.pun.gain >= 5 ? 'That loses too much' : X.pun && X.pun.gain >= 3 ? 'That loses a piece' : 'A serious mistake')
+      : mark === 'blunder' ? (E && E.mated || (X.pun && X.pun.kind === 'mate') ? 'That walks into mate' : X.pun && X.pun.gain >= 5 ? (lost ? `That loses ${lost}` : 'That loses too much') : X.pun && X.pun.gain >= 3 ? 'That loses a piece' : 'A serious mistake')
       : mark === 'mistake' ? `That hands ${OPP} the better game`
       : mark === 'slip' ? 'A step back' : E && E.give >= .05 ? 'Okay, but there is better' : E ? 'A fine move, just not your book\'s' : 'Not your book\'s move';
     // why the book's move: its note, what the board adds, the habit, the name; its place in the order is the strip under them
-    if (nd.t) for (const s of sentences(nd.t).slice(0, 3)) good.push(s);
+    if (nd.t) for (const s of sentences(this.plain(nd.t)).slice(0, 3)) good.push(s);
     for (const s of (nd.t ? ideasBeyond(X.ni) : ideaOf(X.ni))) if (good.length < 3 && !good.includes(dot(s))) good.push(dot(s));
     if (X.habit && X.habit.same >= 3 && X.habit.same * 2 >= X.habit.of) good.push(X.habit.same === X.habit.of ? `You play it here in all ${X.habit.of} lines of this opening: one move to remember.` : `You play it here in ${X.habit.same} of this opening's ${X.habit.of} lines.`);
     if (nameStart(X.ni)){ const ps = nameParts(Openings.ofNode(X.ni)), last = ps[ps.length - 1];
