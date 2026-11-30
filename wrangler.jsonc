@@ -2,7 +2,7 @@
 // "Workers & Pages > Create application > Import a repository" needs no settings: every push to main goes live.
 // Response headers are in docs/_headers. GitHub Pages serves the same folder and ignores this file.
 {
-  "name": "opening-playbook",
+  "name": "chess-opening-playbook",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./docs",
