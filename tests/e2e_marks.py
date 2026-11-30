@@ -291,14 +291,14 @@ with sync_playwright() as p:
     pg.wait_for_function("S.drill.why && S.drill.why.eng !== undefined", timeout=20000); pg.wait_for_timeout(150)
     msg = ' '.join(pg.inner_text('#dpanel .wycard').split()); print('  played early:', msg[:170])
     words = ['', 'one move', 'two moves', 'three moves', 'four moves', 'five moves', 'six moves']
-    if early[1] <= 3: assert f'played too soon: it comes {words[early[1]]} later' in msg, msg
+    if early[1] <= 3: assert f'too early: your line plays it {words[early[1]]} later' in msg, msg
     assert pg.evaluate('S.drill.hint') == early[2] and pg.locator('#dpanel .feedback').count() == 0, msg
     assert pg.evaluate("S.drill.slipOrd && Object.values(S.drill.slipOrd)[0]") == early[1]
     other = pg.evaluate(f"legalFor().find(u => u !== '{early[2]}' && !laterInLine(S.drill, u))")
     pg.evaluate(f"tryMove('{other[:2]}', '{other[2:4]}')"); pg.wait_for_timeout(300)
     pg.wait_for_function("S.drill.why && S.drill.why.eng !== undefined", timeout=20000); pg.wait_for_timeout(150)
     msg = ' '.join(pg.inner_text('#dpanel .wycard').split())
-    assert msg.strip() and 'played too soon' not in msg and pg.evaluate('S.drill.hint') == early[2] and pg.evaluate('S.drill.mistakes') == 1, msg
+    assert msg.strip() and 'too early' not in msg and pg.evaluate('S.drill.hint') == early[2] and pg.evaluate('S.drill.mistakes') == 1, msg
     for _ in range(80):
         st = pg.evaluate("({s: S.drill.state, b: S.drill.busy})")
         if st['s'] == 'done': break

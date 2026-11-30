@@ -539,11 +539,40 @@ button.rcrow{cursor:pointer} button.rcrow:hover{border-color:var(--accent)}
 @media (max-width:640px){ .repdet .setseg:has(> :nth-child(3)){grid-template-columns:minmax(0,1fr)} }
 
 /* the coach's word on a wrong move (app/why.js): the verdict, why not the move played, the book's move and why */
-.coachnote.wycard{align-items:start;margin:12px 0 4px;padding:12px 14px;font-size:14.5px;line-height:1.5}
-.wycard .wyt{display:flex;align-items:center;flex-wrap:wrap;gap:2px 0;font-family:var(--f-display);font-weight:700;font-size:20px;line-height:1.2;margin:0 0 6px;color:var(--ink)}
-.wycard .wyou,.wycard .wbk{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px;margin:0;font-weight:650;font-size:14px;color:var(--ink)}
-.wycard .wbk{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)} .wycard .wbk span{font-weight:700}
-.wycard .wdot{flex:none;align-self:center;width:10px;height:10px;border-radius:50%;margin-right:2px} .wycard .wdot.r{background:var(--arr-r)} .wycard .wdot.g{background:var(--arr-g)}
-.wycard .bul{margin:5px 0 0;font-size:14.5px} .wycard .bul li + li{margin-top:5px} .wycard .wwait{margin:5px 0 0;color:var(--muted);font-size:14px}
-.wycard .lesson-actions{margin-top:12px}
-.wycard .mkc.in{margin-right:8px}
+.wycard{display:grid;gap:9px;margin:12px 0 4px;font-size:14.5px;line-height:1.45;color:var(--ink)}
+.wycard p{margin:0}
+.wycard .wyk{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.wycard .wyhd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:13px;align-items:center}
+.wycard .wyhd > div:only-child{grid-column:1 / -1}
+.wycard .wyface{position:relative;display:block;width:50px;height:50px;border-radius:50%;background:var(--accent-soft);padding:4px 3px 0}
+.wycard .wyface > svg:first-child{display:block;width:100%;height:100%;border-radius:50%}
+.wycard .wyface .mki{position:absolute;right:-6px;bottom:-5px;width:24px;height:24px;vertical-align:0}
+.wycard .wyt{font-family:var(--f-display);font-weight:700;font-size:24px;line-height:1.08;margin-top:2px;text-wrap:balance}
+.wycard .wysub{margin-top:3px;color:var(--muted);font-size:14px}
+.wycard .wygo{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:var(--r);background:var(--surface-2);box-shadow:inset 3px 0 0 var(--arr-g);line-height:1.35}
+.wycard .wygo svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--arr-g);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.wycard .wygo b{font-weight:700}
+.wycard .wyside{border-radius:var(--r);padding:10px 13px 12px;background:var(--surface-2)}
+.wycard .wyside.you{background:var(--rosso-soft)} .wycard[data-why="fine"] .wyside.you,.wycard[data-why="wait"] .wyside.you{background:var(--surface-2)}
+.wycard .wyside.bk{background:var(--accent-soft)}
+.wycard .wyside .wyk i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--arr-r)} .wycard .wyside.bk .wyk i{background:var(--arr-g)}
+.wycard .wymv{display:flex;align-items:center;gap:8px;margin-top:3px;font-family:var(--f-display);font-weight:600;font-size:21px;line-height:1.15}
+.wycard .wymv .mki{width:20px;height:20px;vertical-align:0}
+.wycard .wyl{list-style:none;display:grid;gap:6px;margin:9px 0 0;padding:0}
+.wycard .wyl li{position:relative;padding-left:17px}
+.wycard .wyl li::before{content:"";position:absolute;left:2px;top:.56em;width:6px;height:6px;border-radius:50%;background:var(--arr-r)} .wycard .wyside.bk .wyl li::before{background:var(--arr-g)}
+.wycard[data-why="fine"] .wyside.you .wyl li::before{background:var(--muted)} .wycard[data-why="fine"] .wyside.you .wyk i,.wycard[data-why="wait"] .wyside.you .wyk i{background:var(--arr-r)}
+.wycard .wwait{margin-top:8px;color:var(--muted);font-size:14px}
+.wycard .wyshow{display:inline-flex;align-items:center;gap:7px;margin-top:11px;padding:7px 12px 7px 9px;border:0;border-radius:99px;background:var(--surface);color:var(--ink);font:650 13.5px/1.2 var(--f-body);box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.wycard .wyshow svg{width:15px;height:15px;fill:var(--arr-r)} .wycard .wyshow:hover{box-shadow:0 0 0 1px var(--muted)} .wycard .wyshow:disabled{opacity:.6;cursor:default}
+.wycard .wyord{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;font-size:13px;line-height:1.25}
+.wycard .wyord .wyk{margin-right:4px}
+.wycard .wyord .wyst{display:inline-flex;align-items:center;gap:6px}
+.wycard .wyord .wyst b{padding:4px 10px;border-radius:99px;background:var(--surface);color:var(--muted);font-weight:500}
+.wycard .wyord .wyst.now b{background:var(--accent);color:var(--accent-ink);font-weight:650}
+.wycard .wyord i{font-style:normal;color:var(--muted)}
+.dpanel:has(.wycard) > .status{display:none}
+body:has(.wycard) .coach:not(:has(.cbub)){display:none}      /* the coach is speaking in the card: the floating face steps aside */
+/* the move to play now: the green arrow breathes while the coach's word is up */
+@keyframes wynext{0%,100%{opacity:.6}50%{opacity:1}}
+.board.wynext .arr.hint{animation:wynext 1.5s ease-in-out infinite}

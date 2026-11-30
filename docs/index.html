@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><meta name="description" content="A notation-free chess opening course built from 200 real games: one path through White and Black repertoires, drills, a sparring sandbox, threat-spotting from your own blunders and engine-checked game reviews."><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#EDF1EC"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chess Prep"><link rel="canonical" href="https://mychessprep.com/"><meta property="og:type" content="website"><meta property="og:url" content="https://mychessprep.com/"><meta property="og:title" content="My Chess Prep"><meta property="og:site_name" content="My Chess Prep"><meta property="og:description" content="Chess openings built from your own games. No notation."><meta property="og:image" content="https://mychessprep.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><script>(function(){try{if(/\.github\.io$/.test(location.hostname))location.replace("https://mychessprep.com/"+location.hash)}catch(e){}})()</script><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>My Chess Prep</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><meta name="description" content="A notation-free chess opening course built from 200 real games: one path through White and Black repertoires, drills, a sparring sandbox, threat-spotting from your own blunders and engine-checked game reviews."><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#EDF1EC"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="mychessprep"><link rel="canonical" href="https://mychessprep.com/"><meta property="og:type" content="website"><meta property="og:url" content="https://mychessprep.com/"><meta property="og:title" content="mychessprep"><meta property="og:site_name" content="mychessprep"><meta property="og:description" content="Chess openings built from your own games. No notation."><meta property="og:image" content="https://mychessprep.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><script>(function(){try{var h=location.hostname;if(/\.github\.io$/.test(h)||h==="www.mychessprep.com"||(h==="mychessprep.com"&&location.protocol==="http:"))location.replace("https://mychessprep.com/"+location.search+location.hash)}catch(e){}})()</script><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>mychessprep</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -99,8 +99,8 @@ p{margin:0}
 .brand{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;cursor:pointer;text-align:left;flex:none}
 .brand .mark{width:40px;height:40px;border-radius:4px;background:var(--accent);display:grid;place-items:center;flex:none}
 .brand .mark svg{width:30px;height:30px}
-.wordmark{font-family:var(--f-display);font-weight:700;font-size:24px;line-height:1.05;letter-spacing:.005em;white-space:nowrap}
-.wordmark em{font-style:italic;font-weight:600;color:var(--accent)}
+.wordmark{font-family:var(--f-body);font-weight:400;font-size:23px;line-height:1.05;letter-spacing:-.015em;white-space:nowrap;color:var(--ink)}
+.wordmark b{font-weight:700} .wordmark em{font-style:normal;font-weight:700;color:var(--accent)}
 .corner{grid-area:util;display:flex;justify-content:flex-end;align-items:center;gap:8px;min-width:0}
 .tabs{grid-area:tabs;display:flex;gap:2px;margin-bottom:-1px;overflow-x:auto;scrollbar-width:none;max-width:100%}
 .tabs::-webkit-scrollbar{display:none}
@@ -1357,14 +1357,43 @@ button.rcrow{cursor:pointer} button.rcrow:hover{border-color:var(--accent)}
 @media (max-width:640px){ .repdet .setseg:has(> :nth-child(3)){grid-template-columns:minmax(0,1fr)} }
 
 /* the coach's word on a wrong move (app/why.js): the verdict, why not the move played, the book's move and why */
-.coachnote.wycard{align-items:start;margin:12px 0 4px;padding:12px 14px;font-size:14.5px;line-height:1.5}
-.wycard .wyt{display:flex;align-items:center;flex-wrap:wrap;gap:2px 0;font-family:var(--f-display);font-weight:700;font-size:20px;line-height:1.2;margin:0 0 6px;color:var(--ink)}
-.wycard .wyou,.wycard .wbk{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px;margin:0;font-weight:650;font-size:14px;color:var(--ink)}
-.wycard .wbk{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)} .wycard .wbk span{font-weight:700}
-.wycard .wdot{flex:none;align-self:center;width:10px;height:10px;border-radius:50%;margin-right:2px} .wycard .wdot.r{background:var(--arr-r)} .wycard .wdot.g{background:var(--arr-g)}
-.wycard .bul{margin:5px 0 0;font-size:14.5px} .wycard .bul li + li{margin-top:5px} .wycard .wwait{margin:5px 0 0;color:var(--muted);font-size:14px}
-.wycard .lesson-actions{margin-top:12px}
-.wycard .mkc.in{margin-right:8px}
+.wycard{display:grid;gap:9px;margin:12px 0 4px;font-size:14.5px;line-height:1.45;color:var(--ink)}
+.wycard p{margin:0}
+.wycard .wyk{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.wycard .wyhd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:13px;align-items:center}
+.wycard .wyhd > div:only-child{grid-column:1 / -1}
+.wycard .wyface{position:relative;display:block;width:50px;height:50px;border-radius:50%;background:var(--accent-soft);padding:4px 3px 0}
+.wycard .wyface > svg:first-child{display:block;width:100%;height:100%;border-radius:50%}
+.wycard .wyface .mki{position:absolute;right:-6px;bottom:-5px;width:24px;height:24px;vertical-align:0}
+.wycard .wyt{font-family:var(--f-display);font-weight:700;font-size:24px;line-height:1.08;margin-top:2px;text-wrap:balance}
+.wycard .wysub{margin-top:3px;color:var(--muted);font-size:14px}
+.wycard .wygo{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:var(--r);background:var(--surface-2);box-shadow:inset 3px 0 0 var(--arr-g);line-height:1.35}
+.wycard .wygo svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--arr-g);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.wycard .wygo b{font-weight:700}
+.wycard .wyside{border-radius:var(--r);padding:10px 13px 12px;background:var(--surface-2)}
+.wycard .wyside.you{background:var(--rosso-soft)} .wycard[data-why="fine"] .wyside.you,.wycard[data-why="wait"] .wyside.you{background:var(--surface-2)}
+.wycard .wyside.bk{background:var(--accent-soft)}
+.wycard .wyside .wyk i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--arr-r)} .wycard .wyside.bk .wyk i{background:var(--arr-g)}
+.wycard .wymv{display:flex;align-items:center;gap:8px;margin-top:3px;font-family:var(--f-display);font-weight:600;font-size:21px;line-height:1.15}
+.wycard .wymv .mki{width:20px;height:20px;vertical-align:0}
+.wycard .wyl{list-style:none;display:grid;gap:6px;margin:9px 0 0;padding:0}
+.wycard .wyl li{position:relative;padding-left:17px}
+.wycard .wyl li::before{content:"";position:absolute;left:2px;top:.56em;width:6px;height:6px;border-radius:50%;background:var(--arr-r)} .wycard .wyside.bk .wyl li::before{background:var(--arr-g)}
+.wycard[data-why="fine"] .wyside.you .wyl li::before{background:var(--muted)} .wycard[data-why="fine"] .wyside.you .wyk i,.wycard[data-why="wait"] .wyside.you .wyk i{background:var(--arr-r)}
+.wycard .wwait{margin-top:8px;color:var(--muted);font-size:14px}
+.wycard .wyshow{display:inline-flex;align-items:center;gap:7px;margin-top:11px;padding:7px 12px 7px 9px;border:0;border-radius:99px;background:var(--surface);color:var(--ink);font:650 13.5px/1.2 var(--f-body);box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.wycard .wyshow svg{width:15px;height:15px;fill:var(--arr-r)} .wycard .wyshow:hover{box-shadow:0 0 0 1px var(--muted)} .wycard .wyshow:disabled{opacity:.6;cursor:default}
+.wycard .wyord{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;font-size:13px;line-height:1.25}
+.wycard .wyord .wyk{margin-right:4px}
+.wycard .wyord .wyst{display:inline-flex;align-items:center;gap:6px}
+.wycard .wyord .wyst b{padding:4px 10px;border-radius:99px;background:var(--surface);color:var(--muted);font-weight:500}
+.wycard .wyord .wyst.now b{background:var(--accent);color:var(--accent-ink);font-weight:650}
+.wycard .wyord i{font-style:normal;color:var(--muted)}
+.dpanel:has(.wycard) > .status{display:none}
+body:has(.wycard) .coach:not(:has(.cbub)){display:none}      /* the coach is speaking in the card: the floating face steps aside */
+/* the move to play now: the green arrow breathes while the coach's word is up */
+@keyframes wynext{0%,100%{opacity:.6}50%{opacity:1}}
+.board.wynext .arr.hint{animation:wynext 1.5s ease-in-out infinite}
 
 /* the Endings tab and the endings course (app/endings.js): everything else is the drill board's and the course's own */
 .egcount{margin:2px 0 10px;color:var(--muted);font-size:13px;font-family:var(--f-mono)}
@@ -1430,9 +1459,9 @@ details.egg > .seg{padding:0 12px 12px}
   .linkish{padding-block:8px}
   /* the coach's word on a wrong move comes straight under the board: the panel's heading waits */
   .dpanel:has(.wycard) > .kicker,.dpanel:has(.wycard) > .opn,.dpanel:has(.wycard) > .progressbar,.dpanel:has(.wycard) > .status,.dpanel:has(.wycard) > h3{display:none}
-  .dpanel:has(.wycard) .coachnote.wycard{margin-top:0}
+  .dpanel:has(.wycard) .wycard{margin-top:0}
   #view:has(.wycard) #sbwhere{display:none}
-  .wycard .wyt{font-size:19px} .coachnote.wycard{grid-template-columns:minmax(0,1fr);padding:12px 14px} .wycard .cnface{display:none}
+  .wycard .wyord .wyk{flex-basis:100%;margin:0 0 1px} .wycard .wyt{font-size:22px} .wycard .wyface{width:42px;height:42px} .wycard .wyhd{gap:11px} .wycard .wyshow{min-height:40px;padding:9px 14px 9px 11px}
   /* Settings: every choice a full target */
   .setseg button{min-height:44px;font-size:14px}
 }
@@ -1450,9 +1479,9 @@ details.egg > .seg{padding:0 12px 12px}
 <div class="app" id="app">
   <header class="top">
     <div class="brandrow">
-      <button class="brand" data-go="course" aria-label="My Chess Prep home">
+      <button class="brand" data-go="course" aria-label="mychessprep home">
         <span class="mark" aria-hidden="true"><svg viewBox="0 0 45 45"><use id="brandPiece" href="#p-wb"/></svg></span>
-        <span><h1 class="wordmark">My Chess <em>Prep</em></h1></span>
+        <span><h1 class="wordmark">my<b>chess</b><em>prep</em></h1></span>
       </button>
     </div>
     <div class="corner">
@@ -3940,27 +3969,27 @@ const Ideas = (() => {
   function vline(x, N, a0, a1, aB, mv){
     const Opp = N.opp;
     switch (x.k){
-      case 'ignoredmate': return `${Opp} was threatening mate, and still is. The book's move stops it`;
+      case 'ignoredmate': return `${Opp} was threatening mate, and still is. Your book's move stops it`;
       case 'ignored': { const how = {guard: 'guards it', block: 'blocks the attack', takeatt: 'takes the attacker', guard2: 'adds a guard', cut: 'cuts off one of the pieces aiming at it'}[x.how] || 'deals with it';
-        return `${cap(N.pn(a0, x.att))} was already attacking ${N.pn(a0, x.t)}. The book's move ${how}. Yours leaves it to be taken`; }
-      case 'missed': return `The book's move does more: ${low1(x.s)}`;
-      case 'tempo': return `The book's move comes with a threat (${low1(x.s)}), so ${Opp} has to answer it. Yours gives ${Opp} a free move`;
-      case 'square': return `Your line wants that square for another move${x.now ? ' right now' : ''}: “${x.l}”`;
-      case 'path': return `It stands in the way of a move your line plays ${x.now ? 'right now' : 'soon'}: “${x.l}”`;
-      case 'samepiece': return `Your line has another job for that ${NAME[x.pc]}: “${x.l}”`;
-      case 'queen': return `The queen is out before your pieces. ${Opp} can bring pieces out by attacking it, and you lose time moving it again`;
+        return `${cap(N.pn(a0, x.att))} was already attacking ${N.pn(a0, x.t)}. Your book's move ${how}. Yours leaves it to be taken`; }
+      case 'missed': return `Your book's move does more: ${low1(x.s)}`;
+      case 'tempo': return `Your book's move ${low1(x.s.split(':')[0])}, so ${Opp} has to deal with it. Yours leaves ${Opp} free to do anything`;
+      case 'square': return `That square is needed for ${x.now ? 'your next move' : 'a move you play soon'}: “${x.l}”`;
+      case 'path': return `It blocks ${x.now ? 'your next move' : 'a move you play soon'}: “${x.l}”`;
+      case 'samepiece': return `That ${NAME[x.pc]} is needed for a move you play soon: “${x.l}”`;
+      case 'queen': return `The queen comes out too early. ${Opp} brings pieces out by chasing it, and you lose moves running away`;
       case 'twice': return `That ${NAME[x.pc]} has moved already, and you still have ${x.home} at home. In the opening, each move should bring a new piece out`;
       case 'undev': return `The ${NAME[x.pc]} goes back to where it started: a move spent and nothing gained`;
-      case 'fpawn': return 'Moving the f-pawn opens the diagonal to your king before it has castled';
+      case 'fpawn': return 'Moving the f-pawn opens a line to your king before it has castled';
       case 'edge': return `A pawn move on the edge does nothing for your pieces or the center${x.short ? '' : `. It hands ${Opp} a free move`}`;
       case 'rim': return 'A knight on the edge reaches half the squares it would from the middle';
       case 'kingmove': return 'Moving the king gives up castling for good';
-      case 'kingpawn': return 'It loosens the pawns in front of your king';
+      case 'kingpawn': return 'It weakens the pawns that shield your king';
       case 'blockpawn': return `It stands in front of your ${x.f}-pawn, which can't move now`;
-      case 'shuts': return `It shuts ${N.pn(a1, x.at)} in at home`;
+      case 'shuts': return `It locks ${N.pn(a1, x.at)} in`;
       case 'trade': return `The trade helps ${Opp}: taking back brings ${N.pn(a1, x.by)} into play`;
-      case 'nodev': return x.castle ? 'The book castles here: the king gets safe and a rook comes toward the middle. Your move does neither' : 'The book\'s move brings a new piece out. Yours doesn\'t';
-      case 'center': return `The book's move takes space in the center. Yours leaves the center to ${Opp}`;
+      case 'nodev': return x.castle ? 'Your book castles here: the king gets safe and a rook comes toward the middle. Your move does neither' : 'Your book\'s move brings a new piece out. Yours doesn\'t';
+      case 'center': return `Your book's move takes space in the center. Yours leaves the center to ${Opp}`;
     }
     return '';
   }
@@ -3982,10 +4011,11 @@ const Ideas = (() => {
 //                 side's best answer. A reason the engine does not back (a pawn "left to be taken" that can't be
 //                 taken for free) is left out, and a move the engine likes as much as the book's is called a good move
 //   the names     a move that starts another opening is named ("the Ruy Lopez: a real opening, not this book's")
-//   the line      for the book's move: its note in full, what the board adds, where it comes in the order of the
-//                 player's moves, and how many of the opening's lines play the same move at this point
+//   the line      for the book's move: its note in full, what the board adds, how many of the opening's lines play
+//                 the same move at this point, and its place in the order of the player's moves (a strip of three)
 // The engine's card, arrows and numbers stay off the board while a line is played, as ever: its judgment comes out
-// in words. Show me plays the answer out on the board and puts the position back.
+// in plain words, without its name. The card says first what to do now (the move went back: play the green arrow),
+// then the two moves, each under the colour of its arrow. Show me plays the answer out and puts the position back.
 const Why = {
   cur: null, _pos: null,
   // a line or a game is starting: the engine is started now (it only waits; nothing of it shows), so that its word on
@@ -4050,75 +4080,84 @@ const Why = {
   },
   told(X){ clearTimeout(X.wait); if (this.cur === X && typeof X.tell === 'function') try { X.tell(X); } catch(e){} },
   cost(dp){ return dp >= 170 ? 'about two pawns' : dp >= 120 ? 'a pawn and a half' : dp >= 75 ? 'about a pawn' : 'about half a pawn'; },
-  // what to say: {mark, title, bad: [...], good: [...], demo: [uci, ...]}
+  // what to say: {mark, title, sub (what it costs, in a few words), bad: [...], good: [...], order: [before, the move, after], demo: [uci, ...]}
   parts(X){
     const E = X.eng, nd = N[X.ni], bad = [], good = [], dot = s => /[.!?”]$/.test(s) ? s : s + '.';
     const real = !E || E.give >= .05 || E.mated;                    // the engine agrees something is given up (or there is no engine to ask)
     const warn = X.warn !== undefined ? N[X.warn] : null;
-    let mark = null, title;
+    let mark = null, title, sub = '';
     if (E) mark = E.mated || E.give >= .28 ? 'blunder' : E.give >= .16 ? 'mistake' : E.give >= .09 ? 'slip' : null;
     else if (X.pun) mark = X.pun.kind === 'mate' || X.pun.gain - X.pun.took >= 3 ? 'blunder' : 'mistake';
     else if (warn) mark = (warn.g || []).includes('blunder') ? 'blunder' : 'mistake';
-    // why not: the book's own word, the order, the answer that punishes it, what the board shows, the names, the habit, the engine
+    // why not: the book's own word, the order, the answer that punishes it, what the board shows, the names, the habit
     if (warn && warn.t) for (const s of sentences(warn.t).slice(0, 2)) bad.push(s);
     const soon = X.early && X.early <= 3 ? X.early : 0;                 // a move of this line due in the next few moves: the order slipped, not the idea
-    if (soon) bad.push(`It is a move of this line, played too soon: it comes ${movesLater(soon)} later.`);
-    let demo = null;
-    if (X.pun && real){ bad.push(dot(X.pun.lines[0]) + (X.pun.lines[1] ? ' ' + dot(X.pun.lines[1]) : '') + (X.pun.kind === 'mate' ? '' : ` That costs ${LOSTW(X.pun.gain)}${X.pun.took ? ` for ${TOOKW(X.pun.took)}` : ''}.`)); demo = [X.u, X.pun.u]; }
+    if (soon) bad.push(`Right idea, too early: your line plays it ${movesLater(soon)} later.`);
+    let demo = null, reply = '';
+    if (X.pun && real){ bad.push(dot(X.pun.lines[0]) + (X.pun.lines[1] ? ' ' + dot(X.pun.lines[1]) : '') + (X.pun.kind === 'mate' ? '' : ` That costs ${X.pun.gain === 2 && !X.pun.took ? 'two pawns\' worth' : LOSTW(X.pun.gain)}${X.pun.took ? ` for ${TOOKW(X.pun.took)}` : ''}.`)); demo = [X.u, X.pun.u]; }
     else if (E && E.reply && (E.give >= .09 || E.mated)){
-      // the answer in words, with what it does when that is a threat, a capture or a fork; else how the engine's line goes on
+      // the reply in words, when it does something to point at (a threat, a capture, a fork), or when the next moves do
       let idea = '', on = ''; try { idea = Ideas.of(X.fenP, E.reply, {me: X.me, prev: X.u}).lines.find(x => IDEA_TACT.test(x)) || ''; } catch(e){}
-      // (only when something happens in it: a capture or a check within the next two moves)
       if (!idea && E.pv[2] && E.pv[3]) try { const f2 = fenAfter(X.fenP, [E.reply]), f3 = fenAfter(f2, [E.pv[2]]), w2 = wordsAt(f2, E.pv[2]), w3 = wordsAt(f3, E.pv[3]);
         if (/takes|check|mate/i.test(w2 + ' ' + w3)) on = `Then you: ${lc(w2)}. ${OPP}: ${lc(w3)}.`; } catch(e){}
-      bad.push(`${OPP}'s best answer: ${lc(wordsAt(X.fenP, E.reply))}.${idea ? ' ' + dot(idea) : on ? ' ' + on : ''}`); demo = E.pv.slice(0, 4);
+      reply = `${OPP}'s best reply: ${lc(wordsAt(X.fenP, E.reply))}.`;
+      if (idea || on) bad.push(`${reply}${idea ? ' ' + dot(idea) : ' ' + on}`);
+      demo = E.pv.slice(0, 4);
     }
     if (warn && !demo){ const d = [X.u]; for (let i = X.warn, n = 0; n < 3; n++){ const k = (N[i].k || [])[0]; if (k === undefined) break; d.push(N[k].u); i = k; } if (d.length > 1) demo = d; }
     if (E && E.reply && !demo && E.give >= .05) demo = E.pv.slice(0, 3);
     for (const f of X.vs.facts){
-      if (bad.length >= 4) break;
+      if (bad.length >= 3) break;
       if (!real && ['ignored', 'ignoredmate', 'missed'].includes(f.k)) continue;       // a threat or a shot the engine does not back is no reason
       if (X.pun && real && f.k === 'ignored') { bad.push(dot(f.s2.split('. ').slice(0, 2).join('. '))); continue; }
       bad.push(dot(f.s2));
     }
-    if (X.named && !warn) bad.push(`That move has a name: the ${X.named.nm}. ${X.named.own ? 'A real opening, but not the one your book plays here' : 'A real line, but not the one your book takes here'}.`);
-    if (X.trans && !soon && !warn) bad.push(`It reaches a position from your book by another road (“${X.trans}”). The book keeps to one order, so there is one thing to remember.`);
-    if (X.habit && X.habit.other >= 2 && N[X.par].l && !warn) bad.push(`You do play that move at this point in ${X.habit.other} of your other lines. Here ${OPP} has just played something else (“${N[X.par].l}”), and the answer changes with it.`);
+    if (X.named && !warn && !soon) bad.push(`That is the ${X.named.nm}: ${X.named.own ? 'a real opening, just not the one in your book' : 'a real line, just not the one your book takes'}.`);
+    if (X.trans && !soon && !warn) bad.push(`It reaches the same position as “${X.trans}”, in another order. Your book sticks to one order, so there is less to remember.`);
+    if (X.habit && X.habit.other >= 2 && N[X.par].l && !warn) bad.push(`That is the right move in ${X.habit.other} of your other lines. Here ${OPP} played “${N[X.par].l}” instead, so the answer changes.`);
+    // what it costs, in a few words under the title: the engine's judgment, never its name or its numbers
     if (E){
-      if (E.mated) bad.push('The engine finds a forced mate against you after it.');
-      else if (E.give >= .05) bad.push(E.dp < 250 ? `By the engine it gives up ${this.cost(E.dp)} against the book's move.`
-        : E.sp <= -300 ? 'By the engine you are losing after it.' : E.sp < -80 ? `By the engine ${OPP} is clearly better after it.`
-        : E.sp <= 80 ? 'By the engine the game is only level after it: what the book\'s move had is gone.' : 'By the engine you are still better after it, but most of what the book\'s move had is gone.');
-      else if (warn) ;                                               // the book's own note has said what the engine thinks of it
-      else if (E.dp <= -40) bad.unshift('The engine likes it even a little more than the book\'s move. Your book plays the other one for the plan behind it, and so that there is one move to remember here.');
-      else bad.unshift('Nothing wrong with it by the engine: it is about as good as the book\'s move. It just isn\'t the move your book is built on.');
+      if (E.mated) sub = `${OPP} can force mate after it`;
+      else if (E.give >= .05) sub = E.dp < 250 ? `Costs ${this.cost(E.dp)}`
+        : E.sp <= -300 ? 'You are losing after it' : E.sp < -80 ? `${OPP} is clearly better after it`
+        : E.sp <= 80 ? 'Your lead is gone after it' : 'You keep only part of your lead';
+      else if (warn) ;                                               // the book's own note has said it
+      else if (!soon){ sub = E.dp <= -40 ? 'At least as good as your book\'s move' : 'About as good as your book\'s move';
+        bad.unshift('It loses nothing. But your book plays a different move here, and the moves after it are built on that one.'); }
     }
+    if (!bad.length && reply) bad.push(reply);
     title = warn ? 'The move to avoid here' : soon && (!mark || mark === 'slip') ? 'Right move, wrong moment'
-      : mark === 'blunder' ? (E && E.mated || (X.pun && X.pun.kind === 'mate') ? 'That walks into mate' : 'That loses material') : mark === 'mistake' ? `That hands ${OPP} the better game`
-      : mark === 'slip' ? 'A step back' : E && E.give >= .05 ? 'Playable, but it gives ground' : E ? 'A fair move, but not your book\'s' : 'Not your book\'s move';
-    // why the book's move: its note in full, what the board adds, its place in the order, the habit, the name
+      : mark === 'blunder' ? (E && E.mated || (X.pun && X.pun.kind === 'mate') ? 'That walks into mate' : X.pun && X.pun.gain >= 5 ? 'That loses too much' : X.pun && X.pun.gain >= 3 ? 'That loses a piece' : 'A serious mistake')
+      : mark === 'mistake' ? `That hands ${OPP} the better game`
+      : mark === 'slip' ? 'A step back' : E && E.give >= .05 ? 'Okay, but there is better' : E ? 'A fine move, just not your book\'s' : 'Not your book\'s move';
+    // why the book's move: its note, what the board adds, the habit, the name; its place in the order is the strip under them
     if (nd.t) for (const s of sentences(nd.t).slice(0, 3)) good.push(s);
-    for (const s of (nd.t ? ideasBeyond(X.ni) : ideaOf(X.ni))) if (good.length < 4 && !good.includes(dot(s))) good.push(dot(s));
-    const before = (() => { for (let i = X.par; i; i = N[i].p) if (isMine(N[i])) return N[i].l; return null; })(), after = (X.later || []).length ? N[X.later[0]].l : null;
-    if (before && after) good.push(`In your line it comes after “${before}” and before “${after}”.`);
-    else if (after) good.push(`Next in your line: “${after}”.`);
-    if (X.habit && X.habit.same >= 3 && X.habit.same * 2 >= X.habit.of) good.push(X.habit.same === X.habit.of ? `Every line of this opening in your book (${X.habit.of}) plays it at this point: one habit covers them all.` : `It is your move at this point in ${X.habit.same} of this opening's ${X.habit.of} lines in your book.`);
+    for (const s of (nd.t ? ideasBeyond(X.ni) : ideaOf(X.ni))) if (good.length < 3 && !good.includes(dot(s))) good.push(dot(s));
+    if (X.habit && X.habit.same >= 3 && X.habit.same * 2 >= X.habit.of) good.push(X.habit.same === X.habit.of ? `You play it here in all ${X.habit.of} lines of this opening: one move to remember.` : `You play it here in ${X.habit.same} of this opening's ${X.habit.of} lines.`);
     if (nameStart(X.ni)){ const ps = nameParts(Openings.ofNode(X.ni)), last = ps[ps.length - 1];
-      good.push(`It is the move that makes this the ${ps.length > 1 && / (Variation|Line|Attack|Defense|System|Gambit)$/.test(last) ? ps.slice(-2).join(', ') : last}.`); }
-    return {mark, title, bad: bad.slice(0, 5), good: good.slice(0, 6), demo};
+      good.push(`It gives the opening its name: the ${ps.length > 1 && / (Variation|Line|Attack|Defense|System|Gambit)$/.test(last) ? ps.slice(-2).join(', ') : last}.`); }
+    const before = (() => { for (let i = X.par; i; i = N[i].p) if (isMine(N[i])) return N[i].l; return null; })(), after = (X.later || []).length ? N[X.later[0]].l : null;
+    return {mark, title, sub, bad: bad.slice(0, 4), good: good.slice(0, 5), order: before || after ? [before, nd.l, after] : null, demo};
   },
+  // the card: the verdict, what to do now (the move went back: play the green arrow), then the two moves side by side
+  // in words, each under the colour of its arrow on the board
   html(X){
     const P = this.parts(X), nd = N[X.ni], wait = X.eng === undefined;      // the engine answers in half a second: what is said is said once, checked
-    const face = typeof knightSVG === 'function' && SET.coach ? `<span class="cnface">${knightSVG(P.mark ? 'think' : 'cheer')}<\/span>` : '';
-    const who = typeof coachName === 'function' && SET.coach ? `<b class="gwho">${esc(coachName())}<\/b>` : '';
-    const showing = S.drill && S.drill.demo;
-    return `<div class="coachnote gcoach wycard" role="status" data-why="${P.mark || 'fine'}">${face}<div class="cntx">${who}
-      <p class="wyt">${P.mark ? markChipIn(P.mark) : ''}<span>${esc(P.title)}<\/span><\/p>
-      <p class="wyou"><i class="wdot r"><\/i>Your move: ${esc(lc(X.words))}<\/p>
-      ${wait ? '<p class="wwait">Looking at it…<\/p>' : bullets(P.bad, 'wbad')}
-      <p class="wbk"><i class="wdot g"><\/i>The book's move: <span>${esc(lc(nd.l))}<\/span>${markOf(X.ni) === 'key' ? markChipIn('key') : ''}<\/p>
-      ${bullets(P.good, 'wgood')}
-      ${P.demo && P.demo.length > 1 ? `<div class="lesson-actions"><button class="btn small" type="button" id="whyShow" ${showing ? 'disabled' : ''}>${showing ? 'Showing…' : 'Show me what happens'}<\/button><\/div>` : ''}<\/div><\/div>`;
+    const list = xs => xs.length ? `<ul class="wyl">${xs.map(x => `<li>${esc(String(x).replace(/\.$/, ''))}<\/li>`).join('')}<\/ul>` : '';
+    const sign = P.mark && !wait ? markIcon(P.mark) : '';             // the sign sits on the coach's picture, or beside the label with no coach
+    const face = typeof knightSVG === 'function' && SET.coach ? `<span class="wyface">${knightSVG(P.mark ? 'think' : 'cheer')}${sign}<\/span>` : '';
+    const who = typeof coachName === 'function' && SET.coach ? coachName() : '';
+    const lab = [who, P.mark && !wait ? MARKS[P.mark][0] : ''].filter(Boolean).join(' · ');
+    const showing = S.drill && S.drill.demo, cap1 = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+    const ord = P.order ? `<p class="wyord"><span class="wyk">The order<\/span>${P.order.map((l, i) => l ? [l, i === 1] : null).filter(Boolean).map(([l, now], k) => `<span class="wyst${now ? ' now' : ''}">${k ? '<i aria-hidden="true">→<\/i>' : ''}<b>${esc(l)}<\/b><\/span>`).join('')}<\/p>` : '';
+    return `<div class="wycard" role="status" data-why="${wait ? 'wait' : P.mark || 'fine'}">
+      <div class="wyhd">${face}<div>${lab ? `<p class="wyk">${face ? '' : sign}${esc(lab)}<\/p>` : ''}<p class="wyt">${esc(wait ? 'Not your book\'s move' : P.title)}<\/p>${wait || !P.sub ? '' : `<p class="wysub">${esc(P.sub)}<\/p>`}<\/div><\/div>
+      <p class="wygo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 17.5 6.5M9 6h9v9"/><\/svg><span><b>Your turn again.<\/b> Your move went back: play the green arrow to carry on.<\/span><\/p>
+      <div class="wyside you"><p class="wyk"><i><\/i>You played<\/p><p class="wymv">${esc(cap1(X.words))}<\/p>
+        ${wait ? '<p class="wwait">Looking at it…<\/p>' : list(P.bad)}
+        ${!wait && P.demo && P.demo.length > 1 ? `<button class="wyshow" type="button" id="whyShow" ${showing ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/><\/svg>${showing ? 'Showing…' : 'Show me what happens'}<\/button>` : ''}<\/div>
+      <div class="wyside bk"><p class="wyk"><i><\/i>Your book plays<\/p><p class="wymv">${esc(nd.l)}${markOf(X.ni) === 'key' ? markIcon('key') : ''}<\/p>
+        ${list(P.good)}${ord}<\/div><\/div>`;
   },
   // on the board: the move played in red beside the book's move in green (the board draws the green one as its hint)
   arrows(X){ return [X.u.slice(0, 4) + 'r']; },
@@ -4895,9 +4934,11 @@ const Cloud = {
     try { this.sb = window.supabase.createClient(SITE.supabaseUrl, SITE.supabaseKey, {auth: {flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true}}); }
     catch(e){ this.sb = null; return; }
     this.state = 'out';
-    // arriving from an email link: ?code=… (sign-up or password reset) or ?error_description=…
-    const q = new URLSearchParams(location.search);
-    if (q.has('code') || q.has('error_description') || q.has('reset')) this.link = {reset: q.has('reset'), error: q.get('error_description')};
+    // arriving from an email link: ?code=… (sign-up or password reset), or a link that has expired or was used, which
+    // says so after the ? or, clicked straight from the email, after the # (#error=…&error_description=…)
+    const q = new URLSearchParams(location.search), hq = /^#error(_code)?=/.test(location.hash) ? new URLSearchParams(location.hash.slice(1)) : null;
+    const lerr = q.get('error_description') || (hq ? hq.get('error_description') || hq.get('error') : null);
+    if (q.has('code') || lerr || q.has('reset')) this.link = {reset: q.has('reset'), error: lerr, hash: !!hq};
     this.sb.auth.onAuthStateChange((ev, session) => setTimeout(() => this.onAuth(ev, session), 0));
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && this.user) this.pull(); });
     window.addEventListener('online', () => { if (this.user) this.pull(); });
@@ -4907,7 +4948,7 @@ const Cloud = {
     this.user = u;
     if (this.link && (ev === 'INITIAL_SESSION' || ev === 'SIGNED_IN' || ev === 'PASSWORD_RECOVERY')){
       const L = this.link; this.link = null;
-      try { history.replaceState(null, '', location.pathname + location.hash); } catch(e){}
+      try { history.replaceState(null, '', location.pathname + (L.hash ? '' : location.hash)); } catch(e){}
       if (L.error) Acct.open('signin', 'That link has expired or was already used. Sign in, or ask for a new one.', true);
       else if (L.reset) { if (u) Acct.open('newpass'); else Acct.open('forgot', 'Open the reset link on the device where you asked for it, or send yourself a new one here.', true); }
       else if (!u) Acct.open('signin', 'Your email is confirmed. Sign in with your password.');
@@ -5121,7 +5162,7 @@ function renderChrome(){
   if (lb){ lb.hidden = np; const c = document.getElementById('lvN'); c.textContent = L.n; c.style.setProperty('--p', Math.round(L.into / L.need * 100));
     lb.setAttribute('aria-label', `Level ${L.n}: ${L.into} of ${L.need} points to level ${L.n + 1}`); }
   const et = document.querySelector('.tabs [data-view="endings"]'); if (et) et.hidden = !egOn();
-  document.getElementById('foot').innerHTML = `${FOOT ? `<span class="fmine">${esc(FOOT)}</span>` : ''}<span class="fcopy">© ${new Date().getFullYear()} My Chess Prep</span>`;
+  document.getElementById('foot').innerHTML = `${FOOT ? `<span class="fmine">${esc(FOOT)}</span>` : ''}<span class="fcopy">© ${new Date().getFullYear()} mychessprep</span>`;
 }
 // one line about whose playbook this is (app/product.js writes it for a personal playbook), then the copyright
 let FOOT = '';
@@ -5869,6 +5910,7 @@ function renderDrillBoard(anim){
   if (D.hint && !D.demo) o.hint = D.hint;
   if (D.why && !D.demo && (D.kind === 'line' || D.kind === 'sb')) o.arrows = (o.arrows || []).concat(Why.arrows(D.why));
   o.aria = 'Drill board';
+  el.classList.toggle('wynext', !!(D.why && !D.demo && D.hint));       // the coach's word is up: the green arrow is the move to play now
   el.innerHTML = boardSVG(fen.split(' ')[0], o); matUpdate(el, fen, FLIP, D.kind === 'eg' || D.kind === 'egq');
   if (drillOver(D)) drillEngine();
   else { drillCtl(); if (EngineUI.host && EngineUI.host.board === 'db'){ if (sbOver(D)) EngineUI.arrows(); else EngineUI.detach(); } }

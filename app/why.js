@@ -11,10 +11,11 @@
 //                 side's best answer. A reason the engine does not back (a pawn "left to be taken" that can't be
 //                 taken for free) is left out, and a move the engine likes as much as the book's is called a good move
 //   the names     a move that starts another opening is named ("the Ruy Lopez: a real opening, not this book's")
-//   the line      for the book's move: its note in full, what the board adds, where it comes in the order of the
-//                 player's moves, and how many of the opening's lines play the same move at this point
+//   the line      for the book's move: its note in full, what the board adds, how many of the opening's lines play
+//                 the same move at this point, and its place in the order of the player's moves (a strip of three)
 // The engine's card, arrows and numbers stay off the board while a line is played, as ever: its judgment comes out
-// in words. Show me plays the answer out on the board and puts the position back.
+// in plain words, without its name. The card says first what to do now (the move went back: play the green arrow),
+// then the two moves, each under the colour of its arrow. Show me plays the answer out and puts the position back.
 const Why = {
   cur: null, _pos: null,
   // a line or a game is starting: the engine is started now (it only waits; nothing of it shows), so that its word on
@@ -79,75 +80,84 @@ const Why = {
   },
   told(X){ clearTimeout(X.wait); if (this.cur === X && typeof X.tell === 'function') try { X.tell(X); } catch(e){} },
   cost(dp){ return dp >= 170 ? 'about two pawns' : dp >= 120 ? 'a pawn and a half' : dp >= 75 ? 'about a pawn' : 'about half a pawn'; },
-  // what to say: {mark, title, bad: [...], good: [...], demo: [uci, ...]}
+  // what to say: {mark, title, sub (what it costs, in a few words), bad: [...], good: [...], order: [before, the move, after], demo: [uci, ...]}
   parts(X){
     const E = X.eng, nd = N[X.ni], bad = [], good = [], dot = s => /[.!?”]$/.test(s) ? s : s + '.';
     const real = !E || E.give >= .05 || E.mated;                    // the engine agrees something is given up (or there is no engine to ask)
     const warn = X.warn !== undefined ? N[X.warn] : null;
-    let mark = null, title;
+    let mark = null, title, sub = '';
     if (E) mark = E.mated || E.give >= .28 ? 'blunder' : E.give >= .16 ? 'mistake' : E.give >= .09 ? 'slip' : null;
     else if (X.pun) mark = X.pun.kind === 'mate' || X.pun.gain - X.pun.took >= 3 ? 'blunder' : 'mistake';
     else if (warn) mark = (warn.g || []).includes('blunder') ? 'blunder' : 'mistake';
-    // why not: the book's own word, the order, the answer that punishes it, what the board shows, the names, the habit, the engine
+    // why not: the book's own word, the order, the answer that punishes it, what the board shows, the names, the habit
     if (warn && warn.t) for (const s of sentences(warn.t).slice(0, 2)) bad.push(s);
     const soon = X.early && X.early <= 3 ? X.early : 0;                 // a move of this line due in the next few moves: the order slipped, not the idea
-    if (soon) bad.push(`It is a move of this line, played too soon: it comes ${movesLater(soon)} later.`);
-    let demo = null;
-    if (X.pun && real){ bad.push(dot(X.pun.lines[0]) + (X.pun.lines[1] ? ' ' + dot(X.pun.lines[1]) : '') + (X.pun.kind === 'mate' ? '' : ` That costs ${LOSTW(X.pun.gain)}${X.pun.took ? ` for ${TOOKW(X.pun.took)}` : ''}.`)); demo = [X.u, X.pun.u]; }
+    if (soon) bad.push(`Right idea, too early: your line plays it ${movesLater(soon)} later.`);
+    let demo = null, reply = '';
+    if (X.pun && real){ bad.push(dot(X.pun.lines[0]) + (X.pun.lines[1] ? ' ' + dot(X.pun.lines[1]) : '') + (X.pun.kind === 'mate' ? '' : ` That costs ${X.pun.gain === 2 && !X.pun.took ? 'two pawns\' worth' : LOSTW(X.pun.gain)}${X.pun.took ? ` for ${TOOKW(X.pun.took)}` : ''}.`)); demo = [X.u, X.pun.u]; }
     else if (E && E.reply && (E.give >= .09 || E.mated)){
-      // the answer in words, with what it does when that is a threat, a capture or a fork; else how the engine's line goes on
+      // the reply in words, when it does something to point at (a threat, a capture, a fork), or when the next moves do
       let idea = '', on = ''; try { idea = Ideas.of(X.fenP, E.reply, {me: X.me, prev: X.u}).lines.find(x => IDEA_TACT.test(x)) || ''; } catch(e){}
-      // (only when something happens in it: a capture or a check within the next two moves)
       if (!idea && E.pv[2] && E.pv[3]) try { const f2 = fenAfter(X.fenP, [E.reply]), f3 = fenAfter(f2, [E.pv[2]]), w2 = wordsAt(f2, E.pv[2]), w3 = wordsAt(f3, E.pv[3]);
         if (/takes|check|mate/i.test(w2 + ' ' + w3)) on = `Then you: ${lc(w2)}. ${OPP}: ${lc(w3)}.`; } catch(e){}
-      bad.push(`${OPP}'s best answer: ${lc(wordsAt(X.fenP, E.reply))}.${idea ? ' ' + dot(idea) : on ? ' ' + on : ''}`); demo = E.pv.slice(0, 4);
+      reply = `${OPP}'s best reply: ${lc(wordsAt(X.fenP, E.reply))}.`;
+      if (idea || on) bad.push(`${reply}${idea ? ' ' + dot(idea) : ' ' + on}`);
+      demo = E.pv.slice(0, 4);
     }
     if (warn && !demo){ const d = [X.u]; for (let i = X.warn, n = 0; n < 3; n++){ const k = (N[i].k || [])[0]; if (k === undefined) break; d.push(N[k].u); i = k; } if (d.length > 1) demo = d; }
     if (E && E.reply && !demo && E.give >= .05) demo = E.pv.slice(0, 3);
     for (const f of X.vs.facts){
-      if (bad.length >= 4) break;
+      if (bad.length >= 3) break;
       if (!real && ['ignored', 'ignoredmate', 'missed'].includes(f.k)) continue;       // a threat or a shot the engine does not back is no reason
       if (X.pun && real && f.k === 'ignored') { bad.push(dot(f.s2.split('. ').slice(0, 2).join('. '))); continue; }
       bad.push(dot(f.s2));
     }
-    if (X.named && !warn) bad.push(`That move has a name: the ${X.named.nm}. ${X.named.own ? 'A real opening, but not the one your book plays here' : 'A real line, but not the one your book takes here'}.`);
-    if (X.trans && !soon && !warn) bad.push(`It reaches a position from your book by another road (“${X.trans}”). The book keeps to one order, so there is one thing to remember.`);
-    if (X.habit && X.habit.other >= 2 && N[X.par].l && !warn) bad.push(`You do play that move at this point in ${X.habit.other} of your other lines. Here ${OPP} has just played something else (“${N[X.par].l}”), and the answer changes with it.`);
+    if (X.named && !warn && !soon) bad.push(`That is the ${X.named.nm}: ${X.named.own ? 'a real opening, just not the one in your book' : 'a real line, just not the one your book takes'}.`);
+    if (X.trans && !soon && !warn) bad.push(`It reaches the same position as “${X.trans}”, in another order. Your book sticks to one order, so there is less to remember.`);
+    if (X.habit && X.habit.other >= 2 && N[X.par].l && !warn) bad.push(`That is the right move in ${X.habit.other} of your other lines. Here ${OPP} played “${N[X.par].l}” instead, so the answer changes.`);
+    // what it costs, in a few words under the title: the engine's judgment, never its name or its numbers
     if (E){
-      if (E.mated) bad.push('The engine finds a forced mate against you after it.');
-      else if (E.give >= .05) bad.push(E.dp < 250 ? `By the engine it gives up ${this.cost(E.dp)} against the book's move.`
-        : E.sp <= -300 ? 'By the engine you are losing after it.' : E.sp < -80 ? `By the engine ${OPP} is clearly better after it.`
-        : E.sp <= 80 ? 'By the engine the game is only level after it: what the book\'s move had is gone.' : 'By the engine you are still better after it, but most of what the book\'s move had is gone.');
-      else if (warn) ;                                               // the book's own note has said what the engine thinks of it
-      else if (E.dp <= -40) bad.unshift('The engine likes it even a little more than the book\'s move. Your book plays the other one for the plan behind it, and so that there is one move to remember here.');
-      else bad.unshift('Nothing wrong with it by the engine: it is about as good as the book\'s move. It just isn\'t the move your book is built on.');
+      if (E.mated) sub = `${OPP} can force mate after it`;
+      else if (E.give >= .05) sub = E.dp < 250 ? `Costs ${this.cost(E.dp)}`
+        : E.sp <= -300 ? 'You are losing after it' : E.sp < -80 ? `${OPP} is clearly better after it`
+        : E.sp <= 80 ? 'Your lead is gone after it' : 'You keep only part of your lead';
+      else if (warn) ;                                               // the book's own note has said it
+      else if (!soon){ sub = E.dp <= -40 ? 'At least as good as your book\'s move' : 'About as good as your book\'s move';
+        bad.unshift('It loses nothing. But your book plays a different move here, and the moves after it are built on that one.'); }
     }
+    if (!bad.length && reply) bad.push(reply);
     title = warn ? 'The move to avoid here' : soon && (!mark || mark === 'slip') ? 'Right move, wrong moment'
-      : mark === 'blunder' ? (E && E.mated || (X.pun && X.pun.kind === 'mate') ? 'That walks into mate' : 'That loses material') : mark === 'mistake' ? `That hands ${OPP} the better game`
-      : mark === 'slip' ? 'A step back' : E && E.give >= .05 ? 'Playable, but it gives ground' : E ? 'A fair move, but not your book\'s' : 'Not your book\'s move';
-    // why the book's move: its note in full, what the board adds, its place in the order, the habit, the name
+      : mark === 'blunder' ? (E && E.mated || (X.pun && X.pun.kind === 'mate') ? 'That walks into mate' : X.pun && X.pun.gain >= 5 ? 'That loses too much' : X.pun && X.pun.gain >= 3 ? 'That loses a piece' : 'A serious mistake')
+      : mark === 'mistake' ? `That hands ${OPP} the better game`
+      : mark === 'slip' ? 'A step back' : E && E.give >= .05 ? 'Okay, but there is better' : E ? 'A fine move, just not your book\'s' : 'Not your book\'s move';
+    // why the book's move: its note, what the board adds, the habit, the name; its place in the order is the strip under them
     if (nd.t) for (const s of sentences(nd.t).slice(0, 3)) good.push(s);
-    for (const s of (nd.t ? ideasBeyond(X.ni) : ideaOf(X.ni))) if (good.length < 4 && !good.includes(dot(s))) good.push(dot(s));
-    const before = (() => { for (let i = X.par; i; i = N[i].p) if (isMine(N[i])) return N[i].l; return null; })(), after = (X.later || []).length ? N[X.later[0]].l : null;
-    if (before && after) good.push(`In your line it comes after “${before}” and before “${after}”.`);
-    else if (after) good.push(`Next in your line: “${after}”.`);
-    if (X.habit && X.habit.same >= 3 && X.habit.same * 2 >= X.habit.of) good.push(X.habit.same === X.habit.of ? `Every line of this opening in your book (${X.habit.of}) plays it at this point: one habit covers them all.` : `It is your move at this point in ${X.habit.same} of this opening's ${X.habit.of} lines in your book.`);
+    for (const s of (nd.t ? ideasBeyond(X.ni) : ideaOf(X.ni))) if (good.length < 3 && !good.includes(dot(s))) good.push(dot(s));
+    if (X.habit && X.habit.same >= 3 && X.habit.same * 2 >= X.habit.of) good.push(X.habit.same === X.habit.of ? `You play it here in all ${X.habit.of} lines of this opening: one move to remember.` : `You play it here in ${X.habit.same} of this opening's ${X.habit.of} lines.`);
     if (nameStart(X.ni)){ const ps = nameParts(Openings.ofNode(X.ni)), last = ps[ps.length - 1];
-      good.push(`It is the move that makes this the ${ps.length > 1 && / (Variation|Line|Attack|Defense|System|Gambit)$/.test(last) ? ps.slice(-2).join(', ') : last}.`); }
-    return {mark, title, bad: bad.slice(0, 5), good: good.slice(0, 6), demo};
+      good.push(`It gives the opening its name: the ${ps.length > 1 && / (Variation|Line|Attack|Defense|System|Gambit)$/.test(last) ? ps.slice(-2).join(', ') : last}.`); }
+    const before = (() => { for (let i = X.par; i; i = N[i].p) if (isMine(N[i])) return N[i].l; return null; })(), after = (X.later || []).length ? N[X.later[0]].l : null;
+    return {mark, title, sub, bad: bad.slice(0, 4), good: good.slice(0, 5), order: before || after ? [before, nd.l, after] : null, demo};
   },
+  // the card: the verdict, what to do now (the move went back: play the green arrow), then the two moves side by side
+  // in words, each under the colour of its arrow on the board
   html(X){
     const P = this.parts(X), nd = N[X.ni], wait = X.eng === undefined;      // the engine answers in half a second: what is said is said once, checked
-    const face = typeof knightSVG === 'function' && SET.coach ? `<span class="cnface">${knightSVG(P.mark ? 'think' : 'cheer')}</span>` : '';
-    const who = typeof coachName === 'function' && SET.coach ? `<b class="gwho">${esc(coachName())}</b>` : '';
-    const showing = S.drill && S.drill.demo;
-    return `<div class="coachnote gcoach wycard" role="status" data-why="${P.mark || 'fine'}">${face}<div class="cntx">${who}
-      <p class="wyt">${P.mark ? markChipIn(P.mark) : ''}<span>${esc(P.title)}</span></p>
-      <p class="wyou"><i class="wdot r"></i>Your move: ${esc(lc(X.words))}</p>
-      ${wait ? '<p class="wwait">Looking at it…</p>' : bullets(P.bad, 'wbad')}
-      <p class="wbk"><i class="wdot g"></i>The book's move: <span>${esc(lc(nd.l))}</span>${markOf(X.ni) === 'key' ? markChipIn('key') : ''}</p>
-      ${bullets(P.good, 'wgood')}
-      ${P.demo && P.demo.length > 1 ? `<div class="lesson-actions"><button class="btn small" type="button" id="whyShow" ${showing ? 'disabled' : ''}>${showing ? 'Showing…' : 'Show me what happens'}</button></div>` : ''}</div></div>`;
+    const list = xs => xs.length ? `<ul class="wyl">${xs.map(x => `<li>${esc(String(x).replace(/\.$/, ''))}</li>`).join('')}</ul>` : '';
+    const sign = P.mark && !wait ? markIcon(P.mark) : '';             // the sign sits on the coach's picture, or beside the label with no coach
+    const face = typeof knightSVG === 'function' && SET.coach ? `<span class="wyface">${knightSVG(P.mark ? 'think' : 'cheer')}${sign}</span>` : '';
+    const who = typeof coachName === 'function' && SET.coach ? coachName() : '';
+    const lab = [who, P.mark && !wait ? MARKS[P.mark][0] : ''].filter(Boolean).join(' · ');
+    const showing = S.drill && S.drill.demo, cap1 = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+    const ord = P.order ? `<p class="wyord"><span class="wyk">The order</span>${P.order.map((l, i) => l ? [l, i === 1] : null).filter(Boolean).map(([l, now], k) => `<span class="wyst${now ? ' now' : ''}">${k ? '<i aria-hidden="true">→</i>' : ''}<b>${esc(l)}</b></span>`).join('')}</p>` : '';
+    return `<div class="wycard" role="status" data-why="${wait ? 'wait' : P.mark || 'fine'}">
+      <div class="wyhd">${face}<div>${lab ? `<p class="wyk">${face ? '' : sign}${esc(lab)}</p>` : ''}<p class="wyt">${esc(wait ? 'Not your book\'s move' : P.title)}</p>${wait || !P.sub ? '' : `<p class="wysub">${esc(P.sub)}</p>`}</div></div>
+      <p class="wygo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 17.5 6.5M9 6h9v9"/></svg><span><b>Your turn again.</b> Your move went back: play the green arrow to carry on.</span></p>
+      <div class="wyside you"><p class="wyk"><i></i>You played</p><p class="wymv">${esc(cap1(X.words))}</p>
+        ${wait ? '<p class="wwait">Looking at it…</p>' : list(P.bad)}
+        ${!wait && P.demo && P.demo.length > 1 ? `<button class="wyshow" type="button" id="whyShow" ${showing ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>${showing ? 'Showing…' : 'Show me what happens'}</button>` : ''}</div>
+      <div class="wyside bk"><p class="wyk"><i></i>Your book plays</p><p class="wymv">${esc(nd.l)}${markOf(X.ni) === 'key' ? markIcon('key') : ''}</p>
+        ${list(P.good)}${ord}</div></div>`;
   },
   // on the board: the move played in red beside the book's move in green (the board draws the green one as its hint)
   arrows(X){ return [X.u.slice(0, 4) + 'r']; },
