@@ -151,6 +151,12 @@ with sync_playwright() as p:
     pg.click('#rvAgain'); pg.wait_for_timeout(700); play_rv(pg)
     assert 'Clean run' in pg.inner_text('#dpanel')
     assert pg.evaluate("Review.list()[0].d.o.slice(0, 2)") == [2, 1], 'the runs are kept with the review'
+    # the finished drill steps back through the whole game, from move one, under its board
+    at = pg.evaluate("(() => { const R = Review.get(S.drill.rid), a = drillAt(S.drill); return [a.i, a.n, Review.spot(R, S.drill.part) + S.drill.moves.length, document.querySelectorAll('#dctl .ctl').length]; })()")
+    print('steps through the finished review drill:', at); assert at[0] == at[1] == at[2] and at[3] == 4, at
+    pg.click('#dctl [data-dv="-1"]'); pg.wait_for_timeout(300); pg.keyboard.press('Home'); pg.wait_for_timeout(300)
+    assert pg.evaluate("[drillAt(S.drill).i, drillAt(S.drill).fen === START_FEN]") == [0, True]
+    pg.keyboard.press('End'); pg.wait_for_timeout(300); assert pg.evaluate("drillAt(S.drill).end")
     pg.click('#rvBack'); pg.wait_for_timeout(600)
     assert pg.evaluate("[S.view, S.gseg]") == ['games', 'last']
 

@@ -4,11 +4,13 @@
 // The rules keep the emails scarce:
 //   - only players who switched reminders on (data.mail.on), and never more than one email in seven days;
 //   - only in the early evening where the player is (data.tz), and only when today's five lines are not done yet;
-//   - "streak": a streak of three days or more that ends at midnight unless five lines are played today;
+//   - "last": a streak of three days or more that has been on hold for three days: tonight is the last night to win
+//     it back (the page's rule: a streak survives GRACE missed days in a row, and five lines bring it back);
+//   - "streak": a streak of three days or more that goes on hold at midnight unless five lines are played today;
 //   - "slips": three or more lines the player slipped on and has not played for three days, after two quiet days.
 // Anything else: no email.
 
-export const DAILY = 5;
+export const DAILY = 5, GRACE = 3;
 const DAY = 864e5, WEEK = 7 * DAY;
 export const COACHES = {knight: 'Pip', rook: 'Rocco', pawn: 'Dot'};
 
@@ -34,8 +36,13 @@ export function pickNudge(data, now, lastSent, titles = {}){
   const recs = Object.entries(data.lines || {});
   if (!recs.length) return null;
   const coach = COACHES[(data.set || {}).who] || 'Pip';
-  let streak = 0; for (let k = shiftKey(L.key, -1); n(k) >= DAILY; k = shiftKey(k, -1)) streak++;
-  if (streak >= 3) return {kind: 'streak', coach, streak, count: 0, lessons: []};
+  // the streak as the page counts it: back from the newest day with five lines, missed days (no more than GRACE in a
+  // row) bridged and not counted. ago: how many days back that newest day is (1: yesterday).
+  const done = i => n(shiftKey(L.key, -i)) >= DAILY;
+  let ago = 0; for (let i = 1; i <= GRACE + 1 && !ago; i++) if (done(i)) ago = i;
+  let streak = 0; if (ago) for (let i = ago, miss = 0; miss <= GRACE; i++){ if (done(i)){ streak++; miss = 0; } else miss++; }
+  if (streak >= 3 && ago === GRACE + 1) return {kind: 'last', coach, streak, count: 0, lessons: []};
+  if (streak >= 3 && ago === 1) return {kind: 'streak', coach, streak, count: 0, lessons: []};
   const lastActive = Math.max(0, ...recs.map(([, r]) => (r && r.last) || 0));
   const slips = recs.filter(([, r]) => r && r.seen && !r.box && (r.last || 0) < now - 3 * DAY).sort((a, b) => (a[1].last || 0) - (b[1].last || 0));
   if (slips.length >= 3 && now - lastActive > 2 * DAY){
@@ -53,9 +60,12 @@ const listOf = xs => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + 
 export function writeNudge(pick, site, unsub){
   const go = (site || '').replace(/#.*$/, '') + '#drill';
   let subject, lines;
-  if (pick.kind === 'streak'){
-    subject = `Your ${pick.streak}-day streak ends at midnight`;
-    lines = [`${pick.coach} here.`, `You've played five lines a day for ${words(pick.streak)} days running. Five more tonight keeps the streak going, about ten minutes.`];
+  if (pick.kind === 'last'){
+    subject = `Your ${pick.streak}-day streak is gone after tonight`;
+    lines = [`${pick.coach} here.`, `Your streak of ${words(pick.streak)} days has been on hold for three days, and tonight is the last night to win it back. Five lines do it, about ten minutes.`];
+  } else if (pick.kind === 'streak'){
+    subject = `Keep your ${pick.streak}-day streak going tonight`;
+    lines = [`${pick.coach} here.`, `Your streak stands at ${words(pick.streak)} days. Five lines tonight keep it going, about ten minutes.`];
   } else {
     subject = `${pick.count} lines you slipped on are waiting`;
     lines = [`${pick.coach} here.`, `${pick.count > 10 ? 'More than ten' : words(pick.count)[0].toUpperCase() + words(pick.count).slice(1)} of your lines had a slip last time${pick.lessons.length ? `, ${pick.lessons.length > 1 ? 'among them' : 'including'} ${listOf(pick.lessons)}` : ''}. The second try is where a line sticks: today's five start with them.`];

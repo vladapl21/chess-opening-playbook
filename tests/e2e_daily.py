@@ -70,7 +70,7 @@ with sync_playwright() as p:
     pg.click('#dToday'); pg.wait_for_timeout(300); assert pg.evaluate('S.drill') is None and pg.locator('.today.done').count() == 1 and '5' in pg.inner_text('.today .tring')
 
     # ---- the streak: days in a row, today counted once it is done; two devices' days add up
-    pg.evaluate("""(() => { const D = Prog.d.days; D[dayKey(-1)] = ['a','b','c','d','e']; D[dayKey(-2)] = ['a','b','c','d','e','f']; D[dayKey(-4)] = 9; Prog.save(); })()""")
+    pg.evaluate("""(() => { const D = Prog.d.days; D[dayKey(-1)] = ['a','b','c','d','e']; D[dayKey(-2)] = ['a','b','c','d','e','f']; D[dayKey(-7)] = 9; Prog.save(); })()""")
     pg.wait_for_timeout(300)
     assert pg.evaluate('[Daily.streak(), Daily.best()]') == [3, 3]
     bub = pg.inner_text('#coach .cbub'); print('streak medal:', bub.replace('\n', ' | ')); assert 'New badge: Three in a row' in bub
@@ -86,6 +86,56 @@ with sync_playwright() as p:
     print('flame by streak:', [(x[0], x[1]) for x in fl])
     assert [x[0] for x in fl] == [1, 4, 5, 9, 10, 20, 30, 50, 100] and [x[1] for x in fl] == [0, 0, 1, 1, 2, 3, 4, 5, 6], fl
     assert len({x[2] for x in fl}) == 7, 'a colour of its own for every step'
+
+    # ---- a streak on hold, and won back. A missed day doesn't end a streak at once: for three days it is on hold, and
+    # today's five bring it back with the missed days bridged (not counted). A fourth missed day ends it. All of it is
+    # read from the days, so two devices agree. (x: five lines that day; the last one is today.)
+    PAT = """(pat) => { const keep = Prog.d.days, D = Prog.d.days = {}; [...pat].forEach((c, i) => { if (c === 'x') D[dayKey(-(pat.length - 1 - i))] = ['a', 'b', 'c', 'd', 'e']; });
+      const h = Daily.hold(), r = [Daily.streak(), h ? [h.missed, h.left] : null, Daily.best(), Daily.back(), [-6, -5, -4, -3, -2, -1, 0].map(o => (Daily.state(o) || '.')[0]).join(''), Shop.earned().streak];
+      Prog.d.days = keep; return r; }"""
+    want = {'xxxxx.': [5, None, 5, False, '.ooooo.', 1],          # yesterday done, today open: nothing on hold
+            'xxxxx..': [5, [1, 3], 5, False, 'ooooog.', 1],        # one day missed: on hold, three days to win it back
+            'xxxxx...': [5, [2, 2], 5, False, 'oooogg.', 1],
+            'xxxxx....': [5, [3, 1], 5, False, 'oooggg.', 1],      # three missed: today is the last day
+            'xxxxx.....': [0, None, 5, False, 'oo.....', 1],       # four missed: gone
+            'xxxxx..x': [6, None, 6, True, 'ooookko', 2],          # won back: the missed days are bridged, not counted
+            'xxx....x': [1, None, 3, False, 'oo....o', 1],         # four missed days are not bridged
+            'xxx..xx': [5, None, 5, False, 'oookkoo', 1]}
+    for pat, w in want.items():
+        got = pg.evaluate(PAT, pat); assert got == w, (pat, got, w)
+    print('streak on hold and won back:', len(want), 'patterns')
+    m = pg.evaluate("""(() => { const day = ['a', 'b', 'c', 'd', 'e'], a = {days: {[dayKey(-3)]: day, [dayKey(-4)]: day}}, b = {days: {[dayKey(0)]: day}}, keep = Prog.d.days;
+      Prog.d.days = mergeProg(a, b).days; const r = [Daily.streak(), Daily.back()]; Prog.d.days = keep; return r; })()""")
+    assert m == [3, True], ('five lines on another device win the streak back on this one', m)
+    # on the page: the flame goes grey with its number standing, the Today card offers to recover it and says how long
+    # there is, the week shows the missed days, and the coach says it once on each of those days, with the button
+    keep = pg.evaluate("""(() => { const keep = JSON.stringify(Prog.d.days), D = Prog.d.days = {}; for (let k = 2; k < 9; k++) D[dayKey(-k)] = ['a', 'b', 'c', 'd', 'e'];
+      Badges.queue = []; Coach.hush(); Coach.seen = {}; Coach.lastView = null; S.drill = S.drillState = null; go('sandbox'); return keep; })()""")
+    pg.wait_for_timeout(400)
+    bub = ' '.join(pg.inner_text('#coach .cbub').split()); print('on hold, the coach:', bub)
+    assert 'Your streak is on hold' in bub and "Today's five bring it back" in bub and '3 days left' in bub and '7' in bub and pg.locator('#coach [data-cgo="daily"]').count() == 1
+    chip = pg.evaluate("[document.getElementById('meBtn').className.includes('hold'), document.getElementById('meN').textContent, document.documentElement.dataset.flame, document.getElementById('meBtn').getAttribute('aria-label')]")
+    assert chip[:3] == [True, '7', '0'] and 'on hold' in chip[3], chip
+    pg.screenshot(path=out + 'd_hold.png')
+    pg.evaluate("Coach.hush(); go('course')"); pg.wait_for_timeout(300)
+    assert pg.locator('#coach .cbub').count() == 0 or 'on hold' not in pg.inner_text('#coach .cbub'), 'said once that day'
+    pg.evaluate("Coach.hush(); go('drill')"); pg.wait_for_timeout(300)
+    card = ' '.join(pg.inner_text('.today').split()); print('  the Today card:', card)
+    assert 'Recover your streak' in card and 'streak on hold' in card and '3 days left' in card and pg.locator('.today .week li.gap').count() == 1 and pg.locator('.today .streak.hold').count() == 1
+    pg.screenshot(path=out + 'd_hold_card.png')
+    pg.click('#meBtn'); pg.wait_for_timeout(300); assert 'day streak on hold · 3 days left' in ' '.join(pg.inner_text('#acctPanel .pstreak').split()); pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+    # the coach's button starts today's five; the fifth line wins the streak back, and the coach says so
+    pg.evaluate("Coach.seen = {}; Coach.lastView = null; go('sandbox')"); pg.wait_for_timeout(300); pg.click('#coach [data-cgo="daily"]'); pg.wait_for_timeout(600)
+    assert pg.evaluate("[S.view, S.drill.daily, S.drill.state]") == ['drill', True, 'play'] and pg.locator('#coach .cbub').count() == 0
+    pg.evaluate("(() => { const k = dayKey(); Prog.d.days[k] = ['q1', 'q2', 'q3', 'q4']; })()")
+    play_line(pg); pg.wait_for_timeout(500)
+    back = pg.evaluate("[Daily.streak(), Daily.hold(), Daily.back(), document.getElementById('meBtn').className.includes('hold'), document.getElementById('meN').textContent]")
+    bub = ' '.join(pg.inner_text('#coach .cbub').split()); print('  won back:', back, '|', bub)
+    assert back == [8, None, True, False, '8'] and ('Streak recovered' in bub or 'New badge' in bub), (back, bub)
+    pg.evaluate("S.drill = S.drillState = null; Coach.hush(); go('drill')"); pg.wait_for_timeout(300)
+    assert pg.locator('.today .week li.kept').count() == 1 and 'days in a row' in pg.inner_text('.today')
+    pg.screenshot(path=out + 'd_back.png')
+    pg.evaluate("(k) => { Prog.d.days = JSON.parse(k); Prog.save(); Badges.queue = []; Coach.hush(); render(); renderChrome(); }", keep); pg.wait_for_timeout(300)
 
     # ---- badges: earned quietly the first time, then the coach brings a medal; the profile shows them all
     got = pg.evaluate('Object.keys(Prog.d.badges || {})'); print('badges so far:', got); assert 'l1' in got and 's3' in got

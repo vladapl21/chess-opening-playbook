@@ -291,11 +291,15 @@ with sync_playwright() as p:
         if scheme == 'light': q.locator('.brand .mark').screenshot(path=str(IMG / 'mark.png'))
         c.close()
 
-    # Three phones: Learn (light), a lesson (dark), the openings in Your games (light)
+    # Three phones, the tabs along the bottom of each: Drill with a streak on hold and the coach saying so (light),
+    # a lesson (dark), the openings in Your games (light)
     phones = []
-    for scheme, hash_ in [('light', '#b.learn'), ('dark', '#b.line.bsl-slow'), ('light', '#b.games')]:
+    for scheme, hash_ in [('light', '#drill'), ('dark', '#b.line.bsl-slow'), ('light', '#b.games')]:
         c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, color_scheme=scheme, is_mobile=True, has_touch=True)
         local_fonts(c); q = c.new_page(); q.goto(URL + hash_); q.wait_for_timeout(900); settle(q)
+        if hash_ == '#drill':       # twelve days in a row, then yesterday missed
+            q.evaluate("""(() => { const D = Prog.d.days = {}; for (let k = 2; k < 14; k++) D[dayKey(-k)] = ['a', 'b', 'c', 'd', 'e'];
+                Prog.d.lvl = Level.of().n; Prog.save(); Coach.hush(); Coach.lastView = null; render(); })()"""); q.wait_for_timeout(1200)
         if '.line.' in hash_:
             for _ in range(12): q.keyboard.press('ArrowRight'); q.wait_for_timeout(90)
             q.evaluate("window.scrollTo(0, document.querySelector('.lhead').getBoundingClientRect().top + scrollY - 14)")

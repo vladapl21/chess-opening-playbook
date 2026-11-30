@@ -1,0 +1,10 @@
+# Response headers for hosts that read this file (Cloudflare, Netlify). GitHub Pages ignores it.
+/engine/*
+  Cache-Control: public, max-age=31536000, immutable
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Content-Type: application/manifest+json
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

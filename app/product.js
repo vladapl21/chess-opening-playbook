@@ -743,16 +743,16 @@ const Badges = {
 };
 // the profile: the streak, the last seven days and every badge, earned or not
 function profileHTML(){
-  const st = Daily.streak(), best = Math.max(st, Daily.best()), k = Math.min(DAILY, Daily.count()), have = Prog.d.badges || {}, x = badgeStats();
+  const st = Daily.streak(), hold = Daily.hold(), best = Math.max(st, Daily.best()), k = Math.min(DAILY, Daily.count()), have = Prog.d.badges || {}, x = badgeStats();
   const got = BADGES.filter(B => have[B.id]).length, groups = [...new Set(BADGES.map(B => B.group))];
-  const week = [-6, -5, -4, -3, -2, -1, 0].map(o => { const d = dayDate(o), on = Daily.done(o); return `<li class="${on ? 'on' : ''} ${o === 0 ? 'now' : ''}"><i>${on ? ICON.check : ''}</i><span>${d.toLocaleDateString(undefined, {weekday: 'narrow'})}</span></li>`; }).join('');
+  const week = weekHTML();
   const one = B => { const at = have[B.id], need = badgeNeed(B, x), cur = Math.min(need, B.n(x));
     return `<li class="bdg ${at ? 'got' : 'lock'}" title="${esc(B.need)}">${medalSVG(at ? B.tier : 'locked', B.glyph)}<b>${esc(B.name)}</b>${at ? '' : `<span>${esc(B.need)}</span>`}${at ? '' : `<i class="bprog" aria-hidden="true"><i style="width:${Math.round(cur / need * 100)}%"></i></i>`}</li>`; };
   const L = Level.of(), pts = [['A line without a slip', XP.clean], ['A line with a slip', XP.slip], ['A lesson studied', XP.lesson], ['A practice game', XP.game], ['Today\'s five', XP.day], ['A checkpoint passed', XP.pass]];
   return `<div class="prof"><div class="plevel"><span class="lvc big tnum" style="--p:${Math.round(L.into / L.need * 100)}">${L.n}</span><div><b>Level ${L.n}</b><span class="tnum">${L.into} / ${L.need}</span><span class="lvbar wide" aria-hidden="true"><i style="width:${Math.round(L.into / L.need * 100)}%"></i></span>
       ${L.n < SHOP_AT ? `<span class="lvnote">Shop at level ${SHOP_AT}</span>` : ''}</div></div>
     <details class="pxp"><summary>How points add up</summary><ul>${pts.map(([t, n]) => `<li><span>${t}</span><b class="tnum">+${n}</b></li>`).join('')}</ul></details>
-    <div class="pstreak ${st ? '' : 'zero'}">${FLAME}<div><b class="tnum">${st}</b><span>${st === 1 ? 'day' : 'days'} in a row</span></div><p>Best: ${best}${(f => f.next ? ` · new flame at ${f.next}` : '')(flameTier(st))}</p></div>
+    <div class="pstreak ${st ? '' : 'zero'} ${hold ? 'hold' : ''}">${FLAME}<div><b class="tnum">${st}</b><span>${streakWords(st, hold)}</span></div><p>Best: ${best}${(f => f.next ? ` · new flame at ${f.next}` : '')(flameTier(st))}</p></div>
     <ol class="week" aria-label="The last seven days">${week}</ol>
     <div class="bdgs"><p class="kicker">Badges · ${got} of ${BADGES.length}</p>${groups.map(g => `<div><p class="bgh">${esc(g)}</p><ul class="bgrid">${BADGES.filter(B => B.group === g).map(one).join('')}</ul></div>`).join('')}</div></div>`;
 }
@@ -832,9 +832,8 @@ const SLOTS = [['skin', 'Colours'], ['head', 'Hats'], ['face', 'Glasses'], ['nec
 const COIN = '<svg class="coin" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><circle class="c2" cx="10" cy="10" r="6.4"/><path class="c3" d="M10 5.6l1.3 2.7 3 .4-2.2 2.1.5 2.9L10 12.3l-2.6 1.4.5-2.9-2.2-2.1 3-.4z"/></svg>';
 const Shop = {
   st(){ const s = Prog.d.shop || (Prog.d.shop = {own: {}, wear: {}}); s.own = s.own || {}; s.wear = s.wear || {}; return s; },
-  // every run of days with five lines, oldest first
-  runs(){ const ks = Object.keys(Prog.d.days || {}).filter(k => Daily.n(k) >= DAILY).sort(), out = []; let prev = null;
-    for (const k of ks){ if (prev && dkey(dayDate(1, prev)) === k) out[out.length - 1]++; else out.push(1); prev = k; } return out; },
+  // every streak there has been, oldest first (missed days a streak was won back over are bridged: Daily.runs)
+  runs(){ return Daily.runs(); },
   earned(){ const have = Prog.d.badges || {}, r = this.runs();
     return {badges: BADGES.filter(B => have[B.id]).length, streak: r.reduce((a, n) => a + Math.floor(n / 3), 0), level: Math.max(0, Level.n() - SHOP_AT + 1)}; },
   // a piece out of a crate cost one crate (there are no doubles, so the pieces owned count the crates opened)
@@ -1141,7 +1140,7 @@ const Coach = {
   seen: (() => { try { return JSON.parse(localStorage.getItem('playbook-coach') || '{}'); } catch(e){ return {}; } })(), timer: null, last: null,
   el(){ let e = document.getElementById('coach'); if (!e){ e = document.createElement('div'); e.id = 'coach'; e.className = 'coach'; document.body.appendChild(e);
       e.addEventListener('click', ev => { if (ev.target.closest('.cx')) return this.hush(); const a = ev.target.closest('[data-cgo]');
-        if (a){ this.hush(); const g = a.dataset.cgo; if (g === 'me') return Acct.open(Cloud.user ? 'in' : 'me'); if (g === 'recap'){ S.gseg = 'recap'; Recap.sel = Recap.unseen(); return go('games'); } if (g === 'last'){ S.gseg = 'last'; return go('games'); } if (g.startsWith('rvb:')) return Review.drillBook(g.slice(4)); return go(g); }
+        if (a){ this.hush(); const g = a.dataset.cgo; if (g === 'me') return Acct.open(Cloud.user ? 'in' : 'me'); if (g === 'recap'){ S.gseg = 'recap'; Recap.sel = Recap.unseen(); return go('games'); } if (g === 'last'){ S.gseg = 'last'; return go('games'); } if (g === 'daily') return dailyGo(); if (g.startsWith('rvb:')) return Review.drillBook(g.slice(4)); return go(g); }
         if (ev.target.closest('.cav')) this.tap(); }); }
     return e; },
   // on the welcome, reading, findings and choice screens the coach is part of the page, so the corner one stays away
@@ -1214,6 +1213,7 @@ const Coach = {
       if (!OPEN_NEW.includes(v)) return this.say('This opens once I\'ve read your games.', {cta: Product.signedOut() ? null : ['setup', 'Connect my account']});
       return this.hush();
     }
+    if (this.holdNote()) return;                                                       // a streak on hold: today's five win it back
     if (Recap.announce()) return;                                                      // a finished month's recap that hasn't been opened yet
     if (!(v === 'games' && S.gseg === 'last') && Review.announce()) return;            // a game that left the book: the line to drill
     const tab = ['course', 'learn', 'drill', 'games', 'sandbox', 'endings', 'shop', 'study', 'explore'].includes(v) ? v : null;
@@ -1223,11 +1223,19 @@ const Coach = {
     const n = tab && this.news(tab); if (n && this.today('news-' + tab, n)) return;
     this.hush();
   },
-  // the fifth line of the day: the streak, and the token every third day in a row
+  // a streak on hold (a day or more went by without five lines): on each of the days it can still be won back, the
+  // coach says so once, on the first screen of the visit that isn't a line being played
+  holdNote(){
+    const h = Daily.hold(); if (!h || S.drill) return false;
+    const st = Daily.streak();
+    return this.today('hold', ['Today\'s five bring it back', h.left === 1 ? 'Today is the last day for it' : `${h.left} days left`],
+      {head: 'Your streak is on hold', mood: 'think', stay: true, art: `<span class="cstreak hold">${FLAME}<b class="tnum">${st}</b><i>${st === 1 ? 'day' : 'days'}<br>on hold</i></span>`, cta: ['daily', 'Recover your streak']});
+  },
+  // the fifth line of the day: the streak (won back, when days were missed), and the token every third day in a row
   daily(){
     const st = Daily.streak(), tok = st > 0 && st % 3 === 0, sh = Shop.isOpen() ? ['shop', 'Open the shop'] : null;
     this.say(tok ? '+1 shop token' : `${3 - st % 3 === 1 ? 'One more day' : 'Two more days'} to the next shop token`,
-      {mood: 'cheer', head: st === 7 ? 'A week in a row' : st === 30 ? 'A month in a row' : 'Today\'s five: done', art: `<span class="cstreak">${FLAME}<b class="tnum">${st}</b><i>${st === 1 ? 'day' : 'days'}<br>in a row</i></span>`, cta: tok ? sh : null});
+      {mood: 'cheer', head: Daily.back() ? 'Streak recovered' : st === 7 ? 'A week in a row' : st === 30 ? 'A month in a row' : 'Today\'s five: done', art: `<span class="cstreak">${FLAME}<b class="tnum">${st}</b><i>${st === 1 ? 'day' : 'days'}<br>in a row</i></span>`, cta: tok ? sh : null});
   },
   // a drill line is over: one line from the coach in the drill panel. Where it caught the player and the line's move
   // there (or that the order slipped), and whether that spot has caught them before. On a clean run: a move that held

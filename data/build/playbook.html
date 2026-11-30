@@ -76,7 +76,7 @@
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2.5px solid var(--accent);outline-offset:2px;border-radius:3px}
-.app{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 48px}
+.app{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px calc(48px + var(--nav-h))}
 h1,h2,h3,h4{text-wrap:balance;margin:0}
 p{margin:0}
 .kicker{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
@@ -86,7 +86,11 @@ p{margin:0}
 
 /* header: one grid, so nothing can sit on top of anything else. Row one: the brand on the left, the level, the streak,
    settings and the account on the right. Row two: the sections, underlined on the header's bottom line. Narrower: the
-   right-hand buttons drop their words. There is no White | Black switch: both books are in every tab. */
+   right-hand buttons drop their words. On a phone the sections leave the header: they are a bar along the bottom of
+   the screen, a picture and a name each (see "the bar" below). There is no White | Black switch: both books are in
+   every tab. --nav-h is the bar's height (0 where the tabs are in the header): what is fixed to the bottom of the
+   screen sits that much higher, and the page ends that much sooner. */
+:root{--nav-h:0px}
 .top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand util" "tabs tabs";align-items:center;gap:14px 16px;border-bottom:1px solid var(--line);margin-bottom:22px}
 .brandrow{grid-area:brand;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;min-width:0}
 .brand{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;cursor:pointer;text-align:left;flex:none}
@@ -98,10 +102,10 @@ p{margin:0}
 .tabs{grid-area:tabs;display:flex;gap:2px;margin-bottom:-1px;overflow-x:auto;scrollbar-width:none;max-width:100%}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{position:relative;border:0;background:none;padding:9px 14px 12px;border-radius:0;font-weight:650;font-size:14.5px;color:var(--muted);cursor:pointer;white-space:nowrap}
-.tabs button:hover{color:var(--ink)}
+@media (hover:hover){ .tabs button:hover{color:var(--ink)} }
 .tabs button[aria-selected="true"]{color:var(--ink)}
 .tabs button[aria-selected="true"]::before{content:"";position:absolute;left:10px;right:10px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--accent)}
-.tabs button .sm{display:none}
+.tabs button .sm,.tabs button .ti{display:none}
 .tabs button .todo{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--flame);color:var(--flame-ink);font:800 11.5px/1 var(--f-body);margin-left:6px;vertical-align:1px}
 @media (max-width:900px){ .lvw,.acct .acctx{display:none} .acct{padding:3px} .acct.out{padding:6px 14px} .lvbtn{padding:3px} .mebtn{padding:4px 10px 4px 7px} }
 /* tablets and phones: the tabs share the width */
@@ -111,10 +115,32 @@ p{margin:0}
 }
 @media (max-width:640px){
   .brand .mark{width:34px;height:34px} .brand .mark svg{width:26px;height:26px} .wordmark{font-size:19px}
-  .corner{gap:6px} .tabs button{padding:9px 4px 11px;font-size:13.5px} .tabs button[aria-selected="true"]::before{left:6px;right:6px}
+  .corner{gap:6px}
   .tabs button .lg{display:none} .tabs button .sm{display:inline}
+  /* the bar: six sections do not fit across a phone's header, so here they are a bar fixed to the bottom of the
+     screen, under the thumb, with the header left to the brand and the player's things. Each tab is its picture over
+     its name, the one in view with its picture on a soft pill. It stands on the phone's own bottom inset, gives way to
+     the keyboard, and everything else fixed to the bottom (the coach, a toast) sits above it (--nav-h). */
+  :root{--nav-h:55px}
+  .top{grid-template-areas:"brand util";gap:0 10px;border-bottom:0;margin-bottom:12px}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:45;margin:0;max-width:none;overflow:visible;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;
+    background:var(--surface);border-top:1px solid var(--line);
+    padding:4px max(4px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px))}
+  @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) and (background:color-mix(in srgb,red 50%,blue)){
+    .tabs{background:color-mix(in srgb,var(--surface) 86%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px)} }
+  .tabs button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:46px;padding:3px 0 2px;font-size:10.5px;font-weight:650;letter-spacing:.01em;line-height:1.15;color:var(--muted);-webkit-tap-highlight-color:transparent}
+  .tabs button[hidden]{display:none}
+  .tabs button .ti{display:grid;place-items:center;width:46px;height:26px;border-radius:13px;transition:background-color .18s ease,color .18s ease,transform .12s ease}
+  .tabs button .ti svg{width:22px;height:22px}
+  .tabs button:active .ti{transform:scale(.9)}
+  .tabs button[aria-selected="true"]{color:var(--ink)}
+  .tabs button[aria-selected="true"] .ti{background:var(--accent-soft);color:var(--accent)}
+  .tabs button[aria-selected="true"]::before{display:none}
+  .tabs button .todo{position:absolute;top:1px;left:calc(50% + 7px);width:15px;height:15px;font-size:10.5px;margin:0;box-shadow:0 0 0 2px var(--surface)}
+  body:has(textarea:focus,input:is([type=text],[type=email],[type=password],[type=search],[type=url],[type=number],:not([type])):focus) .tabs{display:none}
+  @media (prefers-reduced-motion:reduce){ .tabs button .ti{transition:none} .tabs button:active .ti{transform:none} }
 }
-@media (max-width:420px){ .wordmark{display:none} }
+@media (max-width:520px){ .wordmark{display:none} }   /* the name gives way before it can meet the level and the streak (a large phone is 430 wide) */
 .sidesw{display:inline-flex;gap:2px;background:var(--surface-2);padding:3px;border-radius:4px}
 .sidesw button{display:inline-flex;align-items:center;gap:7px;border:0;background:none;padding:6px 12px;border-radius:3px;font-weight:650;font-size:13.5px;color:var(--muted);cursor:pointer;white-space:nowrap}
 .sidesw button:hover{color:var(--ink)}
@@ -373,12 +399,16 @@ g.fx,.fx-ghost{pointer-events:none} .fx-ring{fill:none;stroke:var(--accent);stro
 :root[data-flame="4"] .flame{fill:var(--fl4)} :root[data-flame="4"] .flame .fl-in{fill:var(--fl4b)}
 :root[data-flame="5"] .flame{fill:var(--fl5)} :root[data-flame="5"] .flame .fl-in{fill:var(--fl5b)}
 :root[data-flame="6"] .flame{fill:var(--fl6)} :root[data-flame="6"] .flame .fl-in{fill:var(--fl6b)}
-.streak.zero .flame{fill:var(--locked)} .streak.zero .flame .fl-in{fill:var(--locked-2)}
+.streak span em{display:block;font-style:normal;font-weight:650;color:var(--ink)} .streak.hold span{white-space:nowrap}
+.streak.zero .flame,.streak.hold .flame{fill:var(--locked)} .streak.zero .flame .fl-in,.streak.hold .flame .fl-in{fill:var(--locked-2)}
 .week{display:flex;gap:5px;margin:0;padding:0;list-style:none}
 .week li{display:grid;justify-items:center;gap:3px;font-size:10.5px;color:var(--muted);font-weight:600}
 .week i{width:20px;height:20px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center}
 .week i svg{width:12px;height:12px}
 .week li.on i{background:var(--flame);color:var(--flame-ink)} .week li.now i{box-shadow:0 0 0 2px var(--flame)}
+/* a missed day: inside a streak that was won back it is a link between the days around it; with the streak still on hold, a dashed ring */
+.week li.kept i{background:var(--flame-soft);position:relative} .week li.kept i::after{content:"";width:9px;height:3px;border-radius:2px;background:var(--flame)}
+.week li.gap i{background:none;border:2px dashed var(--flame)}
 .dmore > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
 .dmore > summary::-webkit-details-marker{display:none}
 .xmore{margin-top:10px} .xmore > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:9px;width:max-content;max-width:100%;padding:4px 0}
@@ -607,12 +637,14 @@ button.ucard:hover{border-color:var(--accent);transform:translateY(-1px)}
   background:radial-gradient(closest-side,var(--surface) calc(100% - 3.5px),transparent calc(100% - 3px)),conic-gradient(var(--accent) calc(var(--p) * 1%),var(--line) 0)}
 .lvw{font:700 11px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .lvbar{display:block;width:54px;height:5px;border-radius:3px;background:var(--surface-2);overflow:hidden} .lvbar i{display:block;height:100%;width:0;border-radius:3px;background:var(--accent);transition:width .7s cubic-bezier(.2,.8,.3,1)}
-.mebtn .flame{width:20px;height:20px} .mebtn.zero .flame{fill:var(--locked)} .mebtn.zero .flame .fl-in{fill:var(--locked-2)} .mebtn:hover{border-color:var(--flame)}
+.mebtn .flame{width:20px;height:20px} .mebtn.zero .flame,.mebtn.hold .flame{fill:var(--locked)} .mebtn.zero .flame .fl-in,.mebtn.hold .flame .fl-in{fill:var(--locked-2)} .mebtn:hover{border-color:var(--flame)}
+.mebtn.hold{border-style:dashed;border-color:var(--flame)}   /* a streak on hold: the number stands, the flame is out until today's five */
 .gear{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);display:grid;place-items:center;cursor:pointer;flex:none}
 .gear:hover{color:var(--ink);border-color:var(--accent)} .gear svg{width:19px;height:19px}
 .setsheet{width:min(480px,100%);gap:18px}
 .setrow{display:grid;gap:8px}
 .setrow > b{font-size:13px;letter-spacing:.02em} .setrow > span{font-size:13px;color:var(--muted)}
+.insteps{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px} .insteps svg{width:17px;height:17px;vertical-align:-3px;color:var(--accent)}
 .setseg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;background:var(--surface-2);padding:3px;border-radius:4px}
 .setseg button{border:0;background:none;border-radius:3px;padding:8px 6px;font-weight:650;font-size:13.5px;color:var(--muted);cursor:pointer;min-height:38px;display:grid;place-items:center}
 .setseg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
@@ -652,7 +684,7 @@ button.ucard:hover{border-color:var(--accent);transform:translateY(-1px)}
 .syncline{display:flex;align-items:center;gap:8px;font-size:14px}
 .syncline i{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}
 .syncline.ok i{background:var(--accent)} .syncline.sync i{background:var(--oro)} .syncline.err i{background:var(--rosso)}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:4px;font-size:14px;font-weight:600;box-shadow:var(--shadow)}
+.toast{position:fixed;left:50%;bottom:calc(20px + var(--nav-h) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:4px;font-size:14px;font-weight:600;box-shadow:var(--shadow)}
 .nudge{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 14px;border-radius:6px;background:var(--surface);border:1px solid var(--line);margin:0 0 22px}
 .nudge span{flex:1 1 260px;min-width:0;font-size:14.5px}
 .nudge .nbtns{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
@@ -885,7 +917,7 @@ footer.foot .fcopy{margin-left:auto}
 .pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1) both} @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 
 /* the coach, bottom right */
-.coach{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;display:grid;justify-items:end;gap:8px;pointer-events:none;max-width:min(232px,calc(100vw - 28px))}
+.coach{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + var(--nav-h) + env(safe-area-inset-bottom,0px));z-index:40;display:grid;justify-items:end;gap:8px;pointer-events:none;max-width:min(232px,calc(100vw - 28px))}
 .coach > *{pointer-events:auto}
 .cbub{position:relative;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px 6px 2px 6px;padding:13px 38px 13px 15px;box-shadow:var(--shadow);font-size:14.5px;font-weight:550;line-height:1.45;animation:pop .35s cubic-bezier(.2,1.3,.4,1) both;transform-origin:bottom right}
 .cbub .cwho{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:3px}
@@ -921,8 +953,9 @@ svg [data-g]{filter:drop-shadow(0 .5px .45px var(--kn-drop))} .g-halo{filter:dro
 @media (max-width:620px){
   .steps3{grid-template-columns:minmax(0,1fr)} .duo,.duo.trio,.duo.quad{grid-template-columns:minmax(0,1fr)} .duo .or{justify-self:center} .wopt .board{max-width:210px}
   .leak{grid-template-columns:92px minmax(0,1fr)} .cav{width:64px;height:64px} .plocked .ghost3{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .tabs button.lock::after{display:none}   /* six tabs have to fit on a phone: locked ones are greyed, without the padlock */
 }
+/* on a phone the tabs are the bar at the bottom: a locked one carries its padlock on the corner of its picture */
+@media (max-width:640px){ .tabs button.lock::after{position:absolute;top:2px;left:calc(50% + 9px);margin:0;width:10px;height:10px} }
 body:has(.coach:not([hidden])) .foot{padding-right:100px}
 
 /* the repertoire switch: folded away in Settings, a username to confirm */
@@ -957,6 +990,7 @@ body:has(.coach:not([hidden])) .foot{padding-right:100px}
 .cstreak{display:inline-grid;grid-template-columns:auto auto auto;align-items:center;gap:2px 8px;padding:6px 16px 6px 10px;border-radius:999px;background:var(--flame-soft)}
 .cstreak .flame{width:34px;height:34px;animation:medalIn .6s cubic-bezier(.2,1.4,.4,1)}
 .cstreak b{font:800 30px/1 var(--f-display);color:var(--ink)} .cstreak i{font-style:normal;font-size:11.5px;line-height:1.15;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.cstreak.hold{background:var(--surface-2)} .cstreak.hold .flame{fill:var(--locked)} .cstreak.hold .flame .fl-in{fill:var(--locked-2)}
 .cbub .cbul{margin-top:4px;font-size:14px;font-weight:550} .cbub .cbul li::before{top:.58em}
 .coachnote .cntx .cnhead{font-weight:700;font-size:15px;margin:0} .coachnote .cntx .cnsub{font-size:14px;color:var(--muted)} .coachnote .bul{margin-top:3px}
 .chead2{display:block;font-size:15px;margin-bottom:2px}
@@ -964,7 +998,7 @@ body:has(.coach:not([hidden])) .foot{padding-right:100px}
 /* the profile */
 .prof{display:grid;gap:16px}
 .pstreak{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:10px;align-items:center;padding:14px;border-radius:4px;background:var(--flame-soft)}
-.pstreak .flame{width:44px;height:44px} .pstreak.zero{background:var(--surface-2)} .pstreak.zero .flame{fill:var(--locked)} .pstreak.zero .flame .fl-in{fill:var(--locked-2)}
+.pstreak .flame{width:44px;height:44px} .pstreak.zero,.pstreak.hold{background:var(--surface-2)} .pstreak.zero .flame,.pstreak.hold .flame{fill:var(--locked)} .pstreak.zero .flame .fl-in,.pstreak.hold .flame .fl-in{fill:var(--locked-2)}
 .pstreak b{display:block;font:700 34px/1 var(--f-display)} .pstreak span{font-size:12.5px;color:var(--muted);font-weight:600}
 .pstreak p{justify-self:end;font-size:13px;color:var(--muted);text-align:right;margin:0}
 .bdgs{display:grid;gap:12px} .bgh{font-size:13px;font-weight:700;margin:0 0 6px}
@@ -1103,9 +1137,9 @@ body:has(.coach:not([hidden])) .foot{padding-right:100px}
 .wlv{display:flex;gap:6px;flex-wrap:wrap} .wlv i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--surface-2);color:var(--muted);font:700 14px/1 var(--f-display);font-style:normal}
 .wlv i.on{background:var(--accent);color:var(--accent-ink)}
 /* admin mode: a pill bottom left and its panel */
-.opill{position:fixed;z-index:58;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:18px;border:0;background:var(--ink);color:var(--bg);font:700 12px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;box-shadow:var(--shadow)}
+.opill{position:fixed;z-index:58;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(14px + var(--nav-h) + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:18px;border:0;background:var(--ink);color:var(--bg);font:700 12px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;box-shadow:var(--shadow)}
 .opill i{width:8px;height:8px;border-radius:50%;background:var(--oro)}
-.opanel{position:fixed;z-index:59;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(58px + env(safe-area-inset-bottom,0px));width:min(360px,calc(100vw - 28px));max-height:calc(100vh - 120px);overflow:auto;display:grid;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.opanel{position:fixed;z-index:59;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(58px + var(--nav-h) + env(safe-area-inset-bottom,0px));width:min(360px,calc(100vw - 28px));max-height:calc(100vh - 120px - var(--nav-h));overflow:auto;display:grid;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.2)}
 .ohead{display:flex;gap:10px;align-items:flex-start} .ohead > div{display:grid;gap:3px;flex:1} .ohead b{font:700 18px/1.1 var(--f-display)} .ohead span{font-size:12.5px;color:var(--muted);line-height:1.4}
 .oacts{display:grid;gap:6px} .oacts button{display:grid;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;cursor:pointer}
 .oacts button:hover{border-color:var(--accent)} .oacts b{font-size:14px} .oacts span{font-size:12px;color:var(--muted)}
@@ -1321,9 +1355,6 @@ button.rcrow{cursor:pointer} button.rcrow:hover{border-color:var(--accent)}
 .ucard .egwhy{display:block;font-size:13px;margin-top:3px}
 .feedback.good{color:var(--accent)}
 .feedback.bad{color:var(--rosso)}
-/* six tabs on a phone (the house player's: Endings is one of them): each as wide as its name, sharing what is left */
-@media (max-width:640px){ .tabs button{flex:1 1 auto;padding-left:3px;padding-right:3px} }
-@media (max-width:400px){ .tabs button{font-size:13px} .tabs button .todo{margin-left:3px} }
 /* the Endings tab: the kinds folded by group, the next ending's card; the basics in the course */
 .eggroups{display:grid;gap:8px}
 details.egg{border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
@@ -1364,12 +1395,12 @@ details.egg > .seg{padding:0 12px 12px}
       <button class="acct out" id="acctBtn" type="button" aria-haspopup="dialog" hidden>Sign in</button>
     </div>
     <nav class="tabs" role="tablist" aria-label="Sections">
-      <button role="tab" data-view="sandbox" aria-selected="false">Sandbox</button>
-      <button role="tab" data-view="endings" aria-selected="false" hidden>Endings</button>
-      <button role="tab" data-view="course" aria-selected="true">Course</button>
-      <button role="tab" data-view="drill" aria-selected="false">Drill<span class="todo" id="drillDot" hidden title="Today's five lines are not done yet">!</span></button>
-      <button role="tab" data-view="games" aria-selected="false"><span class="lg">Your games</span><span class="sm">Games</span></button>
-      <button role="tab" data-view="shop" aria-selected="false"><span class="lg">Shop</span><span class="sm">Shop</span></button>
+      <button role="tab" data-view="sandbox" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.6"/><path d="M12 3.5v17M3.5 12h17"/><path d="M3.5 6.1a2.6 2.6 0 0 1 2.6-2.6H12V12H3.5zM12 12h8.5v5.9a2.6 2.6 0 0 1-2.6 2.6H12z" fill="currentColor" fill-opacity=".3" stroke="none"/></svg></span><span class="tl">Sandbox</span></button>
+      <button role="tab" data-view="endings" aria-selected="false" hidden><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19.5h14M5.6 15.8 4 7.6l4.7 3.5L12 4.8l3.3 6.3L20 7.6l-1.6 8.2z"/></svg></span><span class="tl">Endings</span></button>
+      <button role="tab" data-view="course" aria-selected="true"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6C10.4 5.4 8.2 4.8 5 4.8a1 1 0 0 0-1 1v11.4a1 1 0 0 0 1 1c3.2 0 5.4.6 7 1.8 1.6-1.2 3.8-1.8 7-1.8a1 1 0 0 0 1-1V5.8a1 1 0 0 0-1-1c-3.2 0-5.4.6-7 1.8zM12 6.6V20"/></svg></span><span class="tl">Course</span></button>
+      <button role="tab" data-view="drill" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/></svg></span><span class="tl">Drill</span><span class="todo" id="drillDot" hidden title="Today's five lines are not done yet">!</span></button>
+      <button role="tab" data-view="games" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="11" width="4.2" height="9.4" rx="1.1"/><rect x="9.9" y="3.6" width="4.2" height="16.8" rx="1.1"/><rect x="16.2" y="13.6" width="4.2" height="6.8" rx="1.1"/></svg></span><span class="tl"><span class="lg">Your games</span><span class="sm">Games</span></span></button>
+      <button role="tab" data-view="shop" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 8.6h12.8l1 11h-14.8zM8.8 8.6V7.2a3.2 3.2 0 0 1 6.4 0v1.4"/></svg></span><span class="tl">Shop</span></button>
     </nav>
   </header>
   <main id="view" aria-live="polite"></main>
@@ -3822,11 +3853,12 @@ function setPerspective(side){
 const isMine = nd => nd.w === ME;
 const isMyPiece = p => !!p && (ME === 1 ? p === p.toUpperCase() : p === p.toLowerCase());
 // the pieces a tap or a drag can pick up: your own, or on the Sandbox's set-up board those of the side to move
-function pickable(p){ const D = S.drill; if (D && (D.kind === 'sbset' || sbOver(D) || drillOver(D))){ const w = drillOver(D) ? drillEnd(D).fen.split(' ')[1] === 'w' : ply(dNode()) % 2 === 0; return !!p && (w ? p === p.toUpperCase() : p === p.toLowerCase()); } return isMyPiece(p); }
+function pickable(p){ const D = S.drill; if (D && (D.kind === 'sbset' || sbOver(D) || drillOver(D))){ const w = drillOver(D) ? drillAt(D).fen.split(' ')[1] === 'w' : ply(dNode()) % 2 === 0; return !!p && (w ? p === p.toUpperCase() : p === p.toLowerCase()); } return isMyPiece(p); }
 // a Sandbox game that has ended: its board stays live (the engine, the steps through the game, a move to play on)
 const sbOver = D => !!D && D.kind === 'sb' && D.state === 'done' && !D.tour;
-// a line drill (Play along too), a missed shot or a review drill that has ended: like a finished game, the engine comes
-// on and a move for either side plays on from there on the explore board
+// a line drill (Play along too), a missed shot, a review drill or an ending that has ended: like a finished game, the
+// engine comes on, the arrows under the board step back and forward through it, and a move for either side plays on
+// from the position on the board on the explore board
 const drillOver = D => !!D && D.state === 'done' && !D.tour && (D.kind === 'line' || D.kind === 'puz' || D.kind === 'rv' || D.kind === 'eg');
 const chapterOf = L => CHAPTERS[PARTS[L.part].ch];
 const pctTxt = q => q >= 0.995 ? '100%' : q >= 0.095 ? Math.round(q * 100) + '%' : q >= 0.01 ? (q * 100).toFixed(q >= 0.05 ? 0 : 1).replace(/\.0$/, '') + '%' : '<1%';
@@ -4326,6 +4358,10 @@ const Owner = {
 // Five different lines played to their end in a day keep the streak alive (the Drill tab serves them, but any finished
 // line counts). d.days holds the ids of the lines played on each local date; days older than two months fold to a count.
 const DAILY = 5;
+// A streak is the days with five lines in a row. A missed day doesn't count, and doesn't end it at once: for GRACE days
+// the streak is on hold, and five lines on any of them (or on the day after) bring it back, the missed days bridged.
+// All of it is read from d.days, so every device agrees without anything more to keep.
+const GRACE = 3;
 const dkey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const dayDate = (off = 0, from) => { const d = from ? new Date(+from.slice(0, 4), +from.slice(5, 7) - 1, +from.slice(8, 10)) : new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + off); return d; };
 const dayKey = (off = 0) => dkey(dayDate(off));
@@ -4334,10 +4370,30 @@ const Daily = {
   ids(){ const v = (Prog.d.days || {})[dayKey()]; return Array.isArray(v) ? v : []; },
   count(){ return this.n(dayKey()); },
   done(off = 0){ return this.n(dayKey(off)) >= DAILY; },
-  // days in a row with five lines: up to today, or up to yesterday while today is still open
-  streak(){ let k = this.done(0) ? 0 : -1, n = 0; while (this.done(k)){ n++; k--; } return n; },
-  best(){ const ks = Object.keys(Prog.d.days || {}).filter(k => this.n(k) >= DAILY).sort(); let b = 0, run = 0, prev = null;
-    for (const k of ks){ run = prev && dkey(dayDate(1, prev)) === k ? run + 1 : 1; b = Math.max(b, run); prev = k; } return b; },
+  // the newest day with five lines, counted back from today (0), no further back than a streak can be won back from
+  last(){ for (let o = 0; o >= -(GRACE + 1); o--) if (this.done(o)) return o; return null; },
+  // days with five lines in a row, up to today, or up to the last one while today is still open; missed days inside it
+  // (never more than GRACE in a row) are bridged and not counted
+  streak(){ const o = this.last(); if (o === null) return 0; let n = 0; for (let k = o, miss = 0; miss <= GRACE; k--){ if (this.done(k)){ n++; miss = 0; } else miss++; } return n; },
+  // on hold: yesterday went by without five lines (and up to two days before it) and today's aren't played yet.
+  // missed: how many days; left: the days it can still be won back on, today included
+  hold(){ const o = this.last(); return o !== null && o <= -2 ? {missed: -o - 1, left: GRACE + 2 + o} : null; },
+  // today's five brought the streak back over missed days
+  back(){ return this.done(0) && !this.done(-1) && this.streak() > 1; },
+  // every streak there has been, oldest first: how many days with five lines each
+  runs(){ const ks = Object.keys(Prog.d.days || {}).filter(k => this.n(k) >= DAILY).sort(), out = []; let prev = null;
+    for (const k of ks){ if (prev && Math.round((dayDate(0, k) - dayDate(0, prev)) / DAY) <= GRACE + 1) out[out.length - 1]++; else out.push(1); prev = k; } return out; },
+  best(){ return Math.max(0, ...this.runs()); },
+  // a day counted back from today, for the week's row: 'on' five lines; 'kept' missed inside a streak that was won
+  // back; 'gap' missed, with the streak still to win back
+  state(o){
+    if (this.done(o)) return 'on'; if (o >= 0) return '';
+    let p = null, q = null;
+    for (let k = o - 1; k >= o - GRACE; k--) if (this.done(k)){ p = k; break; }
+    if (p === null) return '';
+    for (let k = o + 1; k <= 0; k++) if (this.done(k)){ q = k; break; }
+    return q !== null ? (q - p - 1 <= GRACE ? 'kept' : '') : -p - 1 <= GRACE ? 'gap' : '';
+  },
   mark(id){
     const D = Prog.d.days || (Prog.d.days = {}), k = dayKey(), v = Array.isArray(D[k]) ? D[k] : [];
     if (!v.includes(id)) v.push(id); D[k] = v;
@@ -4648,7 +4704,7 @@ const Acct = {
         if (fd && fd.get('mail')) Prog.d.mail = {on: true, t: Date.now()};
         const data = cu ? {chess_site: this.csite, chess_user: cu} : {};
         if (cu) try { localStorage.setItem(CONNECT_KEY, JSON.stringify({site: this.csite, user: cu})); } catch(e){}
-        r = await A.signUp({email, password, options: {emailRedirectTo: SITE.home, data}});
+        r = await A.signUp({email, password, options: {emailRedirectTo: siteHome(), data}});
         if (!r.error){ keepEmail(email); if (r.data && r.data.session){ this.close(); toast('Account made.'); return; } this.busy = false; this.mode = 'check'; this.render(); return; }
       }
       else if (act === 'signin'){
@@ -4656,7 +4712,7 @@ const Acct = {
         if (!r.error){ keepEmail(email); this.close(); toast('Signed in.'); return; }
       }
       else if (act === 'forgot'){
-        r = await A.resetPasswordForEmail(email, {redirectTo: SITE.home + '?reset=1'});
+        r = await A.resetPasswordForEmail(email, {redirectTo: siteHome() + '?reset=1'});
         if (!r.error){ this.busy = false; this.msg = `If ${email} has an account, a reset link is on its way.`; this.bad = false; this.render(); return; }
       }
       else if (act === 'newpass'){
@@ -4682,9 +4738,10 @@ const TXT = {
       byHead: 'White\'s opening', miss: 'Not your book\'s move.', miss2: 'Play the arrow\'s move.'}};
 function renderChrome(){
   const T = TXT[SIDE];
-  const mb = document.getElementById('meBtn'), st = Daily.streak(), np = typeof PERSONA !== 'undefined' && PERSONA === 'new';
-  document.documentElement.dataset.flame = flameTier(st).k;
-  if (mb){ mb.hidden = np; mb.classList.toggle('zero', !st); document.getElementById('meN').textContent = st; mb.setAttribute('aria-label', `Your profile: ${st} ${st === 1 ? 'day' : 'days'} in a row`); }
+  const mb = document.getElementById('meBtn'), st = Daily.streak(), hold = Daily.hold(), np = typeof PERSONA !== 'undefined' && PERSONA === 'new';
+  document.documentElement.dataset.flame = flameTier(hold ? 0 : st).k;                // a streak on hold burns grey until it is won back
+  if (mb){ mb.hidden = np; mb.classList.toggle('zero', !st); mb.classList.toggle('hold', !!hold); document.getElementById('meN').textContent = st;
+    mb.setAttribute('aria-label', `Your profile: ${st} ${st === 1 ? 'day' : 'days'} in a row${hold ? ', on hold' : ''}`); }
   const lb = document.getElementById('lvBtn'), L = Level.of();
   if (lb){ lb.hidden = np; const c = document.getElementById('lvN'); c.textContent = L.n; c.style.setProperty('--p', Math.round(L.into / L.need * 100));
     lb.setAttribute('aria-label', `Level ${L.n}: ${L.into} of ${L.need} points to level ${L.n + 1}`); }
@@ -4721,7 +4778,33 @@ function applySettings(){
   if (t) r.dataset.theme = t; else delete r.dataset.theme;
   if (SET.board && SET.board !== 'green') r.dataset.board = SET.board; else delete r.dataset.board;
   const app = document.getElementById('app'); if (app) app.style.zoom = SIZES[SET.size] === 1 ? '' : String(SIZES[SET.size] || 1);
+  // the website's theme-color is the page's background: a phone paints its status bar with it, so it follows the theme
+  const tc = document.querySelector('meta[name="theme-color"]'), bg = tc && getComputedStyle(r).getPropertyValue('--bg').trim(); if (bg) tc.content = bg;
 }
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applySettings()); } catch(e){}
+// The links in account emails come back to the address the page is open at (the website under any domain); the
+// configured home where that isn't a web address of its own (a test, a file).
+function siteHome(){ return location.protocol === 'https:' && !/^(localhost|127\.)/.test(location.hostname) ? location.origin + location.pathname : SITE.home; }
+// Install as an app: the website carries a manifest (the claude.ai copy doesn't, and has no row). Chrome and Edge hand
+// the page their install prompt (beforeinstallprompt); on an iPhone or iPad it is the Share menu's Add to Home Screen,
+// so there the row says where to tap. Gone once the page runs as the installed app.
+const Install = {
+  ev: null,
+  inApp(){ try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; } catch(e){ return false; } },
+  ios(){ return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); },
+  can(){ return !!document.querySelector('link[rel="manifest"]') && !this.inApp(); },
+  rowHTML(){
+    if (!this.can()) return '';
+    const share = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+    const how = this.ev ? '<div class="lesson-actions" style="margin:0"><button type="button" class="btn small" data-install>Install</button></div>'
+      : this.ios() ? `<ol class="insteps"><li>Tap ${share} <b>Share</b></li><li><b>Add to Home Screen</b></li></ol>`
+      : '<span class="setnote">Your browser\'s menu: Install, or Add to Home Screen</span>';
+    return `<div class="setrow" id="installRow"><b>Install as an app</b>${how}</div>`;
+  },
+  async go(){ const e = this.ev; if (!e) return; this.ev = null; try { e.prompt(); await e.userChoice; } catch(x){} if (!document.getElementById('setSheet').hidden) Settings.render(); }
+};
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); Install.ev = e; if (!document.getElementById('setSheet').hidden) Settings.render(); });
+addEventListener('appinstalled', () => { Install.ev = null; if (!document.getElementById('setSheet').hidden) Settings.render(); });
 // Settings travel with the progress record, so the coach and the look follow the player to every device.
 // d.prefs holds [value, time changed] for each setting and the newest wins setting by setting: a board colour changed on
 // the phone never undoes a coach picked on the laptop. A choice made before times were kept counts as very old (time 1)
@@ -4772,6 +4855,7 @@ const Settings = {
       ${sw('coach', 'Coach')}
       ${typeof coachPickHTML === 'function' ? `<div class="setrow"><b>Your coach</b>${coachPickHTML()}</div>` : ''}${typeof packRowsHTML === 'function' ? packRowsHTML() : ''}
       ${typeof Tour !== 'undefined' && PERSONA !== 'new' ? `<div class="setrow"><b>The tour</b><div class="lesson-actions" style="margin:0"><button type="button" class="btn small" data-tourgo>Take the tour again</button></div></div>` : ''}
+      ${Install.rowHTML()}
       ${Owner.can ? `<button type="button" class="switch" role="switch" aria-checked="${Owner.on}" data-own><span><b>Admin mode</b></span><i class="knob" aria-hidden="true"></i></button>` : ''}`;
   }
 };
@@ -4780,6 +4864,7 @@ document.getElementById('setSheet').addEventListener('click', e => {
   if (e.target.id === 'setSheet' || e.target.closest('[data-setx]')){ Settings.close(); return; }
   if (e.target.closest('[data-own]')){ if (Owner.on) Owner.leave(); else Owner.enter(); Settings.render(); return; }
   if (e.target.closest('[data-tourgo]')){ Settings.close(); Tour.start(true); return; }
+  if (e.target.closest('[data-install]')){ Install.go(); return; }
   if (e.target.closest('[data-animpv]')){ animPreview(); return; }
   if (e.target.closest('[data-sndpv]')){ sndPreview(); return; }
   const t = e.target.closest('[data-set]'); if (!t) return;
@@ -5216,6 +5301,10 @@ document.addEventListener('keydown', e => {
     const k = {ArrowRight: 1, ArrowLeft: -1, Home: -999, End: 999}[e.key];
     if (k){ e.preventDefault(); sbView(k); }
   }
+  else if ((S.view === 'drill' || S.view === 'endings') && drillOver(S.drill)){
+    const k = {ArrowRight: 1, ArrowLeft: -1, Home: -999, End: 999}[e.key];
+    if (k){ e.preventDefault(); drillView(k); }
+  }
   else if (S.view === 'explore' && S.ex){
     const k = {ArrowRight: 1, ArrowLeft: -1, Home: -999, End: 999}[e.key];
     if (k){ e.preventDefault(); exStopAuto(); exStep(k); }
@@ -5298,7 +5387,7 @@ function drillAdvance(){
   } else { D.busy = false; D.tries = 0; if (D.guided){ D.hint = nx.u; renderDrillBoard(); } renderDrillPanel(); }
 }
 function expectedMove(){ const D = S.drill; if (D.kind === 'rv') return [D.moves[D.i]]; if (D.kind === 'puz') return DATA.puzzles[D.k].ok; if (D.kind === 'q'){ const it = D.items[D.k]; return it.ok || it.safe; } if (D.kind === 'sb') return sbMyKids(D.node).map(c => N[c].u); return [N[LINES[D.id].n[D.i + 1]].u]; }
-function legalFor(){ const D = S.drill; if (sbOver(D) || drillOver(D)) return new Chess(sbOver(D) ? nodeFen(dNode()) : drillEnd(D).fen).moves({verbose: true}).map(m => m.from + m.to + (m.promotion || '')); if (D.kind === 'rv') return Review.legal(D); if (D.kind === 'eg' || D.kind === 'egq') return EG.legal(D); if (D.kind === 'sbset') return sbLegal(D.node); if (D.kind === 'puz') return DATA.puzzles[D.k].legal; if (D.kind === 'q'){ const it = D.items[D.k]; return it.legal || DATA.legal[String(it.node)] || []; } return DATA.legal[String(dNode())] || []; }
+function legalFor(){ const D = S.drill; if (sbOver(D) || drillOver(D)) return new Chess(sbOver(D) ? nodeFen(dNode()) : drillAt(D).fen).moves({verbose: true}).map(m => m.from + m.to + (m.promotion || '')); if (D.kind === 'rv') return Review.legal(D); if (D.kind === 'eg' || D.kind === 'egq') return EG.legal(D); if (D.kind === 'sbset') return sbLegal(D.node); if (D.kind === 'puz') return DATA.puzzles[D.k].legal; if (D.kind === 'q'){ const it = D.items[D.k]; return it.legal || DATA.legal[String(it.node)] || []; } return DATA.legal[String(dNode())] || []; }
 // how many of your moves later the line plays this move (0: it doesn't)
 function laterInLine(D, u){ const n = LINES[D.id].n; let c = 0; for (let k = D.i + 2; k < n.length; k++){ if (!isMine(N[n[k]])) continue; c++; if (N[n[k]].u === u) return c; } return 0; }
 const HOWMANY = ['', 'one move', 'two moves', 'three moves', 'four moves', 'five moves', 'six moves'];
@@ -5380,7 +5469,9 @@ function liveMarks(idx, word){
 function renderDrillBoard(anim){
   const D = S.drill, el = document.getElementById('db'); if (!el || !D) return;
   let fen, o;
-  if (D.kind === 'q'){
+  const V = drillOver(D) ? drillAt(D) : null;
+  if (V && !V.end){ fen = V.fen; o = {coords: true}; if (V.u) o.last = [V.u.slice(0, 2), V.u.slice(2, 4)]; if (V.node !== undefined) o.marks = liveMarks(V.node, false); }
+  else if (D.kind === 'q'){
     const it = D.items[D.k], lu = D.lastU || it.last || (it.node !== undefined ? N[it.node].u : null);
     fen = dFen(); o = {coords: true}; if (lu) o.last = [lu.slice(0, 2), lu.slice(2, 4)]; if (D.arrows) o.arrows = D.arrows;
   }
@@ -5396,7 +5487,7 @@ function renderDrillBoard(anim){
   o.aria = 'Drill board';
   el.innerHTML = boardSVG(fen.split(' ')[0], o); matUpdate(el, fen, FLIP, D.kind === 'eg' || D.kind === 'egq');
   if (drillOver(D)) drillEngine();
-  else if (EngineUI.host && EngineUI.host.board === 'db'){ if (sbOver(D)) EngineUI.arrows(); else EngineUI.detach(); }
+  else { drillCtl(); if (EngineUI.host && EngineUI.host.board === 'db'){ if (sbOver(D)) EngineUI.arrows(); else EngineUI.detach(); } }
   if (anim) animateMove(el.querySelector('svg'), anim.u, anim.meta, false);
 }
 // The end of a drill: its last position for the engine and the explore board (the moves that reach it, a title, the plan)
@@ -5404,25 +5495,67 @@ function drillEnd(D){
   if (D._end) return D._end;
   let e;
   if (D.kind === 'line'){ const line = LINES[D.id], L = lessonOf(D.id), idx = line.n[line.n.length - 1];
-    e = {fen: nodeFen(idx), pre: nodeUcis(idx), title: `${L ? L.title : line.title} · end of the ${line.main ? 'main line' : 'line'}`, plan: planOf(line.id) ? {side: SIDE, line: line.id} : null}; }
+    e = {fen: nodeFen(idx), pre: nodeUcis(idx), name: L ? L.title : line.title, title: `${L ? L.title : line.title} · end of the ${line.main ? 'main line' : 'line'}`, plan: planOf(line.id) ? {side: SIDE, line: line.id} : null}; }
   else if (D.kind === 'puz'){ const P = DATA.puzzles[D.k], m = D.after ? [D.after.u] : [];
     e = {fen: fenAfter(nodeFen(P.node), m), pre: nodeUcis(P.node).concat(m), title: `Missed shot · ${P.title}`}; }
   else if (D.kind === 'eg') e = {fen: EG.fen(D), pre: [], title: D.k.name};
   else { const R = Review.get(D.rid);
-    e = {fen: Review.fen(D, D.moves.length), pre: R ? R.u.slice(0, Review.spot(R, D.part)).concat(D.moves) : [], title: `Your game against ${D.opp} · after the drill`}; }
+    e = {fen: Review.fen(D, D.moves.length), pre: R ? R.u.slice(0, Review.spot(R, D.part)).concat(D.moves) : [], name: `Your game against ${D.opp}`, title: `Your game against ${D.opp} · after the drill`}; }
   return (D._end = e);
 }
-function drillExplore(D, o){ const e = drillEnd(D); EngineUI.detach(); exploreFrom(e.fen, Object.assign({pre: e.pre, title: e.title, plan: e.plan || null, rel: D.kind === 'eg'}, o)); }
-// the engine on a finished drill's board: the verdict under it, the arrows on it, the card in the panel
+// Every position of a finished drill, from the first move of the game to its end (an ending: from where it started),
+// with the move that reached each; a line's also have their nodes, for the marks on the moves.
+function drillSeq(D){
+  if (D._seq) return D._seq;
+  const e = drillEnd(D), same = (a, b) => a.split(' ').slice(0, 2).join(' ') === b.split(' ').slice(0, 2).join(' '); let fens, us, nodes = null;
+  if (D.kind === 'eg'){ fens = D.hist.slice(); us = D.moves.slice(); }
+  else { const ch = new Chess(); fens = [ch.fen()]; us = [];
+    for (const u of e.pre){ if (!ch.move(uciObj(u))) break; us.push(u); fens.push(ch.fen()); }
+    if (!same(fens[fens.length - 1], e.fen)){ fens = [e.fen]; us = []; } }      // moves that don't lead there: the end alone
+  if (D.kind === 'line'){ nodes = []; for (let i = LINES[D.id].n[LINES[D.id].n.length - 1]; i !== null && i !== undefined; i = N[i].p) nodes.push(i); nodes.reverse(); if (nodes.length !== fens.length) nodes = null; }
+  return (D._seq = {fens, us, nodes});
+}
+// the one on the board: D.vi, the last until the arrows under the board step back (i of n; pre: the moves from move one)
+function drillAt(D){
+  const q = drillSeq(D), n = q.fens.length - 1, i = D.vi === undefined ? n : Math.max(0, Math.min(n, D.vi));
+  return {i, n, end: i === n, fen: i === n ? drillEnd(D).fen : q.fens[i], u: i > 0 ? q.us[i - 1] : null, node: q.nodes ? q.nodes[i] : undefined, pre: D.kind === 'eg' ? [] : i === n ? drillEnd(D).pre : q.us.slice(0, i)};
+}
+function drillView(d){
+  const D = S.drill; if (!drillOver(D)) return;
+  const at = drillAt(D), to = Math.max(0, Math.min(at.n, d <= -999 ? 0 : d >= 999 ? at.n : at.i + d)); if (to === at.i) return;
+  const q = drillSeq(D), fwd = to === at.i + 1; D.vi = to; D.sel = null; D.flash = null;
+  renderDrillBoard(fwd ? {u: q.us[to - 1], meta: q.nodes ? N[q.nodes[to]] : {}} : null);
+}
+// the arrows under a finished drill's board (empty while one is being played)
+function drillCtl(){
+  const el = document.getElementById('dctl'), D = S.drill; if (!el) return;
+  const at = drillOver(D) && (S.view === 'drill' || S.view === 'endings') ? drillAt(D) : null;
+  if (!at || at.n < 1){ if (el.innerHTML) el.innerHTML = ''; return; }
+  const ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`, i = at.i, n = at.n;
+  const fk = el.contains(document.activeElement) ? document.activeElement.dataset.dv : null;
+  el.innerHTML = `<div class="controls"><button class="ctl" data-dv="-999" aria-label="To the start" ${i > 0 ? '' : 'disabled'}>${ic('M6 5v14M18 6l-8 6 8 6V6z')}</button>
+    <button class="ctl" data-dv="-1" aria-label="Back one move" ${i > 0 ? '' : 'disabled'}>${ic('M15 6l-6 6 6 6')}</button>
+    <button class="ctl" data-dv="1" aria-label="Forward one move" ${i < n ? '' : 'disabled'}>${ic('M9 6l6 6-6 6')}</button>
+    <button class="ctl" data-dv="999" aria-label="To the last move" ${i < n ? '' : 'disabled'}>${ic('M18 5v14M6 6l8 6-8 6V6z')}</button></div>`;
+  el.querySelectorAll('[data-dv]').forEach(b => b.onclick = () => drillView(+b.dataset.dv));
+  if (fk){ const b = el.querySelector(`[data-dv="${fk}"]:not([disabled])`) || el.querySelector('[data-dv]:not([disabled])'); if (b) b.focus(); }
+}
+function drillExplore(D, o){ const e = drillEnd(D), at = drillAt(D); EngineUI.detach();
+  exploreFrom(at.fen, Object.assign({pre: at.pre, title: at.end ? e.title : e.name || e.title, plan: at.end ? e.plan || null : null, rel: D.kind === 'eg'}, o)); }
+// the engine on a finished drill's board: the verdict under it, the arrows on it, the card in the panel, for the
+// position the steps are on
 function drillEngine(){
   const D = S.drill; if ((S.view !== 'drill' && S.view !== 'endings') || !drillOver(D) || !document.getElementById('db')) return;
-  const e = drillEnd(D), t = document.getElementById('deval'); if (t) t.hidden = false;
-  if (EngineUI.host && EngineUI.host.board === 'db' && EngineUI.host.fen === e.fen){ EngineUI.paint(); return; }
-  EngineUI.attach({fen: e.fen, card: 'deng', board: 'db', text: 'deval', flip: FLIP, pick: u => drillEndTry(u.slice(0, 2), u.slice(2, 4)),
+  const at = drillAt(D), t = document.getElementById('deval'); if (t) t.hidden = false;
+  drillCtl();
+  if (EngineUI.host && EngineUI.host.board === 'db' && EngineUI.host.fen === at.fen){ EngineUI.paint(); return; }
+  const moved = !!(EngineUI.host && EngineUI.host.board === 'db');
+  EngineUI.attach({fen: at.fen, card: 'deng', board: 'db', text: 'deval', flip: FLIP, pick: u => drillEndTry(u.slice(0, 2), u.slice(2, 4)),
     acts: [{id: 'eLine', t: 'Play the line it expects', go: pv => drillExplore(D, {moves: pv.slice(0, 10), i: 0, auto: true})}]});
+  if (moved){ if (t) t.textContent = 'Engine: thinking…'; EngineUI.paint(); }     // a step: the last position's verdict goes
 }
 function drillEndTry(from, to){
-  const D = S.drill, legal = legalFor(), k = drillEnd(D).fen.split(' ')[1] === 'w' ? '1' : '8'; let u = from + to; D.sel = null;
+  const D = S.drill, legal = legalFor(), k = drillAt(D).fen.split(' ')[1] === 'w' ? '1' : '8'; let u = from + to; D.sel = null;
   if (!legal.includes(u)){
     if (from === 'e' + k && to === 'h' + k && legal.includes('e' + k + 'g' + k)) u = 'e' + k + 'g' + k;
     else if (from === 'e' + k && to === 'a' + k && legal.includes('e' + k + 'c' + k)) u = 'e' + k + 'c' + k;
@@ -5521,15 +5654,21 @@ const FLAMES = [[0, 'Orange'], [5, 'Gold'], [10, 'Rose'], [20, 'Violet'], [30, '
 function flameTier(st){ let k = 0; while (k + 1 < FLAMES.length && st >= FLAMES[k + 1][0]) k++; return {k, name: FLAMES[k][1], next: k + 1 < FLAMES.length ? FLAMES[k + 1][0] : 0}; }
 const FLAME = '<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.2c.5 3-1 4.6-2.6 6.3C8.3 10.3 6.5 12.2 6.5 15.3 6.5 19 9 21.8 12 21.8s5.5-2.5 5.5-6.1c0-2.7-1.4-4.4-2.4-5.6-.2 1.4-.8 2.5-1.9 3 .6-3.6-.2-7.1-.6-10.9z"/><path class="fl-in" d="M12.2 13.2c-1.4 1.3-2.4 2.3-2.4 3.9 0 1.5 1 2.6 2.2 2.6s2.2-1.1 2.2-2.6c0-1.5-.9-2.4-2-3.9z"/></svg>';
 // the Today card at the top of Drill: today's count, the streak and the last seven days
+// the last seven days: five lines, missed with the streak kept, missed with the streak still to win back, or nothing
+function weekHTML(){
+  return [-6, -5, -4, -3, -2, -1, 0].map(o => { const d = dayDate(o), st = Daily.state(o), on = st === 'on';
+    return `<li class="${st} ${o === 0 ? 'now' : ''}" title="${d.toLocaleDateString(undefined, {weekday: 'long', month: 'short', day: 'numeric'})}${on ? ': five lines' : st === 'kept' ? ': missed, streak kept' : st === 'gap' ? ': missed' : ''}"><i>${on ? ICON.check : ''}</i><span>${d.toLocaleDateString(undefined, {weekday: 'narrow'})}</span></li>`; }).join('');
+}
+// the words beside the streak's number: in a row, or on hold with the days left to win it back
+function streakWords(st, hold, two){ return hold ? `${two ? '' : 'day '}streak on hold${two ? '<em>' : ' · '}${hold.left === 1 ? 'last day' : hold.left + ' days left'}${two ? '</em>' : ''}` : `${st === 1 ? 'day' : 'days'} in a row`; }
 function todayHTML(){
-  const k = Daily.count(), st = Daily.streak(), done = k >= DAILY, D = S.drill, playing = !!D;
-  const week = [-6, -5, -4, -3, -2, -1, 0].map(o => { const d = dayDate(o), on = Daily.done(o);
-    return `<li class="${on ? 'on' : ''} ${o === 0 ? 'now' : ''}" title="${d.toLocaleDateString(undefined, {weekday: 'long', month: 'short', day: 'numeric'})}${on ? ': five lines' : ''}"><i>${on ? ICON.check : ''}</i><span>${d.toLocaleDateString(undefined, {weekday: 'narrow'})}</span></li>`; }).join('');
-  const cta = playing ? '' : `<button class="btn primary" id="dailyGo">${done ? 'Keep going' : k ? `Next line · ${k + 1} of ${DAILY}` : 'Start today\'s five'}</button>`;
+  const k = Daily.count(), st = Daily.streak(), hold = Daily.hold(), done = k >= DAILY, D = S.drill, playing = !!D;
+  const week = weekHTML();
+  const cta = playing ? '' : `<button class="btn primary" id="dailyGo">${done ? 'Keep going' : k ? `Next line · ${k + 1} of ${DAILY}` : hold ? 'Recover your streak' : 'Start today\'s five'}</button>`;
   return `<section class="today ${done ? 'done' : ''}" aria-label="Today's practice">
     <div class="tring" style="--p:${Math.min(100, Math.round(k / DAILY * 100))}" aria-label="${Math.min(k, DAILY)} of ${DAILY} lines today"><i><b class="tnum">${Math.min(k, DAILY)}</b><small>of ${DAILY}</small></i></div>
     <div class="tmain"><p class="kicker">Today</p>${cta ? `<div class="lesson-actions">${cta}</div>` : ''}</div>
-    <div class="tside"><p class="streak ${st ? '' : 'zero'}">${FLAME}<b class="tnum">${st}</b><span>${st === 1 ? 'day' : 'days'} in a row</span></p><ol class="week" aria-label="The last seven days">${week}</ol></div></section>`;
+    <div class="tside"><p class="streak ${st ? '' : 'zero'} ${hold ? 'hold' : ''}">${FLAME}<b class="tnum">${st}</b><span>${streakWords(st, hold, true)}</span></p><ol class="week" aria-label="The last seven days">${week}</ol></div></section>`;
 }
 function fmtDue(r){ if (!r) return 'new'; const d = r.due - Date.now(); if (d <= 0) return 'due'; const days = Math.ceil(d / DAY); return `in ${days}d`; }
 function renderDrill(){
@@ -5563,7 +5702,7 @@ function renderDrill(){
     : D && !D.guided && !D.tour ? `<div class="crumbs"><button class="btn small" id="dHome">← Drill</button></div>` : '';
   view.innerHTML = `${crumbs}<div class="sgrid ${D ? '' : 'idle'}">
     <div class="bcol"><div class="mat top"></div><div class="board ${D && (D.state === 'play' || drillOver(D)) ? 'input' : ''} ${D && D.guided ? 'guided' : ''}" id="db">${boardHTML}</div><div class="mat bot"></div>
-      <p class="evaltext" id="deval" ${drillOver(D) ? '' : 'hidden'}>Engine: thinking…</p></div>
+      <div id="dctl"></div><p class="evaltext" id="deval" ${drillOver(D) ? '' : 'hidden'}>Engine: thinking…</p></div>
     <div class="ccol">
       <div id="dpanel">${D ? drillPanelHTML() : ''}</div>
       ${D ? '<div hidden>' : ''}${todayHTML()}${!D && typeof Review !== 'undefined' ? Review.drillCard() : ''}
@@ -7914,16 +8053,16 @@ const Badges = {
 };
 // the profile: the streak, the last seven days and every badge, earned or not
 function profileHTML(){
-  const st = Daily.streak(), best = Math.max(st, Daily.best()), k = Math.min(DAILY, Daily.count()), have = Prog.d.badges || {}, x = badgeStats();
+  const st = Daily.streak(), hold = Daily.hold(), best = Math.max(st, Daily.best()), k = Math.min(DAILY, Daily.count()), have = Prog.d.badges || {}, x = badgeStats();
   const got = BADGES.filter(B => have[B.id]).length, groups = [...new Set(BADGES.map(B => B.group))];
-  const week = [-6, -5, -4, -3, -2, -1, 0].map(o => { const d = dayDate(o), on = Daily.done(o); return `<li class="${on ? 'on' : ''} ${o === 0 ? 'now' : ''}"><i>${on ? ICON.check : ''}<\/i><span>${d.toLocaleDateString(undefined, {weekday: 'narrow'})}<\/span><\/li>`; }).join('');
+  const week = weekHTML();
   const one = B => { const at = have[B.id], need = badgeNeed(B, x), cur = Math.min(need, B.n(x));
     return `<li class="bdg ${at ? 'got' : 'lock'}" title="${esc(B.need)}">${medalSVG(at ? B.tier : 'locked', B.glyph)}<b>${esc(B.name)}<\/b>${at ? '' : `<span>${esc(B.need)}<\/span>`}${at ? '' : `<i class="bprog" aria-hidden="true"><i style="width:${Math.round(cur / need * 100)}%"><\/i><\/i>`}<\/li>`; };
   const L = Level.of(), pts = [['A line without a slip', XP.clean], ['A line with a slip', XP.slip], ['A lesson studied', XP.lesson], ['A practice game', XP.game], ['Today\'s five', XP.day], ['A checkpoint passed', XP.pass]];
   return `<div class="prof"><div class="plevel"><span class="lvc big tnum" style="--p:${Math.round(L.into / L.need * 100)}">${L.n}<\/span><div><b>Level ${L.n}<\/b><span class="tnum">${L.into} / ${L.need}<\/span><span class="lvbar wide" aria-hidden="true"><i style="width:${Math.round(L.into / L.need * 100)}%"><\/i><\/span>
       ${L.n < SHOP_AT ? `<span class="lvnote">Shop at level ${SHOP_AT}<\/span>` : ''}<\/div><\/div>
     <details class="pxp"><summary>How points add up<\/summary><ul>${pts.map(([t, n]) => `<li><span>${t}<\/span><b class="tnum">+${n}<\/b><\/li>`).join('')}<\/ul><\/details>
-    <div class="pstreak ${st ? '' : 'zero'}">${FLAME}<div><b class="tnum">${st}<\/b><span>${st === 1 ? 'day' : 'days'} in a row<\/span><\/div><p>Best: ${best}${(f => f.next ? ` · new flame at ${f.next}` : '')(flameTier(st))}<\/p><\/div>
+    <div class="pstreak ${st ? '' : 'zero'} ${hold ? 'hold' : ''}">${FLAME}<div><b class="tnum">${st}<\/b><span>${streakWords(st, hold)}<\/span><\/div><p>Best: ${best}${(f => f.next ? ` · new flame at ${f.next}` : '')(flameTier(st))}<\/p><\/div>
     <ol class="week" aria-label="The last seven days">${week}<\/ol>
     <div class="bdgs"><p class="kicker">Badges · ${got} of ${BADGES.length}<\/p>${groups.map(g => `<div><p class="bgh">${esc(g)}<\/p><ul class="bgrid">${BADGES.filter(B => B.group === g).map(one).join('')}<\/ul><\/div>`).join('')}<\/div><\/div>`;
 }
@@ -8003,9 +8142,8 @@ const SLOTS = [['skin', 'Colours'], ['head', 'Hats'], ['face', 'Glasses'], ['nec
 const COIN = '<svg class="coin" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><circle class="c2" cx="10" cy="10" r="6.4"/><path class="c3" d="M10 5.6l1.3 2.7 3 .4-2.2 2.1.5 2.9L10 12.3l-2.6 1.4.5-2.9-2.2-2.1 3-.4z"/><\/svg>';
 const Shop = {
   st(){ const s = Prog.d.shop || (Prog.d.shop = {own: {}, wear: {}}); s.own = s.own || {}; s.wear = s.wear || {}; return s; },
-  // every run of days with five lines, oldest first
-  runs(){ const ks = Object.keys(Prog.d.days || {}).filter(k => Daily.n(k) >= DAILY).sort(), out = []; let prev = null;
-    for (const k of ks){ if (prev && dkey(dayDate(1, prev)) === k) out[out.length - 1]++; else out.push(1); prev = k; } return out; },
+  // every streak there has been, oldest first (missed days a streak was won back over are bridged: Daily.runs)
+  runs(){ return Daily.runs(); },
   earned(){ const have = Prog.d.badges || {}, r = this.runs();
     return {badges: BADGES.filter(B => have[B.id]).length, streak: r.reduce((a, n) => a + Math.floor(n / 3), 0), level: Math.max(0, Level.n() - SHOP_AT + 1)}; },
   // a piece out of a crate cost one crate (there are no doubles, so the pieces owned count the crates opened)
@@ -8312,7 +8450,7 @@ const Coach = {
   seen: (() => { try { return JSON.parse(localStorage.getItem('playbook-coach') || '{}'); } catch(e){ return {}; } })(), timer: null, last: null,
   el(){ let e = document.getElementById('coach'); if (!e){ e = document.createElement('div'); e.id = 'coach'; e.className = 'coach'; document.body.appendChild(e);
       e.addEventListener('click', ev => { if (ev.target.closest('.cx')) return this.hush(); const a = ev.target.closest('[data-cgo]');
-        if (a){ this.hush(); const g = a.dataset.cgo; if (g === 'me') return Acct.open(Cloud.user ? 'in' : 'me'); if (g === 'recap'){ S.gseg = 'recap'; Recap.sel = Recap.unseen(); return go('games'); } if (g === 'last'){ S.gseg = 'last'; return go('games'); } if (g.startsWith('rvb:')) return Review.drillBook(g.slice(4)); return go(g); }
+        if (a){ this.hush(); const g = a.dataset.cgo; if (g === 'me') return Acct.open(Cloud.user ? 'in' : 'me'); if (g === 'recap'){ S.gseg = 'recap'; Recap.sel = Recap.unseen(); return go('games'); } if (g === 'last'){ S.gseg = 'last'; return go('games'); } if (g === 'daily') return dailyGo(); if (g.startsWith('rvb:')) return Review.drillBook(g.slice(4)); return go(g); }
         if (ev.target.closest('.cav')) this.tap(); }); }
     return e; },
   // on the welcome, reading, findings and choice screens the coach is part of the page, so the corner one stays away
@@ -8385,6 +8523,7 @@ const Coach = {
       if (!OPEN_NEW.includes(v)) return this.say('This opens once I\'ve read your games.', {cta: Product.signedOut() ? null : ['setup', 'Connect my account']});
       return this.hush();
     }
+    if (this.holdNote()) return;                                                       // a streak on hold: today's five win it back
     if (Recap.announce()) return;                                                      // a finished month's recap that hasn't been opened yet
     if (!(v === 'games' && S.gseg === 'last') && Review.announce()) return;            // a game that left the book: the line to drill
     const tab = ['course', 'learn', 'drill', 'games', 'sandbox', 'endings', 'shop', 'study', 'explore'].includes(v) ? v : null;
@@ -8394,11 +8533,19 @@ const Coach = {
     const n = tab && this.news(tab); if (n && this.today('news-' + tab, n)) return;
     this.hush();
   },
-  // the fifth line of the day: the streak, and the token every third day in a row
+  // a streak on hold (a day or more went by without five lines): on each of the days it can still be won back, the
+  // coach says so once, on the first screen of the visit that isn't a line being played
+  holdNote(){
+    const h = Daily.hold(); if (!h || S.drill) return false;
+    const st = Daily.streak();
+    return this.today('hold', ['Today\'s five bring it back', h.left === 1 ? 'Today is the last day for it' : `${h.left} days left`],
+      {head: 'Your streak is on hold', mood: 'think', stay: true, art: `<span class="cstreak hold">${FLAME}<b class="tnum">${st}<\/b><i>${st === 1 ? 'day' : 'days'}<br>on hold<\/i><\/span>`, cta: ['daily', 'Recover your streak']});
+  },
+  // the fifth line of the day: the streak (won back, when days were missed), and the token every third day in a row
   daily(){
     const st = Daily.streak(), tok = st > 0 && st % 3 === 0, sh = Shop.isOpen() ? ['shop', 'Open the shop'] : null;
     this.say(tok ? '+1 shop token' : `${3 - st % 3 === 1 ? 'One more day' : 'Two more days'} to the next shop token`,
-      {mood: 'cheer', head: st === 7 ? 'A week in a row' : st === 30 ? 'A month in a row' : 'Today\'s five: done', art: `<span class="cstreak">${FLAME}<b class="tnum">${st}<\/b><i>${st === 1 ? 'day' : 'days'}<br>in a row<\/i><\/span>`, cta: tok ? sh : null});
+      {mood: 'cheer', head: Daily.back() ? 'Streak recovered' : st === 7 ? 'A week in a row' : st === 30 ? 'A month in a row' : 'Today\'s five: done', art: `<span class="cstreak">${FLAME}<b class="tnum">${st}<\/b><i>${st === 1 ? 'day' : 'days'}<br>in a row<\/i><\/span>`, cta: tok ? sh : null});
   },
   // a drill line is over: one line from the coach in the drill panel. Where it caught the player and the line's move
   // there (or that the order slipped), and whether that spot has caught them before. On a clean run: a move that held
@@ -9869,7 +10016,7 @@ const EG = {
     const shown = I ? this.slideBoard(I) : prev ? boardSVG(prev.fen.split(' ')[0], {coords: true, flip: prev.me === 'b'}) : '';
     view.innerHTML = `${crumbs}<div class="sgrid">
       <div class="bcol"><div class="mat top"><\/div><div class="board ${D && (D.state === 'play' || drillOver(D)) ? 'input' : ''} ${D && D.guided ? 'guided' : ''}" id="db">${D ? '' : shown}<\/div><div class="mat bot"><\/div>
-        <p class="evaltext" id="deval" ${drillOver(D) ? '' : 'hidden'}>Engine: thinking…<\/p><\/div>
+        <div id="dctl"><\/div><p class="evaltext" id="deval" ${drillOver(D) ? '' : 'hidden'}>Engine: thinking…<\/p><\/div>
       <div class="ccol"><div id="dpanel">${D ? this.panelHTML(D) : this.topHTML(prev)}<\/div>
         <div id="egside">${U ? '' : this.sideHTML()}<\/div><\/div><\/div>`;
     if (D) renderDrillBoard(); else { const el = document.getElementById('db'); matUpdate(el, I ? I.fen : prev.fen, I ? I.me === 'b' : prev.me === 'b', true); }

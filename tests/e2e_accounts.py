@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'pipeline'))
 from assemble import site_html, SUPABASE_JS  # noqa: E402
 from e2e_white import launch, out  # noqa: E402
+from serve import STATIC  # noqa: E402
 
 APP = 'https://app.test/'
 SITE = {'supabaseUrl': 'https://app.test/sb', 'supabaseKey': 'sb_publishable_test', 'home': APP}
@@ -80,6 +81,8 @@ def wire(ctx, page=PAGE):
         url = route.request.url
         if '/sb/__fake/' in url:
             route.fulfill(status=200, content_type='application/json', body=json.dumps(S.handle(url.rsplit('/', 1)[1], json.loads(route.request.post_data or '{}'))))
+        elif url.rsplit('/', 1)[1].split('?')[0] in STATIC:
+            route.fulfill(path=str(ROOT / 'docs' / url.rsplit('/', 1)[1].split('?')[0]))
         else:
             route.fulfill(status=200, content_type='text/html', body=page)
     ctx.route('https://app.test/**', app)

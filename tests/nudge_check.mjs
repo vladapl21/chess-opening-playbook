@@ -22,7 +22,7 @@ const base = {mail: {on: true, t: 1}, tz, set: {who: 'rook'}};
 let p = pickNudge({...base, days: days(4), lines: slipped(1, DAY)}, now, 0, titles);
 assert.equal(p.kind, 'streak'); assert.equal(p.streak, 4); assert.equal(p.coach, 'Rocco');
 let m = writeNudge(p, 'https://example.org/app/#course', 'https://x/unsub');
-assert.equal(m.subject, 'Your 4-day streak ends at midnight');
+assert.equal(m.subject, 'Keep your 4-day streak going tonight');
 assert.ok(m.text.includes('Rocco here.') && m.text.includes('https://example.org/app/#drill') && m.text.includes('https://x/unsub'));
 assert.ok(!/\b[KQRBN]?x?[a-h][1-8]\b/.test(m.text.replace(/https?:\S+/g, '')), 'no notation in the email');
 
@@ -33,6 +33,21 @@ assert.equal(pickNudge({...base, tz: 'Europe/London', days: days(4), lines: slip
 assert.equal(pickNudge({...base, days: Object.assign(days(4), five(today)), lines: slipped(1, DAY)}, now, 0, titles), null);
 // eight days after the last email, it may go again
 assert.equal(pickNudge({...base, days: days(4), lines: slipped(1, DAY)}, now, now - 8 * DAY, titles).kind, 'streak');
+
+// a streak on hold (the page bridges up to three missed days): nothing on the first two nights of it; on the third
+// missed day, the last night it can be won back, the last-chance email; a day later it is gone and there is nothing
+const held = (len, missed) => Object.assign({}, ...Array.from({length: len}, (_, i) => five(shiftKey(today, -1 - missed - i))));
+assert.equal(pickNudge({...base, days: held(6, 1), lines: slipped(1, DAY)}, now, 0, titles), null);
+assert.equal(pickNudge({...base, days: held(6, 2), lines: slipped(1, DAY)}, now, 0, titles), null);
+p = pickNudge({...base, days: held(6, 3), lines: slipped(1, DAY)}, now, 0, titles);
+assert.equal(p.kind, 'last'); assert.equal(p.streak, 6);
+m = writeNudge(p, 'https://example.org/app/', 'https://x/unsub');
+assert.equal(m.subject, 'Your 6-day streak is gone after tonight'); assert.ok(m.text.includes('the last night to win it back'));
+assert.equal(pickNudge({...base, days: held(6, 4), lines: slipped(1, DAY)}, now, 0, titles), null);
+assert.equal(pickNudge({...base, days: held(6, 3), lines: slipped(1, DAY)}, now, now - 3 * DAY, titles), null, 'still at most one email a week');
+// a streak with a bridged day in it counts the days played: four, a missed day, two more, then yesterday
+p = pickNudge({...base, days: Object.assign(five(shiftKey(today, -1)), five(shiftKey(today, -2)), five(shiftKey(today, -4)), five(shiftKey(today, -5))), lines: slipped(1, DAY)}, now, 0, titles);
+assert.equal(p.kind, 'streak'); assert.equal(p.streak, 4);
 
 // a two-day streak is not worth an email; old slips after a quiet spell are
 assert.equal(pickNudge({...base, days: days(2), lines: slipped(1, 4 * DAY)}, now, 0, titles), null);
