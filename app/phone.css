@@ -1,0 +1,43 @@
+/* app/phone.css: a phone is held in one hand and tapped with a thumb. Up to 640px everything that is tapped is 44
+   points tall (40 where a row of them has to fit across), a switch between two parts is as wide as the screen, and
+   nothing that folds open is a line of small text. Inlined after the other styles, so these are the ones that hold. */
+@media (max-width:640px){
+  .btn{min-height:44px;padding:10px 16px;font-size:15px}
+  .btn.small{min-height:40px;padding:8px 13px;font-size:14px}
+  .crumbs .btn.small,.lesson-head .btn.small{min-width:44px;justify-content:center}
+  .lesson-actions{gap:10px}
+  /* the chips that pick something: openings in the Sandbox and the Drill list, the kinds of ending, an opening's page */
+  .seg{gap:8px} .seg button{min-height:40px;padding:8px 14px;font-size:14px}
+  .chnav{gap:8px} .chnav .chip{min-height:40px;padding:8px 13px;font-size:13.5px}
+  /* a switch between the parts of a page: one row, the width of the screen, each part a full target */
+  .gseg{display:flex;width:100%;padding:4px} .gseg button{min-height:42px;font-size:14px;padding:8px 6px}
+  .shophd{display:grid;grid-template-columns:minmax(0,1fr);gap:10px} .shophd .gseg button{min-height:46px;font-size:15.5px;gap:8px}
+  .shophd .gseg button span{display:inline}    /* the locker's count has room now */
+  .shophd .sdt{justify-self:end;font-size:13.5px;padding:5px 12px}
+  .item .btn.small{min-height:42px;min-width:84px;justify-content:center;font-size:15px} .item .btn .coin{width:17px;height:17px}
+  /* under a board: the steps and the switches */
+  .controls{gap:8px} .ctl{width:54px;height:46px}
+  .eswitch{min-height:42px;padding:6px 14px 6px 8px;font-size:14px} .eswitch i{width:34px;height:20px} .eswitch i::after{width:16px;height:16px} .eswitch[aria-pressed="true"] i::after{transform:translateX(14px)}
+  /* the corner */
+  .gear{width:42px;height:42px} .gear svg{width:21px;height:21px} .mebtn,.lvbtn,.acct{min-height:42px} .brand .mark{width:42px;height:42px}
+  .sheet .x{width:44px;height:44px;top:10px;right:10px;font-size:22px} .lvup .x{width:44px;height:44px}
+  /* what folds open */
+  .xmore > summary,.how summary,.pxp summary,.libmore summary,.rvpaste summary,.notemore > summary{padding-block:11px;font-size:14px}
+  .repdet > summary,.mch > summary,details.egg > summary,.dmore > summary{min-height:48px}
+  .mrow{min-height:46px;font-size:14.5px} .lrow{min-height:56px} .trow,.timeline .collapsed{min-height:46px}
+  .tickrow{min-height:44px;align-items:center} .tickrow input{width:20px;height:20px;margin-top:0}
+  .linkish{padding-block:8px}
+  /* the coach's word on a wrong move comes straight under the board: the panel's heading waits */
+  .dpanel:has(.wycard) > .kicker,.dpanel:has(.wycard) > .opn,.dpanel:has(.wycard) > .progressbar,.dpanel:has(.wycard) > .status,.dpanel:has(.wycard) > h3{display:none}
+  .dpanel:has(.wycard) .coachnote.wycard{margin-top:0}
+  #view:has(.wycard) #sbwhere{display:none}
+  .wycard .wyt{font-size:19px} .coachnote.wycard{grid-template-columns:minmax(0,1fr);padding:12px 14px} .wycard .cnface{display:none}
+  /* Settings: every choice a full target */
+  .setseg button{min-height:44px;font-size:14px}
+}
+/* the smallest phones: a switch of five parts in smaller letters, and the animation's little board under its choices */
+@media (max-width:360px){
+  .gseg:has(button:nth-child(4)) button{font-size:12.5px;padding:8px 2px;letter-spacing:-.01em}
+  .animrow{grid-template-columns:minmax(0,1fr)} .animpv{width:76px;height:76px}
+  .setseg button{font-size:13px;padding:8px 3px} .sndrow{grid-template-columns:minmax(0,1fr)}      /* Hear it goes under the three sounds, so each is a target */
+}

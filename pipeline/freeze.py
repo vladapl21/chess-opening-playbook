@@ -35,8 +35,8 @@ def main():
     body = (paths.BUILD / 'playbook.html').read_text()
     assert body.count(json.dumps(live)) == 1, 'the home address appears once in the build'
     body = body.replace(json.dumps(live), json.dumps(home))
-    assert body.startswith('<title>Opening Playbook</title>')
-    body = body.replace('<title>Opening Playbook</title>', f'<title>Opening Playbook ({day})</title>', 1)
+    assert body.startswith('<title>My Chess Prep</title>')
+    body = body.replace('<title>My Chess Prep</title>', f'<title>My Chess Prep ({day})</title>', 1)
     out = paths.DOCS / name
     out.mkdir(exist_ok=True)
     (out / 'index.html').write_text(HEAD + SHIM % {'p': name} + body + '</body></html>')

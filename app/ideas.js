@@ -3,6 +3,7 @@
 //   Ideas.punish(fen, uci, o)  the other side's best answer to a move when that answer wins something, or null:
 //                              {u, kind: 'mate' | 'take' | 'fork', gain, lines}
 //   Ideas.reply(fen, uci, o)   why an answer that is already known works (the practice sets): lines
+//   Ideas.versus(fen, uci, book, o)  a move against the book's move from the same position: what it gives up, {facts, lines}
 // o.me is the player's colour, 'w' or 'b': pieces are "your knight" and "Black's knight" from the player's side.
 // o.prev is the move before (uci), o.words(fen, uci) puts a move in words (the page passes moveWords).
 //
@@ -314,6 +315,122 @@ const Ideas = (() => {
   }
   const low1 = s => s ? s.charAt(0).toLowerCase() + s.slice(1) : s;
 
-  return {of, punish, reply, see, board, captures, forced, _hits: hits};
+  // Two moves from one position, side by side: what the move played gives up that the other move (the book's) keeps.
+  // For the coach's word on a slip. Each line is a claim the board backs, like everything here: a threat that was
+  // already there and is still there, a shot the other move had, a piece moved twice while others wait at home, a
+  // queen or an edge pawn out before the pieces, a square or a line the player's own next moves need.
+  //   o.me     the player's colour
+  //   o.prev   the move before (uci)
+  //   o.later  the player's own next moves in the line, the book's move first: [{u, l}] (l: the move's label)
+  // Returns {facts, lines}: the most important first, one line a fact.
+  const VPRI = {ignoredmate: 100, ignored: 95, missed: 90, square: 80, path: 79, samepiece: 78, tempo: 70, queen: 66, twice: 64, fpawn: 62, kingmove: 61, edge: 60, rim: 58,
+    undev: 57, kingpawn: 55, blockpawn: 52, shuts: 50, trade: 45, nodev: 40, center: 30};
+  function versus(fen, u, book, o = {}){
+    const none = {facts: [], lines: []}, ch = load(fen); if (!ch || u === book) return none;
+    const me = o.me || fen.split(' ')[1], S = me === 'w', N = namer(me), a0 = board(fen), parts = fen.split(' '), full = +parts[5] || 1;
+    const mv = ch.move(asMove(u)); if (!mv) return none; const after = ch.fen(), a1 = board(after); ch.undo();
+    const bm = ch.move(asMove(book)); if (!bm) return none; const afterB = ch.fen(), aB = board(afterB); ch.undo();
+    if (mv.color !== me) return none;
+    const P = of(fen, u, o).facts, B = of(fen, book, o).facts, has = (F, ...ks) => F.find(x => ks.includes(x.k));
+    const from = idx(mv.from), to = idx(mv.to), F = [];
+    const point = has(P, 'mate', 'win', 'fork', 'checkwin', 'mthreat', 'smate', 'threat', 'uncover', 'unguard', 'takeatt', 'escape', 'guard', 'block', 'pin');   // the move has a concrete job
+    const atHome = a => ({n: HOME[me].n.filter(q => a[idx(q)] === (S ? 'N' : 'n')).length, b: HOME[me].b.filter(q => a[idx(q)] === (S ? 'B' : 'b')).length});
+    const home = atHome(a1), homeN = home.n + home.b;
+    const homeWords = () => [home.n === 2 ? 'both knights' : home.n === 1 ? 'a knight' : '', home.b === 2 ? 'both bishops' : home.b === 1 ? 'a bishop' : ''].filter(Boolean).join(' and ');
+    const kingSq = a => a.findIndex(q => q === (S ? 'K' : 'k')), k1 = kingSq(a1), kHome = idx(S ? 'e1' : 'e8'), rank = i => i >> 3, file = i => i % 8;
+
+    // a threat that was there before the move, and still is: the other move dealt with it
+    if (!ch.in_check()){
+      const was = captures(pass(fen)), now = captures(after), nowB = captures(afterB);
+      if (was.some(x => x.mate) && now.some(x => x.mate) && !nowB.some(x => x.mate)) F.push({k: 'ignoredmate'});
+      const seen = new Set();
+      for (const T of winning(was).filter(x => !x.mate).sort((p, q) => q.v - p.v)){
+        if (seen.has(T.t) || T.t === from) continue; seen.add(T.t);
+        if (!winning(now).some(x => x.t === T.t && !x.mate) || winning(nowB).some(x => x.t === T.t && !x.mate) || !aB[T.t] || a0[T.t] !== aB[T.t]) continue;
+        const how = B.find(x => ['guard', 'block', 'takeatt', 'guard2'].includes(x.k) && x.t === T.t);
+        F.push({k: 'ignored', t: T.t, att: T.f, how: how ? how.k : idx(bm.to) === T.f ? 'takeatt' : by(aB, T.t, !S).length < by(a0, T.t, !S).length ? 'cut' : ''}); break;
+      }
+    }
+    // a shot the other move had: it wins something, or it comes with a threat the other side has to answer
+    const strong = ['mate', 'win', 'fork', 'checkwin', 'mthreat'], bs = B.find(x => strong.includes(x.k));
+    if (bs && !has(P, ...strong)){ let s = ''; try { s = line(bs, N, a0, aB, idx(bm.to), bm); } catch(e){} if (s) F.push({k: 'missed', s}); }
+    else if (!bs){ const bt = B.find(x => ['threat', 'pin', 'uncover'].includes(x.k));
+      if (bt && !point && !mv.captured){ let s = ''; try { s = line(bt, N, a0, aB, idx(bm.to), bm); } catch(e){} if (s) F.push({k: 'tempo', s}); } }
+    // a square, a line or a piece that the player's own next moves need
+    for (const m of (o.later || [])){
+      if (!m || !m.u || m.u === u) continue; const mf = idx(m.u.slice(0, 2)), mt = idx(m.u.slice(2, 4)), now = m.u === book;
+      if (mt === to && mf !== from && !(a0[mt] && isW(a0[mt]) !== S)){ F.push({k: 'square', l: m.l, now}); break; }
+      if (a0[mf] && low(a0[mf]) !== 'n' && mf !== from && between(mf, mt).includes(to)){ F.push({k: 'path', l: m.l, now}); break; }
+      if (mf === from && mt !== to && !now){ F.push({k: 'samepiece', l: m.l, now, pc: mv.piece}); break; }
+    }
+    const early = full <= 12;
+    // the queen out before the pieces: a threat it makes on the way is no excuse, a capture or a real job is
+    const job = has(P, 'mate', 'win', 'fork', 'checkwin', 'mthreat', 'smate', 'takeatt', 'escape', 'guard', 'block');
+    if (early && !job && !mv.captured && mv.piece === 'q' && bm.piece !== 'q' && homeN >= 2) F.push({k: 'queen'});
+    // the f-pawn before castling: guarding something with it does not close the diagonal again
+    if (early && !mv.captured && !has(P, 'mate', 'win', 'fork', 'checkwin') && mv.piece === 'p' && mv.from[0] === 'f' && bm.from !== mv.from && k1 === kHome) F.push({k: 'fpawn'});
+    // opening habits, where the move has no concrete job of its own
+    if (early && !point && !mv.captured){
+      const developed = 'nb'.includes(mv.piece) && !HOME[me][mv.piece].includes(mv.from);
+      if (developed && HOME[me][mv.piece].includes(mv.to)) F.push({k: 'undev', pc: mv.piece});
+      else if (developed && bm.from !== mv.from && homeN >= 1) F.push({k: 'twice', pc: mv.piece, home: homeWords(), n: homeN});
+      if (mv.piece === 'p' && 'ah'.includes(mv.from[0]) && bm.from !== mv.from && homeN >= 1) F.push({k: 'edge'});
+      if (mv.piece === 'n' && 'ah'.includes(mv.to[0]) && !'ah'.includes(bm.to[0]) && HOME[me].n.includes(mv.from)) F.push({k: 'rim'});
+    }
+    // the king
+    const rights = parts[2] || '-', canCastle = S ? /[KQ]/.test(rights) : /[kq]/.test(rights);
+    if (mv.piece === 'k' && !/[kq]/.test(mv.flags) && canCastle && !ch.in_check() && !mv.captured) F.push({k: 'kingmove'});
+    if (mv.piece === 'p' && !mv.captured && !point && rank(k1) === (S ? 0 : 7) && file(k1) !== 4 && Math.abs(file(from) - file(k1)) <= 1 && rank(from) === (S ? 1 : 6) && bm.from !== mv.from) F.push({k: 'kingpawn'});
+    // a piece put in front of its own center pawn, or a pawn that closes its own bishop's line
+    if ('nbq'.includes(mv.piece) && rank(to) === (S ? 2 : 5) && [2, 3, 4].includes(file(to)) && a1[to + (S ? -8 : 8)] === (S ? 'P' : 'p') && idx(bm.to) !== to) F.push({k: 'blockpawn', f: 'abcdefgh'[file(to)]});
+    if (mv.piece === 'p' && !mv.captured){
+      if (!F.some(x => x.k === 'path')) for (let i = 0; i < 64; i++) if (a1[i] === (S ? 'B' : 'b') && HOME[me].b.includes(sqn(i)) && hits(a1, i).length <= hits(a0, i).length - 2 && hits(aB, i).length >= hits(a0, i).length){ F.push({k: 'shuts', at: i}); break; }
+    }
+    // a trade that brings the other side's piece out
+    if (has(P, 'trade') && !bm.captured){
+      const back = captures(after).filter(x => x.t === to && !x.mate && a1[x.f] && 'nb'.includes(low(a1[x.f])) && HOME[S ? 'b' : 'w'][low(a1[x.f])].includes(sqn(x.f)))[0];
+      if (back) F.push({k: 'trade', by: back.f});
+    }
+    // the other move brings a piece out, castles or takes the center, and this one has no job to set against that
+    if (!point && !mv.captured && !F.some(x => ['queen', 'twice', 'undev', 'edge', 'fpawn', 'rim', 'kingmove'].includes(x.k))){
+      if (has(B, 'castle') && !has(P, 'castle')) F.push({k: 'nodev', castle: true});
+      else if (has(B, 'dev') && !has(P, 'dev', 'castle')) F.push({k: 'nodev'});
+      else if (has(B, 'center') && !has(P, 'center')) F.push({k: 'center'});
+    }
+    F.sort((x, y) => VPRI[y.k] - VPRI[x.k]);
+    const tempo = F.some(x => x.k === 'tempo'); for (const x of F) if (x.k === 'edge') x.short = tempo;      // the free move is said once
+    const lines = [];
+    for (const x of F){ let s = ''; try { s = vline(x, N, a0, a1, aB, mv); } catch(e){ s = ''; } x.s2 = s; if (s && !lines.includes(s)) lines.push(s); }
+    return {facts: F.filter(x => x.s2), lines};
+  }
+  function vline(x, N, a0, a1, aB, mv){
+    const Opp = N.opp;
+    switch (x.k){
+      case 'ignoredmate': return `${Opp} was threatening mate, and still is. The book's move stops it`;
+      case 'ignored': { const how = {guard: 'guards it', block: 'blocks the attack', takeatt: 'takes the attacker', guard2: 'adds a guard', cut: 'cuts off one of the pieces aiming at it'}[x.how] || 'deals with it';
+        return `${cap(N.pn(a0, x.att))} was already attacking ${N.pn(a0, x.t)}. The book's move ${how}. Yours leaves it to be taken`; }
+      case 'missed': return `The book's move does more: ${low1(x.s)}`;
+      case 'tempo': return `The book's move comes with a threat (${low1(x.s)}), so ${Opp} has to answer it. Yours gives ${Opp} a free move`;
+      case 'square': return `Your line wants that square for another move${x.now ? ' right now' : ''}: “${x.l}”`;
+      case 'path': return `It stands in the way of a move your line plays ${x.now ? 'right now' : 'soon'}: “${x.l}”`;
+      case 'samepiece': return `Your line has another job for that ${NAME[x.pc]}: “${x.l}”`;
+      case 'queen': return `The queen is out before your pieces. ${Opp} can bring pieces out by attacking it, and you lose time moving it again`;
+      case 'twice': return `That ${NAME[x.pc]} has moved already, and you still have ${x.home} at home. In the opening, each move should bring a new piece out`;
+      case 'undev': return `The ${NAME[x.pc]} goes back to where it started: a move spent and nothing gained`;
+      case 'fpawn': return 'Moving the f-pawn opens the diagonal to your king before it has castled';
+      case 'edge': return `A pawn move on the edge does nothing for your pieces or the center${x.short ? '' : `. It hands ${Opp} a free move`}`;
+      case 'rim': return 'A knight on the edge reaches half the squares it would from the middle';
+      case 'kingmove': return 'Moving the king gives up castling for good';
+      case 'kingpawn': return 'It loosens the pawns in front of your king';
+      case 'blockpawn': return `It stands in front of your ${x.f}-pawn, which can't move now`;
+      case 'shuts': return `It shuts ${N.pn(a1, x.at)} in at home`;
+      case 'trade': return `The trade helps ${Opp}: taking back brings ${N.pn(a1, x.by)} into play`;
+      case 'nodev': return x.castle ? 'The book castles here: the king gets safe and a rook comes toward the middle. Your move does neither' : 'The book\'s move brings a new piece out. Yours doesn\'t';
+      case 'center': return `The book's move takes space in the center. Yours leaves the center to ${Opp}`;
+    }
+    return '';
+  }
+
+  return {of, punish, reply, versus, see, board, captures, forced, _hits: hits};
 })();
 if (typeof module !== 'undefined') module.exports = Ideas;

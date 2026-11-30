@@ -79,8 +79,10 @@ with sync_playwright() as p:
     pg = ctx.new_page(); hook(pg)
     pg.goto(URL); pg.wait_for_timeout(1200)
     assert pg.evaluate('S.view') == 'course', pg.evaluate('S.view')
-    rows = pg.locator('.urow').count(); print('units', rows, '| locked', pg.locator('.ucard.locked').count(), '| soon', pg.locator('.ucard.soon').count())
-    assert rows == 17 and pg.locator('button.ucard').count() == 1
+    # (the openings' path is the page's own list; the endings' units are in their section under it)
+    rows = pg.locator('#view > ol.path .urow').count(); print('units', rows, '| locked', pg.locator('.ucard.locked').count(), '| soon', pg.locator('.ucard.soon').count())
+    assert rows == 17 and pg.locator('#view > ol.path button.ucard').count() == 1
+    assert pg.locator('#egsec .urow').count() == pg.evaluate('EGD.units.length') and pg.locator('[data-cseg]').count() == 0, 'the endings are under the openings, with no switch'
     pg.screenshot(path=out + 'c_course.png', full_page=True)
 
     # ---- unit 1: idea, a lesson played along with the arrows, the same line from memory, the checkpoint
@@ -179,7 +181,7 @@ with sync_playwright() as p:
 
     # ---- the path now: two passed, unit 3 current, review chips appear once lines are due
     pg.click('.tabs button[data-view="course"]'); pg.wait_for_timeout(400)
-    print('meter:', pg.inner_text('.cmeter'), '| current:', pg.inner_text('.ucard.cur b'))
+    print('meter:', pg.inner_text('.cmeter'), '| current:', pg.inner_text('#view > ol.path .ucard.cur b'))
     assert pg.locator('.ubub.pass').count() == 2
     pg.screenshot(path=out + 'c_course_after.png', full_page=True)
 

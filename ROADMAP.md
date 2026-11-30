@@ -1,4 +1,4 @@
-# Roadmap: from my playbook to a personal opening trainer
+# Roadmap: My Chess Prep, from my playbook to a personal opening trainer
 
 **Where this is going.** Anyone opens the app, is greeted Duolingo-style, signs up, brings in their recent games, and gets an opening repertoire matched to how they actually play. When the games don't settle a choice, they pick between options shown as boards. Then they work through a gamified course built from their own games: drills, practice games, checkpoints, and threat-spotting from their own blunders.
 
@@ -9,7 +9,8 @@
 | Question | Decision | Why |
 |---|---|---|
 | Hosting | Static site on GitHub Pages, served from `main` → `/docs` | Free, already set up, and the app is one page |
-| A domain of its own (November 29) | The same `docs` folder behind a bought domain, served by Cloudflare (or by GitHub Pages with the domain pointed at it) | Still free and still static: no traffic limit, nothing to build on the host, and the site already works from any address |
+| A domain of its own (November 29) | mychessprep.com: the same `docs` folder, served by Cloudflare from this repository. The app's name follows the domain: My Chess Prep | Still free and still static: no traffic limit, nothing to build on the host, and the site works from any address |
+| A wrong move (November 29) | Explained in full at once, the book's move included, in line drills and the Sandbox. The slip is counted before anything is shown | "Not your book's move" teaches nothing on move four, where nothing hangs. The reasons are what make a move stick |
 | Accounts | Supabase: Auth plus Postgres with row-level security | Free tier, works from a static site, and has room for each player's games and repertoire later |
 | Sign-in | Email and password | No extra setup. Google can be added later |
 | Who uses it this week | Just me, with everything built so others can join later | Real use first, then open it up |
@@ -69,6 +70,14 @@ Facts that shape the design:
 - Three coaches to choose from: Pip, Rocco and Dot. Bigger face, narrower bubble.
 - Settings and the account button moved out of the header into the corner of the screen; the header fits one row on an ordinary monitor and centres its rows when it has to wrap.
 - A lesson opened from a course unit has "Next lesson" at the top. The Sandbox has "Free play: pick openings" to leave a course practice game.
+
+## Phase 1.32: My Chess Prep, a coach for every wrong move, a phone that holds still (done, November 29)
+
+- **The site is mychessprep.com** and the app is My Chess Prep: the header, the title, the name under the home-screen icon, shared links. Cloudflare serves the `docs` folder from this repository; the old github.io address forwards. The service worker now keeps the page and the engine on the first visit, so the app opens with no connection from then on (the live site had kept nothing until the second visit).
+- **A wrong move is explained like a coach would**, in a line drill and in a Sandbox game: a verdict (a sound move is called one), why not (the answer that punishes it; a threat left standing; a square or a line your own next moves need; a piece moved twice, the queen or an edge pawn before the pieces; an order slip; another opening by its name), what the engine makes of it (both moves searched side by side, said in words), and why the book's move (its note in full, its place in your order, how many of the opening's lines play it). Both moves are arrows on the board, and Show me plays the answer out and puts the position back.
+- **The other side answers at once.** No wait between moves and no "is choosing" line, in drills, the Sandbox, the reviews and the endings; the explore board's engine answers in a third of a second.
+- **One Course page.** The endings are under the openings (no switch between two courses), and one or two endings units are among the library's Also for you, picked by what got away.
+- **A phone that holds still.** The document no longer scrolls on a phone (the page scrolls inside the app), so the bar at the bottom cannot move with a browser's bars or a bounce; the page does not zoom; and everything that is tapped is sized for a thumb, with the shop's Daily shop | Locker a full row.
 
 ## Phase 1.31: a phone's own navigation, streaks that survive, an app that installs (done, November 29)
 
@@ -358,10 +367,10 @@ The original plan for this phase, for reference:
 ## Phase 6: open it to friends
 
 - Invite codes, a privacy note, limits on imports, and a custom email sender.
-- ~~Installable on phones as an offline-capable web app (PWA)~~ Done on November 29 (Phase 1.31). A custom domain: the site is ready for one; buying it and pointing it are the two steps left.
+- ~~Installable on phones as an offline-capable web app (PWA)~~ Done on November 29 (Phase 1.31). ~~A custom domain~~ mychessprep.com, on Cloudflare (Phase 1.32).
 
 ## Still to decide
 
-- The app's name and the mascot's look. Mock-ups come in Phase 2.
+- ~~The app's name~~ My Chess Prep, with the domain (November 29). The mascot's look: three coaches to choose from.
 - Whether to add Google sign-in.
 - Friends and leaderboards.

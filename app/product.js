@@ -545,7 +545,7 @@ const Product = {
         <div class="say"><div class="cface">${knightSVG('think')}</div><p id="psay">Let me look.</p></div></div></section>`;
   },
   async read(raw, user){
-    S.view = 'reading'; this.msg = null; render(); setHash(); window.scrollTo({top: 0});
+    S.view = 'reading'; this.msg = null; render(); setHash(); pageTo(0);
     const wait = ms => new Promise(r => setTimeout(r, reduced ? 60 : ms)), say = t => { const e = document.getElementById('psay'); if (e) e.textContent = t; };
     const stage = (k, c) => { document.querySelectorAll('#plist li').forEach(li => { const i = +li.dataset.k; li.className = i < k ? 'ok' : i === k ? 'on' : ''; if (i === k && c !== undefined) li.querySelector('.c').textContent = c; }); const b = document.getElementById('pbar'); if (b) b.style.width = Math.min(100, (k + (c && c.frac || 0)) / this.STAGES.length * 100) + '%'; };
     // the board plays the first moves of the games as they are read
@@ -567,7 +567,7 @@ const Product = {
     stage(4); say(tb ? `Against you, White goes for the ${cn('b', tb[0])} most. Nearly done.` : 'Nearly done.'); await wait(1300);
     stage(5); clearInterval(anim);
     this.pool = ''; this.short = null; this.fresh = P; Prog.d.me = {state: 'new', since: this.me().since || Date.now(), updated: Date.now(), src: this.src || {site: 'pgn', user}, P}; Prog.save();
-    S.view = 'findings'; render(); setHash(); window.scrollTo({top: 0});
+    S.view = 'findings'; render(); setHash(); pageTo(0);
   },
   /* -- what the games say */
   barsHTML(slot, P){
@@ -941,7 +941,7 @@ function renderShop(){
   view.querySelectorAll('[data-shoptab]').forEach(b => b.onclick = () => { S.shopTab = b.dataset.shoptab; renderShop(); });
   view.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { const I = SHOP.find(x => x.id === b.dataset.buy); if (Shop.buy(I.id)){ Sound.play('buy'); renderShop(); Coach.refresh(); shopFx(I.id); } });
   const cr = view.querySelector('[data-crate]'); if (cr) cr.onclick = e => { e.stopPropagation(); crateOpen(); };
-  view.querySelectorAll('[data-cratepage]').forEach(b => b.onclick = e => { e.stopPropagation(); S.shopTab = 'crate'; renderShop(); window.scrollTo(0, 0); });
+  view.querySelectorAll('[data-cratepage]').forEach(b => b.onclick = e => { e.stopPropagation(); S.shopTab = 'crate'; renderShop(); pageTo(0); });
   view.querySelectorAll('[data-wear]').forEach(b => b.onclick = () => { Shop.put(b.dataset.wear); renderShop(); Coach.refresh(); });
   view.querySelectorAll('[data-off]').forEach(b => b.onclick = () => { Shop.off(b.dataset.off); renderShop(); Coach.refresh(); });
 }
@@ -1080,7 +1080,7 @@ function renderLibrary(){
   const more = rest.length ? `<details class="libmore"><summary>Every other deep dive (${rest.length})</summary><ul>${rest.map(o => `<li><button type="button" data-deep="${o.X.id}">${sideChip(o.X.units[0])}<b>${esc(o.X.title)}</b><span class="lm">${o.touched && o.cur ? `${unitNo(o.cur)} of ${o.X.units.length}` : `${o.X.units.length} parts`}</span></button></li>`).join('')}</ul></details>` : '';
   view.innerHTML = `<div class="nudge" id="nudge" hidden></div>${changedNote()}<div class="chead"><div><h2 style="font-size:clamp(30px,4vw,46px)">What's next</h2></div></div>
     ${say}
-    ${(xs => xs.length ? `<section class="libpicks"><p class="kicker">Also for you</p><ul class="dcards">${xs.map(o => deepCard(o, false)).join('')}</ul></section>` : '')(cards.filter(o => o !== pick))}
+    ${((xs, es) => xs.length || es.length ? `<section class="libpicks"><p class="kicker">Also for you</p><ul class="dcards">${xs.map(o => deepCard(o, false)).join('')}${es.map(o => EG.cardHTML(o)).join('')}</ul></section>` : '')(cards.filter(o => o !== pick), typeof EG !== 'undefined' && egOn() ? EG.picks(2) : [])}
     ${shelf}${more}`;
   courseNotes();
 }
@@ -1729,7 +1729,7 @@ const Review = {
     if (SIDE !== R.me) useSide(R.me);
     S.drill = S.drillState = {kind: 'rv', side: R.me, rid: id, part, fen0: this.fenAt(R.u, k), moves: ln.slice(), i: 0, me: R.me, no: Math.floor(k / 2) + 1, opp: R.opp, last: R.u[k - 1] || null,
       mistakes: 0, tries: 0, sel: null, busy: false, state: 'play', hint: null, flash: null, msg: '', feed: []};
-    S.view = 'drill'; render(); setHash(); window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'});
+    S.view = 'drill'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
   },
   // the player left the book: the book's own line through its move, from move one, so the spot comes up in order
   drillBook(id){
@@ -1759,7 +1759,7 @@ const Review = {
       const w = this.words(fen, u);
       D.feed = [`<span class="mfeed"><b>${esc(w.charAt(0).toUpperCase() + w.slice(1))}</b></span>`];
       renderDrillBoard(); renderDrillPanel();
-      D.busy = true; setTimeout(() => { if (S.drill === D){ D.flash = null; this.advance(); } }, 650);
+      D.busy = true; setTimeout(() => { if (S.drill === D){ D.flash = null; this.advance(); } }, PACE.own);
       return;
     }
     if (D.tries === 0) D.mistakes++;
@@ -1779,7 +1779,7 @@ const Review = {
       const fen = this.fen(D), u = D.moves[D.i], why = this.idea(fen, u, D.me, D.moves[D.i - 1]);
       D.i++; D.busy = false; D.flash = null;
       D.feed = (D.feed || []).slice(0, 1).concat([`<span class="ofeed"><b>${OPP}: ${esc(lc(this.words(fen, u)))}.</b> ${esc(why)}</span>`]);
-      renderDrillBoard({u, meta: {}}); renderDrillPanel(); this.advance(); }, 520);
+      renderDrillBoard({u, meta: {}}); renderDrillPanel(); this.advance(); }, PACE.opp);
   },
   finish(){
     const D = S.drill; if (D.state === 'done') return; D.state = 'done'; D.hint = null; D.busy = false;
@@ -1788,7 +1788,7 @@ const Review = {
   },
   panelHTML(D){
     const mine = Math.ceil(D.moves.length / 2), done = Math.min(mine, Math.ceil(D.i / 2)), pct = D.state === 'done' ? 100 : Math.round(done / mine * 100);
-    const status = D.state === 'done' ? '' : D.busy ? `${OPP} is thinking…` : 'Your move';
+    const status = D.state === 'done' ? '' : 'Your move';
     const clean = !D.mistakes;
     const doneBox = D.state !== 'done' ? '' : `<div class="donebox ${clean ? '' : 'bad'}"><h4>${clean ? 'Clean run' : plural(D.mistakes, 'slip')}</h4>
       <div class="lesson-actions"><button class="btn ${clean ? '' : 'primary'}" id="rvAgain">Again</button><button class="btn ${clean ? 'primary' : ''}" id="rvBack">Back to your games</button></div><div id="deng"></div></div>`;
@@ -2014,7 +2014,7 @@ const Tour = {
       // on a phone the card is a sheet at the bottom: bring the thing to the top of the screen, clear of it (the page
       // has room to scroll while the tour is on). A thing that doesn't scroll (the header, the coach) stays where it is.
       if (t){ const r = t.getBoundingClientRect(), card = this.el.querySelector('.twcard'), ch = card ? card.offsetHeight : 300;
-        if (innerWidth <= 640){ if (r.top < 8 || r.bottom > innerHeight - ch - 16) window.scrollBy({top: r.top - 10, behavior: 'auto'}); }
+        if (innerWidth <= 640){ if (r.top < 8 || r.bottom > innerHeight - ch - 16) pageBy(r.top - 10); }
         else if (r.top < 70 || r.bottom > innerHeight - 40) t.scrollIntoView({block: 'center', behavior: reduced ? 'auto' : 'smooth'}); }
       if (st.demo) try { st.demo(); } catch(e){}
       this.paint(); this.focus();

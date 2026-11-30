@@ -1,4 +1,4 @@
--- Opening Playbook: accounts and saved progress.
+-- My Chess Prep: accounts and saved progress.
 -- Paste this whole file into the Supabase SQL editor (Project → SQL Editor → New query) and press Run.
 -- It is safe to run more than once.
 

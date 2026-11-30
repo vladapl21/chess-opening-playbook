@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="A notation-free chess opening course built from 200 real games: one path through White and Black repertoires, drills, a sparring sandbox, threat-spotting from your own blunders and engine-checked game reviews."><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#EDF1EC"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Playbook"><link rel="canonical" href="https://vladapl21.github.io/chess-opening-playbook/"><meta property="og:type" content="website"><meta property="og:url" content="https://vladapl21.github.io/chess-opening-playbook/"><meta property="og:title" content="The Opening Playbook"><meta property="og:description" content="Chess openings built from your own games. No notation."><meta property="og:image" content="https://vladapl21.github.io/chess-opening-playbook/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Opening Playbook</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><meta name="description" content="A notation-free chess opening course built from 200 real games: one path through White and Black repertoires, drills, a sparring sandbox, threat-spotting from your own blunders and engine-checked game reviews."><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#EDF1EC"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chess Prep"><link rel="canonical" href="https://mychessprep.com/"><meta property="og:type" content="website"><meta property="og:url" content="https://mychessprep.com/"><meta property="og:title" content="My Chess Prep"><meta property="og:site_name" content="My Chess Prep"><meta property="og:description" content="Chess openings built from your own games. No notation."><meta property="og:image" content="https://mychessprep.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><script>(function(){try{if(/\.github\.io$/.test(location.hostname))location.replace("https://mychessprep.com/"+location.hash)}catch(e){}})()</script><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>My Chess Prep</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -73,6 +73,9 @@
 :root[data-theme="dark"][data-board="slate"]{--sq-light:#CDD0D4;--sq-dark:#707982}
 :root[data-theme="dark"][data-board="plum"]{--sq-light:#D5CBE4;--sq-dark:#7E6CA4}
 *{box-sizing:border-box}
+/* no pinch or double-tap zoom on a touch screen (the viewport says so too, and a script holds the phones that ignore
+   both): a zoomed page leaves the boards and the bar half off the screen. Text keeps its size when a phone is turned. */
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2.5px solid var(--accent);outline-offset:2px;border-radius:3px}
@@ -122,8 +125,16 @@ p{margin:0}
      its name, the one in view with its picture on a soft pill. It stands on the phone's own bottom inset, gives way to
      the keyboard, and everything else fixed to the bottom (the coach, a toast) sits above it (--nav-h). */
   :root{--nav-h:55px}
+  /* The document itself never scrolls on a phone: the page scrolls inside .app. A browser's own bars then never
+     slide in and out, nothing bounces past the ends, and so nothing fixed to the screen (the bar, the coach) can
+     move with them. pageTo, pageY and pageBy scroll whichever of the two it is. */
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{font-size:16px!important}
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  body{position:fixed;inset:0;width:100%}
+  .app{height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-top:calc(14px + env(safe-area-inset-top,0px))}
   .top{grid-template-areas:"brand util";gap:0 10px;border-bottom:0;margin-bottom:12px}
-  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:45;margin:0;max-width:none;overflow:visible;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;
+  .tabs{position:fixed;left:0;right:0;bottom:0;width:100%;box-sizing:border-box;z-index:45;margin:0;max-width:100vw;overflow:visible;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;
+    contain:layout style;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
     background:var(--surface);border-top:1px solid var(--line);
     padding:4px max(4px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px))}
   @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) and (background:color-mix(in srgb,red 50%,blue)){
@@ -1241,7 +1252,7 @@ button.rcrow{cursor:pointer} button.rcrow:hover{border-color:var(--accent)}
   .twcard{width:100vw;left:0;border-radius:18px 18px 0 0;border-width:1px 0 0;padding:0 16px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 34px rgba(0,0,0,.28);max-height:62vh;overflow-y:auto;transition:top .25s}
   .twcard.attop{border-radius:0 0 18px 18px;border-width:0 0 1px;box-shadow:0 10px 34px rgba(0,0,0,.28);padding:env(safe-area-inset-top,0px) 16px 14px}
   .twbar{margin:0 -16px} .twhead{margin:12px 0 6px} .twface{width:38px;height:38px} .twcard h3{font-size:20px} .twcard .bul{font-size:14px} .twacts{margin-top:12px}
-  html.twon body{padding-bottom:64vh}
+  html.twon .app{padding-bottom:64vh}
 }
 @media (prefers-reduced-motion: reduce){ .twring,.twcard,.twbar i{transition:none} .twnext i{animation-timing-function:steps(1,end)} }
 
@@ -1345,6 +1356,16 @@ button.rcrow{cursor:pointer} button.rcrow:hover{border-color:var(--accent)}
 .repdet .setseg:has(> :nth-child(4)){grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:640px){ .repdet .setseg:has(> :nth-child(3)){grid-template-columns:minmax(0,1fr)} }
 
+/* the coach's word on a wrong move (app/why.js): the verdict, why not the move played, the book's move and why */
+.coachnote.wycard{align-items:start;margin:12px 0 4px;padding:12px 14px;font-size:14.5px;line-height:1.5}
+.wycard .wyt{display:flex;align-items:center;flex-wrap:wrap;gap:2px 0;font-family:var(--f-display);font-weight:700;font-size:20px;line-height:1.2;margin:0 0 6px;color:var(--ink)}
+.wycard .wyou,.wycard .wbk{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px;margin:0;font-weight:650;font-size:14px;color:var(--ink)}
+.wycard .wbk{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)} .wycard .wbk span{font-weight:700}
+.wycard .wdot{flex:none;align-self:center;width:10px;height:10px;border-radius:50%;margin-right:2px} .wycard .wdot.r{background:var(--arr-r)} .wycard .wdot.g{background:var(--arr-g)}
+.wycard .bul{margin:5px 0 0;font-size:14.5px} .wycard .bul li + li{margin-top:5px} .wycard .wwait{margin:5px 0 0;color:var(--muted);font-size:14px}
+.wycard .lesson-actions{margin-top:12px}
+.wycard .mkc.in{margin-right:8px}
+
 /* the Endings tab and the endings course (app/endings.js): everything else is the drill board's and the course's own */
 .egcount{margin:2px 0 10px;color:var(--muted);font-size:13px;font-family:var(--f-mono)}
 .egstars{display:flex;gap:4px;margin:6px 0 2px}
@@ -1368,6 +1389,8 @@ details.egg > .seg{padding:0 12px 12px}
 .egtop .lesson-actions{margin-top:12px}
 .egtop .ideanav{margin-top:10px}
 .eglib{display:flex;align-items:baseline;gap:12px;margin:28px 0 12px}
+/* the endings under the openings on the Course tab */
+.egsec{margin-top:38px;padding-top:6px;border-top:1px solid var(--line);scroll-margin-top:12px} .egsec .egk{margin:20px 0 10px}
 .eglib h3{font-family:var(--f-display);font-size:26px;font-weight:700;line-height:1.1}
 .eglib span{font-size:13px;color:var(--muted)}
 
@@ -1376,6 +1399,50 @@ details.egg > .seg{padding:0 12px 12px}
 .eglv b{color:var(--ink);font-family:var(--f-mono);font-weight:600}
 .eglv .seg button{padding:5px 12px}
 
+/* app/phone.css: a phone is held in one hand and tapped with a thumb. Up to 640px everything that is tapped is 44
+   points tall (40 where a row of them has to fit across), a switch between two parts is as wide as the screen, and
+   nothing that folds open is a line of small text. Inlined after the other styles, so these are the ones that hold. */
+@media (max-width:640px){
+  .btn{min-height:44px;padding:10px 16px;font-size:15px}
+  .btn.small{min-height:40px;padding:8px 13px;font-size:14px}
+  .crumbs .btn.small,.lesson-head .btn.small{min-width:44px;justify-content:center}
+  .lesson-actions{gap:10px}
+  /* the chips that pick something: openings in the Sandbox and the Drill list, the kinds of ending, an opening's page */
+  .seg{gap:8px} .seg button{min-height:40px;padding:8px 14px;font-size:14px}
+  .chnav{gap:8px} .chnav .chip{min-height:40px;padding:8px 13px;font-size:13.5px}
+  /* a switch between the parts of a page: one row, the width of the screen, each part a full target */
+  .gseg{display:flex;width:100%;padding:4px} .gseg button{min-height:42px;font-size:14px;padding:8px 6px}
+  .shophd{display:grid;grid-template-columns:minmax(0,1fr);gap:10px} .shophd .gseg button{min-height:46px;font-size:15.5px;gap:8px}
+  .shophd .gseg button span{display:inline}    /* the locker's count has room now */
+  .shophd .sdt{justify-self:end;font-size:13.5px;padding:5px 12px}
+  .item .btn.small{min-height:42px;min-width:84px;justify-content:center;font-size:15px} .item .btn .coin{width:17px;height:17px}
+  /* under a board: the steps and the switches */
+  .controls{gap:8px} .ctl{width:54px;height:46px}
+  .eswitch{min-height:42px;padding:6px 14px 6px 8px;font-size:14px} .eswitch i{width:34px;height:20px} .eswitch i::after{width:16px;height:16px} .eswitch[aria-pressed="true"] i::after{transform:translateX(14px)}
+  /* the corner */
+  .gear{width:42px;height:42px} .gear svg{width:21px;height:21px} .mebtn,.lvbtn,.acct{min-height:42px} .brand .mark{width:42px;height:42px}
+  .sheet .x{width:44px;height:44px;top:10px;right:10px;font-size:22px} .lvup .x{width:44px;height:44px}
+  /* what folds open */
+  .xmore > summary,.how summary,.pxp summary,.libmore summary,.rvpaste summary,.notemore > summary{padding-block:11px;font-size:14px}
+  .repdet > summary,.mch > summary,details.egg > summary,.dmore > summary{min-height:48px}
+  .mrow{min-height:46px;font-size:14.5px} .lrow{min-height:56px} .trow,.timeline .collapsed{min-height:46px}
+  .tickrow{min-height:44px;align-items:center} .tickrow input{width:20px;height:20px;margin-top:0}
+  .linkish{padding-block:8px}
+  /* the coach's word on a wrong move comes straight under the board: the panel's heading waits */
+  .dpanel:has(.wycard) > .kicker,.dpanel:has(.wycard) > .opn,.dpanel:has(.wycard) > .progressbar,.dpanel:has(.wycard) > .status,.dpanel:has(.wycard) > h3{display:none}
+  .dpanel:has(.wycard) .coachnote.wycard{margin-top:0}
+  #view:has(.wycard) #sbwhere{display:none}
+  .wycard .wyt{font-size:19px} .coachnote.wycard{grid-template-columns:minmax(0,1fr);padding:12px 14px} .wycard .cnface{display:none}
+  /* Settings: every choice a full target */
+  .setseg button{min-height:44px;font-size:14px}
+}
+/* the smallest phones: a switch of five parts in smaller letters, and the animation's little board under its choices */
+@media (max-width:360px){
+  .gseg:has(button:nth-child(4)) button{font-size:12.5px;padding:8px 2px;letter-spacing:-.01em}
+  .animrow{grid-template-columns:minmax(0,1fr)} .animpv{width:76px;height:76px}
+  .setseg button{font-size:13px;padding:8px 3px} .sndrow{grid-template-columns:minmax(0,1fr)}      /* Hear it goes under the three sounds, so each is a target */
+}
+
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="p-wk" viewBox="0 0 45 45"><path d="M21.2,19.6 L21.2,11.2 L17.8,11.2 L17.8,8.4 L21.2,8.4 L21.2,4.6 L23.8,4.6 L23.8,8.4 L27.2,8.4 L27.2,11.2 L23.8,11.2 L23.8,19.6 Z" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35" stroke-linejoin="round"/><path d="M13.2,36 C14.2,33.2 15.4,31.6 16,29.8 L29,29.8 C29.6,31.6 30.8,33.2 31.8,36 Z" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35" stroke-linejoin="round"/><path d="M10,40.2 L35,40.2 L35,37.8 Q35,36 33.2,36 L11.8,36 Q10,36 10,37.8 Z" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35" stroke-linejoin="round"/><path d="M15.2,30 L29.8,30 L30.4,27 L14.6,27 Z" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35" stroke-linejoin="round"/><path d="M14.6,27.2 C10.6,23.6 9.8,18.6 12.9,16.1 C16.0,13.6 20.2,15.4 22.5,19.2 C24.8,15.4 29.0,13.6 32.1,16.1 C35.2,18.6 34.4,23.6 30.4,27.2 Z" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35" stroke-linejoin="round"/></symbol><symbol id="p-wq" viewBox="0 0 45 45"><path d="M13.2,36 C14.2,33.2 15.2,31.6 15.8,30.2 L29.2,30.2 C29.8,31.6 30.8,33.2 31.8,36 Z" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35" stroke-linejoin="round"/><path d="M10,40.2 L35,40.2 L35,37.8 Q35,36 33.2,36 L11.8,36 Q10,36 10,37.8 Z" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35" stroke-linejoin="round"/><path d="M15.2,30.4 L29.8,30.4 L30.6,27.2 L14.4,27.2 Z" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35" stroke-linejoin="round"/><path d="M14.4,27.4 L9.4,15.6 L16.6,21.8 L15.8,11.4 L20.5,20.2 L22.5,9.4 L24.5,20.2 L29.2,11.4 L28.4,21.8 L35.6,15.6 L30.6,27.4 Z" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35" stroke-linejoin="round"/><circle cx="9.2" cy="14.2" r="2.0" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35"/><circle cx="15.7" cy="9.9" r="2.0" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35"/><circle cx="22.5" cy="7.8" r="2.1" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35"/><circle cx="29.3" cy="9.9" r="2.0" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35"/><circle cx="35.8" cy="14.2" r="2.0" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35"/></symbol><symbol id="p-wr" viewBox="0 0 45 45"><path d="M14.6,33 L15.8,17.4 L29.2,17.4 L30.4,33 Z" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35" stroke-linejoin="round"/><path d="M9.6,40.2 L35.4,40.2 L35.4,37.6 Q35.4,35.8 33.6,35.8 L11.4,35.8 Q9.6,35.8 9.6,37.6 Z" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35" stroke-linejoin="round"/><path d="M12.4,35.8 L32.6,35.8 L31.6,32.4 L13.4,32.4 Z" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35" stroke-linejoin="round"/><path d="M12.6,17.6 L32.4,17.6 L32.4,14.4 L12.6,14.4 Z" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35" stroke-linejoin="round"/><path d="M12.6,14.6 L12.6,7.6 L16.9,7.6 L16.9,10.4 L20.4,10.4 L20.4,7.6 L24.6,7.6 L24.6,10.4 L28.1,10.4 L28.1,7.6 L32.4,7.6 L32.4,14.6 Z" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35" stroke-linejoin="round"/><path d="M15.4,21.2 L29.6,21.2" fill="none" stroke="#1E2226" stroke-width="1.215" stroke-linecap="round"/></symbol><symbol id="p-wb" viewBox="0 0 45 45"><path d="M15.2,36 C16.6,33 19.2,31.4 19.6,28.6 L25.4,28.6 C25.8,31.4 28.4,33 29.8,36 Z" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35" stroke-linejoin="round"/><path d="M10.5,40.2 L34.5,40.2 L34.5,37.8 Q34.5,36 32.6,36 L12.4,36 Q10.5,36 10.5,37.8 Z" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35" stroke-linejoin="round"/><path d="M16.4,28.9 C16.4,26.6 28.6,26.6 28.6,28.9 C28.6,30.5 16.4,30.5 16.4,28.9 Z" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35" stroke-linejoin="round"/><path d="M22.5,8.8 C27.6,12.4 30.8,16.8 30.4,20.6 C30.1,24.4 27,26.8 22.5,26.8 C18,26.8 14.9,24.4 14.6,20.6 C14.2,16.8 17.4,12.4 22.5,8.8 Z" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35" stroke-linejoin="round"/><path d="M22.5,4.9 A2.35,2.35 0 1 1 22.49,4.9 Z" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35" stroke-linejoin="round"/><path d="M24.3,13.6 L19.9,19.4" fill="none" stroke="#1E2226" stroke-width="1.215" stroke-linecap="round"/></symbol><symbol id="p-wn" viewBox="0 0 45 45"><path d="M13.4,36 C13.0,31.2 16.4,27.8 20.2,25.4 C18.4,24.9 16.8,24.3 15.4,24.0 C13.6,24.9 11.9,25.3 10.4,24.7 C8.8,24.0 8.5,22.4 9.2,20.9 C10.3,18.4 13.5,14.3 16.5,11.2 C17.1,10.5 17.5,9.9 17.7,9.1 L18.9,5.0 L21.6,8.7 C27.8,8.9 33.6,13.9 33.8,22.2 C33.9,27.4 32.6,31.6 32.4,36 Z" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35" stroke-linejoin="round"/><path d="M10.5,40.2 L34.5,40.2 L34.5,37.8 Q34.5,36 32.6,36 L12.4,36 Q10.5,36 10.5,37.8 Z" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35" stroke-linejoin="round"/><circle cx="17.0" cy="14.9" r="1.05" fill="#1E2226"/><circle cx="11.4" cy="21.7" r="0.7" fill="#1E2226"/><path d="M22.4,9.6 C28.4,10.6 32.0,15.6 32.0,22.4 C32.0,27.6 30.9,31.2 30.7,35" fill="none" stroke="#1E2226" stroke-width="1.215" stroke-linecap="round"/></symbol><symbol id="p-wp" viewBox="0 0 45 45"><path d="M14.2,36 C14.2,31.2 17.8,27.8 19.6,24.8 L25.4,24.8 C27.2,27.8 30.8,31.2 30.8,36 Z" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35" stroke-linejoin="round"/><path d="M10.5,40.2 L34.5,40.2 L34.5,37.8 Q34.5,36 32.6,36 L12.4,36 Q10.5,36 10.5,37.8 Z" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35" stroke-linejoin="round"/><path d="M16.6,24.6 C16.6,22.4 28.4,22.4 28.4,24.6 C28.4,26.2 16.6,26.2 16.6,24.6 Z" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35" stroke-linejoin="round"/><path d="M22.5,10.6 A5.8,5.8 0 1 1 22.49,10.6 Z" fill="#FBF8F1" stroke="#1E2226" stroke-width="1.35" stroke-linejoin="round"/></symbol><symbol id="p-bk" viewBox="0 0 45 45"><path d="M21.2,19.6 L21.2,11.2 L17.8,11.2 L17.8,8.4 L21.2,8.4 L21.2,4.6 L23.8,4.6 L23.8,8.4 L27.2,8.4 L27.2,11.2 L23.8,11.2 L23.8,19.6 Z" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35" stroke-linejoin="round"/><path d="M13.2,36 C14.2,33.2 15.4,31.6 16,29.8 L29,29.8 C29.6,31.6 30.8,33.2 31.8,36 Z" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35" stroke-linejoin="round"/><path d="M10,40.2 L35,40.2 L35,37.8 Q35,36 33.2,36 L11.8,36 Q10,36 10,37.8 Z" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35" stroke-linejoin="round"/><path d="M15.2,30 L29.8,30 L30.4,27 L14.6,27 Z" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35" stroke-linejoin="round"/><path d="M14.6,27.2 C10.6,23.6 9.8,18.6 12.9,16.1 C16.0,13.6 20.2,15.4 22.5,19.2 C24.8,15.4 29.0,13.6 32.1,16.1 C35.2,18.6 34.4,23.6 30.4,27.2 Z" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35" stroke-linejoin="round"/></symbol><symbol id="p-bq" viewBox="0 0 45 45"><path d="M13.2,36 C14.2,33.2 15.2,31.6 15.8,30.2 L29.2,30.2 C29.8,31.6 30.8,33.2 31.8,36 Z" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35" stroke-linejoin="round"/><path d="M10,40.2 L35,40.2 L35,37.8 Q35,36 33.2,36 L11.8,36 Q10,36 10,37.8 Z" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35" stroke-linejoin="round"/><path d="M15.2,30.4 L29.8,30.4 L30.6,27.2 L14.4,27.2 Z" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35" stroke-linejoin="round"/><path d="M14.4,27.4 L9.4,15.6 L16.6,21.8 L15.8,11.4 L20.5,20.2 L22.5,9.4 L24.5,20.2 L29.2,11.4 L28.4,21.8 L35.6,15.6 L30.6,27.4 Z" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35" stroke-linejoin="round"/><circle cx="9.2" cy="14.2" r="2.0" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35"/><circle cx="15.7" cy="9.9" r="2.0" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35"/><circle cx="22.5" cy="7.8" r="2.1" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35"/><circle cx="29.3" cy="9.9" r="2.0" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35"/><circle cx="35.8" cy="14.2" r="2.0" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35"/></symbol><symbol id="p-br" viewBox="0 0 45 45"><path d="M14.6,33 L15.8,17.4 L29.2,17.4 L30.4,33 Z" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35" stroke-linejoin="round"/><path d="M9.6,40.2 L35.4,40.2 L35.4,37.6 Q35.4,35.8 33.6,35.8 L11.4,35.8 Q9.6,35.8 9.6,37.6 Z" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35" stroke-linejoin="round"/><path d="M12.4,35.8 L32.6,35.8 L31.6,32.4 L13.4,32.4 Z" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35" stroke-linejoin="round"/><path d="M12.6,17.6 L32.4,17.6 L32.4,14.4 L12.6,14.4 Z" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35" stroke-linejoin="round"/><path d="M12.6,14.6 L12.6,7.6 L16.9,7.6 L16.9,10.4 L20.4,10.4 L20.4,7.6 L24.6,7.6 L24.6,10.4 L28.1,10.4 L28.1,7.6 L32.4,7.6 L32.4,14.6 Z" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35" stroke-linejoin="round"/><path d="M15.4,21.2 L29.6,21.2" fill="none" stroke="#D8CFBD" stroke-width="1.215" stroke-linecap="round"/></symbol><symbol id="p-bb" viewBox="0 0 45 45"><path d="M15.2,36 C16.6,33 19.2,31.4 19.6,28.6 L25.4,28.6 C25.8,31.4 28.4,33 29.8,36 Z" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35" stroke-linejoin="round"/><path d="M10.5,40.2 L34.5,40.2 L34.5,37.8 Q34.5,36 32.6,36 L12.4,36 Q10.5,36 10.5,37.8 Z" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35" stroke-linejoin="round"/><path d="M16.4,28.9 C16.4,26.6 28.6,26.6 28.6,28.9 C28.6,30.5 16.4,30.5 16.4,28.9 Z" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35" stroke-linejoin="round"/><path d="M22.5,8.8 C27.6,12.4 30.8,16.8 30.4,20.6 C30.1,24.4 27,26.8 22.5,26.8 C18,26.8 14.9,24.4 14.6,20.6 C14.2,16.8 17.4,12.4 22.5,8.8 Z" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35" stroke-linejoin="round"/><path d="M22.5,4.9 A2.35,2.35 0 1 1 22.49,4.9 Z" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35" stroke-linejoin="round"/><path d="M24.3,13.6 L19.9,19.4" fill="none" stroke="#D8CFBD" stroke-width="1.215" stroke-linecap="round"/></symbol><symbol id="p-bn" viewBox="0 0 45 45"><path d="M13.4,36 C13.0,31.2 16.4,27.8 20.2,25.4 C18.4,24.9 16.8,24.3 15.4,24.0 C13.6,24.9 11.9,25.3 10.4,24.7 C8.8,24.0 8.5,22.4 9.2,20.9 C10.3,18.4 13.5,14.3 16.5,11.2 C17.1,10.5 17.5,9.9 17.7,9.1 L18.9,5.0 L21.6,8.7 C27.8,8.9 33.6,13.9 33.8,22.2 C33.9,27.4 32.6,31.6 32.4,36 Z" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35" stroke-linejoin="round"/><path d="M10.5,40.2 L34.5,40.2 L34.5,37.8 Q34.5,36 32.6,36 L12.4,36 Q10.5,36 10.5,37.8 Z" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35" stroke-linejoin="round"/><circle cx="17.0" cy="14.9" r="1.05" fill="#D8CFBD"/><circle cx="11.4" cy="21.7" r="0.7" fill="#D8CFBD"/><path d="M22.4,9.6 C28.4,10.6 32.0,15.6 32.0,22.4 C32.0,27.6 30.9,31.2 30.7,35" fill="none" stroke="#D8CFBD" stroke-width="1.215" stroke-linecap="round"/></symbol><symbol id="p-bp" viewBox="0 0 45 45"><path d="M14.2,36 C14.2,31.2 17.8,27.8 19.6,24.8 L25.4,24.8 C27.2,27.8 30.8,31.2 30.8,36 Z" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35" stroke-linejoin="round"/><path d="M10.5,40.2 L34.5,40.2 L34.5,37.8 Q34.5,36 32.6,36 L12.4,36 Q10.5,36 10.5,37.8 Z" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35" stroke-linejoin="round"/><path d="M16.6,24.6 C16.6,22.4 28.4,22.4 28.4,24.6 C28.4,26.2 16.6,26.2 16.6,24.6 Z" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35" stroke-linejoin="round"/><path d="M22.5,10.6 A5.8,5.8 0 1 1 22.49,10.6 Z" fill="#2A2E35" stroke="#0C0E11" stroke-width="1.35" stroke-linejoin="round"/></symbol></defs></svg>
@@ -1383,9 +1450,9 @@ details.egg > .seg{padding:0 12px 12px}
 <div class="app" id="app">
   <header class="top">
     <div class="brandrow">
-      <button class="brand" data-go="course" aria-label="Opening Playbook home">
+      <button class="brand" data-go="course" aria-label="My Chess Prep home">
         <span class="mark" aria-hidden="true"><svg viewBox="0 0 45 45"><use id="brandPiece" href="#p-wb"/></svg></span>
-        <span><h1 class="wordmark">The Opening <em>Playbook</em></h1></span>
+        <span><h1 class="wordmark">My Chess <em>Prep</em></h1></span>
       </button>
     </div>
     <div class="corner">
@@ -3470,6 +3537,7 @@ const Analyze = (() => {
 //   Ideas.punish(fen, uci, o)  the other side's best answer to a move when that answer wins something, or null:
 //                              {u, kind: 'mate' | 'take' | 'fork', gain, lines}
 //   Ideas.reply(fen, uci, o)   why an answer that is already known works (the practice sets): lines
+//   Ideas.versus(fen, uci, book, o)  a move against the book's move from the same position: what it gives up, {facts, lines}
 // o.me is the player's colour, 'w' or 'b': pieces are "your knight" and "Black's knight" from the player's side.
 // o.prev is the move before (uci), o.words(fen, uci) puts a move in words (the page passes moveWords).
 //
@@ -3781,9 +3849,297 @@ const Ideas = (() => {
   }
   const low1 = s => s ? s.charAt(0).toLowerCase() + s.slice(1) : s;
 
-  return {of, punish, reply, see, board, captures, forced, _hits: hits};
+  // Two moves from one position, side by side: what the move played gives up that the other move (the book's) keeps.
+  // For the coach's word on a slip. Each line is a claim the board backs, like everything here: a threat that was
+  // already there and is still there, a shot the other move had, a piece moved twice while others wait at home, a
+  // queen or an edge pawn out before the pieces, a square or a line the player's own next moves need.
+  //   o.me     the player's colour
+  //   o.prev   the move before (uci)
+  //   o.later  the player's own next moves in the line, the book's move first: [{u, l}] (l: the move's label)
+  // Returns {facts, lines}: the most important first, one line a fact.
+  const VPRI = {ignoredmate: 100, ignored: 95, missed: 90, square: 80, path: 79, samepiece: 78, tempo: 70, queen: 66, twice: 64, fpawn: 62, kingmove: 61, edge: 60, rim: 58,
+    undev: 57, kingpawn: 55, blockpawn: 52, shuts: 50, trade: 45, nodev: 40, center: 30};
+  function versus(fen, u, book, o = {}){
+    const none = {facts: [], lines: []}, ch = load(fen); if (!ch || u === book) return none;
+    const me = o.me || fen.split(' ')[1], S = me === 'w', N = namer(me), a0 = board(fen), parts = fen.split(' '), full = +parts[5] || 1;
+    const mv = ch.move(asMove(u)); if (!mv) return none; const after = ch.fen(), a1 = board(after); ch.undo();
+    const bm = ch.move(asMove(book)); if (!bm) return none; const afterB = ch.fen(), aB = board(afterB); ch.undo();
+    if (mv.color !== me) return none;
+    const P = of(fen, u, o).facts, B = of(fen, book, o).facts, has = (F, ...ks) => F.find(x => ks.includes(x.k));
+    const from = idx(mv.from), to = idx(mv.to), F = [];
+    const point = has(P, 'mate', 'win', 'fork', 'checkwin', 'mthreat', 'smate', 'threat', 'uncover', 'unguard', 'takeatt', 'escape', 'guard', 'block', 'pin');   // the move has a concrete job
+    const atHome = a => ({n: HOME[me].n.filter(q => a[idx(q)] === (S ? 'N' : 'n')).length, b: HOME[me].b.filter(q => a[idx(q)] === (S ? 'B' : 'b')).length});
+    const home = atHome(a1), homeN = home.n + home.b;
+    const homeWords = () => [home.n === 2 ? 'both knights' : home.n === 1 ? 'a knight' : '', home.b === 2 ? 'both bishops' : home.b === 1 ? 'a bishop' : ''].filter(Boolean).join(' and ');
+    const kingSq = a => a.findIndex(q => q === (S ? 'K' : 'k')), k1 = kingSq(a1), kHome = idx(S ? 'e1' : 'e8'), rank = i => i >> 3, file = i => i % 8;
+
+    // a threat that was there before the move, and still is: the other move dealt with it
+    if (!ch.in_check()){
+      const was = captures(pass(fen)), now = captures(after), nowB = captures(afterB);
+      if (was.some(x => x.mate) && now.some(x => x.mate) && !nowB.some(x => x.mate)) F.push({k: 'ignoredmate'});
+      const seen = new Set();
+      for (const T of winning(was).filter(x => !x.mate).sort((p, q) => q.v - p.v)){
+        if (seen.has(T.t) || T.t === from) continue; seen.add(T.t);
+        if (!winning(now).some(x => x.t === T.t && !x.mate) || winning(nowB).some(x => x.t === T.t && !x.mate) || !aB[T.t] || a0[T.t] !== aB[T.t]) continue;
+        const how = B.find(x => ['guard', 'block', 'takeatt', 'guard2'].includes(x.k) && x.t === T.t);
+        F.push({k: 'ignored', t: T.t, att: T.f, how: how ? how.k : idx(bm.to) === T.f ? 'takeatt' : by(aB, T.t, !S).length < by(a0, T.t, !S).length ? 'cut' : ''}); break;
+      }
+    }
+    // a shot the other move had: it wins something, or it comes with a threat the other side has to answer
+    const strong = ['mate', 'win', 'fork', 'checkwin', 'mthreat'], bs = B.find(x => strong.includes(x.k));
+    if (bs && !has(P, ...strong)){ let s = ''; try { s = line(bs, N, a0, aB, idx(bm.to), bm); } catch(e){} if (s) F.push({k: 'missed', s}); }
+    else if (!bs){ const bt = B.find(x => ['threat', 'pin', 'uncover'].includes(x.k));
+      if (bt && !point && !mv.captured){ let s = ''; try { s = line(bt, N, a0, aB, idx(bm.to), bm); } catch(e){} if (s) F.push({k: 'tempo', s}); } }
+    // a square, a line or a piece that the player's own next moves need
+    for (const m of (o.later || [])){
+      if (!m || !m.u || m.u === u) continue; const mf = idx(m.u.slice(0, 2)), mt = idx(m.u.slice(2, 4)), now = m.u === book;
+      if (mt === to && mf !== from && !(a0[mt] && isW(a0[mt]) !== S)){ F.push({k: 'square', l: m.l, now}); break; }
+      if (a0[mf] && low(a0[mf]) !== 'n' && mf !== from && between(mf, mt).includes(to)){ F.push({k: 'path', l: m.l, now}); break; }
+      if (mf === from && mt !== to && !now){ F.push({k: 'samepiece', l: m.l, now, pc: mv.piece}); break; }
+    }
+    const early = full <= 12;
+    // the queen out before the pieces: a threat it makes on the way is no excuse, a capture or a real job is
+    const job = has(P, 'mate', 'win', 'fork', 'checkwin', 'mthreat', 'smate', 'takeatt', 'escape', 'guard', 'block');
+    if (early && !job && !mv.captured && mv.piece === 'q' && bm.piece !== 'q' && homeN >= 2) F.push({k: 'queen'});
+    // the f-pawn before castling: guarding something with it does not close the diagonal again
+    if (early && !mv.captured && !has(P, 'mate', 'win', 'fork', 'checkwin') && mv.piece === 'p' && mv.from[0] === 'f' && bm.from !== mv.from && k1 === kHome) F.push({k: 'fpawn'});
+    // opening habits, where the move has no concrete job of its own
+    if (early && !point && !mv.captured){
+      const developed = 'nb'.includes(mv.piece) && !HOME[me][mv.piece].includes(mv.from);
+      if (developed && HOME[me][mv.piece].includes(mv.to)) F.push({k: 'undev', pc: mv.piece});
+      else if (developed && bm.from !== mv.from && homeN >= 1) F.push({k: 'twice', pc: mv.piece, home: homeWords(), n: homeN});
+      if (mv.piece === 'p' && 'ah'.includes(mv.from[0]) && bm.from !== mv.from && homeN >= 1) F.push({k: 'edge'});
+      if (mv.piece === 'n' && 'ah'.includes(mv.to[0]) && !'ah'.includes(bm.to[0]) && HOME[me].n.includes(mv.from)) F.push({k: 'rim'});
+    }
+    // the king
+    const rights = parts[2] || '-', canCastle = S ? /[KQ]/.test(rights) : /[kq]/.test(rights);
+    if (mv.piece === 'k' && !/[kq]/.test(mv.flags) && canCastle && !ch.in_check() && !mv.captured) F.push({k: 'kingmove'});
+    if (mv.piece === 'p' && !mv.captured && !point && rank(k1) === (S ? 0 : 7) && file(k1) !== 4 && Math.abs(file(from) - file(k1)) <= 1 && rank(from) === (S ? 1 : 6) && bm.from !== mv.from) F.push({k: 'kingpawn'});
+    // a piece put in front of its own center pawn, or a pawn that closes its own bishop's line
+    if ('nbq'.includes(mv.piece) && rank(to) === (S ? 2 : 5) && [2, 3, 4].includes(file(to)) && a1[to + (S ? -8 : 8)] === (S ? 'P' : 'p') && idx(bm.to) !== to) F.push({k: 'blockpawn', f: 'abcdefgh'[file(to)]});
+    if (mv.piece === 'p' && !mv.captured){
+      if (!F.some(x => x.k === 'path')) for (let i = 0; i < 64; i++) if (a1[i] === (S ? 'B' : 'b') && HOME[me].b.includes(sqn(i)) && hits(a1, i).length <= hits(a0, i).length - 2 && hits(aB, i).length >= hits(a0, i).length){ F.push({k: 'shuts', at: i}); break; }
+    }
+    // a trade that brings the other side's piece out
+    if (has(P, 'trade') && !bm.captured){
+      const back = captures(after).filter(x => x.t === to && !x.mate && a1[x.f] && 'nb'.includes(low(a1[x.f])) && HOME[S ? 'b' : 'w'][low(a1[x.f])].includes(sqn(x.f)))[0];
+      if (back) F.push({k: 'trade', by: back.f});
+    }
+    // the other move brings a piece out, castles or takes the center, and this one has no job to set against that
+    if (!point && !mv.captured && !F.some(x => ['queen', 'twice', 'undev', 'edge', 'fpawn', 'rim', 'kingmove'].includes(x.k))){
+      if (has(B, 'castle') && !has(P, 'castle')) F.push({k: 'nodev', castle: true});
+      else if (has(B, 'dev') && !has(P, 'dev', 'castle')) F.push({k: 'nodev'});
+      else if (has(B, 'center') && !has(P, 'center')) F.push({k: 'center'});
+    }
+    F.sort((x, y) => VPRI[y.k] - VPRI[x.k]);
+    const tempo = F.some(x => x.k === 'tempo'); for (const x of F) if (x.k === 'edge') x.short = tempo;      // the free move is said once
+    const lines = [];
+    for (const x of F){ let s = ''; try { s = vline(x, N, a0, a1, aB, mv); } catch(e){ s = ''; } x.s2 = s; if (s && !lines.includes(s)) lines.push(s); }
+    return {facts: F.filter(x => x.s2), lines};
+  }
+  function vline(x, N, a0, a1, aB, mv){
+    const Opp = N.opp;
+    switch (x.k){
+      case 'ignoredmate': return `${Opp} was threatening mate, and still is. The book's move stops it`;
+      case 'ignored': { const how = {guard: 'guards it', block: 'blocks the attack', takeatt: 'takes the attacker', guard2: 'adds a guard', cut: 'cuts off one of the pieces aiming at it'}[x.how] || 'deals with it';
+        return `${cap(N.pn(a0, x.att))} was already attacking ${N.pn(a0, x.t)}. The book's move ${how}. Yours leaves it to be taken`; }
+      case 'missed': return `The book's move does more: ${low1(x.s)}`;
+      case 'tempo': return `The book's move comes with a threat (${low1(x.s)}), so ${Opp} has to answer it. Yours gives ${Opp} a free move`;
+      case 'square': return `Your line wants that square for another move${x.now ? ' right now' : ''}: “${x.l}”`;
+      case 'path': return `It stands in the way of a move your line plays ${x.now ? 'right now' : 'soon'}: “${x.l}”`;
+      case 'samepiece': return `Your line has another job for that ${NAME[x.pc]}: “${x.l}”`;
+      case 'queen': return `The queen is out before your pieces. ${Opp} can bring pieces out by attacking it, and you lose time moving it again`;
+      case 'twice': return `That ${NAME[x.pc]} has moved already, and you still have ${x.home} at home. In the opening, each move should bring a new piece out`;
+      case 'undev': return `The ${NAME[x.pc]} goes back to where it started: a move spent and nothing gained`;
+      case 'fpawn': return 'Moving the f-pawn opens the diagonal to your king before it has castled';
+      case 'edge': return `A pawn move on the edge does nothing for your pieces or the center${x.short ? '' : `. It hands ${Opp} a free move`}`;
+      case 'rim': return 'A knight on the edge reaches half the squares it would from the middle';
+      case 'kingmove': return 'Moving the king gives up castling for good';
+      case 'kingpawn': return 'It loosens the pawns in front of your king';
+      case 'blockpawn': return `It stands in front of your ${x.f}-pawn, which can't move now`;
+      case 'shuts': return `It shuts ${N.pn(a1, x.at)} in at home`;
+      case 'trade': return `The trade helps ${Opp}: taking back brings ${N.pn(a1, x.by)} into play`;
+      case 'nodev': return x.castle ? 'The book castles here: the king gets safe and a rook comes toward the middle. Your move does neither' : 'The book\'s move brings a new piece out. Yours doesn\'t';
+      case 'center': return `The book's move takes space in the center. Yours leaves the center to ${Opp}`;
+    }
+    return '';
+  }
+
+  return {of, punish, reply, versus, see, board, captures, forced, _hits: hits};
 })();
 
+
+// app/why.js: the coach's word on a wrong move in a line drill or a Sandbox game. Not "wrong, try again": why the move
+// played is not the move, and why the book's move is, the way a coach at the board would say it.
+//
+// It is put together from five places, the most telling first:
+//   the book      a move the book itself shows as one to avoid has its own note; a move of this line played too soon
+//                 is an order slip; a move that is right in other lines of the opening says which habit it came from
+//   the board     Ideas.punish (the answer that wins something) and Ideas.versus (the move against the book's move:
+//                 a threat left standing, a shot missed, a square or a line the next moves need, a piece moved twice,
+//                 the queen or an edge pawn before the pieces)
+//   the engine    both moves searched side by side for a moment: what the move gives up in pawns, and the other
+//                 side's best answer. A reason the engine does not back (a pawn "left to be taken" that can't be
+//                 taken for free) is left out, and a move the engine likes as much as the book's is called a good move
+//   the names     a move that starts another opening is named ("the Ruy Lopez: a real opening, not this book's")
+//   the line      for the book's move: its note in full, what the board adds, where it comes in the order of the
+//                 player's moves, and how many of the opening's lines play the same move at this point
+// The engine's card, arrows and numbers stay off the board while a line is played, as ever: its judgment comes out
+// in words. Show me plays the answer out on the board and puts the position back.
+const Why = {
+  cur: null, _pos: null,
+  // a line or a game is starting: the engine is started now (it only waits; nothing of it shows), so that its word on
+  // the first wrong move comes in half a second and not after its own start
+  warm(){ if (location.protocol !== 'file:' && Engine.state === 'off') try { Engine.boot(); } catch(e){} },
+  // ctx: fen (the position), u (the move played), ni (the book's move: its node), par (the position's node),
+  //      later (nodes of the player's next moves after the book's), early (how many moves later the line plays u),
+  //      warn (the book's own node for u, when the book shows it as a move to avoid), tell (called when the engine has answered)
+  make(ctx){
+    const X = Object.assign({side: SIDE, me: ME === 1 ? 'w' : 'b', eng: undefined}, ctx), nd = N[X.ni];
+    X.book = nd.u; X.words = wordsAt(X.fen, X.u); X.fenP = fenAfter(X.fen, [X.u]);
+    X.pun = X.warn === undefined ? punishOf(X.fen, X.u) : null;
+    const later = [{u: nd.u, l: nd.l}].concat((X.later || []).map(i => ({u: N[i].u, l: N[i].l})));
+    try { X.vs = Ideas.versus(X.fen, X.u, X.book, {me: X.me, prev: N[X.par].u || null, later}); } catch(e){ X.vs = {facts: [], lines: []}; }
+    try { X.named = this.named(X); X.trans = this.road(X); X.habit = this.habit(X); } catch(e){}
+    this.cur = X; this.ask(X);
+    // on a phone the panel is under the board: the board goes to the top of the screen so the coach's word shows under it
+    if (PHONE.matches) setTimeout(() => { const b = document.getElementById('db'); if (b && this.cur === X && Math.abs(b.getBoundingClientRect().top - 6) > 24) pageBy(b.getBoundingClientRect().top - 6, reduced ? 'auto' : 'smooth'); }, 60);
+    return X;
+  },
+  // the name the move played starts, when it is another opening than the book's move makes
+  named(X){
+    const pre = nodeUcis(X.par), a = Openings.ofMoves(pre), b = Openings.ofMoves(pre.concat([X.u])), bk = Openings.ofNode(X.ni);
+    if (!b || b === a || b === bk) return null;
+    const pb = nameParts(b), pa = a ? nameParts(a) : [], pk = bk ? nameParts(bk) : []; let k = 0; while (k < pb.length - 1 && pb[k] === pa[k]) k++;
+    // a part like "Open Variation" says little alone: it keeps the part before it
+    const nm = (pb.length - k === 1 && k >= 1 && / (Variation|Line|Attack|Defense|System|Gambit)$/.test(pb[pb.length - 1]) ? pb.slice(-2) : pb.slice(k).slice(-2)).join(', ');
+    return nm && !pk.includes(nm) ? {nm, own: pb[0] !== pk[0]} : null;
+  },
+  // another road to a position the book has: the lesson it belongs to
+  road(X){
+    if (!this._pos || this._pos.side !== SIDE){ const m = new Map(), turn = new Map([[0, 'w']]);
+      for (let i = 1; i < REPN; i++){ const p = N[i].p; if (p === null || p === undefined || !turn.has(p)) continue; const t = turn.get(p) === 'w' ? 'b' : 'w'; turn.set(i, t);
+        if ((linesByNode.get(i) || []).length){ const k = N[i].f.split(' ')[0] + ' ' + t; if (!m.has(k)) m.set(k, i); } }
+      this._pos = {side: SIDE, m}; }
+    const f = X.fenP.split(' '), j = this._pos.m.get(f[0] + ' ' + f[1]);
+    if (j === undefined || N[j].p === X.par) return null;
+    const id = (linesByNode.get(j) || [])[0], L = id && lessonOf(id);
+    return L ? L.title : null;
+  },
+  // how many of the opening's lines play the book's move, and how many the move played, as the same one of the player's moves
+  habit(X){
+    const lid = (linesByNode.get(X.ni) || [])[0], ch = lid && lineChapter(lid); if (!ch) return null;
+    let k = 0; for (let i = X.ni; i; i = N[i].p) if (isMine(N[i])) k++;
+    let same = 0, other = 0, of = 0;
+    for (const l of DATA.lines){ if (lineChapter(l.id) !== ch) continue; let c = 0, at = null;
+      for (let j = 1; j < l.n.length; j++) if (isMine(N[l.n[j]]) && ++c === k){ at = N[l.n[j]]; break; }
+      if (!at) continue; of++; if (at.u === X.book) same++; else if (at.u === X.u) other++; }
+    return {same, other, of, k};
+  },
+  // both moves searched side by side: what the move played gives up, and the best answer to it
+  ask(X){
+    if (X.book === X.u || Engine.state === 'failed' || location.protocol === 'file:'){ X.eng = null; return; }
+    const sg = ME === 1 ? 1 : -1, done = e => { if (X.eng !== undefined && X.eng !== null) return; const was = X.eng; X.eng = e; if (e || was === undefined) this.told(X); };
+    X.wait = setTimeout(() => { if (X.eng === undefined){ X.eng = null; this.told(X); } }, 1600);      // a slow start: say what the board shows, and add the engine's word when it comes
+    Engine.run({fen: X.fen, multipv: 2, depth: 14, ms: 450, moves: [X.u, X.book],
+      onDone: j => { const P = (j.lines || []).find(l => l && l.pv[0] === X.u), B = (j.lines || []).find(l => l && l.pv[0] === X.book);
+        if (!P || !B) return done(null);
+        const sp = scoreNum(P.s) * sg, sb = scoreNum(B.s) * sg, share = s => 1 / (1 + Math.pow(10, -Math.max(-1500, Math.min(1500, s)) / 400));
+        done({dp: Math.max(-3000, Math.min(3000, sb - sp)), give: share(sb) - share(sp), sp, sb, mated: sp <= -90000, pv: P.pv.slice(0, 5), reply: P.pv[1] || null, d: j.d}); },
+      onFail: () => done(null)});
+  },
+  told(X){ clearTimeout(X.wait); if (this.cur === X && typeof X.tell === 'function') try { X.tell(X); } catch(e){} },
+  cost(dp){ return dp >= 170 ? 'about two pawns' : dp >= 120 ? 'a pawn and a half' : dp >= 75 ? 'about a pawn' : 'about half a pawn'; },
+  // what to say: {mark, title, bad: [...], good: [...], demo: [uci, ...]}
+  parts(X){
+    const E = X.eng, nd = N[X.ni], bad = [], good = [], dot = s => /[.!?”]$/.test(s) ? s : s + '.';
+    const real = !E || E.give >= .05 || E.mated;                    // the engine agrees something is given up (or there is no engine to ask)
+    const warn = X.warn !== undefined ? N[X.warn] : null;
+    let mark = null, title;
+    if (E) mark = E.mated || E.give >= .28 ? 'blunder' : E.give >= .16 ? 'mistake' : E.give >= .09 ? 'slip' : null;
+    else if (X.pun) mark = X.pun.kind === 'mate' || X.pun.gain - X.pun.took >= 3 ? 'blunder' : 'mistake';
+    else if (warn) mark = (warn.g || []).includes('blunder') ? 'blunder' : 'mistake';
+    // why not: the book's own word, the order, the answer that punishes it, what the board shows, the names, the habit, the engine
+    if (warn && warn.t) for (const s of sentences(warn.t).slice(0, 2)) bad.push(s);
+    const soon = X.early && X.early <= 3 ? X.early : 0;                 // a move of this line due in the next few moves: the order slipped, not the idea
+    if (soon) bad.push(`It is a move of this line, played too soon: it comes ${movesLater(soon)} later.`);
+    let demo = null;
+    if (X.pun && real){ bad.push(dot(X.pun.lines[0]) + (X.pun.lines[1] ? ' ' + dot(X.pun.lines[1]) : '') + (X.pun.kind === 'mate' ? '' : ` That costs ${LOSTW(X.pun.gain)}${X.pun.took ? ` for ${TOOKW(X.pun.took)}` : ''}.`)); demo = [X.u, X.pun.u]; }
+    else if (E && E.reply && (E.give >= .09 || E.mated)){
+      // the answer in words, with what it does when that is a threat, a capture or a fork; else how the engine's line goes on
+      let idea = '', on = ''; try { idea = Ideas.of(X.fenP, E.reply, {me: X.me, prev: X.u}).lines.find(x => IDEA_TACT.test(x)) || ''; } catch(e){}
+      // (only when something happens in it: a capture or a check within the next two moves)
+      if (!idea && E.pv[2] && E.pv[3]) try { const f2 = fenAfter(X.fenP, [E.reply]), f3 = fenAfter(f2, [E.pv[2]]), w2 = wordsAt(f2, E.pv[2]), w3 = wordsAt(f3, E.pv[3]);
+        if (/takes|check|mate/i.test(w2 + ' ' + w3)) on = `Then you: ${lc(w2)}. ${OPP}: ${lc(w3)}.`; } catch(e){}
+      bad.push(`${OPP}'s best answer: ${lc(wordsAt(X.fenP, E.reply))}.${idea ? ' ' + dot(idea) : on ? ' ' + on : ''}`); demo = E.pv.slice(0, 4);
+    }
+    if (warn && !demo){ const d = [X.u]; for (let i = X.warn, n = 0; n < 3; n++){ const k = (N[i].k || [])[0]; if (k === undefined) break; d.push(N[k].u); i = k; } if (d.length > 1) demo = d; }
+    if (E && E.reply && !demo && E.give >= .05) demo = E.pv.slice(0, 3);
+    for (const f of X.vs.facts){
+      if (bad.length >= 4) break;
+      if (!real && ['ignored', 'ignoredmate', 'missed'].includes(f.k)) continue;       // a threat or a shot the engine does not back is no reason
+      if (X.pun && real && f.k === 'ignored') { bad.push(dot(f.s2.split('. ').slice(0, 2).join('. '))); continue; }
+      bad.push(dot(f.s2));
+    }
+    if (X.named && !warn) bad.push(`That move has a name: the ${X.named.nm}. ${X.named.own ? 'A real opening, but not the one your book plays here' : 'A real line, but not the one your book takes here'}.`);
+    if (X.trans && !soon && !warn) bad.push(`It reaches a position from your book by another road (“${X.trans}”). The book keeps to one order, so there is one thing to remember.`);
+    if (X.habit && X.habit.other >= 2 && N[X.par].l && !warn) bad.push(`You do play that move at this point in ${X.habit.other} of your other lines. Here ${OPP} has just played something else (“${N[X.par].l}”), and the answer changes with it.`);
+    if (E){
+      if (E.mated) bad.push('The engine finds a forced mate against you after it.');
+      else if (E.give >= .05) bad.push(E.dp < 250 ? `By the engine it gives up ${this.cost(E.dp)} against the book's move.`
+        : E.sp <= -300 ? 'By the engine you are losing after it.' : E.sp < -80 ? `By the engine ${OPP} is clearly better after it.`
+        : E.sp <= 80 ? 'By the engine the game is only level after it: what the book\'s move had is gone.' : 'By the engine you are still better after it, but most of what the book\'s move had is gone.');
+      else if (warn) ;                                               // the book's own note has said what the engine thinks of it
+      else if (E.dp <= -40) bad.unshift('The engine likes it even a little more than the book\'s move. Your book plays the other one for the plan behind it, and so that there is one move to remember here.');
+      else bad.unshift('Nothing wrong with it by the engine: it is about as good as the book\'s move. It just isn\'t the move your book is built on.');
+    }
+    title = warn ? 'The move to avoid here' : soon && (!mark || mark === 'slip') ? 'Right move, wrong moment'
+      : mark === 'blunder' ? (E && E.mated || (X.pun && X.pun.kind === 'mate') ? 'That walks into mate' : 'That loses material') : mark === 'mistake' ? `That hands ${OPP} the better game`
+      : mark === 'slip' ? 'A step back' : E && E.give >= .05 ? 'Playable, but it gives ground' : E ? 'A fair move, but not your book\'s' : 'Not your book\'s move';
+    // why the book's move: its note in full, what the board adds, its place in the order, the habit, the name
+    if (nd.t) for (const s of sentences(nd.t).slice(0, 3)) good.push(s);
+    for (const s of (nd.t ? ideasBeyond(X.ni) : ideaOf(X.ni))) if (good.length < 4 && !good.includes(dot(s))) good.push(dot(s));
+    const before = (() => { for (let i = X.par; i; i = N[i].p) if (isMine(N[i])) return N[i].l; return null; })(), after = (X.later || []).length ? N[X.later[0]].l : null;
+    if (before && after) good.push(`In your line it comes after “${before}” and before “${after}”.`);
+    else if (after) good.push(`Next in your line: “${after}”.`);
+    if (X.habit && X.habit.same >= 3 && X.habit.same * 2 >= X.habit.of) good.push(X.habit.same === X.habit.of ? `Every line of this opening in your book (${X.habit.of}) plays it at this point: one habit covers them all.` : `It is your move at this point in ${X.habit.same} of this opening's ${X.habit.of} lines in your book.`);
+    if (nameStart(X.ni)){ const ps = nameParts(Openings.ofNode(X.ni)), last = ps[ps.length - 1];
+      good.push(`It is the move that makes this the ${ps.length > 1 && / (Variation|Line|Attack|Defense|System|Gambit)$/.test(last) ? ps.slice(-2).join(', ') : last}.`); }
+    return {mark, title, bad: bad.slice(0, 5), good: good.slice(0, 6), demo};
+  },
+  html(X){
+    const P = this.parts(X), nd = N[X.ni], wait = X.eng === undefined;      // the engine answers in half a second: what is said is said once, checked
+    const face = typeof knightSVG === 'function' && SET.coach ? `<span class="cnface">${knightSVG(P.mark ? 'think' : 'cheer')}<\/span>` : '';
+    const who = typeof coachName === 'function' && SET.coach ? `<b class="gwho">${esc(coachName())}<\/b>` : '';
+    const showing = S.drill && S.drill.demo;
+    return `<div class="coachnote gcoach wycard" role="status" data-why="${P.mark || 'fine'}">${face}<div class="cntx">${who}
+      <p class="wyt">${P.mark ? markChipIn(P.mark) : ''}<span>${esc(P.title)}<\/span><\/p>
+      <p class="wyou"><i class="wdot r"><\/i>Your move: ${esc(lc(X.words))}<\/p>
+      ${wait ? '<p class="wwait">Looking at it…<\/p>' : bullets(P.bad, 'wbad')}
+      <p class="wbk"><i class="wdot g"><\/i>The book's move: <span>${esc(lc(nd.l))}<\/span>${markOf(X.ni) === 'key' ? markChipIn('key') : ''}<\/p>
+      ${bullets(P.good, 'wgood')}
+      ${P.demo && P.demo.length > 1 ? `<div class="lesson-actions"><button class="btn small" type="button" id="whyShow" ${showing ? 'disabled' : ''}>${showing ? 'Showing…' : 'Show me what happens'}<\/button><\/div>` : ''}<\/div><\/div>`;
+  },
+  // on the board: the move played in red beside the book's move in green (the board draws the green one as its hint)
+  arrows(X){ return [X.u.slice(0, 4) + 'r']; },
+  // Show me: the move played and what follows, played out on the board, then the position put back
+  show(redraw){
+    const D = S.drill, X = D && D.why; if (!X || D.demo) return;
+    const P = this.parts(X); if (!P.demo || P.demo.length < 2) return;
+    const ch = new Chess(X.fen), fens = [ch.fen()], us = [];
+    for (const u of P.demo){ if (!ch.move(uciObj(u))) break; us.push(u); fens.push(ch.fen()); }
+    if (us.length < 2) return;
+    D.demo = {fens, us, k: 0}; D.sel = null; D.flash = null; const was = D.busy; D.busy = true; redraw();
+    if (PHONE.matches){ const b = document.getElementById('db'); if (b) pageBy(b.getBoundingClientRect().top - 6, reduced ? 'auto' : 'smooth'); }      // the board is where it happens
+    const step = () => {
+      if (S.drill !== D || !D.demo) return;
+      if (D.demo.k >= us.length){ D.demo = null; D.busy = was; renderDrillBoard(); redraw(); return; }
+      D.demo.k++; renderDrillBoard({u: us[D.demo.k - 1], meta: {}});
+      setTimeout(step, D.demo.k >= us.length ? (reduced ? 900 : 1500) : (reduced ? 500 : 950));
+    };
+    setTimeout(step, 350);
+  }
+};
 
 </script>
 <script>
@@ -3887,6 +4243,24 @@ function oneIn(p){ if (!p) return ''; const n = 1 / p; if (n < 1.5) return 'almo
 /* ------------------------------------------------------------------ chess helpers */
 const FILES = 'abcdefgh';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---- the page's scroll. On a phone the document never scrolls: the page scrolls inside .app (see the phone's styles),
+   so a browser's bars stay put and nothing fixed to the screen moves. Everything that scrolls the page asks here. */
+const PHONE = matchMedia('(max-width:640px)');
+const pager = () => (PHONE.matches && document.getElementById('app')) || document.scrollingElement || document.documentElement;
+const pageY = () => pager().scrollTop;
+function pageTo(top, behavior){ const e = pager(); if (e.scrollTo) e.scrollTo({top, behavior: behavior || 'auto'}); else e.scrollTop = top; }
+function pageBy(d, behavior){ pageTo(pageY() + d, behavior); }
+// No zoom on a touch screen. The viewport asks for it, the styles ask for it (touch-action), and for the phones that
+// honour neither, a second finger's move and Safari's own pinch events are refused. A field under 16px would make an
+// iPhone zoom in on its own when it is tapped, so the phone's styles keep fields at 16px. After the keyboard goes, an
+// iPhone can leave the window pushed up: it is put back.
+(() => {
+  const vp = document.querySelector('meta[name="viewport"]');
+  if (vp && !/user-scalable/.test(vp.content)) vp.content += ',maximum-scale=1,user-scalable=no';
+  for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), {passive: false});
+  document.addEventListener('touchmove', e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, {passive: false});
+  document.addEventListener('focusout', () => { if (PHONE.matches) setTimeout(() => { if (!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) window.scrollTo(0, 0); }, 80); });
+})();
 function fenArr(f){ const a = new Array(64).fill(null); let r = 7, c = 0; for (const ch of f){ if (ch === '/'){ r--; c = 0; continue; } if (ch >= '1' && ch <= '8'){ c += +ch; continue; } a[r*8+c] = ch; c++; } return a; }
 const sqi = s => (s.charCodeAt(1) - 49) * 8 + (s.charCodeAt(0) - 97);
 const sqn = i => FILES[i % 8] + (Math.floor(i / 8) + 1);
@@ -4455,7 +4829,7 @@ function dailyNext(){
 /* ------------------------------------------------------------------ accounts (site build only) */
 // The GitHub Pages build fills SITE from app/site.json and loads supabase-js; the claude.ai build leaves it null.
 // Progress stays local-first: every save lands in this browser at once and in the account a moment later.
-const SITE = {"supabaseUrl": "https://afmheniyjznmdiryzhsy.supabase.co", "supabaseKey": "sb_publishable_1dkMW24QbpwkRIWxR4v2-Q_CrOcvWkG", "home": "https://vladapl21.github.io/chess-opening-playbook/"};
+const SITE = {"supabaseUrl": "https://afmheniyjznmdiryzhsy.supabase.co", "supabaseKey": "sb_publishable_1dkMW24QbpwkRIWxR4v2-Q_CrOcvWkG", "home": "https://mychessprep.com/"};
 const canon = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((a, x) => (a[x] = v[x], a), {}) : v);
 const newer = (x, y) => !x ? y : !y ? x : (y.v || 1) !== (x.v || 1) ? ((y.v || 1) > (x.v || 1) ? y : x) : (y.last || 0) > (x.last || 0) ? y : x;
 // two copies of the progress object -> one: newest record per line and puzzle, best of everything else
@@ -4747,7 +5121,7 @@ function renderChrome(){
   if (lb){ lb.hidden = np; const c = document.getElementById('lvN'); c.textContent = L.n; c.style.setProperty('--p', Math.round(L.into / L.need * 100));
     lb.setAttribute('aria-label', `Level ${L.n}: ${L.into} of ${L.need} points to level ${L.n + 1}`); }
   const et = document.querySelector('.tabs [data-view="endings"]'); if (et) et.hidden = !egOn();
-  document.getElementById('foot').innerHTML = `${FOOT ? `<span class="fmine">${esc(FOOT)}</span>` : ''}<span class="fcopy">© ${new Date().getFullYear()} The Opening Playbook</span>`;
+  document.getElementById('foot').innerHTML = `${FOOT ? `<span class="fmine">${esc(FOOT)}</span>` : ''}<span class="fcopy">© ${new Date().getFullYear()} My Chess Prep</span>`;
 }
 // one line about whose playbook this is (app/product.js writes it for a personal playbook), then the copyright
 let FOOT = '';
@@ -4887,7 +5261,7 @@ function setTab(v){
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === t)));
 }
 function setHash(){
-  const h = S.view === 'endings' ? 'endings' : S.view === 'egunit' ? 'egunit.' + S.egUnit : S.view === 'course' && S.cseg === 'end' && egOn() ? 'egcourse' : S.view === 'course' ? (S.deep ? 'deep.' + S.deep : S.coursePath && gradAt() ? 'course.path' : 'course') : S.view === 'grad' ? 'grad' : S.view === 'explore' ? 'explore' : (S.view === 'unit' || S.view === 'quiz') && S.unit ? 'unit.' + S.unit
+  const h = S.view === 'endings' ? 'endings' : S.view === 'egunit' ? 'egunit.' + S.egUnit : S.view === 'course' ? (S.deep ? 'deep.' + S.deep : S.coursePath && gradAt() ? 'course.path' : 'course') : S.view === 'grad' ? 'grad' : S.view === 'explore' ? 'explore' : (S.view === 'unit' || S.view === 'quiz') && S.unit ? 'unit.' + S.unit
     : (SIDE === 'b' ? 'b.' : '') + (S.view === 'study' && S.line ? 'line.' + S.line : S.view === 'learn' && S.chapter !== DATA.chapters[0].id ? 'learn.' + S.chapter : S.view);
   try { history.replaceState(null, '', '#' + h); } catch(e){}
 }
@@ -4896,7 +5270,7 @@ function go(v, opts = {}){
   const prevView = S.view;
   if (v === 'study'){ S.view = 'study'; if (opts.from) S.studyFrom = opts.from; }
   else { S.view = v; S.studyFrom = v === 'games' ? 'games' : v === 'sandbox' ? 'sandbox' : CVIEWS.includes(v) ? 'unit' : 'learn'; }
-  render(); if (prevView !== S.view || opts.top) window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'});
+  render(); if (prevView !== S.view || opts.top) pageTo(0, reduced ? 'auto' : 'smooth');
   setHash();
 }
 function setChapter(id, scroll){
@@ -4925,9 +5299,8 @@ function render(){
   if (S.view !== 'study' && S.view !== 'explore') EngineUI.detach(); // the engine only runs where it's shown
   if (S.view !== 'explore') exStopAuto();
   if (S.view === 'course'){
-    // the house player's Course tab holds two courses: the openings and the endings
-    if (egOn() && S.cseg === 'end') EG.renderCourse();
-    else { renderCourse(); if (egOn() && S.view === 'course'){ view.insertAdjacentHTML('afterbegin', EG.seg()); EG.wireSeg(); } }
+    // one page: the openings (the path, or the library once the course is done), and the endings under them
+    renderCourse(); if (egOn() && S.view === 'course' && !(S.deep && gradAt() && !S.coursePath)) EG.attach();
   }
   else if (S.view === 'endings') EG.render();
   else if (S.view === 'egunit') EG.renderUnit();
@@ -5338,14 +5711,18 @@ function nextSmart(exclude){
   const soon = el.slice().sort((a, b) => rec(a).due - rec(b).due);
   return soon.length ? {id: soon[0].id, s: soon[0].s, why: 'Extra practice (nothing due)'} : null;
 }
+// How long the other side takes to answer: just long enough to see your own move land. No "is choosing" line: a wait
+// that short says nothing, and one that says something every move is tiresome after an hour.
+const PACE = {own: 150, opp: 110, start: 200, along: 380};
 // start the line nextSmart picked, in its own book
 function startSmart(x){ if (!x) return; if (x.s !== SIDE) useSide(x.s); startDrillLine(x.id); S.drill.msgWhy = x.why; renderDrillPanel(); }
 function startDrillLine(id, why, unit, o = {}){
   const line = LINES[id];
   const s0 = o.from0 || S.dfilter.from === 'start' ? 0 : lineStart(id);
   S.drill = S.drillState = {kind: 'line', side: SIDE, id, i: s0, s0, mistakes: 0, tries: 0, sel: null, busy: false, msg: why || '', state: 'play', hint: null, flash: null, unit: unit || null, daily: !!o.daily, tour: !!o.tour, rv: o.rv || null};
-  S.view = 'drill'; render(); setHash(); window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'});
-  setTimeout(drillAdvance, 450);
+  Why.warm();
+  S.view = 'drill'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
+  setTimeout(drillAdvance, PACE.start);
 }
 // Play along: the lesson's line played on the drill board with the move to make shown as a green arrow, and the coach
 // saying in a line or two why it's the move. Nothing is counted against the player: a wrong move just doesn't go. The
@@ -5353,13 +5730,13 @@ function startDrillLine(id, why, unit, o = {}){
 function startGuided(id, unit, o = {}){
   const s0 = lineStart(id);
   S.drill = S.drillState = {kind: 'line', side: SIDE, guided: true, id, i: s0, s0, mistakes: 0, tries: 0, sel: null, busy: false, msg: '', state: 'play', hint: null, flash: null, unit: unit || null, daily: false, said: null, tour: !!o.tour};
-  S.view = 'drill'; render(); setHash(); window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'});
-  setTimeout(drillAdvance, 450);
+  S.view = 'drill'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
+  setTimeout(drillAdvance, PACE.start);
 }
 function startPuzzle(k, wrapped){
   const P = DATA.puzzles[k];
   S.drill = S.drillState = {kind: 'puz', side: SIDE, wrapped: !!wrapped, k, i: 0, mistakes: 0, tries: 0, sel: null, busy: false, state: 'play', hint: null, flash: null, msg: ''};
-  S.view = 'drill'; render(); setHash(); window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'});
+  S.view = 'drill'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
 }
 function dNode(){ const D = S.drill; return sbOver(D) && D.vi !== undefined ? D.hist[D.vi] : D.kind === 'sb' || D.kind === 'sbset' ? D.node : D.kind === 'line' ? LINES[D.id].n[D.i] : D.kind === 'q' ? D.items[D.k].node : DATA.puzzles[D.k].node; }
 // the position on the drill board: course quizzes can show a position that isn't in the book (a threat puzzle, or a move played out)
@@ -5384,7 +5761,7 @@ function drillAdvance(){
       if (D.guided) D.said = nx;
       else { const w = moveWhy(n[D.i], 1)[0], said = nx.l.toLowerCase().startsWith(OPP.toLowerCase()) ? nx.l : `${OPP}: ${lc(nx.l)}`;
         D.feed = (D.feed || []).slice(0, 1).concat([`<span class="ofeed">${(q => q ? markChipIn(q) : '')(markOf(n[D.i]))}<b>${esc(said)}.</b> ${esc(w || '')}</span>`]); }
-      renderDrillBoard({u: nx.u, meta: nx}); renderDrillPanel(); drillAdvance(); }, D.guided ? 700 : 520);
+      renderDrillBoard({u: nx.u, meta: nx}); renderDrillPanel(); drillAdvance(); }, D.guided ? PACE.along : PACE.opp);
   } else { D.busy = false; D.tries = 0; if (D.guided){ D.hint = nx.u; renderDrillBoard(); } renderDrillPanel(); }
 }
 function expectedMove(){ const D = S.drill; if (D.kind === 'rv') return [D.moves[D.i]]; if (D.kind === 'puz') return DATA.puzzles[D.k].ok; if (D.kind === 'q'){ const it = D.items[D.k]; return it.ok || it.safe; } if (D.kind === 'sb') return sbMyKids(D.node).map(c => N[c].u); return [N[LINES[D.id].n[D.i + 1]].u]; }
@@ -5421,11 +5798,11 @@ function tryMove(from, to){
       D.after = {fen, u}; D.flash = {sq: to, ok: true}; D.msg = '';
       renderDrillBoard(); renderDrillPanel(); return;
     }
-    D.i++; D.flash = {sq: u.slice(2, 4), ok: true}; D.hint = null; D.said = null;
+    D.i++; D.flash = {sq: u.slice(2, 4), ok: true}; D.hint = null; D.said = null; D.why = null; Why.cur = null;
     const ni = LINES[D.id].n[D.i], nd = N[ni];
     D.msg = ''; D.feed = [`<span class="mfeed">${markOf(ni) === 'key' && !D.guided ? markChipIn('key') : ''}<b>${esc(nd.l)}</b></span>`];
     renderDrillBoard(); renderDrillPanel();                    // your own move snaps into place; only the other side's slides
-    D.busy = true; setTimeout(() => { if (S.drill === D){ D.flash = null; drillAdvance(); } }, 700);
+    D.busy = true; setTimeout(() => { if (S.drill === D){ D.flash = null; drillAdvance(); } }, D.guided ? PACE.along : PACE.own);
   } else if (D.guided){
     D.flash = {sq: to, ok: false}; D.msg = 'Follow the green arrow.';
     renderDrillBoard(); renderDrillPanel();
@@ -5441,10 +5818,14 @@ function tryMove(from, to){
       // a move of this very line, played before its turn: the order slipped, not the move. Saying so gives nothing away.
       const early = laterInLine(D, u);
       if (early && D.tries === 1) (D.slipOrd || (D.slipOrd = {}))[D.i + 1] = early;
-      // one thing at a time: the answer that punishes the move, and on the second miss why the book's move is the move
-      D.msg = D.tries >= 2 ? (whyHTML(ni) || TXT[SIDE].miss2) : early ? earlyHTML(early) : p ? punishHTML(p) : TXT[SIDE].miss;
+      // the coach's word, at once: why this move is not the move and why the book's is (app/why.js), with the book's
+      // move as the green arrow beside the move played in red. The slip is already counted; the move is still theirs to make.
+      const n = LINES[D.id].n, later = []; for (let k = D.i + 3; k < n.length && later.length < 3; k++) if (isMine(N[n[k]])) later.push(n[k]);
+      const wk = (N[dNode()].k || []).find(c => N[c].u === u && isWarnNode(c));
+      D.why = Why.make({fen: nodeFen(dNode()), u, ni, par: dNode(), later, early, warn: wk, tell: () => { if (S.drill === D && D.why) renderDrillPanel(); }});
+      D.msg = '';
     }
-    if (D.tries >= 2) D.hint = exp[0];
+    if (D.kind !== 'puz' || D.tries >= 2) D.hint = exp[0];
     renderDrillBoard(); renderDrillPanel();
     setTimeout(() => { if (S.drill === D && D.flash && !D.flash.ok){ D.flash = null; renderDrillBoard(); } }, 650);
   }
@@ -5472,6 +5853,7 @@ function renderDrillBoard(anim){
   let fen, o;
   const V = drillOver(D) ? drillAt(D) : null;
   if (V && !V.end){ fen = V.fen; o = {coords: true}; if (V.u) o.last = [V.u.slice(0, 2), V.u.slice(2, 4)]; if (V.node !== undefined) o.marks = liveMarks(V.node, false); }
+  else if (D.demo){ const k = D.demo.k, lu = k ? D.demo.us[k - 1] : null; fen = D.demo.fens[k]; o = {coords: true}; if (lu) o.last = [lu.slice(0, 2), lu.slice(2, 4)]; }   // Show me: what follows the move played
   else if (D.kind === 'q'){
     const it = D.items[D.k], lu = D.lastU || it.last || (it.node !== undefined ? N[it.node].u : null);
     fen = dFen(); o = {coords: true}; if (lu) o.last = [lu.slice(0, 2), lu.slice(2, 4)]; if (D.arrows) o.arrows = D.arrows;
@@ -5484,7 +5866,8 @@ function renderDrillBoard(anim){
     if (D.kind === 'sb' || D.kind === 'line'){ o.marks = liveMarks(idx, D.mkAt !== idx); D.mkAt = idx; } }
   if (D.flash){ o.flash = D.flash; if (!D.flash.ok && D._buzz !== D.flash){ D._buzz = D.flash; Sound.play('wrong'); } }
   if (D.sel){ o.sel = D.sel; o.dots = legalFor().filter(m => m.startsWith(D.sel)).map(m => m.slice(2, 4)); }
-  if (D.hint) o.hint = D.hint;
+  if (D.hint && !D.demo) o.hint = D.hint;
+  if (D.why && !D.demo && (D.kind === 'line' || D.kind === 'sb')) o.arrows = (o.arrows || []).concat(Why.arrows(D.why));
   o.aria = 'Drill board';
   el.innerHTML = boardSVG(fen.split(' ')[0], o); matUpdate(el, fen, FLIP, D.kind === 'eg' || D.kind === 'egq');
   if (drillOver(D)) drillEngine();
@@ -5582,7 +5965,7 @@ function drillPanelHTML(){
   const whiteTotal = n.slice(D.s0 + 1).filter(i => isMine(N[i])).length;
   const whiteDone = n.slice(D.s0 + 1, D.i + 1).filter(i => isMine(N[i])).length;
   const pct = whiteTotal ? Math.round(whiteDone / whiteTotal * 100) : 100;
-  let status = D.state === 'done' ? '' : (D.busy ? `${OPP} is thinking…` : 'Your move');
+  let status = D.state === 'done' ? '' : 'Your move';
   let doneBox = '';
   if (D.state === 'done'){
     const r = Prog.rec(D.id) || {box: 0}, clean = D.mistakes === 0, days = INTERVALS[r.box] || 1;
@@ -5605,7 +5988,7 @@ function drillPanelHTML(){
   return `<div class="dpanel"><p class="kicker">${esc(L.title)}${line.main ? '' : ' · ' + esc(line.title)}</p>${opnHTML(Openings.ofNode(dNode()), D.state === 'play' && !!nameStart(dNode())) || `<h3>${esc(line.main ? L.title : line.title)}</h3>`}
     <div class="progressbar" aria-hidden="true"><i style="width:${pct}%"></i></div>
     ${status ? `<div class="status ${D.busy ? 'wait' : ''} ${D.tries ? 'bad' : ''}"><span class="bub"></span>${status}</div>` : ''}
-    ${D.state === 'done' ? '' : `<p class="feedback">${D.msg || (D.feed && D.feed.length ? D.feed.join('') : '&nbsp;')}</p>`}${doneBox}</div>`;
+    ${D.state === 'done' ? '' : D.why ? Why.html(D.why) : `<p class="feedback">${D.msg || (D.feed && D.feed.length ? D.feed.join('') : '&nbsp;')}</p>`}${doneBox}</div>`;
 }
 // a guided run: the move to make as an arrow on the board, and the coach's word on it in a line or two
 function guidedPanelHTML(D){
@@ -5624,7 +6007,7 @@ function guidedPanelHTML(D){
   // three short lines at most: what the other side played, your move, and why
   const said = D.said ? `<p class="gsaid">${D.said.l.toLowerCase().startsWith(OPP.toLowerCase()) ? esc(D.said.l) : `${OPP}: ${esc(lc(D.said.l))}`}</p>` : '';
   const why = my ? moveWhy(n[D.i + 1], 1)[0] : '';
-  const guide = my ? `<p class="gmove">${esc(nx.l)}</p>${why ? `<p class="gwhy">${esc(why)}</p>` : ''}` : `<p class="gmove wait">${OPP} is thinking…</p>`;
+  const guide = my ? `<p class="gmove">${esc(nx.l)}</p>${why ? `<p class="gwhy">${esc(why)}</p>` : ''}` : `<p class="gmove wait">&nbsp;</p>`;
   return `<div class="dpanel">${head}<div class="progressbar" aria-hidden="true"><i style="width:${mine ? Math.round(done / mine * 100) : 100}%"></i></div>
     <div class="coachnote gcoach" role="status">${face(warn ? 'think' : 'cheer')}<div class="cntx">${who}${said}${guide}${warn ? `<p class="gwarn">${esc(D.msg)}</p>` : ''}</div></div></div>`;
 }
@@ -5633,11 +6016,12 @@ function wireDrillPanel(){
   const D = S.drill;
   if (D && D.kind === 'rv') return Review.wirePanel();
   if (D && (D.kind === 'eg' || D.kind === 'egq')) return EG.wirePanel();
+  const ws = document.getElementById('whyShow'); if (ws) ws.onclick = () => Why.show(renderDrillPanel);
   const nx = document.getElementById('dNext'); if (nx) nx.onclick = () => startSmart(nextSmart(D.id));
   const rb = document.getElementById('dRvBack'); if (rb) rb.onclick = () => Review.back();
   const ag = document.getElementById('dAgain'); if (ag) ag.onclick = () => startDrillLine(D.id, '', D.unit, {from0: D.s0 === 0, daily: D.daily, rv: D.rv});
   const dd = document.getElementById('dDaily'); if (dd) dd.onclick = dailyGo;
-  const dt = document.getElementById('dToday'); if (dt) dt.onclick = () => { S.drill = S.drillState = null; renderDrill(); window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'}); };
+  const dt = document.getElementById('dToday'); if (dt) dt.onclick = () => { S.drill = S.drillState = null; renderDrill(); pageTo(0, reduced ? 'auto' : 'smooth'); };
   const nu = document.getElementById('dNextU'); if (nu) nu.onclick = () => { const s = unitNextLine(UNIT[D.unit], D.id); if (s) startDrillLine(s, '', D.unit); };
   const un = document.getElementById('dUnitNext'); if (un) un.onclick = () => { const m = unitNext(UNIT[D.unit], D.id); if (m) m.go(); };
   const gm = document.getElementById('gMem'); if (gm) gm.onclick = () => startDrillLine(D.id, '', D.unit, {from0: D.s0 === 0});
@@ -5718,16 +6102,16 @@ function renderDrill(){
     </div></div>`;
   if (D) renderDrillBoard();
   wireDrillPanel();
-  if (D && D.kind === 'line' && D.state === 'play' && D.busy){ D.busy = false; setTimeout(drillAdvance, 300); }
-  if (RV && D.state === 'play' && (D.busy || D.i === 0)){ D.busy = false; setTimeout(() => Review.advance(), 300); }
+  if (D && D.kind === 'line' && D.state === 'play' && D.busy){ D.busy = false; setTimeout(drillAdvance, PACE.start); }
+  if (RV && D.state === 'play' && (D.busy || D.i === 0)){ D.busy = false; setTimeout(() => Review.advance(), PACE.start); }
   const rc = document.getElementById('rvCrumb'); if (rc) rc.onclick = () => Review.back();
-  const dh = document.getElementById('dHome'); if (dh) dh.onclick = () => { S.drill = S.drillState = null; renderDrill(); window.scrollTo({top: 0, behavior: 'auto'}); };
+  const dh = document.getElementById('dHome'); if (dh) dh.onclick = () => { S.drill = S.drillState = null; renderDrill(); pageTo(0); };
   const dg = document.getElementById('dailyGo'); if (dg) dg.onclick = dailyGo;
   const rl = document.getElementById('rvLast'); if (rl) rl.onclick = () => { S.gseg = 'last'; go('games'); };
   const rdb = document.getElementById('rvDrillB'); if (rdb) rdb.onclick = () => Review.drillBook(rdb.dataset.id);
   const dm = view.querySelector('.dmore'); if (dm) dm.ontoggle = () => { S.dmore = dm.open; };
   // an opening's lines are drawn when it is opened
-  view.querySelectorAll('.mch').forEach(m => m.ontoggle = () => { const k = m.dataset.mch, was = open.has(k); if (m.open === was && (m.open ? m.querySelector('.mgroup') : true)) return; m.open ? open.add(k) : open.delete(k); if (m.open && !m.querySelector('.mgroup')){ const y = scrollY; renderDrill(); window.scrollTo(0, y); } });
+  view.querySelectorAll('.mch').forEach(m => m.ontoggle = () => { const k = m.dataset.mch, was = open.has(k); if (m.open === was && (m.open ? m.querySelector('.mgroup') : true)) return; m.open ? open.add(k) : open.delete(k); if (m.open && !m.querySelector('.mgroup')){ const y = pageY(); renderDrill(); pageTo(y); } });
   document.getElementById('smart').onclick = () => startSmart(nextSmart());
   const sh = document.getElementById('shots'); if (sh) sh.onclick = () => { if (!DATA.puzzles.length) useSide(otherSide(SIDE)); startPuzzle(0); };
   view.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { const [k, v] = b.dataset.f.split('|'); S.dfilter[k] = v; renderDrill(); });
@@ -5865,12 +6249,12 @@ function sbStart(scope, odds){
   if (!unit){ const sd = sbNextSide(); if (sd !== SIDE) useSide(sd); SB_LAST = sd; S.view = 'sandbox'; }
   const from = unit ? null : sbFrom();
   const D = {kind: 'sb', side: SIDE, cfg: unit ? '' : sbCfg(), node: from || 0, hist: from ? pathTo(from) : [0], from, slips: [], slipAt: new Set(), tries: 0, busy: false, tick: 0, state: 'play', hint: null, flash: null, sel: null, choices: [], msg: '', scope: from ? 'all' : scope || (SBS.scope === 'none' ? 'all' : SBS.scope), odds: odds || SBS.odds};
-  S.sbState = S.drill = D;
+  S.sbState = S.drill = D; Why.warm();
   if (S.view !== 'sandbox'){ S.view = 'sandbox'; setHash(); }
   render();
   D.busy = true; const t = ++D.tick;
   // the White book opens with the first move of the system in play; the Black book waits for White's first move
-  setTimeout(() => { if (S.drill === D && D.tick === t){ if (from || ME !== 1) sbContinue(); else sbGo(E4); } }, 420);
+  setTimeout(() => { if (S.drill === D && D.tick === t){ if (from || ME !== 1) sbContinue(); else sbGo(E4); } }, PACE.start);
 }
 function sbGo(next, anim = true){
   const D = S.drill; D.node = next; D.hist.push(next);
@@ -5902,28 +6286,30 @@ function sbContinue(){
       D.choices.push({at: idx, pick: c, kids: bk, share: ws.map(w => w / tot)});
       D.flash = null; D.msg = '';
       sbGo(c);
-    }, 560 + Math.random() * 260);
+    }, PACE.opp + Math.random() * 80);
   }
 }
 function sbTry(u, to){
   const D = S.drill; D.sel = null;
   const ok = sbMyKids(D.node).find(c => N[c].u === u);
   if (ok !== undefined){
-    D.flash = {sq: u.slice(2, 4), ok: true}; D.hint = null;
+    D.flash = {sq: u.slice(2, 4), ok: true}; D.hint = null; D.why = null; Why.cur = null;
     const nd = N[ok]; D.msg = `${markOf(ok) === 'key' ? markChipIn('key') : ''}<b>${esc(nd.l)}.</b> ${esc(moveWhy(ok, 1)[0] || '')}`;
     D.busy = true;
     D.node = ok; D.hist.push(ok);
     renderDrillBoard();
-    const t = ++D.tick; setTimeout(() => { if (S.drill === D && D.tick === t){ D.flash = null; sbContinue(); } }, 380);
+    const t = ++D.tick; setTimeout(() => { if (S.drill === D && D.tick === t){ D.flash = null; sbContinue(); } }, PACE.own);
     renderSbPanel();
     return;
   }
   const warnKid = (N[D.node].k || []).find(c => N[c].u === u && isWarnNode(c));
   if (!D.slipAt.has(D.node)){ D.slipAt.add(D.node); D.slips.push({at: D.node, tried: u, warn: warnKid}); }
   D.tries++; D.flash = {sq: to, ok: false};
-  if (warnKid !== undefined) D.msg = `<b>That's the move to avoid here.</b> ${esc(N[warnKid].t || '')}`;
-  else { const p = punishOf(nodeFen(D.node), u); D.msg = D.tries >= 2 ? (whyHTML(sbMyKids(D.node)[0]) || TXT[SIDE].miss2) : p ? punishHTML(p) : TXT[SIDE].miss; }
-  if (D.tries >= 2) D.hint = N[sbMyKids(D.node)[0]].u;
+  // the coach's word, as in a line drill: why not this move, why the book's, and the book's move as the arrow
+  const ni = sbMyKids(D.node)[0], later = [];
+  for (let i = ni, n = 0; n < 3; n++){ const ok2 = sbOppKids(i); if (!ok2.length) break; const mk = sbMyKids(ok2[0]); if (!mk.length) break; later.push(mk[0]); i = mk[0]; }
+  D.why = Why.make({fen: nodeFen(D.node), u, ni, par: D.node, later, warn: warnKid, tell: () => { if (S.drill === D && D.why) renderSbPanel(); }});
+  D.msg = ''; D.hint = N[ni].u;
   renderDrillBoard(); renderSbPanel();
   setTimeout(() => { if (S.drill === D && D.flash && !D.flash.ok){ D.flash = null; renderDrillBoard(); } }, 650);
 }
@@ -6075,7 +6461,7 @@ function sbPanelHTML(){
   }
   const last = D.choices[D.choices.length - 1];
   const lastBlack = last && D.hist[D.hist.length - 1] === last.pick ? last : (last && D.hist[D.hist.length - 2] === last.pick ? last : null);
-  let status = D.state === 'done' ? '' : D.busy ? (myTurnAt(D.node) ? '' : `${OPP} is choosing…`) : 'Your move';
+  let status = D.state === 'done' ? '' : 'Your move';
   const bnode = lastBlack ? N[lastBlack.pick] : null;
   const bmk = bnode ? markOf(lastBlack.pick) : null;
   const black = bnode ? `<div class="mcard"><div class="who"><span class="side blk">${OPP}</span><span class="stepno">${pctTxt(bnode.q || 0)}</span>${bmk ? markChip(bmk) : ''}</div>
@@ -6090,7 +6476,7 @@ function sbPanelHTML(){
   const head = `<div class="dpanel">${strip}${kick ? `<p class="kicker">${kick}</p>` : ''}
       ${opnHTML(Openings.ofNode(D.node), D.state !== 'done' && !!nameStart(D.node))}
       ${status ? `<div class="status ${D.busy ? 'wait' : ''} ${D.tries ? 'bad' : ''}"><span class="bub"></span>${status}</div>` : ''}
-      ${D.state === 'done' ? sbReport() : `<p class="feedback">${D.msg || '&nbsp;'}</p>`}</div>`;
+      ${D.state === 'done' ? sbReport() : D.why ? Why.html(D.why) : `<p class="feedback">${D.msg || '&nbsp;'}</p>`}</div>`;
   return head + (D.state === 'done' ? '' : black) + sbFeed();
 }
 function renderSbPanel(){
@@ -6100,6 +6486,7 @@ function renderSbPanel(){
 }
 function wireSbPanel(){
   const el = document.getElementById('sbElse'); if (el) el.ontoggle = () => { S.sbElse = el.open; };
+  const ws = document.getElementById('whyShow'); if (ws) ws.onclick = () => Why.show(renderSbPanel);
   const g = document.getElementById('sbGo'); if (g) g.onclick = () => sbStart();
   const a = document.getElementById('sbAgain'); if (a) a.onclick = () => { const D = S.drill; if (D && D.kind === 'sb' && D.scope.startsWith('u:')) sbStart(D.scope, D.odds); else sbStart(); };
   const dr = document.getElementById('sbDrill'); if (dr && S.drill && S.drill.line) dr.onclick = () => startDrillLine(S.drill.line);
@@ -6167,7 +6554,7 @@ function renderSandbox(){
   // leave a course practice game: the Sandbox goes back to its own state, where you choose the openings
   const fr = document.getElementById('sbFree'); if (fr) fr.onclick = () => { S.sbState = S.drill = null; S.sbSession = null; render(); };
   const f = document.getElementById('sbfeed'); if (f) f.scrollTop = f.scrollHeight;
-  if (D && D.state === 'play' && D.busy){ D.busy = false; const t = ++D.tick; setTimeout(() => { if (S.drill === D && D.tick === t) sbContinue(); }, 250); }
+  if (D && D.state === 'play' && D.busy){ D.busy = false; const t = ++D.tick; setTimeout(() => { if (S.drill === D && D.tick === t) sbContinue(); }, PACE.start); }
 }
 
 /* ------------------------------------------------------------------ GAMES */
@@ -6541,7 +6928,7 @@ function startQuiz(uid, set){
   const items = U.kind === 'skill' ? (set === 'cp' ? U.check : U.sets[set === 's1' ? 0 : 1]) : U.quiz;
   S.unit = uid;
   S.quizState = {kind: 'q', unit: uid, set, items, k: 0, res: [], tries: 0, state: 'play', sel: null, busy: false, flash: null, hint: null, msg: '', view: null, lastU: null, arrows: null};
-  S.view = 'quiz'; render(); setHash(); window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'});
+  S.view = 'quiz'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
 }
 function quizTry(u, to){
   const Q = S.drill, it = Q.items[Q.k], threat = !!it.fen;
@@ -6646,7 +7033,7 @@ function quizFinish(){
   // the last unit's checkpoint finishes the course: straight to the big moment (the score waits one click away)
   const grad = Q.set === 'cp' && Q.unlockedNow && !U.deep && stampGrad();
   Prog.save();
-  if (grad){ S.view = 'grad'; setHash(); render(); window.scrollTo({top: 0, behavior: 'auto'}); return; }
+  if (grad){ S.view = 'grad'; setHash(); render(); pageTo(0); return; }
   render();
 }
 function missExplore(k){
@@ -6722,7 +7109,7 @@ function renderQuiz(){
 // the first time it's needed. Its scores are turned to White's side and kept in the same form as the book's evals:
 // centipawns, or 'M3' / 'M-3' for a forced mate.
 const ENGINE_JS = 'engine/stockfish-19-lite-single.js';
-const HOME = "https://vladapl21.github.io/chess-opening-playbook/";
+const HOME = "https://mychessprep.com/";
 const ENG_KEY = 'playbook-engine';
 const uciObj = u => ({from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || 'q'});
 const _ff = new Map();
@@ -6867,7 +7254,7 @@ const Engine = {
     j.lines = []; j.d = 0; j.sign = j.fen.split(' ')[1] === 'b' ? -1 : 1;
     this.send('setoption name MultiPV value ' + (j.multipv || 1));
     this.send('position fen ' + j.fen);
-    this.send(`go depth ${j.depth || 20}${j.ms ? ' movetime ' + j.ms : ''}`);
+    this.send(`go depth ${j.depth || 20}${j.ms ? ' movetime ' + j.ms : ''}${j.moves && j.moves.length ? ' searchmoves ' + j.moves.join(' ') : ''}`);
   },
   // The engine reports its candidates one message each. They are shown only as a whole set from one report,
   // so a move that changed rank between two reports never appears twice.
@@ -7143,7 +7530,7 @@ function exploreFrom(fen, o = {}){
   const pre = (o.pre || []).slice(), own = (o.moves || []).slice(), ms = pre.concat(own);
   S.ex = {start: pre.length ? START_FEN : fen, base: pre.length, moves: ms, i: pre.length + (o.i !== undefined ? o.i : own.length), flip: o.flip !== undefined ? o.flip : FLIP, side: o.side || viewSide(), back: o.back || backHere(),
     title: o.title || '', plan: o.plan || null, rel: !!o.rel, answer: false, sel: null, busy: false, auto: null, anim: o.i === undefined && own.length && !o.land ? ms[ms.length - 1] : null};
-  exSave(); S.view = 'explore'; render(); setHash(); window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'});
+  exSave(); S.view = 'explore'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
   if (o.auto) exAutoPlay();
 }
 function exSave(){ const X = S.ex; if (!X) return; try { sessionStorage.setItem(EXK, JSON.stringify({start: X.start, base: X.base || 0, moves: X.moves, i: X.i, flip: X.flip, side: X.side, back: X.back, title: X.title, plan: X.plan, rel: X.rel})); } catch(e){} }
@@ -7177,7 +7564,7 @@ function exPush(u, byUser){
 function exReply(){
   const X = S.ex, fen = exChess().fen();
   EngineUI.detach();
-  Engine.run({fen, multipv: 1, depth: 16, ms: 800,
+  Engine.run({fen, multipv: 1, depth: 14, ms: 280,
     onDone: j => { if (S.ex !== X) return; X.busy = false; if (j.best && j.best !== '(none)') exPush(j.best, false); else renderExplore(); },
     onFail: () => { if (S.ex === X){ X.busy = false; X.answer = false; renderExplore(); } }});
 }
@@ -7225,7 +7612,7 @@ function renderExplore(){
   const X = S.ex; if (!X){ go('course'); return; }
   const ch = exChess(), fen = ch.fen(), turnW = ch.turn() === 'w', words = exWords(), n = X.moves.length;
   const over = ch.in_checkmate() ? `Checkmate. ${turnW ? 'Black' : 'White'} wins.` : ch.in_stalemate() ? 'Stalemate: a draw.' : ch.in_threefold_repetition() ? 'Same position three times: a draw.' : ch.insufficient_material() ? 'Not enough pieces left to mate: a draw.' : ch.in_draw() ? 'A draw.' : '';
-  const status = over || (X.busy ? 'The engine is choosing its reply…' : X.auto ? 'Playing the engine\'s line…' : `${turnW ? 'White' : 'Black'} to move`);
+  const status = over || (X.auto ? 'Playing the engine\'s line…' : `${turnW ? 'White' : 'Black'} to move`);
   const plan = !X.plan ? null : X.plan.line ? planRef(X.plan.side, X.plan.line)
     : (L => L && L.plan ? {plan: L.plan, title: L.title} : null)(BOOKS[X.plan.side] && BOOKS[X.plan.side].lessons.find(l => l.id === X.plan.lesson));
   const B = X.base || 0, rows = words.map((w, k) => `<li><button class="trow ${w.white === (ME === 1) ? 'you' : 'blk'} ${k === X.i - 1 ? 'cur' : ''} ${k < B - 1 ? 'pre' : ''}" data-xi="${k + 1}"><span class="n">${w.no}${w.white ? '' : '…'}</span>${pieceIcon(w.pc, w.white)}<span class="lbl">${esc(w.label)}</span><span class="tg">${k === B - 1 ? '<span class="chip came">You came in here</span>' : ''}</span></button></li>`).join('');
@@ -7856,7 +8243,7 @@ const Product = {
         <div class="say"><div class="cface">${knightSVG('think')}<\/div><p id="psay">Let me look.<\/p><\/div><\/div><\/section>`;
   },
   async read(raw, user){
-    S.view = 'reading'; this.msg = null; render(); setHash(); window.scrollTo({top: 0});
+    S.view = 'reading'; this.msg = null; render(); setHash(); pageTo(0);
     const wait = ms => new Promise(r => setTimeout(r, reduced ? 60 : ms)), say = t => { const e = document.getElementById('psay'); if (e) e.textContent = t; };
     const stage = (k, c) => { document.querySelectorAll('#plist li').forEach(li => { const i = +li.dataset.k; li.className = i < k ? 'ok' : i === k ? 'on' : ''; if (i === k && c !== undefined) li.querySelector('.c').textContent = c; }); const b = document.getElementById('pbar'); if (b) b.style.width = Math.min(100, (k + (c && c.frac || 0)) / this.STAGES.length * 100) + '%'; };
     // the board plays the first moves of the games as they are read
@@ -7878,7 +8265,7 @@ const Product = {
     stage(4); say(tb ? `Against you, White goes for the ${cn('b', tb[0])} most. Nearly done.` : 'Nearly done.'); await wait(1300);
     stage(5); clearInterval(anim);
     this.pool = ''; this.short = null; this.fresh = P; Prog.d.me = {state: 'new', since: this.me().since || Date.now(), updated: Date.now(), src: this.src || {site: 'pgn', user}, P}; Prog.save();
-    S.view = 'findings'; render(); setHash(); window.scrollTo({top: 0});
+    S.view = 'findings'; render(); setHash(); pageTo(0);
   },
   /* -- what the games say */
   barsHTML(slot, P){
@@ -8252,7 +8639,7 @@ function renderShop(){
   view.querySelectorAll('[data-shoptab]').forEach(b => b.onclick = () => { S.shopTab = b.dataset.shoptab; renderShop(); });
   view.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { const I = SHOP.find(x => x.id === b.dataset.buy); if (Shop.buy(I.id)){ Sound.play('buy'); renderShop(); Coach.refresh(); shopFx(I.id); } });
   const cr = view.querySelector('[data-crate]'); if (cr) cr.onclick = e => { e.stopPropagation(); crateOpen(); };
-  view.querySelectorAll('[data-cratepage]').forEach(b => b.onclick = e => { e.stopPropagation(); S.shopTab = 'crate'; renderShop(); window.scrollTo(0, 0); });
+  view.querySelectorAll('[data-cratepage]').forEach(b => b.onclick = e => { e.stopPropagation(); S.shopTab = 'crate'; renderShop(); pageTo(0); });
   view.querySelectorAll('[data-wear]').forEach(b => b.onclick = () => { Shop.put(b.dataset.wear); renderShop(); Coach.refresh(); });
   view.querySelectorAll('[data-off]').forEach(b => b.onclick = () => { Shop.off(b.dataset.off); renderShop(); Coach.refresh(); });
 }
@@ -8391,7 +8778,7 @@ function renderLibrary(){
   const more = rest.length ? `<details class="libmore"><summary>Every other deep dive (${rest.length})<\/summary><ul>${rest.map(o => `<li><button type="button" data-deep="${o.X.id}">${sideChip(o.X.units[0])}<b>${esc(o.X.title)}<\/b><span class="lm">${o.touched && o.cur ? `${unitNo(o.cur)} of ${o.X.units.length}` : `${o.X.units.length} parts`}<\/span><\/button><\/li>`).join('')}<\/ul><\/details>` : '';
   view.innerHTML = `<div class="nudge" id="nudge" hidden><\/div>${changedNote()}<div class="chead"><div><h2 style="font-size:clamp(30px,4vw,46px)">What's next<\/h2><\/div><\/div>
     ${say}
-    ${(xs => xs.length ? `<section class="libpicks"><p class="kicker">Also for you<\/p><ul class="dcards">${xs.map(o => deepCard(o, false)).join('')}<\/ul><\/section>` : '')(cards.filter(o => o !== pick))}
+    ${((xs, es) => xs.length || es.length ? `<section class="libpicks"><p class="kicker">Also for you<\/p><ul class="dcards">${xs.map(o => deepCard(o, false)).join('')}${es.map(o => EG.cardHTML(o)).join('')}<\/ul><\/section>` : '')(cards.filter(o => o !== pick), typeof EG !== 'undefined' && egOn() ? EG.picks(2) : [])}
     ${shelf}${more}`;
   courseNotes();
 }
@@ -9040,7 +9427,7 @@ const Review = {
     if (SIDE !== R.me) useSide(R.me);
     S.drill = S.drillState = {kind: 'rv', side: R.me, rid: id, part, fen0: this.fenAt(R.u, k), moves: ln.slice(), i: 0, me: R.me, no: Math.floor(k / 2) + 1, opp: R.opp, last: R.u[k - 1] || null,
       mistakes: 0, tries: 0, sel: null, busy: false, state: 'play', hint: null, flash: null, msg: '', feed: []};
-    S.view = 'drill'; render(); setHash(); window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'});
+    S.view = 'drill'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
   },
   // the player left the book: the book's own line through its move, from move one, so the spot comes up in order
   drillBook(id){
@@ -9070,7 +9457,7 @@ const Review = {
       const w = this.words(fen, u);
       D.feed = [`<span class="mfeed"><b>${esc(w.charAt(0).toUpperCase() + w.slice(1))}<\/b><\/span>`];
       renderDrillBoard(); renderDrillPanel();
-      D.busy = true; setTimeout(() => { if (S.drill === D){ D.flash = null; this.advance(); } }, 650);
+      D.busy = true; setTimeout(() => { if (S.drill === D){ D.flash = null; this.advance(); } }, PACE.own);
       return;
     }
     if (D.tries === 0) D.mistakes++;
@@ -9090,7 +9477,7 @@ const Review = {
       const fen = this.fen(D), u = D.moves[D.i], why = this.idea(fen, u, D.me, D.moves[D.i - 1]);
       D.i++; D.busy = false; D.flash = null;
       D.feed = (D.feed || []).slice(0, 1).concat([`<span class="ofeed"><b>${OPP}: ${esc(lc(this.words(fen, u)))}.<\/b> ${esc(why)}<\/span>`]);
-      renderDrillBoard({u, meta: {}}); renderDrillPanel(); this.advance(); }, 520);
+      renderDrillBoard({u, meta: {}}); renderDrillPanel(); this.advance(); }, PACE.opp);
   },
   finish(){
     const D = S.drill; if (D.state === 'done') return; D.state = 'done'; D.hint = null; D.busy = false;
@@ -9099,7 +9486,7 @@ const Review = {
   },
   panelHTML(D){
     const mine = Math.ceil(D.moves.length / 2), done = Math.min(mine, Math.ceil(D.i / 2)), pct = D.state === 'done' ? 100 : Math.round(done / mine * 100);
-    const status = D.state === 'done' ? '' : D.busy ? `${OPP} is thinking…` : 'Your move';
+    const status = D.state === 'done' ? '' : 'Your move';
     const clean = !D.mistakes;
     const doneBox = D.state !== 'done' ? '' : `<div class="donebox ${clean ? '' : 'bad'}"><h4>${clean ? 'Clean run' : plural(D.mistakes, 'slip')}<\/h4>
       <div class="lesson-actions"><button class="btn ${clean ? '' : 'primary'}" id="rvAgain">Again<\/button><button class="btn ${clean ? 'primary' : ''}" id="rvBack">Back to your games<\/button><\/div><div id="deng"><\/div><\/div>`;
@@ -9325,7 +9712,7 @@ const Tour = {
       // on a phone the card is a sheet at the bottom: bring the thing to the top of the screen, clear of it (the page
       // has room to scroll while the tour is on). A thing that doesn't scroll (the header, the coach) stays where it is.
       if (t){ const r = t.getBoundingClientRect(), card = this.el.querySelector('.twcard'), ch = card ? card.offsetHeight : 300;
-        if (innerWidth <= 640){ if (r.top < 8 || r.bottom > innerHeight - ch - 16) window.scrollBy({top: r.top - 10, behavior: 'auto'}); }
+        if (innerWidth <= 640){ if (r.top < 8 || r.bottom > innerHeight - ch - 16) pageBy(r.top - 10); }
         else if (r.top < 70 || r.bottom > innerHeight - 40) t.scrollIntoView({block: 'center', behavior: reduced ? 'auto' : 'smooth'}); }
       if (st.demo) try { st.demo(); } catch(e){}
       this.paint(); this.focus();
@@ -9506,7 +9893,7 @@ const EGTB = {
 };
 
 // one search for the endings: the score for the side to move (a mate as +-(100000 - 100 n)) and the engine's line
-function egSearch(fen, cb, depth = 18, ms = 1200){
+function egSearch(fen, cb, depth = 18, ms = 700){
   const stm = fen.split(' ')[1] === 'w' ? 1 : -1;
   Engine.run({fen, multipv: 1, depth, ms, onDone: j => { const l = j.lines[0]; cb(l && l.pv && l.pv[0] ? {s: scoreNum(l.s) * stm, pv: l.pv} : null); }, onFail: () => cb(null)});
 }
@@ -9593,7 +9980,7 @@ const EG = {
     this.last = id;
     S.egState = {kind: 'eg', id, it, k: K, me: it.me, hist: [it.fen], moves: [], keys: [egKey(it.fen)], state: 'play', busy: false, sel: null, flash: null,
       hint: null, msg: '', feed: '', tries: 0, slips: 0, mine: 0, unit: o.unit || null, tick: 0};
-    S.view = 'endings'; render(); setHash(); window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'});
+    S.view = 'endings'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
   },
   // a line of a unit to play along: the green arrow shows each of your moves, the other side's come by themselves
   async along(uid, k){
@@ -9602,7 +9989,7 @@ const EG = {
     const it = {id: L.id, fen: L.fen, me: L.me, k: U.kinds[0]};
     S.egState = {kind: 'eg', guided: true, id: L.id, it, k: Object.assign({}, this.kind(U.kinds[0]), {goal: 'along'}), me: L.me, line: L.moves, ex: L.ex || '', hist: [L.fen], moves: [],
       keys: [egKey(L.fen)], state: 'play', busy: false, sel: null, flash: null, hint: L.moves[0], msg: '', feed: '', tries: 0, slips: 0, mine: 0, unit: uid, tick: 0};
-    S.view = 'endings'; render(); setHash(); window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'});
+    S.view = 'endings'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
   },
   // Show me how: a position's line on the same board, the arrow showing each of your moves with why it is played (Play
   // it makes the move for you) and the other side's coming by themselves; where the build worked out no line, the
@@ -9615,7 +10002,7 @@ const EG = {
     this.last = id;
     S.egState = {kind: 'eg', guided: true, show: true, live: !line, id, it, k: K, me: it.me, line, ex: line ? it.ex || '' : '', hist: [it.fen], moves: [], keys: [egKey(it.fen)],
       state: 'play', busy: false, sel: null, flash: null, hint: line ? line[0] : null, msg: '', feed: '', tries: 0, slips: 0, mine: 0, unit: o.unit || null, tick: 0};
-    S.view = 'endings'; render(); setHash(); window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'});
+    S.view = 'endings'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
     if (!line) this.liveHint(S.egState);
   },
   // the engine's move for you, where there is no line (the tables' where they know)
@@ -9659,12 +10046,12 @@ const EG = {
         if (left === null) return cb({ok: false, why: 'nomate', reply: r.pv[0]});
         if (D.mine + 1 + left > par + (par > 3 ? 2 : 0)) return cb({ok: false, why: 'slower'});
         cb({ok: true, reply: r.pv[0]});
-      }, 20, 1500);
+      }, 20, 1000);
     }
     if (D.k.how === 'bare'){
       const take = ch.moves({verbose: true}).find(m => m.captured);
       if (take) return cb({ok: false, why: 'drop', reply: egUci(take)});
-      return egSearch(fen1, r => cb({ok: true, reply: r ? r.pv[0] : egMid(fen1)}), 12, 500);
+      return egSearch(fen1, r => cb({ok: true, reply: r ? r.pv[0] : egMid(fen1)}), 12, 300);
     }
     const tb = EGTB.probe(fen1);
     if (tb){
@@ -9706,7 +10093,7 @@ const EG = {
       if (D.live){ renderDrillBoard({u: r, meta: {}}); return this.liveHint(D); }
       if (D.guided){ D.hint = D.line[D.moves.length] || null; if (!D.hint) return this.finish(D, 'along', {u: r}); }
       renderDrillBoard({u: r, meta: {}}); renderDrillPanel();
-    }, D.guided ? 420 : 280);
+    }, D.guided ? PACE.along : PACE.opp);
   },
   slip(D, fen0, fen1, to, v, t){
     D.hist.pop(); D.moves.pop(); D.keys.pop(); D.busy = false;
@@ -9792,7 +10179,7 @@ const EG = {
       : K.how === 'mate' ? '' : `<p class="egcount tnum">${D.mine} ${D.mine === 1 ? 'move' : 'moves'}${par ? ` · par ${par}` : ''}<\/p>`;
     const head = `<p class="kicker">${esc(K.name)}${D.it.src ? ' · vs ' + esc(D.it.src.split(' ').slice(1).join(' ')) : U ? ' · ' + esc(U.title) : ''}<\/p><h3>${this.goalText(D)}<\/h3>${cnt}`;
     if (D.state === 'done') return `<div class="dpanel">${head}${this.doneBox(D)}<\/div>`;
-    const status = D.busy ? `${OPP} is thinking…` : 'Your move';
+    const status = 'Your move';
     return `<div class="dpanel">${head}<div class="status ${D.busy ? 'wait' : ''} ${D.tries ? 'bad' : ''}"><span class="bub"><\/span>${status}<\/div>
       <p class="feedback">${D.msg ? esc(D.msg) : D.feed ? esc(D.feed) : '&nbsp;'}<\/p><\/div>`;
   },
@@ -9831,7 +10218,7 @@ const EG = {
     const U = this.unit(uid); if (!U) return;
     const items = U.check.map(c => c.alts ? this.pickAlt(c.alts) : c);
     S.egState = {kind: 'egq', unit: uid, items, k: 0, res: [], state: 'play', sel: null, flash: null, msg: '', view: null, lastU: null, arrows: null, me: items[0].me, busy: false, answered: null};
-    S.view = 'endings'; render(); setHash(); window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'});
+    S.view = 'endings'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
   },
   need: n => n <= 3 ? n - 1 : Math.ceil(n * .8),
   // a question with a position for each band of ratings: the one nearest the player's level
@@ -9896,37 +10283,55 @@ const EG = {
     if (s.key === 'prac') return {cta: 'Win an ending', go: () => { const it = this.next(U.id); if (it) this.start(it.id, {unit: U.id}); }};
     return {cta: 'Take the checkpoint', go: () => this.quiz(U.id)};
   },
-  openUnit(id){ const U = this.unit(id); if (!U || (!U.lib && PERSONA !== 'house')){ S.cseg = 'end'; return go('course'); }
-    S.egUnit = id; S.egSlide = 0; S.drill = S.egState = null; S.view = 'egunit'; render(); setHash(); window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'}); },
+  openUnit(id){ const U = this.unit(id); if (!U || (!U.lib && PERSONA !== 'house')){ S.courseAt = 'end'; return go('course'); }
+    S.egUnit = id; S.egSlide = 0; S.drill = S.egState = null; S.view = 'egunit'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth'); },
   slideBoard(s, mini){ return boardSVG(s.fen.split(' ')[0], {coords: !mini, mini, flip: s.me === 'b', arrows: (s.arrows || []).slice(), circles: (s.circles || []).slice(), aria: s.h}); },
-  seg(){ return segHTML([['open', 'Openings'], ['end', 'Endings']], S.cseg === 'end' ? 'end' : 'open', 'cseg'); },
-  wireSeg(){ view.querySelectorAll('[data-cseg]').forEach(b => b.onclick = () => { S.cseg = b.dataset.cseg; S.deep = null; render(); setHash(); }); },
-  renderCourse(){
-    const own = this.mineU(), lib = this.libU(), cur = this.cur(), units = own.length ? own : lib, passedN = units.filter(U => this.passed(U)).length;
-    const bar = units.map(U => `<i class="${this.passed(U) ? 'on' : ''}" title="${esc(U.title)}"><\/i>`).join('');
-    let hero;
-    if (cur){
-      const st = this.steps(cur), nx = st.find(s => !s.done), act = this.unitNext(cur), list = this.listOf(cur);
-      hero = `<section class="chero"><div class="board">${this.slideBoard(cur.slides[0], true)}<\/div><div><div class="chips"><span class="chip">Up next · ${cur.lib && own.length ? 'The basics · ' : ''}Unit ${list.indexOf(cur) + 1} of ${list.length}<\/span><\/div>
-        <h3>${esc(cur.title)}<\/h3><p class="egwhy">${esc(cur.why)}<\/p>
-        <ol class="ministeps" aria-label="Steps in this unit">${st.map(s => `<li class="${s.done ? 'done' : s === nx ? 'next' : ''}">${s.done ? ICON.check : ''}${esc(s.title)}<\/li>`).join('')}<\/ol>
-        <div class="cta"><button class="btn primary" id="egGo">${esc(act ? act.cta : 'Open the unit')}<\/button><\/div><\/div><\/section>`;
-    } else hero = `<section class="chero done"><div><h3>Every endings unit passed<\/h3><div class="cta"><button class="btn primary" data-go="endings">Play more endings<\/button><\/div><\/div><\/section>`;
+  // The endings on the Course tab: one page, the openings and then these. The units from the player's own games, then
+  // the basics; the one up next is ringed and opens like the others. (There is no switch between two courses.)
+  courseHTML(){
+    const own = this.mineU(), lib = this.libU(), cur = this.cur(), all = own.concat(lib), passedN = all.filter(U => this.passed(U)).length;
     const row = (U, k) => { const pass = this.passed(U), st = this.steps(U), done = st.filter(s => s.done).length, isCur = U === cur;
       return `<li class="urow"><div class="rail">${pass ? `<span class="ubub pass" title="Passed">${ICON.check}<\/span>` : `<span class="ubub ${isCur ? 'cur' : ''}">${k + 1}<\/span>`}<\/div>
-        <button class="ucard ${isCur ? 'cur' : ''}" data-egunit="${U.id}" aria-label="${esc(`Unit ${k + 1}: ${U.title}${pass ? ', passed' : ''}`)}"><div class="thumb">${this.slideBoard(U.slides[0], true)}<\/div>
+        <button class="ucard ${isCur ? 'cur' : ''}" data-egunit="${U.id}" aria-label="${esc(`Endings unit ${k + 1}: ${U.title}${pass ? ', passed' : ''}`)}"><div class="thumb">${this.slideBoard(U.slides[0], true)}<\/div>
           <span class="ut"><b>${esc(U.title)}<\/b><span class="egwhy">${esc(U.why)}<\/span><\/span><span class="ust"><span class="pips" aria-label="${done} of ${st.length} steps">${st.map(s => `<i class="${s.done ? 'on' : ''}"><\/i>`).join('')}<\/span><\/span><\/button><\/li>`; };
-    const libN = lib.filter(U => this.passed(U)).length;
-    view.innerHTML = `${this.seg()}<div class="chead solo"><div class="cmeter"><div class="bar" aria-hidden="true">${bar}<\/div><span>${passedN} of ${units.length} units passed<\/span><\/div><\/div>
-      ${hero}<ol class="path" aria-label="${own.length ? 'Endings units' : 'The basics'}">${units.map(row).join('')}<\/ol>
-      ${own.length && lib.length ? `<div class="eglib"><h3>The basics<\/h3><span class="tnum">${libN} of ${lib.length} passed<\/span><\/div><ol class="path" aria-label="The basics">${lib.map(row).join('')}<\/ol>` : ''}`;
-    this.wireSeg();
-    const g = document.getElementById('egGo'); if (g) g.onclick = () => { const m = this.unitNext(cur); if (m) m.go(); else this.openUnit(cur.id); };
+    return `<section class="egsec" id="egsec" aria-label="Endings"><div class="eglib"><h3>Endings<\/h3><span class="tnum">${passedN} of ${all.length} passed<\/span><\/div>
+      ${own.length ? `<ol class="path" aria-label="Endings from your games">${own.map(row).join('')}<\/ol>` : ''}
+      ${own.length && lib.length ? '<p class="kicker egk">The basics<\/p>' : ''}
+      ${lib.length ? `<ol class="path" aria-label="The basics">${lib.map(row).join('')}<\/ol>` : ''}<\/section>`;
+  },
+  // put them under whatever the Course tab has drawn (the path, or the library after the course), and wire them
+  attach(){
+    const view = document.getElementById('view'); if (!view || view.querySelector('#egsec')) return;
+    view.insertAdjacentHTML('beforeend', this.courseHTML());
     view.querySelectorAll('[data-egunit]').forEach(b => b.onclick = () => this.openUnit(b.dataset.egunit));
-    view.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+    // back from an endings unit, or the old address of the endings course: the page opens at them (after whatever
+    // scroll the change of view started, and once more when the boards above have taken their room)
+    if (S.courseAt === 'end'){ S.courseAt = null; const jump = () => { const e = document.getElementById('egsec'); if (e && S.view === 'course' && Math.abs(e.getBoundingClientRect().top) > 40) e.scrollIntoView({block: 'start'}); };
+      setTimeout(jump, 30); setTimeout(jump, 400); }
+  },
+  // The one or two endings units this player most needs, for the library's "Also for you": a unit made from their own
+  // games first (those endings are the ones that got away), then the units whose endings slipped most when tried or
+  // whose checkpoint came out lowest, then the next one not passed. Each with a few words on why it is there.
+  picks(n = 2){
+    const R = this.rd(), out = [];
+    for (const U of this.mineU().concat(this.libU())){
+      if (this.passed(U)) continue;
+      let runs = 0, clean = 0; for (const it of EGD.items) if (U.kinds.includes(it.k) && R.p[it.id]){ runs += R.p[it.id][0] || 0; clean += R.p[it.id][1] || 0; }
+      const u = R.u[U.id] || {}, q = u.q, slips = Math.max(0, runs - clean), cp = q && q[1] ? q[0] / q[1] : null, touched = runs > 0 || !!u.l || !!q;
+      const need = (U.lib ? 0 : 1) + (runs >= 2 ? 1.5 * slips / runs : 0) + (cp !== null ? 1 - cp : 0) + (touched ? .25 : 0);
+      const why = slips >= 2 ? `${slips} of your ${runs} tries had a slip` : cp !== null && cp < 1 ? `Checkpoint: ${q[0]} of ${q[1]}` : !U.lib ? 'From your games' : touched ? 'Started' : 'Next in the basics';
+      out.push({U, need, why, touched});
+    }
+    return out.map((o, k) => [o, k]).sort((a, b) => b[0].need - a[0].need || a[1] - b[1]).slice(0, n).map(x => x[0]);
+  },
+  cardHTML(o){
+    const U = o.U, st = this.steps(U);
+    return `<li class="dcard"><button type="button" data-egunit="${U.id}" aria-label="${esc(U.title)}, endings">
+      <span class="dtop"><span class="dthumb">${this.slideBoard(U.slides[0], true)}<\/span><span class="dhead"><span class="chips"><span class="chip">Endings<\/span><\/span><b>${esc(U.title)}<\/b><\/span><\/span>
+      <span class="dfoot"><span class="dmeta"><span class="pips" aria-hidden="true">${st.map(x => `<i class="${x.done ? 'on' : ''}"><\/i>`).join('')}<\/span>${esc(o.why)}<\/span><span class="btn small">${o.touched ? 'Continue' : 'Start'}<\/span><\/span><\/button><\/li>`;
   },
   renderUnit(){
-    const U = this.unit(S.egUnit); if (!U || (!U.lib && PERSONA !== 'house')){ S.view = 'course'; S.cseg = 'end'; return render(); }
+    const U = this.unit(S.egUnit); if (!U || (!U.lib && PERSONA !== 'house')){ S.view = 'course'; S.courseAt = 'end'; return render(); }
     const list = this.listOf(U), k = list.indexOf(U), n = U.slides.length; S.egSlide = Math.max(0, Math.min(S.egSlide || 0, n - 1));
     if (S.egSlide === n - 1 && !(this.rd().u[U.id] || {}).l){ this.up(U.id).l = Date.now(); Prog.save(); }
     // (the unit's next action is `act`: a local `go` would hide the global one, and ← Course calls that)
@@ -9955,7 +10360,7 @@ const EG = {
     const slide = d => { S.egSlide = Math.max(0, Math.min(n - 1, S.egSlide + d)); this.renderUnit(); };
     document.getElementById('iPrev').onclick = () => slide(-1);
     document.getElementById('iNext').onclick = () => slide(1);
-    document.getElementById('egBack').onclick = () => { S.cseg = 'end'; go('course'); };
+    document.getElementById('egBack').onclick = () => { S.courseAt = 'end'; go('course'); };
     const g = document.getElementById('uGo'); if (g) g.onclick = () => { const x = this.steps(U).find(y => !y.done); if (x && x.key === 'idea') return slide(1); const m = this.unitNext(U); if (m) m.go(); };
     view.querySelectorAll('[data-egunit]').forEach(b => b.onclick = () => this.openUnit(b.dataset.egunit));
     view.querySelectorAll('[data-egalong]').forEach(b => b.onclick = () => this.along(U.id, +b.dataset.egalong));
@@ -10087,7 +10492,7 @@ function start(saved){
   else if (h.startsWith('line.') && LINES[h.slice(5)]){ S.line = h.slice(5); S.i = lineStart(S.line); S.view = 'study'; }
   else if (h.startsWith('learn.') && CHAPTERS[h.slice(6)]){ S.chapter = h.slice(6); S.view = 'learn'; }
   else if (h.startsWith('egunit.') && EG.unit(h.slice(7))){ S.egUnit = h.slice(7); S.view = 'egunit'; }
-  else if (h === 'egcourse'){ S.cseg = 'end'; S.view = 'course'; }
+  else if (h === 'egcourse'){ S.courseAt = 'end'; S.view = 'course'; }
   else if (h === 'explore' && exLoad()){ if (S.ex.side && BOOKS[S.ex.side] && S.ex.side !== SIDE){ loadBook(S.ex.side); S.chapter = savedChapter(SIDE); } S.view = 'explore'; }
   else if (VIEWS.includes(h) || h === 'learn') S.view = h;   // #learn: the openings, now under Your games
   else if (h === 'cheat'){ S.view = 'learn'; S.lview = 'glance'; }   // the old cheat sheet: an opening's page, at a glance
@@ -10100,4 +10505,4 @@ function start(saved){
 try { if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start); else start((window.claude && window.claude.hot && window.claude.hot.data) || {}); }
 catch(e){ start({}); }
 </script>
-<script>if ('serviceWorker' in navigator) addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });</script></body></html>
+<script>if ('serviceWorker' in navigator) addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').then(function(){var sent = false, keep = function(){ var c = navigator.serviceWorker.controller; if (!c || sent) return; sent = true;var list = [location.pathname, 'engine/stockfish-19-lite-single.js', 'engine/stockfish-19-lite-single.wasm'];try { performance.getEntriesByType('resource').forEach(function(r){ if (/^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//.test(r.name)) list.push(r.name); }); } catch(e){}setTimeout(function(){ try { c.postMessage({keep: list}); } catch(e){} }, 2000); };keep(); navigator.serviceWorker.addEventListener('controllerchange', keep); }).catch(function(){}); });</script></body></html>

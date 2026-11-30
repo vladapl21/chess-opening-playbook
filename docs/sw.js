@@ -1,4 +1,4 @@
-/* The Opening Playbook's service worker: the app opens without a connection, and a second visit doesn't wait.
+/* My Chess Prep's service worker: the app opens without a connection, and a second visit doesn't wait.
 
    - The page: from the network whenever it answers within a few seconds (so a new version shows on the next opening),
      otherwise the copy kept from the last visit. The copy is replaced only when the page has changed.
@@ -6,6 +6,9 @@
    - The fonts and the accounts library come from other hosts under addresses that don't change either: kept, and
      looked up again in the background.
    - Everything else is left alone: accounts and progress (Supabase), games from chess.com and Lichess.
+   - The first visit loads before this worker is there to see it, so the page then says what to keep (a message with
+     a list): the page itself, taken from the browser's own cache, the engine's files, and what came from the other
+     hosts. The app opens with no connection from the first visit on.
 
    Nothing here knows the site's address: it works under any domain and in any folder. Change V to drop every copy. */
 const V = 'pb1', PAGES = V + '-pages', KEPT = V + '-kept';
@@ -50,13 +53,37 @@ async function cdn(req){
   return hit;
 }
 
+const KEEP = /\/engine\/[^/]+\.(js|wasm)$|\.(png|svg|webmanifest)$/;
+// the page's list of what loaded before this worker was in charge: each kept once, whatever fails left for next time
+self.addEventListener('message', e => {
+  const list = e.data && e.data.keep; if (!Array.isArray(list)) return;
+  e.waitUntil((async () => {
+    for (const raw of list.slice(0, 40)){
+      try {
+        const u = new URL(raw, self.registration.scope);
+        if (u.origin === location.origin){
+          if (!u.pathname.startsWith(SCOPE)) continue;
+          if (KEEP.test(u.pathname)){ await kept(new Request(u.href)); continue; }
+          if (!(u.pathname.endsWith('/') || u.pathname.endsWith('.html'))) continue;
+          const c = await caches.open(PAGES), key = u.origin + u.pathname; if (await c.match(key)) continue;
+          const res = await fetch(new Request(key, {cache: 'force-cache'}));       // the copy the browser has just loaded, not a second download
+          if (res.ok && res.type === 'basic') await c.put(key, res);
+        } else if (CDN.includes(u.hostname)){
+          const c = await caches.open(KEPT); if (await c.match(u.href)) continue;
+          const res = await fetch(u.href, {mode: 'cors', credentials: 'omit'}); if (res.ok) await c.put(u.href, res);
+        }
+      } catch(err){}
+    }
+  })());
+});
+
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const u = new URL(req.url);
   if (u.origin === location.origin){
     if (!u.pathname.startsWith(SCOPE)) return;
     if (req.mode === 'navigate') return e.respondWith(page(req));
-    if (/\/engine\/[^/]+\.(js|wasm)$|\.(png|svg|webmanifest)$/.test(u.pathname)) return e.respondWith(kept(req));
+    if (KEEP.test(u.pathname)) return e.respondWith(kept(req));
     return;
   }
   if (CDN.includes(u.hostname)) e.respondWith(cdn(req));
