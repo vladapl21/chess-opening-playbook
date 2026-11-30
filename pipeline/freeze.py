@@ -8,7 +8,7 @@ saved progress again. Nothing in the copy is built again later: it is a snapshot
 """
 import json, shutil, sys
 import paths
-from assemble import HEAD
+from assemble import HEAD_PLAIN as HEAD
 
 SHIM = """<script>
 // This copy keeps its own things in the browser, apart from the live site at the same address: every key it writes

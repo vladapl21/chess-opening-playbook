@@ -208,6 +208,11 @@ try:
         assert st[1] == 'won' and st[3] == 0 and st[2] == pg.evaluate('S.drill.it.par') and pg.evaluate("S.drill.moves.join(' ') === S.drill.it.sol.join(' ')")
         assert pg.evaluate('S.drill.it.pt') in pg.inner_text('#dpanel'), 'what the position was about'
         pg.screenshot(path=out + 'eg_real.png'); clean(pg, 'real game')
+        # the finished ending steps back and forward under its board, from where it started
+        at = pg.evaluate("[drillAt(S.drill).i, drillAt(S.drill).n, S.drill.hist.length - 1]"); assert at[0] == at[1] == at[2] and pg.locator('#dctl .ctl').count() == 4, at
+        pg.keyboard.press('Home'); pg.wait_for_timeout(300)
+        assert pg.evaluate("[drillAt(S.drill).i, drillAt(S.drill).fen === S.drill.it.fen]") == [0, True]
+        pg.click('#dctl [data-dv="999"]'); pg.wait_for_timeout(300); assert pg.evaluate("drillAt(S.drill).end")
 
         # ---- Show me how: the method's line, why each move is played, Play it; par; then Try it yourself
         pg.evaluate("EG.show('q-2')"); pg.wait_for_timeout(500)

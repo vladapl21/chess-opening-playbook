@@ -139,7 +139,7 @@ with sync_playwright() as p:
     assert ph.evaluate("document.getElementById('setPanel').scrollWidth <= document.getElementById('setPanel').clientWidth + 1")
 
     # ---- the header: brand and the player's things (level, streak, settings, account) on one row, the tabs on a row of
-    # their own under it, so nothing ever sits on a tab.
+    # their own under it, so nothing ever sits on a tab (on a phone the tabs are a bar at the bottom of the screen).
     # Shown with everything a signed-in player on a streak has, at every width from a small phone to a wide monitor.
     SEED = """(() => { const now = Date.now(); for (const id of DRILLABLE.slice(0, 120)) Prog.d.lines[id] = {box: 3, seen: 3, clean: 3, last: now, due: now + 2 * DAY, v: VER[id] || 1};
       const D = Prog.d.days = Prog.d.days || {}; for (let k = 0; k <= 5; k++) D[dayKey(-k)] = ['a', 'b', 'c', 'd', 'e']; Prog.d.lvl = 99; Prog.save(); Badges.queue = []; Coach.hush();
@@ -154,7 +154,7 @@ with sync_playwright() as p:
       return {over, mine: mine.map(name), page: document.documentElement.scrollWidth, tabsFit: t.scrollWidth <= t.clientWidth + 1,
         tabsInView: tabs.every(b => R(b).left >= -1 && R(b).right <= innerWidth + 1), gearAboveTabs: g.bottom <= tr.top + 1, gearInHeader: !!document.querySelector('.top #setBtn'),
         ring: getComputedStyle(lv).backgroundImage.includes('conic-gradient'), num: getComputedStyle(lv).color, ink: getComputedStyle(document.body).color}; })()"""
-    for w in (360, 390, 600, 700, 761, 1000, 1280, 1536, 1920):   # phone, tablet, desktop
+    for w in (320, 360, 390, 430, 480, 521, 600, 641, 700, 761, 1000, 1280, 1536, 1920):   # phone, tablet, desktop
         hc = b.new_context(viewport={'width': w, 'height': 800}); lp = hc.new_page(); hook(lp); lp.goto(URL + '#b.drill'); lp.wait_for_timeout(800)
         lp.evaluate(SEED); lp.wait_for_timeout(400); lp.evaluate("document.querySelectorAll('#lvup,.lvfloat').forEach(e => e.remove())")
         m = lp.evaluate(LAYOUT); print('header at', w, {k: m[k] for k in ('over', 'mine', 'page', 'tabsFit')})
@@ -162,6 +162,22 @@ with sync_playwright() as p:
         assert len(m['mine']) >= 4, ('level, streak, settings and account all showing', m['mine'])
         assert m['ring'] and m['num'] == m['ink'], 'the level number is in ink on the page colour, the green is the ring around it'
         if w in (390, 1280): lp.screenshot(path=out + f's_header_{w}.png', clip={'x': 0, 'y': 0, 'width': w, 'height': 200})
+        # on a phone the sections are a bar along the bottom of the screen: a picture and a name each, big enough for a
+        # thumb, no name cut short, the coach and the end of the page clear of it; wider, they are in the header
+        bar = lp.evaluate("""(() => { scrollTo(0, 0); const R = e => e.getBoundingClientRect(), t = document.querySelector('.tabs'), tr = R(t), hr = R(document.querySelector('.top')), items = [...t.querySelectorAll('button:not([hidden])')];
+          Coach.say('A word from the coach.'); const co = R(document.getElementById('coach') || document.querySelector('.coach'));
+          scrollTo(0, document.body.scrollHeight); const foot = R(document.getElementById('foot'));
+          return {fixed: getComputedStyle(t).position === 'fixed', atBottom: Math.abs(tr.bottom - innerHeight) <= 1, inHeader: tr.bottom <= hr.bottom + 2 && tr.top >= hr.top,
+            w: Math.min(...items.map(x => R(x).width)), h: Math.min(...items.map(x => R(x).height)), pics: items.every(x => R(x.querySelector('.ti')).width > 0),
+            cut: items.filter(x => x.querySelector('.tl').scrollWidth > x.clientWidth + 1).length, sel: items.filter(x => x.getAttribute('aria-selected') === 'true').length,
+            dot: (() => { const d = document.getElementById('drillDot'); if (d.hidden) return true; const r = R(d), b = R(d.parentElement); return r.left >= b.left && r.right <= b.right && r.top >= tr.top - 1; })(),
+            coachClear: co.bottom <= tr.top + 1, footClear: foot.bottom <= tr.top + 1}; })()""")
+        if w <= 640:
+            assert bar['fixed'] and bar['atBottom'] and not bar['inHeader'] and bar['w'] >= 48 and bar['h'] >= 44 and bar['pics'] and not bar['cut'] and bar['sel'] == 1 and bar['dot'], (w, bar)
+            assert bar['coachClear'] and bar['footClear'], (w, 'the coach and the end of the page stay clear of the bar', bar)
+            if w == 390: lp.screenshot(path=out + 's_bar_390.png')
+        else:
+            assert not bar['fixed'] and bar['inHeader'] and not bar['pics'], (w, 'wider than a phone the tabs are in the header, in words', bar)
         hc.close()
 
     # ---- three coaches: the face and the name change, the words do not

@@ -8,9 +8,6 @@
 .ucard .egwhy{display:block;font-size:13px;margin-top:3px}
 .feedback.good{color:var(--accent)}
 .feedback.bad{color:var(--rosso)}
-/* six tabs on a phone (the house player's: Endings is one of them): each as wide as its name, sharing what is left */
-@media (max-width:640px){ .tabs button{flex:1 1 auto;padding-left:3px;padding-right:3px} }
-@media (max-width:400px){ .tabs button{font-size:13px} .tabs button .todo{margin-left:3px} }
 /* the Endings tab: the kinds folded by group, the next ending's card; the basics in the course */
 .eggroups{display:grid;gap:8px}
 details.egg{border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}

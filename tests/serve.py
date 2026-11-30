@@ -9,6 +9,9 @@ sys.path.insert(0, str(ROOT / 'pipeline'))
 from assemble import site_html  # noqa: E402
 
 
+STATIC = ('manifest.webmanifest', 'sw.js', 'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', '404.html')
+
+
 class Site:
     def __init__(self, docs=False):
         self.docs = docs   # True: the GitHub Pages page itself (docs/index.html, accounts configured), not the build without them
@@ -18,6 +21,7 @@ class Site:
         page = (ROOT / 'docs' / 'index.html').read_text() if self.docs else site_html((ROOT / 'data' / 'build' / 'playbook.html').read_text(), None)
         (Path(self.dir) / 'index.html').write_text(page)
         shutil.copytree(ROOT / 'docs' / 'engine', Path(self.dir) / 'engine')
+        for f in STATIC: shutil.copy(ROOT / 'docs' / f, Path(self.dir) / f)      # what the page installs as an app with
         s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
         self.srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1'], cwd=self.dir,
                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

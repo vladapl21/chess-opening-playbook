@@ -110,7 +110,7 @@
 .pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1) both} @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 
 /* the coach, bottom right */
-.coach{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;display:grid;justify-items:end;gap:8px;pointer-events:none;max-width:min(232px,calc(100vw - 28px))}
+.coach{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + var(--nav-h) + env(safe-area-inset-bottom,0px));z-index:40;display:grid;justify-items:end;gap:8px;pointer-events:none;max-width:min(232px,calc(100vw - 28px))}
 .coach > *{pointer-events:auto}
 .cbub{position:relative;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px 6px 2px 6px;padding:13px 38px 13px 15px;box-shadow:var(--shadow);font-size:14.5px;font-weight:550;line-height:1.45;animation:pop .35s cubic-bezier(.2,1.3,.4,1) both;transform-origin:bottom right}
 .cbub .cwho{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:3px}
@@ -146,8 +146,9 @@ svg [data-g]{filter:drop-shadow(0 .5px .45px var(--kn-drop))} .g-halo{filter:dro
 @media (max-width:620px){
   .steps3{grid-template-columns:minmax(0,1fr)} .duo,.duo.trio,.duo.quad{grid-template-columns:minmax(0,1fr)} .duo .or{justify-self:center} .wopt .board{max-width:210px}
   .leak{grid-template-columns:92px minmax(0,1fr)} .cav{width:64px;height:64px} .plocked .ghost3{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .tabs button.lock::after{display:none}   /* six tabs have to fit on a phone: locked ones are greyed, without the padlock */
 }
+/* on a phone the tabs are the bar at the bottom: a locked one carries its padlock on the corner of its picture */
+@media (max-width:640px){ .tabs button.lock::after{position:absolute;top:2px;left:calc(50% + 9px);margin:0;width:10px;height:10px} }
 body:has(.coach:not([hidden])) .foot{padding-right:100px}
 
 /* the repertoire switch: folded away in Settings, a username to confirm */
@@ -182,6 +183,7 @@ body:has(.coach:not([hidden])) .foot{padding-right:100px}
 .cstreak{display:inline-grid;grid-template-columns:auto auto auto;align-items:center;gap:2px 8px;padding:6px 16px 6px 10px;border-radius:999px;background:var(--flame-soft)}
 .cstreak .flame{width:34px;height:34px;animation:medalIn .6s cubic-bezier(.2,1.4,.4,1)}
 .cstreak b{font:800 30px/1 var(--f-display);color:var(--ink)} .cstreak i{font-style:normal;font-size:11.5px;line-height:1.15;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.cstreak.hold{background:var(--surface-2)} .cstreak.hold .flame{fill:var(--locked)} .cstreak.hold .flame .fl-in{fill:var(--locked-2)}
 .cbub .cbul{margin-top:4px;font-size:14px;font-weight:550} .cbub .cbul li::before{top:.58em}
 .coachnote .cntx .cnhead{font-weight:700;font-size:15px;margin:0} .coachnote .cntx .cnsub{font-size:14px;color:var(--muted)} .coachnote .bul{margin-top:3px}
 .chead2{display:block;font-size:15px;margin-bottom:2px}
@@ -189,7 +191,7 @@ body:has(.coach:not([hidden])) .foot{padding-right:100px}
 /* the profile */
 .prof{display:grid;gap:16px}
 .pstreak{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:10px;align-items:center;padding:14px;border-radius:4px;background:var(--flame-soft)}
-.pstreak .flame{width:44px;height:44px} .pstreak.zero{background:var(--surface-2)} .pstreak.zero .flame{fill:var(--locked)} .pstreak.zero .flame .fl-in{fill:var(--locked-2)}
+.pstreak .flame{width:44px;height:44px} .pstreak.zero,.pstreak.hold{background:var(--surface-2)} .pstreak.zero .flame,.pstreak.hold .flame{fill:var(--locked)} .pstreak.zero .flame .fl-in,.pstreak.hold .flame .fl-in{fill:var(--locked-2)}
 .pstreak b{display:block;font:700 34px/1 var(--f-display)} .pstreak span{font-size:12.5px;color:var(--muted);font-weight:600}
 .pstreak p{justify-self:end;font-size:13px;color:var(--muted);text-align:right;margin:0}
 .bdgs{display:grid;gap:12px} .bgh{font-size:13px;font-weight:700;margin:0 0 6px}
@@ -328,9 +330,9 @@ body:has(.coach:not([hidden])) .foot{padding-right:100px}
 .wlv{display:flex;gap:6px;flex-wrap:wrap} .wlv i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--surface-2);color:var(--muted);font:700 14px/1 var(--f-display);font-style:normal}
 .wlv i.on{background:var(--accent);color:var(--accent-ink)}
 /* admin mode: a pill bottom left and its panel */
-.opill{position:fixed;z-index:58;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:18px;border:0;background:var(--ink);color:var(--bg);font:700 12px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;box-shadow:var(--shadow)}
+.opill{position:fixed;z-index:58;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(14px + var(--nav-h) + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:18px;border:0;background:var(--ink);color:var(--bg);font:700 12px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;box-shadow:var(--shadow)}
 .opill i{width:8px;height:8px;border-radius:50%;background:var(--oro)}
-.opanel{position:fixed;z-index:59;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(58px + env(safe-area-inset-bottom,0px));width:min(360px,calc(100vw - 28px));max-height:calc(100vh - 120px);overflow:auto;display:grid;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.opanel{position:fixed;z-index:59;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(58px + var(--nav-h) + env(safe-area-inset-bottom,0px));width:min(360px,calc(100vw - 28px));max-height:calc(100vh - 120px - var(--nav-h));overflow:auto;display:grid;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.2)}
 .ohead{display:flex;gap:10px;align-items:flex-start} .ohead > div{display:grid;gap:3px;flex:1} .ohead b{font:700 18px/1.1 var(--f-display)} .ohead span{font-size:12.5px;color:var(--muted);line-height:1.4}
 .oacts{display:grid;gap:6px} .oacts button{display:grid;gap:2px;text-align:left;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;cursor:pointer}
 .oacts button:hover{border-color:var(--accent)} .oacts b{font-size:14px} .oacts span{font-size:12px;color:var(--muted)}

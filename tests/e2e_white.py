@@ -18,17 +18,20 @@ TOURED = "localStorage.setItem('playbook-tour', 'done')"
 def launch(p, house=True, tour=False):
     b = p.chromium.launch(executable_path=CH, args=['--no-sandbox']) if CH else p.chromium.launch()
     marks = ([HOUSE] if house else []) + ([] if tour else [TOURED])
-    if marks:
-        new_context, new_page = b.new_context, b.new_page
-        def ctx(**kw):
-            c = new_context(**kw)
-            for m in marks: c.add_init_script(m)
-            return c
-        def page(**kw):
-            pg = new_page(**kw)
-            for m in marks: pg.add_init_script(m)
-            return pg
-        b.new_context, b.new_page = ctx, page
+    # every context: the marks above, and no service worker (the website registers one that keeps a copy of the page;
+    # between a test and the build it would only be in the way: tests/e2e_pwa.py asks for it)
+    new_context, new_page = b.new_context, b.new_page
+    def ctx(**kw):
+        kw.setdefault('service_workers', 'block')
+        c = new_context(**kw)
+        for m in marks: c.add_init_script(m)
+        return c
+    def page(**kw):
+        kw.setdefault('service_workers', 'block')
+        pg = new_page(**kw)
+        for m in marks: pg.add_init_script(m)
+        return pg
+    b.new_context, b.new_page = ctx, page
     return b
 errors = []
 

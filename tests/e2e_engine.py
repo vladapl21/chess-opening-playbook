@@ -182,6 +182,31 @@ try:
         pg.click('#exBack'); pg.wait_for_timeout(400)
         assert pg.evaluate('S.view') == 'drill' and pg.evaluate('S.drill.state') == 'done'
         assert pg.evaluate("EngineUI.host && EngineUI.host.board") == 'db', 'back on the finished drill, the engine is on again'
+        # the arrows under the board step back and forward through the line, as on a finished practice game: the board,
+        # the engine and a move made on the board all follow the position the steps are on
+        n = pg.evaluate("LINES['setup'].n.length - 1")
+        assert pg.evaluate("[drillAt(S.drill).i, drillAt(S.drill).n, drillAt(S.drill).end]") == [n, n, True] and pg.locator('#dctl .ctl').count() == 4
+        assert pg.locator('#dctl [data-dv="1"]').is_disabled() and pg.locator('#dctl [data-dv="-1"]').is_enabled()
+        gap = pg.evaluate("(() => { const b = document.getElementById('db').getBoundingClientRect(), c = document.getElementById('dctl').getBoundingClientRect(); return c.top - b.bottom; })()")
+        assert gap >= 0, 'the arrows sit under the board, not on it'
+        pg.click('#dctl [data-dv="-1"]'); pg.wait_for_timeout(500)
+        mid = pg.evaluate("nodeFen(LINES['setup'].n[LINES['setup'].n.length - 2])")
+        assert pg.evaluate("drillAt(S.drill).i") == n - 1 and pg.evaluate('EngineUI.host.fen') == mid and pg.evaluate("drillAt(S.drill).fen") == mid
+        assert pg.locator('#db svg rect.hl').count() == 2, 'the move that reached the position is lit'
+        assert wait_depth(pg, 8) and 'Engine, depth' in pg.inner_text('#deval') and pg.locator('#db svg g.eng > *').count() > 0, 'the engine reads the position stepped to'
+        pg.keyboard.press('ArrowLeft'); pg.wait_for_timeout(300); assert pg.evaluate("drillAt(S.drill).i") == n - 2
+        pg.keyboard.press('Home'); pg.wait_for_timeout(300)
+        assert pg.evaluate("[drillAt(S.drill).i, drillAt(S.drill).fen === START_FEN]") == [0, True] and pg.locator('#dctl [data-dv="-1"]').is_disabled()
+        pg.keyboard.press('ArrowRight'); pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(500)
+        assert pg.evaluate("drillAt(S.drill).i") == 2 and pg.evaluate("drillAt(S.drill).fen") == pg.evaluate("nodeFen(LINES['setup'].n[2])")
+        # a move from a position in the middle plays on from there: the moves up to it, then the move, and no plan (that is the end's)
+        u = pg.evaluate('legalFor()[0]'); pg.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); pg.wait_for_timeout(500)
+        assert pg.evaluate('S.view') == 'explore' and pg.evaluate('[S.ex.base, S.ex.moves[2]]') == [2, u] and pg.locator('.plan').count() == 0
+        assert 'end of' not in pg.evaluate('S.ex.title')
+        pg.click('#exBack'); pg.wait_for_timeout(400)
+        assert pg.evaluate("[S.view, drillAt(S.drill).i]") == ['drill', 2], 'back on the drill, at the move stepped to'
+        pg.keyboard.press('End'); pg.wait_for_timeout(400)
+        assert pg.evaluate("drillAt(S.drill).end") and pg.evaluate('EngineUI.host.fen') == last
         # its line: the explore board plays it out
         assert wait_depth(pg, 8); pg.click('#eLine'); pg.wait_for_timeout(400)
         assert pg.evaluate('S.view') == 'explore' and pg.evaluate('S.ex.moves.length') > pg.evaluate('S.ex.base') + 1
@@ -189,6 +214,7 @@ try:
         # a line drill under way never has it, nor does the next line
         pg.click('#dAgain'); pg.wait_for_timeout(400)
         assert pg.evaluate('S.drill.state') == 'play' and pg.evaluate('EngineUI.host') is None and pg.locator('#deval').is_hidden()
+        assert pg.locator('#dctl .ctl').count() == 0, 'no steps while a line is being played'
 
         # ---- a missed shot found: the engine on the position after it
         pg.evaluate('startPuzzle(0)'); pg.wait_for_timeout(400)
@@ -197,6 +223,10 @@ try:
         assert pg.evaluate('S.drill.state') == 'done' and pg.evaluate("EngineUI.host && EngineUI.host.board") == 'db'
         assert pg.evaluate('EngineUI.host.fen') == pg.evaluate('fenAfter(nodeFen(DATA.puzzles[S.drill.k].node), [S.drill.after.u])')
         assert wait_depth(pg, 8) and pg.locator('#deng .eng').count() == 1 and pg.locator('#pExplore').count() == 0
+        # the steps go back through the game to the shot
+        sh = pg.evaluate("[drillAt(S.drill).i, drillAt(S.drill).n, nodeUcis(DATA.puzzles[S.drill.k].node).length]"); assert sh[0] == sh[1] == sh[2] + 1, sh
+        pg.click('#dctl [data-dv="-1"]'); pg.wait_for_timeout(400)
+        assert pg.evaluate("drillAt(S.drill).fen") == pg.evaluate("nodeFen(DATA.puzzles[S.drill.k].node)") == pg.evaluate('EngineUI.host.fen')
 
         # ---- Black book, phone width, dark: the board faces Black and nothing scrolls sideways
         ph = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, color_scheme='dark')

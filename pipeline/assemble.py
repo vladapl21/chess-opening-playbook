@@ -33,22 +33,54 @@ def stamp_versions(books):
     return sum(1 for D in books for l in D['lines'] if l.get('v'))
 
 SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.4'
+DESCRIPTION = 'A notation-free chess opening course built from 200 real games: one path through White and Black repertoires, drills, a sparring sandbox, threat-spotting from your own blunders and engine-checked game reviews.'
+# The website's document head. The page installs as an app (a phone's Add to Home Screen, a browser's Install): the
+# manifest, the icons and the service worker are files beside it in docs/ (manifest.webmanifest, sw.js, the PNGs from
+# pipeline/make_icons.py), all under relative addresses, so the site works under any domain and in any folder.
+# theme-color is the page's own background (the app keeps it in step with its theme), which is what a phone paints
+# its status bar with. With a home address (app/site.json), a shared link shows the title, a line and og.png.
 HEAD = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
-        '<meta name="description" content="A notation-free chess opening course built from 200 real games: one path through White and Black repertoires, drills, a sparring sandbox, threat-spotting from your own blunders and engine-checked game reviews.">'
+        f'<meta name="description" content="{DESCRIPTION}">'
+        '<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#EDF1EC">'
+        '<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">'
+        '<link rel="apple-touch-icon" href="apple-touch-icon.png">'
+        '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">'
+        '<meta name="apple-mobile-web-app-title" content="Playbook">'
+        '<!--__SHARE__-->'
         '<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}'
         'body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>')
+# a copy of the site kept in a folder of its own (pipeline/freeze.py) is a plain page: nothing to install
+HEAD_PLAIN = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
+              '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+              f'<meta name="description" content="{DESCRIPTION}">'
+              '<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}'
+              'body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>')
+# the service worker: registered once the page has loaded, and never in the way if it can't be
+TAIL = ("<script>if ('serviceWorker' in navigator) addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });</script>"
+        '</body></html>')
+
+
+def share_tags(home):
+    """What a shared link shows, and the address search engines keep: needs the site's own address."""
+    if not home: return ''
+    home = home if home.endswith('/') else home + '/'
+    return (f'<link rel="canonical" href="{home}"><meta property="og:type" content="website"><meta property="og:url" content="{home}">'
+            '<meta property="og:title" content="The Opening Playbook"><meta property="og:description" content="Chess openings built from your own games. No notation.">'
+            f'<meta property="og:image" content="{home}og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+            '<meta name="twitter:card" content="summary_large_image">')
 
 
 def site_html(body, site=None):
     """The standalone page. With a configured site, load supabase-js before the app and hand it the config."""
+    head = HEAD.replace('<!--__SHARE__-->', share_tags((site or {}).get('home')))
     if site and site.get('supabaseUrl') and site.get('supabaseKey'):
         cfg = {k: site[k] for k in ('supabaseUrl', 'supabaseKey', 'home')}
         assert body.count('/*__SITE__*/null') == 1
         body = body.replace('/*__SITE__*/null', json.dumps(cfg))
         first = body.index('<script>')
         body = body[:first] + f'<script src="{SUPABASE_JS}"></script>\n' + body[first:]
-    return HEAD + body + '</body></html>'
+    return head + body + TAIL
 
 
 def main():

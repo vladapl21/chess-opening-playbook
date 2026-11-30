@@ -9,6 +9,7 @@
 | Question | Decision | Why |
 |---|---|---|
 | Hosting | Static site on GitHub Pages, served from `main` → `/docs` | Free, already set up, and the app is one page |
+| A domain of its own (November 29) | The same `docs` folder behind a bought domain, served by Cloudflare (or by GitHub Pages with the domain pointed at it) | Still free and still static: no traffic limit, nothing to build on the host, and the site already works from any address |
 | Accounts | Supabase: Auth plus Postgres with row-level security | Free tier, works from a static site, and has room for each player's games and repertoire later |
 | Sign-in | Email and password | No extra setup. Google can be added later |
 | Who uses it this week | Just me, with everything built so others can join later | Real use first, then open it up |
@@ -68,6 +69,14 @@ Facts that shape the design:
 - Three coaches to choose from: Pip, Rocco and Dot. Bigger face, narrower bubble.
 - Settings and the account button moved out of the header into the corner of the screen; the header fits one row on an ordinary monitor and centres its rows when it has to wrap.
 - A lesson opened from a course unit has "Next lesson" at the top. The Sandbox has "Free play: pick openings" to leave a course practice game.
+
+## Phase 1.31: a phone's own navigation, streaks that survive, an app that installs (done, November 29)
+
+- **The tabs on a phone are a bar along the bottom**: a picture and a name each, under the thumb, the header left with the level, the streak, settings and the account. Three layouts were built and measured on the real page (the bar, a menu in the header, a floating dock of pictures); the bar keeps every tab one tap away with its name and still moves the board up the screen. Above 640 points nothing changes.
+- **A finished drill steps back and forward**: four buttons under the board and the arrow keys, on a line, a missed shot, a review drill and an ending, from move one to the end, with the engine reading the position on the board and the explore board opening from wherever it stands.
+- **A streak goes on hold, not out**: up to three missed days are bridged by the next day played. While it is on hold the flame is grey with its number standing, the Today card says Recover your streak and how many days are left, and the coach says so once on each of those days, with a button that starts today's five. Nothing new is stored: the rule reads the days played, so two devices always agree. The reminder email now goes out on the last night of a hold as well as the night before one.
+- **The website installs as an app**: a manifest, icons drawn from the header's mark, and a service worker that keeps the page, the engine and the fonts, so it opens full screen from a phone's home screen and works with no connection. Settings has Install as an app (the browser's prompt, or the two steps on an iPhone).
+- **Ready for a domain of its own**: every address on the site is relative and account emails link back to wherever the page is open, so the `docs` folder can be served from any host; `wrangler.jsonc` and `docs/_headers` are there for Cloudflare. What is left is outside the repository: the domain itself, and the address in Supabase's settings (README, "A domain of its own").
 
 ## Phase 1.30: endings as a manual, at your level (done, November 23)
 
@@ -349,7 +358,7 @@ The original plan for this phase, for reference:
 ## Phase 6: open it to friends
 
 - Invite codes, a privacy note, limits on imports, and a custom email sender.
-- Installable on phones as an offline-capable web app (PWA), and a custom domain.
+- ~~Installable on phones as an offline-capable web app (PWA)~~ Done on November 29 (Phase 1.31). A custom domain: the site is ready for one; buying it and pointing it are the two steps left.
 
 ## Still to decide
 
