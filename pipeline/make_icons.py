@@ -49,7 +49,7 @@ def main():
     og = f'''<div style="width:1200px;height:630px;background:{PAGE};display:flex;align-items:center;gap:64px;padding:0 72px;box-sizing:border-box;font-family:'Barlow Condensed','Arial Narrow',sans-serif;color:{INK}">
       <div style="flex:none;border-radius:10px;overflow:hidden;box-shadow:0 0 0 2px #D0D9D2;line-height:0">{board(58)}</div>
       <div><div style="display:flex;align-items:center;gap:18px;margin-bottom:26px">{mark(84, .12, .74)}</div>
-        <div style="font-size:88px;font-weight:700;line-height:.98;letter-spacing:.005em">The Opening<br><span style="font-style:italic;font-weight:600;color:{GREEN}">Playbook</span></div>
+        <div style="font-size:88px;font-weight:700;line-height:.98;letter-spacing:.005em">My Chess<br><span style="font-style:italic;font-weight:600;color:{GREEN}">Prep</span></div>
         <div style="font:500 31px/1.3 Barlow,'Segoe UI',sans-serif;color:#566960;margin-top:26px;max-width:520px">Chess openings built from your own games. No notation.</div></div></div>'''
     from e2e_white import CH
     with sync_playwright() as p:

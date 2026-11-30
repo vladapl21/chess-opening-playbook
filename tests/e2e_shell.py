@@ -164,10 +164,13 @@ with sync_playwright() as p:
         if w in (390, 1280): lp.screenshot(path=out + f's_header_{w}.png', clip={'x': 0, 'y': 0, 'width': w, 'height': 200})
         # on a phone the sections are a bar along the bottom of the screen: a picture and a name each, big enough for a
         # thumb, no name cut short, the coach and the end of the page clear of it; wider, they are in the header
-        bar = lp.evaluate("""(() => { scrollTo(0, 0); const R = e => e.getBoundingClientRect(), t = document.querySelector('.tabs'), tr = R(t), hr = R(document.querySelector('.top')), items = [...t.querySelectorAll('button:not([hidden])')];
+        bar = lp.evaluate("""(() => { pageTo(0); const R = e => e.getBoundingClientRect(), t = document.querySelector('.tabs'), tr = R(t), hr = R(document.querySelector('.top')), items = [...t.querySelectorAll('button:not([hidden])')];
           Coach.say('A word from the coach.'); const co = R(document.getElementById('coach') || document.querySelector('.coach'));
-          scrollTo(0, document.body.scrollHeight); const foot = R(document.getElementById('foot'));
+          pageTo(pager().scrollHeight); const foot = R(document.getElementById('foot')), tr2 = R(t);
           return {fixed: getComputedStyle(t).position === 'fixed', atBottom: Math.abs(tr.bottom - innerHeight) <= 1, inHeader: tr.bottom <= hr.bottom + 2 && tr.top >= hr.top,
+            // the phone's shell: the document never scrolls (the page scrolls inside .app), so the bar is where it was after a scroll to the end
+            still: tr2.top === tr.top && tr2.left === tr.left && tr2.width === tr.width && tr2.height === tr.height, scrolled: pageY() > 0, docFixed: document.documentElement.scrollHeight <= innerHeight + 1 && scrollY === 0,
+            barW: tr.width, zoom: document.querySelector('meta[name=viewport]').content, touch: getComputedStyle(document.documentElement).touchAction,
             w: Math.min(...items.map(x => R(x).width)), h: Math.min(...items.map(x => R(x).height)), pics: items.every(x => R(x.querySelector('.ti')).width > 0),
             cut: items.filter(x => x.querySelector('.tl').scrollWidth > x.clientWidth + 1).length, sel: items.filter(x => x.getAttribute('aria-selected') === 'true').length,
             dot: (() => { const d = document.getElementById('drillDot'); if (d.hidden) return true; const r = R(d), b = R(d.parentElement); return r.left >= b.left && r.right <= b.right && r.top >= tr.top - 1; })(),
@@ -175,12 +178,43 @@ with sync_playwright() as p:
         if w <= 640:
             assert bar['fixed'] and bar['atBottom'] and not bar['inHeader'] and bar['w'] >= 48 and bar['h'] >= 44 and bar['pics'] and not bar['cut'] and bar['sel'] == 1 and bar['dot'], (w, bar)
             assert bar['coachClear'] and bar['footClear'], (w, 'the coach and the end of the page stay clear of the bar', bar)
+            assert bar['docFixed'] and bar['scrolled'] and bar['still'] and bar['barW'] == w, (w, 'the page scrolls inside the app, the document and the bar stay put, and the bar is as wide as the screen', bar)
+            assert 'user-scalable=no' in bar['zoom'] and 'maximum-scale=1' in bar['zoom'] and bar['touch'] == 'pan-x pan-y', (w, 'no zoom on a touch screen', bar)
             if w == 390: lp.screenshot(path=out + 's_bar_390.png')
         else:
             assert not bar['fixed'] and bar['inHeader'] and not bar['pics'], (w, 'wider than a phone the tabs are in the header, in words', bar)
         hc.close()
 
     # ---- three coaches: the face and the name change, the words do not
+    # ---- a phone is held in one hand: on every tab, in Settings and in the profile, everything that is tapped is big
+    # enough for a thumb (40 by 40 at least; the switches between parts 42 tall), no page scrolls sideways, a text
+    # field is 16px so a phone never zooms in on it, and the shop's Daily shop | Locker is a full row with room in it
+    SMALL = """(() => { const vis = e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
+      const open = document.querySelector('.scrim:not([hidden])');
+      const els = [...(open || document).querySelectorAll('button, a[href], [role=tab], summary, select, textarea, input[type=text], input[type=email], input[type=password]')].filter(vis).filter(e => !e.closest('svg, .board, .brand'));
+      const small = els.map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.width < 40 || r.height < 39.5).map(([e, r]) => Math.round(r.width) + 'x' + Math.round(r.height) + ' ' + (e.id || String(e.className).split(' ')[0] || e.tagName) + ' ' + (e.textContent || '').trim().slice(0, 18));
+      const tiny = [...(open || document).querySelectorAll('textarea, input[type=text], input[type=email], input[type=password]')].filter(vis).filter(e => parseFloat(getComputedStyle(e).fontSize) < 16).length;
+      return {small, tiny, wide: Math.max(document.documentElement.scrollWidth, document.getElementById('app').scrollWidth), n: els.length}; })()"""
+    PLACES = [("go('sandbox')", 'sandbox'), ("go('endings')", 'endings'), ("S.coursePath = true; go('course')", 'course'), ("S.drill = S.drillState = null; go('drill')", 'drill'),
+              ("S.gseg = 'open'; go('games')", 'games'), ("S.gseg = 'last'; go('games')", 'last three'), ("S.shopTab = 'shop'; go('shop')", 'shop'), ("S.shopTab = 'locker'; go('shop')", 'locker'),
+              ("useSide('w'); openLine('fried-liver', 4)", 'lesson'), ("openUnit(COURSE[0].id)", 'unit'), ("go('course'); document.getElementById('setBtn').click()", 'settings'), ("go('course'); Acct.open('me')", 'profile')]
+    for w, h in ((390, 844), (360, 740), (320, 568)):
+        hc = b.new_context(viewport={'width': w, 'height': h}, is_mobile=True, has_touch=True); lp = hc.new_page(); hook(lp); lp.goto(URL + '#course'); lp.wait_for_timeout(800)
+        lp.evaluate(SEED); lp.wait_for_timeout(300)
+        for js, name in PLACES:
+            lp.keyboard.press('Escape'); lp.evaluate("(() => { try { Acct.close(); } catch(e){} })()"); lp.wait_for_timeout(120)
+            lp.evaluate(f"(() => {{ {js} }})()"); lp.wait_for_timeout(450); lp.evaluate("Coach.hush(); document.querySelectorAll('#lvup,.lvfloat').forEach(e => e.remove())")
+            r = lp.evaluate(SMALL)
+            assert not r['small'] and not r['tiny'] and r['wide'] <= w and r['n'] >= 2, (w, name, r)
+        lp.keyboard.press('Escape'); lp.evaluate("(() => { try { Acct.close(); } catch(e){} S.shopTab = 'shop'; go('shop'); })()"); lp.wait_for_timeout(400)
+        sw = lp.evaluate("""(() => { const g = document.querySelector('.shophd .gseg'), bs = [...g.querySelectorAll('button')], R = e => e.getBoundingClientRect(), col = R(document.querySelector('.shophd'));
+          const room = bs.map(x => { const rg = document.createRange(); rg.selectNodeContents(x); return Math.round(R(x).width - rg.getBoundingClientRect().width); });
+          return {w: Math.round(R(g).width), col: Math.round(col.width), h: bs.map(x => Math.round(R(x).height)), room, one: new Set(bs.map(x => Math.round(R(x).top))).size === 1, cut: bs.some(x => x.scrollWidth > x.clientWidth + 1)}; })()""")
+        print('  the shop\'s switch at', w, sw)
+        assert sw['w'] >= sw['col'] - 2 and min(sw['h']) >= 44 and min(sw['room']) >= 24 and sw['one'] and not sw['cut'], (w, 'Daily shop | Locker: a full row, each half a target with room around its words', sw)
+        if w == 390: lp.screenshot(path=out + 's_phone_shop.png')
+        hc.close()
+
     cp = ctx.new_page(); hook(cp); cp.goto(URL); cp.wait_for_timeout(900)
     cp.evaluate("setSetting('who', 'knight'); setSetting('coach', true); setSetting('size', 'm'); setSetting('theme', 'light'); Coach.say('One tip.')"); cp.wait_for_timeout(300)
     box = cp.evaluate("(() => { const b = document.querySelector('.cbub').getBoundingClientRect(), a = document.querySelector('.cav').getBoundingClientRect(); return [Math.round(b.width), Math.round(a.width), document.querySelector('.cwho').innerText]; })()")

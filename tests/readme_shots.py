@@ -241,16 +241,6 @@ with sync_playwright() as p:
     pg.evaluate("Coach.hush(); document.getElementById('coach').style.visibility = 'hidden'; window.scrollTo(0, document.querySelector('.rvcard').getBoundingClientRect().top + scrollY - 16)"); settle(pg)
     box = pg.evaluate("(() => { const a = document.querySelector('.rvcard').getBoundingClientRect(), z = document.querySelectorAll('.rvcard')[1].getBoundingClientRect(); return [a.left - 12, a.top - 12, a.right + 12, z.bottom + 12]; })()")
     save(pg.screenshot(), 'review.png', crop=tuple(round(v * 2) for v in box)); pg.evaluate("document.getElementById('coach').style.visibility = ''")
-    # every move explained: in the Two Knights the knight takes the e-pawn instead of jumping in, and the answer that punishes it
-    pg.evaluate("useSide('w'); startDrillLine('fried-liver', '', null, {from0: true})"); pg.wait_for_timeout(800)
-    for _ in range(40):
-        idle(pg)
-        if pg.evaluate('S.drill.i') + 1 >= 7: break
-        tap(pg, pg.evaluate('N[LINES[S.drill.id].n[S.drill.i + 1]].u')); pg.wait_for_timeout(1300)
-    idle(pg); tap(pg, 'f3e5'); pg.wait_for_timeout(900); idle(pg); tap(pg, 'f3e5'); pg.wait_for_timeout(900)   # twice: the second miss adds the arrow and why
-    pg.evaluate("Coach.hush(); window.scrollTo(0, 0)"); settle(pg)
-    box = pg.evaluate("(() => { const b = document.querySelector('#db').getBoundingClientRect(), d = document.getElementById('dpanel').getBoundingClientRect(); return [b.left - 16, Math.min(b.top, d.top) - 16, d.right + 16, Math.max(b.bottom, d.bottom) + 16]; })()")
-    save(pg.screenshot(), 'ideas.png', crop=tuple(round(v * 2) for v in box)); pg.evaluate("S.drill = S.drillState = null")
     # the course finished: the big moment, then the library (a few slips on the Vienna unit's lines)
     pg.evaluate("""(() => { const t = Date.now() - 24 * DAY, c = Prog.d.course || (Prog.d.course = {u: {}, seen: {}}); c.u = c.u || {};
       for (const U of COURSE.filter(U => !U.soon)) c.u[U.id] = Object.assign({idea: t, spar: 3, sparGames: 3 + U.k % 3}, c.u[U.id] || {}, {pass: t + DAY * U.k, cp: U.id === 'w-sicilian' ? 5 : 6});
@@ -302,9 +292,9 @@ with sync_playwright() as p:
                 Prog.d.lvl = Level.of().n; Prog.save(); Coach.hush(); Coach.lastView = null; render(); })()"""); q.wait_for_timeout(1200)
         if '.line.' in hash_:
             for _ in range(12): q.keyboard.press('ArrowRight'); q.wait_for_timeout(90)
-            q.evaluate("window.scrollTo(0, document.querySelector('.lhead').getBoundingClientRect().top + scrollY - 14)")
+            q.evaluate("pageBy(document.querySelector('.lhead').getBoundingClientRect().top - 14)")
         if hash_.endswith('games'):
-            q.evaluate("window.scrollTo(0, document.querySelector('.gseg').getBoundingClientRect().top + scrollY - 16)")
+            q.evaluate("pageBy(document.querySelector('.gseg').getBoundingClientRect().top - 16)")
         q.wait_for_timeout(300); phones.append(Image.open(io.BytesIO(q.screenshot())).convert('RGB')); c.close()
     pw, ph = phones[0].size; pad, gap = 60, 56
     canvas = Image.new('RGB', (pad * 2 + pw * 3 + gap * 2, pad * 2 + ph), (206, 217, 208))
@@ -367,6 +357,25 @@ with sync_playwright() as p:
         bottom = q.evaluate("Math.max(document.getElementById('sbfeed').getBoundingClientRect().bottom, document.getElementById('db').parentElement.getBoundingClientRect().bottom) + scrollY + 28")
         full = q.screenshot(full_page=True); w, h = Image.open(io.BytesIO(full)).size
         save(full, 'sandbox.png', crop=(0, 0, w, min(h, round(bottom * 2))))
+        # a wrong move, explained: in the Two Knights the knight takes the e-pawn instead of jumping in. The coach's word
+        # (with the engine's, so over HTTP): why not, and why the book's move; then a quiet move on move three
+        q.evaluate("S.sbState = S.drill = null; useSide('w'); startDrillLine('fried-liver', '', null, {from0: true})"); q.wait_for_timeout(700)
+        def to_move(k):
+            for _ in range(120):
+                st = q.evaluate("(() => { const D = S.drill, n = LINES[D.id].n; let c = 0; for (let j = 1; j <= D.i; j++) if (isMine(N[n[j]])) c++; return {busy: D.busy, c}; })()")
+                if st['busy']: q.wait_for_timeout(120); continue
+                if st['c'] >= k - 1: return
+                u = q.evaluate('N[LINES[S.drill.id].n[S.drill.i + 1]].u'); q.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); q.wait_for_timeout(400)
+        def card(name, u):
+            q.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); q.wait_for_selector('.wycard')
+            q.wait_for_function('S.drill.why && S.drill.why.eng !== undefined', timeout=30000); q.wait_for_timeout(900)
+            q.evaluate("Coach.hush(); document.getElementById('coach').style.visibility = 'hidden'; window.scrollTo(0, 0)"); settle(q, 400)
+            box = q.evaluate("(() => { const b = document.querySelector('#db').getBoundingClientRect(), d = document.getElementById('dpanel').getBoundingClientRect(); return [b.left - 16, Math.min(b.top, d.top) - 16, d.right + 16, Math.max(b.bottom, d.bottom) + 16]; })()")
+            full = q.screenshot(full_page=True); save(full, name, crop=tuple(round(v * 2) for v in box))
+        to_move(3); card('why.png', 'd2d3')
+        u = q.evaluate('expectedMove()[0]'); q.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); q.wait_for_timeout(500)
+        to_move(4); card('ideas.png', 'f3e5')
+        q.evaluate("S.drill = S.drillState = null; document.getElementById('coach').style.visibility = ''")
         c.close()
 
         # Endings: the tab with the next ending (a pawn ending from a real game, near the house player's level), the

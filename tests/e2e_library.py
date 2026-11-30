@@ -66,7 +66,7 @@ with sync_playwright() as p:
     assert pg.evaluate('unitOpen(UNIT["x-w-italian-1"])') is False and 'Finish your first course to open this' in pg.inner_text('#view')
     last = pg.evaluate(SEED); pg.reload(); pg.wait_for_timeout(900)
     pg.click('.tabs [data-view="course"]'); pg.wait_for_timeout(300)
-    assert pg.evaluate('gradAt()') == 0 and pg.locator('.path').count() == 1 and pg.locator('.libcoach').count() == 0
+    assert pg.evaluate('gradAt()') == 0 and pg.locator('#view > ol.path').count() == 1 and pg.locator('.libcoach').count() == 0
     print('before the last checkpoint: the path, deep dives shut;', n_deep, 'deep dives in the library')
 
     # ---- the last checkpoint finishes the course: straight to the big moment, the medal stamped quietly
@@ -90,7 +90,9 @@ with sync_playwright() as p:
     pg.click('.tabs [data-view="course"]'); pg.wait_for_timeout(400)
     v = pg.inner_text('#view'); no_notation(v, 'library')
     assert "What's next" in v and 'Also for you' in v.replace('ALSO FOR YOU', 'Also for you') and 'Your first course' in v, v[:600]
-    assert pg.locator('.dcard').count() == 2 and pg.locator('.dcard.dpick').count() == 0 and pg.locator('.libmore li').count() == n_deep - 3, 'the coach\'s pick once, two more beside it'
+    assert pg.locator('.dcard:has([data-deep])').count() == 2 and pg.locator('.dcard.dpick').count() == 0 and pg.locator('.libmore li').count() == n_deep - 3, 'the coach\'s pick once, two more beside it'
+    # and beside them one or two endings units, picked by what got away (tests/e2e_endings.py has how they are picked)
+    assert 1 <= pg.locator('.libpicks .dcard:has([data-egunit])').count() <= 2 and pg.locator('.dcard').count() <= 4
     rank = pg.evaluate("deepRank().map(o => [o.X.id, o.why, o.slips])")
     pick = rank[0][0]; assert pg.evaluate("document.querySelector('.libcoach [data-deep]').dataset.deep") == pick and pg.locator(f'.dcard [data-deep="{pick}"]').count() == 0
     scot = next(r for r in rank if r[0] == 'x-b-scotch')
@@ -106,7 +108,7 @@ with sync_playwright() as p:
 
     # ---- the path of the first course is one click away, and its units point to their deep dives
     pg.click('[data-cpath]'); pg.wait_for_timeout(300)
-    assert pg.evaluate('location.hash') == '#course.path' and pg.locator('.path .urow').count() == pg.evaluate('COURSE.length') and '← Library' in pg.inner_text('.crumbs')
+    assert pg.evaluate('location.hash') == '#course.path' and pg.locator('#view > ol.path .urow').count() == pg.evaluate('COURSE.length') and '← Library' in pg.inner_text('.crumbs')
     pg.evaluate("openUnit('w-italian')"); pg.wait_for_timeout(300)
     assert '← Your course' in pg.inner_text('.crumbs') and pg.locator('[data-deep="x-w-italian"]').count() == 1
     pg.click('[data-deep="x-w-italian"]'); pg.wait_for_timeout(300)

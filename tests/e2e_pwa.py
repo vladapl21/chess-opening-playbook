@@ -38,10 +38,10 @@ try:
           return {manifest: a('link[rel=manifest]', 'href'), touch: a('link[rel="apple-touch-icon"]', 'href'), theme: a('meta[name="theme-color"]', 'content'), capable: a('meta[name="apple-mobile-web-app-capable"]', 'content'),
             title: a('meta[name="apple-mobile-web-app-title"]', 'content'), icon: a('link[rel=icon][type="image/svg+xml"]', 'href'), fit: a('meta[name=viewport]', 'content'), doc: document.title}; })()""")
         print('head:', head)
-        assert head['manifest'] == 'manifest.webmanifest' and head['touch'] == 'apple-touch-icon.png' and head['capable'] == 'yes' and head['title'] == 'Playbook' and 'viewport-fit=cover' in head['fit'] and head['doc']
+        assert head['manifest'] == 'manifest.webmanifest' and head['touch'] == 'apple-touch-icon.png' and head['capable'] == 'yes' and head['title'] == 'Chess Prep' and 'viewport-fit=cover' in head['fit'] and head['doc'] == 'My Chess Prep'
         assert not any(h and (h.startswith('/') or h.startswith('http')) for h in (head['manifest'], head['touch'], head['icon'])), 'relative addresses: any domain, any folder'
         M = json.loads(ctx.request.get(APP + head['manifest']).text())
-        assert M['name'] == 'The Opening Playbook' and M['short_name'] == 'Playbook' and M['display'] == 'standalone' and M['start_url'] == './' and M['scope'] == './', M
+        assert M['name'] == 'My Chess Prep' and M['short_name'] == 'Chess Prep' and M['display'] == 'standalone' and M['start_url'] == './' and M['scope'] == './', M
         sizes = {}
         for ic in M['icons']:
             r = ctx.request.get(APP + ic['src']); assert r.ok, ic
@@ -57,12 +57,23 @@ try:
         print('theme-color:', light, dark); assert light[0] == light[1] and dark[0] == dark[1] and light[0] != dark[0]
         pg.evaluate("setSetting('theme', 'system')"); pg.wait_for_timeout(200)
 
-        # ---- the service worker takes the page over and keeps a copy of it
+        # ---- the site's own address: what a shared link and a search engine are given, and the old github.io address
+        # goes on to it (the script is there; it only acts on that host)
+        share = pg.evaluate("[document.querySelector('link[rel=canonical]').href, document.querySelector('meta[property=\"og:url\"]').content, document.querySelector('meta[property=\"og:image\"]').content, document.querySelector('meta[property=\"og:title\"]').content, [...document.head.querySelectorAll('script')].some(x => /github\\\\.io/.test(x.textContent) && x.textContent.includes('location.replace(\"https://mychessprep.com/\"+location.hash)'))]")
+        print('shared as:', share); assert share == ['https://mychessprep.com/', 'https://mychessprep.com/', 'https://mychessprep.com/og.png', 'My Chess Prep', True], share
+        assert pg.evaluate('siteHome()') == 'https://mychessprep.com/', 'account emails link to the page\'s own address when it is a secure one (this test page is not), else to the site\'s'
+
+        # ---- the service worker takes the page over and keeps a copy of it, on this first visit: the page had loaded
+        # before the worker was there, so it is told what to keep (the page, the engine's two files)
         pg.wait_for_function("navigator.serviceWorker.controller !== null", timeout=15000)
-        pg.reload(); pg.wait_for_timeout(1500)
+        for _ in range(60):
+            if pg.evaluate("""async () => { const c = await caches.open('pb1-pages'), k = await caches.open('pb1-kept'); return (await c.keys()).length > 0 && (await k.keys()).filter(r => r.url.includes('/engine/')).length === 2; }"""): break
+            pg.wait_for_timeout(300)
         kept = pg.evaluate("""async () => { const out = {}; for (const k of await caches.keys()) out[k] = (await (await caches.open(k)).keys()).map(r => new URL(r.url).pathname); return out; }""")
-        print('kept:', kept)
-        assert kept.get('pb1-pages') == ['/'], kept
+        print('kept on the first visit:', kept)
+        assert kept.get('pb1-pages') == ['/'] and sorted(x for x in kept.get('pb1-kept', []) if x.startswith('/engine/')) == ['/engine/stockfish-19-lite-single.js', '/engine/stockfish-19-lite-single.wasm'], kept
+        same = pg.evaluate("caches.open('pb1-pages').then(c => c.match(location.origin + '/')).then(r => r.text()).then(t => [t.length, t.includes('<title>My Chess Prep</title>')])")
+        assert same[1] and same[0] > 5e6, ('the kept copy is the whole page', same)
         scope = pg.evaluate("navigator.serviceWorker.getRegistration().then(r => new URL(r.scope).pathname)"); assert scope == '/', scope
 
         # ---- progress made, then the connection goes: the app opens again from the kept copy, the progress with it
@@ -89,10 +100,10 @@ try:
 
         # ---- a newer page: shown on the next opening, and the kept copy replaced
         idx = Path(site.dir) / 'index.html'; old = idx.read_text()
-        idx.write_text(old.replace('<title>Opening Playbook</title>', '<title>Opening Playbook 2</title>', 1)); assert 'Opening Playbook 2' in idx.read_text()
-        pg.goto(APP); pg.wait_for_timeout(1200); assert pg.title() == 'Opening Playbook 2', pg.title()
+        idx.write_text(old.replace('<title>My Chess Prep</title>', '<title>My Chess Prep 2</title>', 1)); assert 'My Chess Prep 2' in idx.read_text()
+        pg.goto(APP); pg.wait_for_timeout(1200); assert pg.title() == 'My Chess Prep 2', pg.title()
         pg.wait_for_timeout(800); ctx.set_offline(True); pg.reload(); pg.wait_for_timeout(1500)
-        assert pg.title() == 'Opening Playbook 2', 'the kept copy is the newer page'
+        assert pg.title() == 'My Chess Prep 2', 'the kept copy is the newer page'
         ctx.set_offline(False); idx.write_text(old)
 
         # ---- the player's data is never answered from a copy: a request to another host goes to the network

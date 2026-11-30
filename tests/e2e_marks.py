@@ -286,14 +286,19 @@ with sync_playwright() as p:
         for (let k = D.i + 2; k < n.length; k++){ if (!isMine(N[n[k]])) continue; c++; if (N[n[k]].u !== exp && legal.includes(N[n[k]].u)) return [N[n[k]].u, c, exp]; } return null; })()""")
     print('a later move of the line that is legal now:', early); assert early
     pg.evaluate(f"tryMove('{early[0][:2]}', '{early[0][2:4]}')"); pg.wait_for_timeout(300)
-    msg = ' '.join(pg.inner_text('#dpanel .feedback').split()); print('  played early:', msg[:150])
+    # (the coach's word on a slip is tests/e2e_why.py's; here: the order is named when the move is due within three
+    #  moves, the slip is kept for the note at the end, and the book's move is the arrow at once)
+    pg.wait_for_function("S.drill.why && S.drill.why.eng !== undefined", timeout=20000); pg.wait_for_timeout(150)
+    msg = ' '.join(pg.inner_text('#dpanel .wycard').split()); print('  played early:', msg[:170])
     words = ['', 'one move', 'two moves', 'three moves', 'four moves', 'five moves', 'six moves']
-    assert f'That move comes {words[early[1]]} later' in msg and pg.evaluate('S.drill.hint') is None, msg
+    if early[1] <= 3: assert f'played too soon: it comes {words[early[1]]} later' in msg, msg
+    assert pg.evaluate('S.drill.hint') == early[2] and pg.locator('#dpanel .feedback').count() == 0, msg
     assert pg.evaluate("S.drill.slipOrd && Object.values(S.drill.slipOrd)[0]") == early[1]
     other = pg.evaluate(f"legalFor().find(u => u !== '{early[2]}' && !laterInLine(S.drill, u))")
     pg.evaluate(f"tryMove('{other[:2]}', '{other[2:4]}')"); pg.wait_for_timeout(300)
-    msg = ' '.join(pg.inner_text('#dpanel .feedback').split())
-    assert msg.strip() and 'That move comes' not in msg and pg.evaluate('S.drill.hint') == early[2], msg
+    pg.wait_for_function("S.drill.why && S.drill.why.eng !== undefined", timeout=20000); pg.wait_for_timeout(150)
+    msg = ' '.join(pg.inner_text('#dpanel .wycard').split())
+    assert msg.strip() and 'played too soon' not in msg and pg.evaluate('S.drill.hint') == early[2] and pg.evaluate('S.drill.mistakes') == 1, msg
     for _ in range(80):
         st = pg.evaluate("({s: S.drill.state, b: S.drill.busy})")
         if st['s'] == 'done': break

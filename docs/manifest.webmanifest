@@ -1,6 +1,6 @@
 {
-  "name": "The Opening Playbook",
-  "short_name": "Playbook",
+  "name": "My Chess Prep",
+  "short_name": "Chess Prep",
   "description": "Chess openings built from your own games: a course, drills, practice games and endings, with no notation.",
   "id": "./",
   "start_url": "./",

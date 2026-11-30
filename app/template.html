@@ -1,4 +1,4 @@
-<title>Opening Playbook</title>
+<title>My Chess Prep</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -73,6 +73,9 @@
 :root[data-theme="dark"][data-board="slate"]{--sq-light:#CDD0D4;--sq-dark:#707982}
 :root[data-theme="dark"][data-board="plum"]{--sq-light:#D5CBE4;--sq-dark:#7E6CA4}
 *{box-sizing:border-box}
+/* no pinch or double-tap zoom on a touch screen (the viewport says so too, and a script holds the phones that ignore
+   both): a zoomed page leaves the boards and the bar half off the screen. Text keeps its size when a phone is turned. */
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2.5px solid var(--accent);outline-offset:2px;border-radius:3px}
@@ -122,8 +125,16 @@ p{margin:0}
      its name, the one in view with its picture on a soft pill. It stands on the phone's own bottom inset, gives way to
      the keyboard, and everything else fixed to the bottom (the coach, a toast) sits above it (--nav-h). */
   :root{--nav-h:55px}
+  /* The document itself never scrolls on a phone: the page scrolls inside .app. A browser's own bars then never
+     slide in and out, nothing bounces past the ends, and so nothing fixed to the screen (the bar, the coach) can
+     move with them. pageTo, pageY and pageBy scroll whichever of the two it is. */
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{font-size:16px!important}
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  body{position:fixed;inset:0;width:100%}
+  .app{height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-top:calc(14px + env(safe-area-inset-top,0px))}
   .top{grid-template-areas:"brand util";gap:0 10px;border-bottom:0;margin-bottom:12px}
-  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:45;margin:0;max-width:none;overflow:visible;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;
+  .tabs{position:fixed;left:0;right:0;bottom:0;width:100%;box-sizing:border-box;z-index:45;margin:0;max-width:100vw;overflow:visible;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;
+    contain:layout style;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
     background:var(--surface);border-top:1px solid var(--line);
     padding:4px max(4px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px))}
   @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) and (background:color-mix(in srgb,red 50%,blue)){
@@ -807,6 +818,7 @@ footer.foot .fcopy{margin-left:auto}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 /*__PRODUCT_CSS__*/
 /*__ENDINGS_CSS__*/
+/*__PHONE_CSS__*/
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><!--__PIECES__--></defs></svg>
@@ -814,9 +826,9 @@ footer.foot .fcopy{margin-left:auto}
 <div class="app" id="app">
   <header class="top">
     <div class="brandrow">
-      <button class="brand" data-go="course" aria-label="Opening Playbook home">
+      <button class="brand" data-go="course" aria-label="My Chess Prep home">
         <span class="mark" aria-hidden="true"><svg viewBox="0 0 45 45"><use id="brandPiece" href="#p-wb"/></svg></span>
-        <span><h1 class="wordmark">The Opening <em>Playbook</em></h1></span>
+        <span><h1 class="wordmark">My Chess <em>Prep</em></h1></span>
       </button>
     </div>
     <div class="corner">
@@ -845,6 +857,7 @@ footer.foot .fcopy{margin-left:auto}
 /*__CHESSJS__*/
 /*__ANALYZE__*/
 /*__IDEAS__*/
+/*__WHY_JS__*/
 </script>
 <script>
 const DATA_W = /*__DATA_W__*/;
@@ -947,6 +960,24 @@ function oneIn(p){ if (!p) return ''; const n = 1 / p; if (n < 1.5) return 'almo
 /* ------------------------------------------------------------------ chess helpers */
 const FILES = 'abcdefgh';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---- the page's scroll. On a phone the document never scrolls: the page scrolls inside .app (see the phone's styles),
+   so a browser's bars stay put and nothing fixed to the screen moves. Everything that scrolls the page asks here. */
+const PHONE = matchMedia('(max-width:640px)');
+const pager = () => (PHONE.matches && document.getElementById('app')) || document.scrollingElement || document.documentElement;
+const pageY = () => pager().scrollTop;
+function pageTo(top, behavior){ const e = pager(); if (e.scrollTo) e.scrollTo({top, behavior: behavior || 'auto'}); else e.scrollTop = top; }
+function pageBy(d, behavior){ pageTo(pageY() + d, behavior); }
+// No zoom on a touch screen. The viewport asks for it, the styles ask for it (touch-action), and for the phones that
+// honour neither, a second finger's move and Safari's own pinch events are refused. A field under 16px would make an
+// iPhone zoom in on its own when it is tapped, so the phone's styles keep fields at 16px. After the keyboard goes, an
+// iPhone can leave the window pushed up: it is put back.
+(() => {
+  const vp = document.querySelector('meta[name="viewport"]');
+  if (vp && !/user-scalable/.test(vp.content)) vp.content += ',maximum-scale=1,user-scalable=no';
+  for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), {passive: false});
+  document.addEventListener('touchmove', e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, {passive: false});
+  document.addEventListener('focusout', () => { if (PHONE.matches) setTimeout(() => { if (!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) window.scrollTo(0, 0); }, 80); });
+})();
 function fenArr(f){ const a = new Array(64).fill(null); let r = 7, c = 0; for (const ch of f){ if (ch === '/'){ r--; c = 0; continue; } if (ch >= '1' && ch <= '8'){ c += +ch; continue; } a[r*8+c] = ch; c++; } return a; }
 const sqi = s => (s.charCodeAt(1) - 49) * 8 + (s.charCodeAt(0) - 97);
 const sqn = i => FILES[i % 8] + (Math.floor(i / 8) + 1);
@@ -1807,7 +1838,7 @@ function renderChrome(){
   if (lb){ lb.hidden = np; const c = document.getElementById('lvN'); c.textContent = L.n; c.style.setProperty('--p', Math.round(L.into / L.need * 100));
     lb.setAttribute('aria-label', `Level ${L.n}: ${L.into} of ${L.need} points to level ${L.n + 1}`); }
   const et = document.querySelector('.tabs [data-view="endings"]'); if (et) et.hidden = !egOn();
-  document.getElementById('foot').innerHTML = `${FOOT ? `<span class="fmine">${esc(FOOT)}</span>` : ''}<span class="fcopy">© ${new Date().getFullYear()} The Opening Playbook</span>`;
+  document.getElementById('foot').innerHTML = `${FOOT ? `<span class="fmine">${esc(FOOT)}</span>` : ''}<span class="fcopy">© ${new Date().getFullYear()} My Chess Prep</span>`;
 }
 // one line about whose playbook this is (app/product.js writes it for a personal playbook), then the copyright
 let FOOT = '';
@@ -1947,7 +1978,7 @@ function setTab(v){
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === t)));
 }
 function setHash(){
-  const h = S.view === 'endings' ? 'endings' : S.view === 'egunit' ? 'egunit.' + S.egUnit : S.view === 'course' && S.cseg === 'end' && egOn() ? 'egcourse' : S.view === 'course' ? (S.deep ? 'deep.' + S.deep : S.coursePath && gradAt() ? 'course.path' : 'course') : S.view === 'grad' ? 'grad' : S.view === 'explore' ? 'explore' : (S.view === 'unit' || S.view === 'quiz') && S.unit ? 'unit.' + S.unit
+  const h = S.view === 'endings' ? 'endings' : S.view === 'egunit' ? 'egunit.' + S.egUnit : S.view === 'course' ? (S.deep ? 'deep.' + S.deep : S.coursePath && gradAt() ? 'course.path' : 'course') : S.view === 'grad' ? 'grad' : S.view === 'explore' ? 'explore' : (S.view === 'unit' || S.view === 'quiz') && S.unit ? 'unit.' + S.unit
     : (SIDE === 'b' ? 'b.' : '') + (S.view === 'study' && S.line ? 'line.' + S.line : S.view === 'learn' && S.chapter !== DATA.chapters[0].id ? 'learn.' + S.chapter : S.view);
   try { history.replaceState(null, '', '#' + h); } catch(e){}
 }
@@ -1956,7 +1987,7 @@ function go(v, opts = {}){
   const prevView = S.view;
   if (v === 'study'){ S.view = 'study'; if (opts.from) S.studyFrom = opts.from; }
   else { S.view = v; S.studyFrom = v === 'games' ? 'games' : v === 'sandbox' ? 'sandbox' : CVIEWS.includes(v) ? 'unit' : 'learn'; }
-  render(); if (prevView !== S.view || opts.top) window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'});
+  render(); if (prevView !== S.view || opts.top) pageTo(0, reduced ? 'auto' : 'smooth');
   setHash();
 }
 function setChapter(id, scroll){
@@ -1985,9 +2016,8 @@ function render(){
   if (S.view !== 'study' && S.view !== 'explore') EngineUI.detach(); // the engine only runs where it's shown
   if (S.view !== 'explore') exStopAuto();
   if (S.view === 'course'){
-    // the house player's Course tab holds two courses: the openings and the endings
-    if (egOn() && S.cseg === 'end') EG.renderCourse();
-    else { renderCourse(); if (egOn() && S.view === 'course'){ view.insertAdjacentHTML('afterbegin', EG.seg()); EG.wireSeg(); } }
+    // one page: the openings (the path, or the library once the course is done), and the endings under them
+    renderCourse(); if (egOn() && S.view === 'course' && !(S.deep && gradAt() && !S.coursePath)) EG.attach();
   }
   else if (S.view === 'endings') EG.render();
   else if (S.view === 'egunit') EG.renderUnit();
@@ -2398,14 +2428,18 @@ function nextSmart(exclude){
   const soon = el.slice().sort((a, b) => rec(a).due - rec(b).due);
   return soon.length ? {id: soon[0].id, s: soon[0].s, why: 'Extra practice (nothing due)'} : null;
 }
+// How long the other side takes to answer: just long enough to see your own move land. No "is choosing" line: a wait
+// that short says nothing, and one that says something every move is tiresome after an hour.
+const PACE = {own: 150, opp: 110, start: 200, along: 380};
 // start the line nextSmart picked, in its own book
 function startSmart(x){ if (!x) return; if (x.s !== SIDE) useSide(x.s); startDrillLine(x.id); S.drill.msgWhy = x.why; renderDrillPanel(); }
 function startDrillLine(id, why, unit, o = {}){
   const line = LINES[id];
   const s0 = o.from0 || S.dfilter.from === 'start' ? 0 : lineStart(id);
   S.drill = S.drillState = {kind: 'line', side: SIDE, id, i: s0, s0, mistakes: 0, tries: 0, sel: null, busy: false, msg: why || '', state: 'play', hint: null, flash: null, unit: unit || null, daily: !!o.daily, tour: !!o.tour, rv: o.rv || null};
-  S.view = 'drill'; render(); setHash(); window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'});
-  setTimeout(drillAdvance, 450);
+  Why.warm();
+  S.view = 'drill'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
+  setTimeout(drillAdvance, PACE.start);
 }
 // Play along: the lesson's line played on the drill board with the move to make shown as a green arrow, and the coach
 // saying in a line or two why it's the move. Nothing is counted against the player: a wrong move just doesn't go. The
@@ -2413,13 +2447,13 @@ function startDrillLine(id, why, unit, o = {}){
 function startGuided(id, unit, o = {}){
   const s0 = lineStart(id);
   S.drill = S.drillState = {kind: 'line', side: SIDE, guided: true, id, i: s0, s0, mistakes: 0, tries: 0, sel: null, busy: false, msg: '', state: 'play', hint: null, flash: null, unit: unit || null, daily: false, said: null, tour: !!o.tour};
-  S.view = 'drill'; render(); setHash(); window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'});
-  setTimeout(drillAdvance, 450);
+  S.view = 'drill'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
+  setTimeout(drillAdvance, PACE.start);
 }
 function startPuzzle(k, wrapped){
   const P = DATA.puzzles[k];
   S.drill = S.drillState = {kind: 'puz', side: SIDE, wrapped: !!wrapped, k, i: 0, mistakes: 0, tries: 0, sel: null, busy: false, state: 'play', hint: null, flash: null, msg: ''};
-  S.view = 'drill'; render(); setHash(); window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'});
+  S.view = 'drill'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
 }
 function dNode(){ const D = S.drill; return sbOver(D) && D.vi !== undefined ? D.hist[D.vi] : D.kind === 'sb' || D.kind === 'sbset' ? D.node : D.kind === 'line' ? LINES[D.id].n[D.i] : D.kind === 'q' ? D.items[D.k].node : DATA.puzzles[D.k].node; }
 // the position on the drill board: course quizzes can show a position that isn't in the book (a threat puzzle, or a move played out)
@@ -2444,7 +2478,7 @@ function drillAdvance(){
       if (D.guided) D.said = nx;
       else { const w = moveWhy(n[D.i], 1)[0], said = nx.l.toLowerCase().startsWith(OPP.toLowerCase()) ? nx.l : `${OPP}: ${lc(nx.l)}`;
         D.feed = (D.feed || []).slice(0, 1).concat([`<span class="ofeed">${(q => q ? markChipIn(q) : '')(markOf(n[D.i]))}<b>${esc(said)}.</b> ${esc(w || '')}</span>`]); }
-      renderDrillBoard({u: nx.u, meta: nx}); renderDrillPanel(); drillAdvance(); }, D.guided ? 700 : 520);
+      renderDrillBoard({u: nx.u, meta: nx}); renderDrillPanel(); drillAdvance(); }, D.guided ? PACE.along : PACE.opp);
   } else { D.busy = false; D.tries = 0; if (D.guided){ D.hint = nx.u; renderDrillBoard(); } renderDrillPanel(); }
 }
 function expectedMove(){ const D = S.drill; if (D.kind === 'rv') return [D.moves[D.i]]; if (D.kind === 'puz') return DATA.puzzles[D.k].ok; if (D.kind === 'q'){ const it = D.items[D.k]; return it.ok || it.safe; } if (D.kind === 'sb') return sbMyKids(D.node).map(c => N[c].u); return [N[LINES[D.id].n[D.i + 1]].u]; }
@@ -2481,11 +2515,11 @@ function tryMove(from, to){
       D.after = {fen, u}; D.flash = {sq: to, ok: true}; D.msg = '';
       renderDrillBoard(); renderDrillPanel(); return;
     }
-    D.i++; D.flash = {sq: u.slice(2, 4), ok: true}; D.hint = null; D.said = null;
+    D.i++; D.flash = {sq: u.slice(2, 4), ok: true}; D.hint = null; D.said = null; D.why = null; Why.cur = null;
     const ni = LINES[D.id].n[D.i], nd = N[ni];
     D.msg = ''; D.feed = [`<span class="mfeed">${markOf(ni) === 'key' && !D.guided ? markChipIn('key') : ''}<b>${esc(nd.l)}</b></span>`];
     renderDrillBoard(); renderDrillPanel();                    // your own move snaps into place; only the other side's slides
-    D.busy = true; setTimeout(() => { if (S.drill === D){ D.flash = null; drillAdvance(); } }, 700);
+    D.busy = true; setTimeout(() => { if (S.drill === D){ D.flash = null; drillAdvance(); } }, D.guided ? PACE.along : PACE.own);
   } else if (D.guided){
     D.flash = {sq: to, ok: false}; D.msg = 'Follow the green arrow.';
     renderDrillBoard(); renderDrillPanel();
@@ -2501,10 +2535,14 @@ function tryMove(from, to){
       // a move of this very line, played before its turn: the order slipped, not the move. Saying so gives nothing away.
       const early = laterInLine(D, u);
       if (early && D.tries === 1) (D.slipOrd || (D.slipOrd = {}))[D.i + 1] = early;
-      // one thing at a time: the answer that punishes the move, and on the second miss why the book's move is the move
-      D.msg = D.tries >= 2 ? (whyHTML(ni) || TXT[SIDE].miss2) : early ? earlyHTML(early) : p ? punishHTML(p) : TXT[SIDE].miss;
+      // the coach's word, at once: why this move is not the move and why the book's is (app/why.js), with the book's
+      // move as the green arrow beside the move played in red. The slip is already counted; the move is still theirs to make.
+      const n = LINES[D.id].n, later = []; for (let k = D.i + 3; k < n.length && later.length < 3; k++) if (isMine(N[n[k]])) later.push(n[k]);
+      const wk = (N[dNode()].k || []).find(c => N[c].u === u && isWarnNode(c));
+      D.why = Why.make({fen: nodeFen(dNode()), u, ni, par: dNode(), later, early, warn: wk, tell: () => { if (S.drill === D && D.why) renderDrillPanel(); }});
+      D.msg = '';
     }
-    if (D.tries >= 2) D.hint = exp[0];
+    if (D.kind !== 'puz' || D.tries >= 2) D.hint = exp[0];
     renderDrillBoard(); renderDrillPanel();
     setTimeout(() => { if (S.drill === D && D.flash && !D.flash.ok){ D.flash = null; renderDrillBoard(); } }, 650);
   }
@@ -2532,6 +2570,7 @@ function renderDrillBoard(anim){
   let fen, o;
   const V = drillOver(D) ? drillAt(D) : null;
   if (V && !V.end){ fen = V.fen; o = {coords: true}; if (V.u) o.last = [V.u.slice(0, 2), V.u.slice(2, 4)]; if (V.node !== undefined) o.marks = liveMarks(V.node, false); }
+  else if (D.demo){ const k = D.demo.k, lu = k ? D.demo.us[k - 1] : null; fen = D.demo.fens[k]; o = {coords: true}; if (lu) o.last = [lu.slice(0, 2), lu.slice(2, 4)]; }   // Show me: what follows the move played
   else if (D.kind === 'q'){
     const it = D.items[D.k], lu = D.lastU || it.last || (it.node !== undefined ? N[it.node].u : null);
     fen = dFen(); o = {coords: true}; if (lu) o.last = [lu.slice(0, 2), lu.slice(2, 4)]; if (D.arrows) o.arrows = D.arrows;
@@ -2544,7 +2583,8 @@ function renderDrillBoard(anim){
     if (D.kind === 'sb' || D.kind === 'line'){ o.marks = liveMarks(idx, D.mkAt !== idx); D.mkAt = idx; } }
   if (D.flash){ o.flash = D.flash; if (!D.flash.ok && D._buzz !== D.flash){ D._buzz = D.flash; Sound.play('wrong'); } }
   if (D.sel){ o.sel = D.sel; o.dots = legalFor().filter(m => m.startsWith(D.sel)).map(m => m.slice(2, 4)); }
-  if (D.hint) o.hint = D.hint;
+  if (D.hint && !D.demo) o.hint = D.hint;
+  if (D.why && !D.demo && (D.kind === 'line' || D.kind === 'sb')) o.arrows = (o.arrows || []).concat(Why.arrows(D.why));
   o.aria = 'Drill board';
   el.innerHTML = boardSVG(fen.split(' ')[0], o); matUpdate(el, fen, FLIP, D.kind === 'eg' || D.kind === 'egq');
   if (drillOver(D)) drillEngine();
@@ -2642,7 +2682,7 @@ function drillPanelHTML(){
   const whiteTotal = n.slice(D.s0 + 1).filter(i => isMine(N[i])).length;
   const whiteDone = n.slice(D.s0 + 1, D.i + 1).filter(i => isMine(N[i])).length;
   const pct = whiteTotal ? Math.round(whiteDone / whiteTotal * 100) : 100;
-  let status = D.state === 'done' ? '' : (D.busy ? `${OPP} is thinking…` : 'Your move');
+  let status = D.state === 'done' ? '' : 'Your move';
   let doneBox = '';
   if (D.state === 'done'){
     const r = Prog.rec(D.id) || {box: 0}, clean = D.mistakes === 0, days = INTERVALS[r.box] || 1;
@@ -2665,7 +2705,7 @@ function drillPanelHTML(){
   return `<div class="dpanel"><p class="kicker">${esc(L.title)}${line.main ? '' : ' · ' + esc(line.title)}</p>${opnHTML(Openings.ofNode(dNode()), D.state === 'play' && !!nameStart(dNode())) || `<h3>${esc(line.main ? L.title : line.title)}</h3>`}
     <div class="progressbar" aria-hidden="true"><i style="width:${pct}%"></i></div>
     ${status ? `<div class="status ${D.busy ? 'wait' : ''} ${D.tries ? 'bad' : ''}"><span class="bub"></span>${status}</div>` : ''}
-    ${D.state === 'done' ? '' : `<p class="feedback">${D.msg || (D.feed && D.feed.length ? D.feed.join('') : '&nbsp;')}</p>`}${doneBox}</div>`;
+    ${D.state === 'done' ? '' : D.why ? Why.html(D.why) : `<p class="feedback">${D.msg || (D.feed && D.feed.length ? D.feed.join('') : '&nbsp;')}</p>`}${doneBox}</div>`;
 }
 // a guided run: the move to make as an arrow on the board, and the coach's word on it in a line or two
 function guidedPanelHTML(D){
@@ -2684,7 +2724,7 @@ function guidedPanelHTML(D){
   // three short lines at most: what the other side played, your move, and why
   const said = D.said ? `<p class="gsaid">${D.said.l.toLowerCase().startsWith(OPP.toLowerCase()) ? esc(D.said.l) : `${OPP}: ${esc(lc(D.said.l))}`}</p>` : '';
   const why = my ? moveWhy(n[D.i + 1], 1)[0] : '';
-  const guide = my ? `<p class="gmove">${esc(nx.l)}</p>${why ? `<p class="gwhy">${esc(why)}</p>` : ''}` : `<p class="gmove wait">${OPP} is thinking…</p>`;
+  const guide = my ? `<p class="gmove">${esc(nx.l)}</p>${why ? `<p class="gwhy">${esc(why)}</p>` : ''}` : `<p class="gmove wait">&nbsp;</p>`;
   return `<div class="dpanel">${head}<div class="progressbar" aria-hidden="true"><i style="width:${mine ? Math.round(done / mine * 100) : 100}%"></i></div>
     <div class="coachnote gcoach" role="status">${face(warn ? 'think' : 'cheer')}<div class="cntx">${who}${said}${guide}${warn ? `<p class="gwarn">${esc(D.msg)}</p>` : ''}</div></div></div>`;
 }
@@ -2693,11 +2733,12 @@ function wireDrillPanel(){
   const D = S.drill;
   if (D && D.kind === 'rv') return Review.wirePanel();
   if (D && (D.kind === 'eg' || D.kind === 'egq')) return EG.wirePanel();
+  const ws = document.getElementById('whyShow'); if (ws) ws.onclick = () => Why.show(renderDrillPanel);
   const nx = document.getElementById('dNext'); if (nx) nx.onclick = () => startSmart(nextSmart(D.id));
   const rb = document.getElementById('dRvBack'); if (rb) rb.onclick = () => Review.back();
   const ag = document.getElementById('dAgain'); if (ag) ag.onclick = () => startDrillLine(D.id, '', D.unit, {from0: D.s0 === 0, daily: D.daily, rv: D.rv});
   const dd = document.getElementById('dDaily'); if (dd) dd.onclick = dailyGo;
-  const dt = document.getElementById('dToday'); if (dt) dt.onclick = () => { S.drill = S.drillState = null; renderDrill(); window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'}); };
+  const dt = document.getElementById('dToday'); if (dt) dt.onclick = () => { S.drill = S.drillState = null; renderDrill(); pageTo(0, reduced ? 'auto' : 'smooth'); };
   const nu = document.getElementById('dNextU'); if (nu) nu.onclick = () => { const s = unitNextLine(UNIT[D.unit], D.id); if (s) startDrillLine(s, '', D.unit); };
   const un = document.getElementById('dUnitNext'); if (un) un.onclick = () => { const m = unitNext(UNIT[D.unit], D.id); if (m) m.go(); };
   const gm = document.getElementById('gMem'); if (gm) gm.onclick = () => startDrillLine(D.id, '', D.unit, {from0: D.s0 === 0});
@@ -2778,16 +2819,16 @@ function renderDrill(){
     </div></div>`;
   if (D) renderDrillBoard();
   wireDrillPanel();
-  if (D && D.kind === 'line' && D.state === 'play' && D.busy){ D.busy = false; setTimeout(drillAdvance, 300); }
-  if (RV && D.state === 'play' && (D.busy || D.i === 0)){ D.busy = false; setTimeout(() => Review.advance(), 300); }
+  if (D && D.kind === 'line' && D.state === 'play' && D.busy){ D.busy = false; setTimeout(drillAdvance, PACE.start); }
+  if (RV && D.state === 'play' && (D.busy || D.i === 0)){ D.busy = false; setTimeout(() => Review.advance(), PACE.start); }
   const rc = document.getElementById('rvCrumb'); if (rc) rc.onclick = () => Review.back();
-  const dh = document.getElementById('dHome'); if (dh) dh.onclick = () => { S.drill = S.drillState = null; renderDrill(); window.scrollTo({top: 0, behavior: 'auto'}); };
+  const dh = document.getElementById('dHome'); if (dh) dh.onclick = () => { S.drill = S.drillState = null; renderDrill(); pageTo(0); };
   const dg = document.getElementById('dailyGo'); if (dg) dg.onclick = dailyGo;
   const rl = document.getElementById('rvLast'); if (rl) rl.onclick = () => { S.gseg = 'last'; go('games'); };
   const rdb = document.getElementById('rvDrillB'); if (rdb) rdb.onclick = () => Review.drillBook(rdb.dataset.id);
   const dm = view.querySelector('.dmore'); if (dm) dm.ontoggle = () => { S.dmore = dm.open; };
   // an opening's lines are drawn when it is opened
-  view.querySelectorAll('.mch').forEach(m => m.ontoggle = () => { const k = m.dataset.mch, was = open.has(k); if (m.open === was && (m.open ? m.querySelector('.mgroup') : true)) return; m.open ? open.add(k) : open.delete(k); if (m.open && !m.querySelector('.mgroup')){ const y = scrollY; renderDrill(); window.scrollTo(0, y); } });
+  view.querySelectorAll('.mch').forEach(m => m.ontoggle = () => { const k = m.dataset.mch, was = open.has(k); if (m.open === was && (m.open ? m.querySelector('.mgroup') : true)) return; m.open ? open.add(k) : open.delete(k); if (m.open && !m.querySelector('.mgroup')){ const y = pageY(); renderDrill(); pageTo(y); } });
   document.getElementById('smart').onclick = () => startSmart(nextSmart());
   const sh = document.getElementById('shots'); if (sh) sh.onclick = () => { if (!DATA.puzzles.length) useSide(otherSide(SIDE)); startPuzzle(0); };
   view.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { const [k, v] = b.dataset.f.split('|'); S.dfilter[k] = v; renderDrill(); });
@@ -2925,12 +2966,12 @@ function sbStart(scope, odds){
   if (!unit){ const sd = sbNextSide(); if (sd !== SIDE) useSide(sd); SB_LAST = sd; S.view = 'sandbox'; }
   const from = unit ? null : sbFrom();
   const D = {kind: 'sb', side: SIDE, cfg: unit ? '' : sbCfg(), node: from || 0, hist: from ? pathTo(from) : [0], from, slips: [], slipAt: new Set(), tries: 0, busy: false, tick: 0, state: 'play', hint: null, flash: null, sel: null, choices: [], msg: '', scope: from ? 'all' : scope || (SBS.scope === 'none' ? 'all' : SBS.scope), odds: odds || SBS.odds};
-  S.sbState = S.drill = D;
+  S.sbState = S.drill = D; Why.warm();
   if (S.view !== 'sandbox'){ S.view = 'sandbox'; setHash(); }
   render();
   D.busy = true; const t = ++D.tick;
   // the White book opens with the first move of the system in play; the Black book waits for White's first move
-  setTimeout(() => { if (S.drill === D && D.tick === t){ if (from || ME !== 1) sbContinue(); else sbGo(E4); } }, 420);
+  setTimeout(() => { if (S.drill === D && D.tick === t){ if (from || ME !== 1) sbContinue(); else sbGo(E4); } }, PACE.start);
 }
 function sbGo(next, anim = true){
   const D = S.drill; D.node = next; D.hist.push(next);
@@ -2962,28 +3003,30 @@ function sbContinue(){
       D.choices.push({at: idx, pick: c, kids: bk, share: ws.map(w => w / tot)});
       D.flash = null; D.msg = '';
       sbGo(c);
-    }, 560 + Math.random() * 260);
+    }, PACE.opp + Math.random() * 80);
   }
 }
 function sbTry(u, to){
   const D = S.drill; D.sel = null;
   const ok = sbMyKids(D.node).find(c => N[c].u === u);
   if (ok !== undefined){
-    D.flash = {sq: u.slice(2, 4), ok: true}; D.hint = null;
+    D.flash = {sq: u.slice(2, 4), ok: true}; D.hint = null; D.why = null; Why.cur = null;
     const nd = N[ok]; D.msg = `${markOf(ok) === 'key' ? markChipIn('key') : ''}<b>${esc(nd.l)}.</b> ${esc(moveWhy(ok, 1)[0] || '')}`;
     D.busy = true;
     D.node = ok; D.hist.push(ok);
     renderDrillBoard();
-    const t = ++D.tick; setTimeout(() => { if (S.drill === D && D.tick === t){ D.flash = null; sbContinue(); } }, 380);
+    const t = ++D.tick; setTimeout(() => { if (S.drill === D && D.tick === t){ D.flash = null; sbContinue(); } }, PACE.own);
     renderSbPanel();
     return;
   }
   const warnKid = (N[D.node].k || []).find(c => N[c].u === u && isWarnNode(c));
   if (!D.slipAt.has(D.node)){ D.slipAt.add(D.node); D.slips.push({at: D.node, tried: u, warn: warnKid}); }
   D.tries++; D.flash = {sq: to, ok: false};
-  if (warnKid !== undefined) D.msg = `<b>That's the move to avoid here.</b> ${esc(N[warnKid].t || '')}`;
-  else { const p = punishOf(nodeFen(D.node), u); D.msg = D.tries >= 2 ? (whyHTML(sbMyKids(D.node)[0]) || TXT[SIDE].miss2) : p ? punishHTML(p) : TXT[SIDE].miss; }
-  if (D.tries >= 2) D.hint = N[sbMyKids(D.node)[0]].u;
+  // the coach's word, as in a line drill: why not this move, why the book's, and the book's move as the arrow
+  const ni = sbMyKids(D.node)[0], later = [];
+  for (let i = ni, n = 0; n < 3; n++){ const ok2 = sbOppKids(i); if (!ok2.length) break; const mk = sbMyKids(ok2[0]); if (!mk.length) break; later.push(mk[0]); i = mk[0]; }
+  D.why = Why.make({fen: nodeFen(D.node), u, ni, par: D.node, later, warn: warnKid, tell: () => { if (S.drill === D && D.why) renderSbPanel(); }});
+  D.msg = ''; D.hint = N[ni].u;
   renderDrillBoard(); renderSbPanel();
   setTimeout(() => { if (S.drill === D && D.flash && !D.flash.ok){ D.flash = null; renderDrillBoard(); } }, 650);
 }
@@ -3135,7 +3178,7 @@ function sbPanelHTML(){
   }
   const last = D.choices[D.choices.length - 1];
   const lastBlack = last && D.hist[D.hist.length - 1] === last.pick ? last : (last && D.hist[D.hist.length - 2] === last.pick ? last : null);
-  let status = D.state === 'done' ? '' : D.busy ? (myTurnAt(D.node) ? '' : `${OPP} is choosing…`) : 'Your move';
+  let status = D.state === 'done' ? '' : 'Your move';
   const bnode = lastBlack ? N[lastBlack.pick] : null;
   const bmk = bnode ? markOf(lastBlack.pick) : null;
   const black = bnode ? `<div class="mcard"><div class="who"><span class="side blk">${OPP}</span><span class="stepno">${pctTxt(bnode.q || 0)}</span>${bmk ? markChip(bmk) : ''}</div>
@@ -3150,7 +3193,7 @@ function sbPanelHTML(){
   const head = `<div class="dpanel">${strip}${kick ? `<p class="kicker">${kick}</p>` : ''}
       ${opnHTML(Openings.ofNode(D.node), D.state !== 'done' && !!nameStart(D.node))}
       ${status ? `<div class="status ${D.busy ? 'wait' : ''} ${D.tries ? 'bad' : ''}"><span class="bub"></span>${status}</div>` : ''}
-      ${D.state === 'done' ? sbReport() : `<p class="feedback">${D.msg || '&nbsp;'}</p>`}</div>`;
+      ${D.state === 'done' ? sbReport() : D.why ? Why.html(D.why) : `<p class="feedback">${D.msg || '&nbsp;'}</p>`}</div>`;
   return head + (D.state === 'done' ? '' : black) + sbFeed();
 }
 function renderSbPanel(){
@@ -3160,6 +3203,7 @@ function renderSbPanel(){
 }
 function wireSbPanel(){
   const el = document.getElementById('sbElse'); if (el) el.ontoggle = () => { S.sbElse = el.open; };
+  const ws = document.getElementById('whyShow'); if (ws) ws.onclick = () => Why.show(renderSbPanel);
   const g = document.getElementById('sbGo'); if (g) g.onclick = () => sbStart();
   const a = document.getElementById('sbAgain'); if (a) a.onclick = () => { const D = S.drill; if (D && D.kind === 'sb' && D.scope.startsWith('u:')) sbStart(D.scope, D.odds); else sbStart(); };
   const dr = document.getElementById('sbDrill'); if (dr && S.drill && S.drill.line) dr.onclick = () => startDrillLine(S.drill.line);
@@ -3227,7 +3271,7 @@ function renderSandbox(){
   // leave a course practice game: the Sandbox goes back to its own state, where you choose the openings
   const fr = document.getElementById('sbFree'); if (fr) fr.onclick = () => { S.sbState = S.drill = null; S.sbSession = null; render(); };
   const f = document.getElementById('sbfeed'); if (f) f.scrollTop = f.scrollHeight;
-  if (D && D.state === 'play' && D.busy){ D.busy = false; const t = ++D.tick; setTimeout(() => { if (S.drill === D && D.tick === t) sbContinue(); }, 250); }
+  if (D && D.state === 'play' && D.busy){ D.busy = false; const t = ++D.tick; setTimeout(() => { if (S.drill === D && D.tick === t) sbContinue(); }, PACE.start); }
 }
 
 /* ------------------------------------------------------------------ GAMES */
@@ -3601,7 +3645,7 @@ function startQuiz(uid, set){
   const items = U.kind === 'skill' ? (set === 'cp' ? U.check : U.sets[set === 's1' ? 0 : 1]) : U.quiz;
   S.unit = uid;
   S.quizState = {kind: 'q', unit: uid, set, items, k: 0, res: [], tries: 0, state: 'play', sel: null, busy: false, flash: null, hint: null, msg: '', view: null, lastU: null, arrows: null};
-  S.view = 'quiz'; render(); setHash(); window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'});
+  S.view = 'quiz'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
 }
 function quizTry(u, to){
   const Q = S.drill, it = Q.items[Q.k], threat = !!it.fen;
@@ -3706,7 +3750,7 @@ function quizFinish(){
   // the last unit's checkpoint finishes the course: straight to the big moment (the score waits one click away)
   const grad = Q.set === 'cp' && Q.unlockedNow && !U.deep && stampGrad();
   Prog.save();
-  if (grad){ S.view = 'grad'; setHash(); render(); window.scrollTo({top: 0, behavior: 'auto'}); return; }
+  if (grad){ S.view = 'grad'; setHash(); render(); pageTo(0); return; }
   render();
 }
 function missExplore(k){
@@ -3927,7 +3971,7 @@ const Engine = {
     j.lines = []; j.d = 0; j.sign = j.fen.split(' ')[1] === 'b' ? -1 : 1;
     this.send('setoption name MultiPV value ' + (j.multipv || 1));
     this.send('position fen ' + j.fen);
-    this.send(`go depth ${j.depth || 20}${j.ms ? ' movetime ' + j.ms : ''}`);
+    this.send(`go depth ${j.depth || 20}${j.ms ? ' movetime ' + j.ms : ''}${j.moves && j.moves.length ? ' searchmoves ' + j.moves.join(' ') : ''}`);
   },
   // The engine reports its candidates one message each. They are shown only as a whole set from one report,
   // so a move that changed rank between two reports never appears twice.
@@ -4203,7 +4247,7 @@ function exploreFrom(fen, o = {}){
   const pre = (o.pre || []).slice(), own = (o.moves || []).slice(), ms = pre.concat(own);
   S.ex = {start: pre.length ? START_FEN : fen, base: pre.length, moves: ms, i: pre.length + (o.i !== undefined ? o.i : own.length), flip: o.flip !== undefined ? o.flip : FLIP, side: o.side || viewSide(), back: o.back || backHere(),
     title: o.title || '', plan: o.plan || null, rel: !!o.rel, answer: false, sel: null, busy: false, auto: null, anim: o.i === undefined && own.length && !o.land ? ms[ms.length - 1] : null};
-  exSave(); S.view = 'explore'; render(); setHash(); window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'});
+  exSave(); S.view = 'explore'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
   if (o.auto) exAutoPlay();
 }
 function exSave(){ const X = S.ex; if (!X) return; try { sessionStorage.setItem(EXK, JSON.stringify({start: X.start, base: X.base || 0, moves: X.moves, i: X.i, flip: X.flip, side: X.side, back: X.back, title: X.title, plan: X.plan, rel: X.rel})); } catch(e){} }
@@ -4237,7 +4281,7 @@ function exPush(u, byUser){
 function exReply(){
   const X = S.ex, fen = exChess().fen();
   EngineUI.detach();
-  Engine.run({fen, multipv: 1, depth: 16, ms: 800,
+  Engine.run({fen, multipv: 1, depth: 14, ms: 280,
     onDone: j => { if (S.ex !== X) return; X.busy = false; if (j.best && j.best !== '(none)') exPush(j.best, false); else renderExplore(); },
     onFail: () => { if (S.ex === X){ X.busy = false; X.answer = false; renderExplore(); } }});
 }
@@ -4285,7 +4329,7 @@ function renderExplore(){
   const X = S.ex; if (!X){ go('course'); return; }
   const ch = exChess(), fen = ch.fen(), turnW = ch.turn() === 'w', words = exWords(), n = X.moves.length;
   const over = ch.in_checkmate() ? `Checkmate. ${turnW ? 'Black' : 'White'} wins.` : ch.in_stalemate() ? 'Stalemate: a draw.' : ch.in_threefold_repetition() ? 'Same position three times: a draw.' : ch.insufficient_material() ? 'Not enough pieces left to mate: a draw.' : ch.in_draw() ? 'A draw.' : '';
-  const status = over || (X.busy ? 'The engine is choosing its reply…' : X.auto ? 'Playing the engine\'s line…' : `${turnW ? 'White' : 'Black'} to move`);
+  const status = over || (X.auto ? 'Playing the engine\'s line…' : `${turnW ? 'White' : 'Black'} to move`);
   const plan = !X.plan ? null : X.plan.line ? planRef(X.plan.side, X.plan.line)
     : (L => L && L.plan ? {plan: L.plan, title: L.title} : null)(BOOKS[X.plan.side] && BOOKS[X.plan.side].lessons.find(l => l.id === X.plan.lesson));
   const B = X.base || 0, rows = words.map((w, k) => `<li><button class="trow ${w.white === (ME === 1) ? 'you' : 'blk'} ${k === X.i - 1 ? 'cur' : ''} ${k < B - 1 ? 'pre' : ''}" data-xi="${k + 1}"><span class="n">${w.no}${w.white ? '' : '…'}</span>${pieceIcon(w.pc, w.white)}<span class="lbl">${esc(w.label)}</span><span class="tg">${k === B - 1 ? '<span class="chip came">You came in here</span>' : ''}</span></button></li>`).join('');
@@ -4402,7 +4446,7 @@ function start(saved){
   else if (h.startsWith('line.') && LINES[h.slice(5)]){ S.line = h.slice(5); S.i = lineStart(S.line); S.view = 'study'; }
   else if (h.startsWith('learn.') && CHAPTERS[h.slice(6)]){ S.chapter = h.slice(6); S.view = 'learn'; }
   else if (h.startsWith('egunit.') && EG.unit(h.slice(7))){ S.egUnit = h.slice(7); S.view = 'egunit'; }
-  else if (h === 'egcourse'){ S.cseg = 'end'; S.view = 'course'; }
+  else if (h === 'egcourse'){ S.courseAt = 'end'; S.view = 'course'; }
   else if (h === 'explore' && exLoad()){ if (S.ex.side && BOOKS[S.ex.side] && S.ex.side !== SIDE){ loadBook(S.ex.side); S.chapter = savedChapter(SIDE); } S.view = 'explore'; }
   else if (VIEWS.includes(h) || h === 'learn') S.view = h;   // #learn: the openings, now under Your games
   else if (h === 'cheat'){ S.view = 'learn'; S.lview = 'glance'; }   // the old cheat sheet: an opening's page, at a glance

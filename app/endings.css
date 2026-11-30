@@ -21,6 +21,8 @@ details.egg > .seg{padding:0 12px 12px}
 .egtop .lesson-actions{margin-top:12px}
 .egtop .ideanav{margin-top:10px}
 .eglib{display:flex;align-items:baseline;gap:12px;margin:28px 0 12px}
+/* the endings under the openings on the Course tab */
+.egsec{margin-top:38px;padding-top:6px;border-top:1px solid var(--line);scroll-margin-top:12px} .egsec .egk{margin:20px 0 10px}
 .eglib h3{font-family:var(--f-display);font-size:26px;font-weight:700;line-height:1.1}
 .eglib span{font-size:13px;color:var(--muted)}
 

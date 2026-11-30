@@ -65,7 +65,7 @@ const EGTB = {
 };
 
 // one search for the endings: the score for the side to move (a mate as +-(100000 - 100 n)) and the engine's line
-function egSearch(fen, cb, depth = 18, ms = 1200){
+function egSearch(fen, cb, depth = 18, ms = 700){
   const stm = fen.split(' ')[1] === 'w' ? 1 : -1;
   Engine.run({fen, multipv: 1, depth, ms, onDone: j => { const l = j.lines[0]; cb(l && l.pv && l.pv[0] ? {s: scoreNum(l.s) * stm, pv: l.pv} : null); }, onFail: () => cb(null)});
 }
@@ -152,7 +152,7 @@ const EG = {
     this.last = id;
     S.egState = {kind: 'eg', id, it, k: K, me: it.me, hist: [it.fen], moves: [], keys: [egKey(it.fen)], state: 'play', busy: false, sel: null, flash: null,
       hint: null, msg: '', feed: '', tries: 0, slips: 0, mine: 0, unit: o.unit || null, tick: 0};
-    S.view = 'endings'; render(); setHash(); window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'});
+    S.view = 'endings'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
   },
   // a line of a unit to play along: the green arrow shows each of your moves, the other side's come by themselves
   async along(uid, k){
@@ -161,7 +161,7 @@ const EG = {
     const it = {id: L.id, fen: L.fen, me: L.me, k: U.kinds[0]};
     S.egState = {kind: 'eg', guided: true, id: L.id, it, k: Object.assign({}, this.kind(U.kinds[0]), {goal: 'along'}), me: L.me, line: L.moves, ex: L.ex || '', hist: [L.fen], moves: [],
       keys: [egKey(L.fen)], state: 'play', busy: false, sel: null, flash: null, hint: L.moves[0], msg: '', feed: '', tries: 0, slips: 0, mine: 0, unit: uid, tick: 0};
-    S.view = 'endings'; render(); setHash(); window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'});
+    S.view = 'endings'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
   },
   // Show me how: a position's line on the same board, the arrow showing each of your moves with why it is played (Play
   // it makes the move for you) and the other side's coming by themselves; where the build worked out no line, the
@@ -174,7 +174,7 @@ const EG = {
     this.last = id;
     S.egState = {kind: 'eg', guided: true, show: true, live: !line, id, it, k: K, me: it.me, line, ex: line ? it.ex || '' : '', hist: [it.fen], moves: [], keys: [egKey(it.fen)],
       state: 'play', busy: false, sel: null, flash: null, hint: line ? line[0] : null, msg: '', feed: '', tries: 0, slips: 0, mine: 0, unit: o.unit || null, tick: 0};
-    S.view = 'endings'; render(); setHash(); window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'});
+    S.view = 'endings'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
     if (!line) this.liveHint(S.egState);
   },
   // the engine's move for you, where there is no line (the tables' where they know)
@@ -218,12 +218,12 @@ const EG = {
         if (left === null) return cb({ok: false, why: 'nomate', reply: r.pv[0]});
         if (D.mine + 1 + left > par + (par > 3 ? 2 : 0)) return cb({ok: false, why: 'slower'});
         cb({ok: true, reply: r.pv[0]});
-      }, 20, 1500);
+      }, 20, 1000);
     }
     if (D.k.how === 'bare'){
       const take = ch.moves({verbose: true}).find(m => m.captured);
       if (take) return cb({ok: false, why: 'drop', reply: egUci(take)});
-      return egSearch(fen1, r => cb({ok: true, reply: r ? r.pv[0] : egMid(fen1)}), 12, 500);
+      return egSearch(fen1, r => cb({ok: true, reply: r ? r.pv[0] : egMid(fen1)}), 12, 300);
     }
     const tb = EGTB.probe(fen1);
     if (tb){
@@ -265,7 +265,7 @@ const EG = {
       if (D.live){ renderDrillBoard({u: r, meta: {}}); return this.liveHint(D); }
       if (D.guided){ D.hint = D.line[D.moves.length] || null; if (!D.hint) return this.finish(D, 'along', {u: r}); }
       renderDrillBoard({u: r, meta: {}}); renderDrillPanel();
-    }, D.guided ? 420 : 280);
+    }, D.guided ? PACE.along : PACE.opp);
   },
   slip(D, fen0, fen1, to, v, t){
     D.hist.pop(); D.moves.pop(); D.keys.pop(); D.busy = false;
@@ -351,7 +351,7 @@ const EG = {
       : K.how === 'mate' ? '' : `<p class="egcount tnum">${D.mine} ${D.mine === 1 ? 'move' : 'moves'}${par ? ` · par ${par}` : ''}</p>`;
     const head = `<p class="kicker">${esc(K.name)}${D.it.src ? ' · vs ' + esc(D.it.src.split(' ').slice(1).join(' ')) : U ? ' · ' + esc(U.title) : ''}</p><h3>${this.goalText(D)}</h3>${cnt}`;
     if (D.state === 'done') return `<div class="dpanel">${head}${this.doneBox(D)}</div>`;
-    const status = D.busy ? `${OPP} is thinking…` : 'Your move';
+    const status = 'Your move';
     return `<div class="dpanel">${head}<div class="status ${D.busy ? 'wait' : ''} ${D.tries ? 'bad' : ''}"><span class="bub"></span>${status}</div>
       <p class="feedback">${D.msg ? esc(D.msg) : D.feed ? esc(D.feed) : '&nbsp;'}</p></div>`;
   },
@@ -390,7 +390,7 @@ const EG = {
     const U = this.unit(uid); if (!U) return;
     const items = U.check.map(c => c.alts ? this.pickAlt(c.alts) : c);
     S.egState = {kind: 'egq', unit: uid, items, k: 0, res: [], state: 'play', sel: null, flash: null, msg: '', view: null, lastU: null, arrows: null, me: items[0].me, busy: false, answered: null};
-    S.view = 'endings'; render(); setHash(); window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'});
+    S.view = 'endings'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
   },
   need: n => n <= 3 ? n - 1 : Math.ceil(n * .8),
   // a question with a position for each band of ratings: the one nearest the player's level
@@ -455,37 +455,55 @@ const EG = {
     if (s.key === 'prac') return {cta: 'Win an ending', go: () => { const it = this.next(U.id); if (it) this.start(it.id, {unit: U.id}); }};
     return {cta: 'Take the checkpoint', go: () => this.quiz(U.id)};
   },
-  openUnit(id){ const U = this.unit(id); if (!U || (!U.lib && PERSONA !== 'house')){ S.cseg = 'end'; return go('course'); }
-    S.egUnit = id; S.egSlide = 0; S.drill = S.egState = null; S.view = 'egunit'; render(); setHash(); window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'}); },
+  openUnit(id){ const U = this.unit(id); if (!U || (!U.lib && PERSONA !== 'house')){ S.courseAt = 'end'; return go('course'); }
+    S.egUnit = id; S.egSlide = 0; S.drill = S.egState = null; S.view = 'egunit'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth'); },
   slideBoard(s, mini){ return boardSVG(s.fen.split(' ')[0], {coords: !mini, mini, flip: s.me === 'b', arrows: (s.arrows || []).slice(), circles: (s.circles || []).slice(), aria: s.h}); },
-  seg(){ return segHTML([['open', 'Openings'], ['end', 'Endings']], S.cseg === 'end' ? 'end' : 'open', 'cseg'); },
-  wireSeg(){ view.querySelectorAll('[data-cseg]').forEach(b => b.onclick = () => { S.cseg = b.dataset.cseg; S.deep = null; render(); setHash(); }); },
-  renderCourse(){
-    const own = this.mineU(), lib = this.libU(), cur = this.cur(), units = own.length ? own : lib, passedN = units.filter(U => this.passed(U)).length;
-    const bar = units.map(U => `<i class="${this.passed(U) ? 'on' : ''}" title="${esc(U.title)}"></i>`).join('');
-    let hero;
-    if (cur){
-      const st = this.steps(cur), nx = st.find(s => !s.done), act = this.unitNext(cur), list = this.listOf(cur);
-      hero = `<section class="chero"><div class="board">${this.slideBoard(cur.slides[0], true)}</div><div><div class="chips"><span class="chip">Up next · ${cur.lib && own.length ? 'The basics · ' : ''}Unit ${list.indexOf(cur) + 1} of ${list.length}</span></div>
-        <h3>${esc(cur.title)}</h3><p class="egwhy">${esc(cur.why)}</p>
-        <ol class="ministeps" aria-label="Steps in this unit">${st.map(s => `<li class="${s.done ? 'done' : s === nx ? 'next' : ''}">${s.done ? ICON.check : ''}${esc(s.title)}</li>`).join('')}</ol>
-        <div class="cta"><button class="btn primary" id="egGo">${esc(act ? act.cta : 'Open the unit')}</button></div></div></section>`;
-    } else hero = `<section class="chero done"><div><h3>Every endings unit passed</h3><div class="cta"><button class="btn primary" data-go="endings">Play more endings</button></div></div></section>`;
+  // The endings on the Course tab: one page, the openings and then these. The units from the player's own games, then
+  // the basics; the one up next is ringed and opens like the others. (There is no switch between two courses.)
+  courseHTML(){
+    const own = this.mineU(), lib = this.libU(), cur = this.cur(), all = own.concat(lib), passedN = all.filter(U => this.passed(U)).length;
     const row = (U, k) => { const pass = this.passed(U), st = this.steps(U), done = st.filter(s => s.done).length, isCur = U === cur;
       return `<li class="urow"><div class="rail">${pass ? `<span class="ubub pass" title="Passed">${ICON.check}</span>` : `<span class="ubub ${isCur ? 'cur' : ''}">${k + 1}</span>`}</div>
-        <button class="ucard ${isCur ? 'cur' : ''}" data-egunit="${U.id}" aria-label="${esc(`Unit ${k + 1}: ${U.title}${pass ? ', passed' : ''}`)}"><div class="thumb">${this.slideBoard(U.slides[0], true)}</div>
+        <button class="ucard ${isCur ? 'cur' : ''}" data-egunit="${U.id}" aria-label="${esc(`Endings unit ${k + 1}: ${U.title}${pass ? ', passed' : ''}`)}"><div class="thumb">${this.slideBoard(U.slides[0], true)}</div>
           <span class="ut"><b>${esc(U.title)}</b><span class="egwhy">${esc(U.why)}</span></span><span class="ust"><span class="pips" aria-label="${done} of ${st.length} steps">${st.map(s => `<i class="${s.done ? 'on' : ''}"></i>`).join('')}</span></span></button></li>`; };
-    const libN = lib.filter(U => this.passed(U)).length;
-    view.innerHTML = `${this.seg()}<div class="chead solo"><div class="cmeter"><div class="bar" aria-hidden="true">${bar}</div><span>${passedN} of ${units.length} units passed</span></div></div>
-      ${hero}<ol class="path" aria-label="${own.length ? 'Endings units' : 'The basics'}">${units.map(row).join('')}</ol>
-      ${own.length && lib.length ? `<div class="eglib"><h3>The basics</h3><span class="tnum">${libN} of ${lib.length} passed</span></div><ol class="path" aria-label="The basics">${lib.map(row).join('')}</ol>` : ''}`;
-    this.wireSeg();
-    const g = document.getElementById('egGo'); if (g) g.onclick = () => { const m = this.unitNext(cur); if (m) m.go(); else this.openUnit(cur.id); };
+    return `<section class="egsec" id="egsec" aria-label="Endings"><div class="eglib"><h3>Endings</h3><span class="tnum">${passedN} of ${all.length} passed</span></div>
+      ${own.length ? `<ol class="path" aria-label="Endings from your games">${own.map(row).join('')}</ol>` : ''}
+      ${own.length && lib.length ? '<p class="kicker egk">The basics</p>' : ''}
+      ${lib.length ? `<ol class="path" aria-label="The basics">${lib.map(row).join('')}</ol>` : ''}</section>`;
+  },
+  // put them under whatever the Course tab has drawn (the path, or the library after the course), and wire them
+  attach(){
+    const view = document.getElementById('view'); if (!view || view.querySelector('#egsec')) return;
+    view.insertAdjacentHTML('beforeend', this.courseHTML());
     view.querySelectorAll('[data-egunit]').forEach(b => b.onclick = () => this.openUnit(b.dataset.egunit));
-    view.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+    // back from an endings unit, or the old address of the endings course: the page opens at them (after whatever
+    // scroll the change of view started, and once more when the boards above have taken their room)
+    if (S.courseAt === 'end'){ S.courseAt = null; const jump = () => { const e = document.getElementById('egsec'); if (e && S.view === 'course' && Math.abs(e.getBoundingClientRect().top) > 40) e.scrollIntoView({block: 'start'}); };
+      setTimeout(jump, 30); setTimeout(jump, 400); }
+  },
+  // The one or two endings units this player most needs, for the library's "Also for you": a unit made from their own
+  // games first (those endings are the ones that got away), then the units whose endings slipped most when tried or
+  // whose checkpoint came out lowest, then the next one not passed. Each with a few words on why it is there.
+  picks(n = 2){
+    const R = this.rd(), out = [];
+    for (const U of this.mineU().concat(this.libU())){
+      if (this.passed(U)) continue;
+      let runs = 0, clean = 0; for (const it of EGD.items) if (U.kinds.includes(it.k) && R.p[it.id]){ runs += R.p[it.id][0] || 0; clean += R.p[it.id][1] || 0; }
+      const u = R.u[U.id] || {}, q = u.q, slips = Math.max(0, runs - clean), cp = q && q[1] ? q[0] / q[1] : null, touched = runs > 0 || !!u.l || !!q;
+      const need = (U.lib ? 0 : 1) + (runs >= 2 ? 1.5 * slips / runs : 0) + (cp !== null ? 1 - cp : 0) + (touched ? .25 : 0);
+      const why = slips >= 2 ? `${slips} of your ${runs} tries had a slip` : cp !== null && cp < 1 ? `Checkpoint: ${q[0]} of ${q[1]}` : !U.lib ? 'From your games' : touched ? 'Started' : 'Next in the basics';
+      out.push({U, need, why, touched});
+    }
+    return out.map((o, k) => [o, k]).sort((a, b) => b[0].need - a[0].need || a[1] - b[1]).slice(0, n).map(x => x[0]);
+  },
+  cardHTML(o){
+    const U = o.U, st = this.steps(U);
+    return `<li class="dcard"><button type="button" data-egunit="${U.id}" aria-label="${esc(U.title)}, endings">
+      <span class="dtop"><span class="dthumb">${this.slideBoard(U.slides[0], true)}</span><span class="dhead"><span class="chips"><span class="chip">Endings</span></span><b>${esc(U.title)}</b></span></span>
+      <span class="dfoot"><span class="dmeta"><span class="pips" aria-hidden="true">${st.map(x => `<i class="${x.done ? 'on' : ''}"></i>`).join('')}</span>${esc(o.why)}</span><span class="btn small">${o.touched ? 'Continue' : 'Start'}</span></span></button></li>`;
   },
   renderUnit(){
-    const U = this.unit(S.egUnit); if (!U || (!U.lib && PERSONA !== 'house')){ S.view = 'course'; S.cseg = 'end'; return render(); }
+    const U = this.unit(S.egUnit); if (!U || (!U.lib && PERSONA !== 'house')){ S.view = 'course'; S.courseAt = 'end'; return render(); }
     const list = this.listOf(U), k = list.indexOf(U), n = U.slides.length; S.egSlide = Math.max(0, Math.min(S.egSlide || 0, n - 1));
     if (S.egSlide === n - 1 && !(this.rd().u[U.id] || {}).l){ this.up(U.id).l = Date.now(); Prog.save(); }
     // (the unit's next action is `act`: a local `go` would hide the global one, and ← Course calls that)
@@ -514,7 +532,7 @@ const EG = {
     const slide = d => { S.egSlide = Math.max(0, Math.min(n - 1, S.egSlide + d)); this.renderUnit(); };
     document.getElementById('iPrev').onclick = () => slide(-1);
     document.getElementById('iNext').onclick = () => slide(1);
-    document.getElementById('egBack').onclick = () => { S.cseg = 'end'; go('course'); };
+    document.getElementById('egBack').onclick = () => { S.courseAt = 'end'; go('course'); };
     const g = document.getElementById('uGo'); if (g) g.onclick = () => { const x = this.steps(U).find(y => !y.done); if (x && x.key === 'idea') return slide(1); const m = this.unitNext(U); if (m) m.go(); };
     view.querySelectorAll('[data-egunit]').forEach(b => b.onclick = () => this.openUnit(b.dataset.egunit));
     view.querySelectorAll('[data-egalong]').forEach(b => b.onclick = () => this.along(U.id, +b.dataset.egalong));

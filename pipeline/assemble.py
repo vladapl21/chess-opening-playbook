@@ -40,13 +40,13 @@ DESCRIPTION = 'A notation-free chess opening course built from 200 real games: o
 # theme-color is the page's own background (the app keeps it in step with its theme), which is what a phone paints
 # its status bar with. With a home address (app/site.json), a shared link shows the title, a line and og.png.
 HEAD = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
-        '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">'
         f'<meta name="description" content="{DESCRIPTION}">'
         '<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#EDF1EC">'
         '<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">'
         '<link rel="apple-touch-icon" href="apple-touch-icon.png">'
         '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">'
-        '<meta name="apple-mobile-web-app-title" content="Playbook">'
+        '<meta name="apple-mobile-web-app-title" content="Chess Prep">'
         '<!--__SHARE__-->'
         '<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}'
         'body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>')
@@ -57,7 +57,15 @@ HEAD_PLAIN = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
               '<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}'
               'body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>')
 # the service worker: registered once the page has loaded, and never in the way if it can't be
-TAIL = ("<script>if ('serviceWorker' in navigator) addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });</script>"
+# and, once it is in charge of the page, told what to keep that loaded before it was there to see (the first visit): the
+# page itself, the engine's two files, the fonts and the accounts library. So the app opens with no connection from
+# the first visit on, not the second.
+TAIL = ("<script>if ('serviceWorker' in navigator) addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').then(function(){"
+        "var sent = false, keep = function(){ var c = navigator.serviceWorker.controller; if (!c || sent) return; sent = true;"
+        "var list = [location.pathname, 'engine/stockfish-19-lite-single.js', 'engine/stockfish-19-lite-single.wasm'];"
+        "try { performance.getEntriesByType('resource').forEach(function(r){ if (/^https:\\/\\/(fonts\\.googleapis\\.com|fonts\\.gstatic\\.com|cdn\\.jsdelivr\\.net)\\//.test(r.name)) list.push(r.name); }); } catch(e){}"
+        "setTimeout(function(){ try { c.postMessage({keep: list}); } catch(e){} }, 2000); };"
+        "keep(); navigator.serviceWorker.addEventListener('controllerchange', keep); }).catch(function(){}); });</script>"
         '</body></html>')
 
 
@@ -66,14 +74,23 @@ def share_tags(home):
     if not home: return ''
     home = home if home.endswith('/') else home + '/'
     return (f'<link rel="canonical" href="{home}"><meta property="og:type" content="website"><meta property="og:url" content="{home}">'
-            '<meta property="og:title" content="The Opening Playbook"><meta property="og:description" content="Chess openings built from your own games. No notation.">'
+            '<meta property="og:title" content="My Chess Prep"><meta property="og:site_name" content="My Chess Prep"><meta property="og:description" content="Chess openings built from your own games. No notation.">'
             f'<meta property="og:image" content="{home}og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
             '<meta name="twitter:card" content="summary_large_image">')
 
 
+def forward(home):
+    """The site lived at a github.io address before it had a domain, and GitHub Pages still serves this same folder
+    there: a visit to that address goes on to the site's own, keeping the place in the app (the part after #)."""
+    if not home or 'github.io' in home: return ''
+    home = home if home.endswith('/') else home + '/'
+    return ('<script>(function(){try{if(/\\.github\\.io$/.test(location.hostname))location.replace(' + json.dumps(home) + '+location.hash)}catch(e){}})()</script>')
+
+
 def site_html(body, site=None):
     """The standalone page. With a configured site, load supabase-js before the app and hand it the config."""
-    head = HEAD.replace('<!--__SHARE__-->', share_tags((site or {}).get('home')))
+    home = (site or {}).get('home')
+    head = HEAD.replace('<!--__SHARE__-->', share_tags(home) + forward(home))
     if site and site.get('supabaseUrl') and site.get('supabaseKey'):
         cfg = {k: site[k] for k in ('supabaseUrl', 'supabaseKey', 'home')}
         assert body.count('/*__SITE__*/null') == 1
@@ -170,8 +187,8 @@ def main():
     assert body.count("/*__OPENINGS__*/''") == 1
     body = body.replace("/*__OPENINGS__*/''", dump(NAMES.page_table()))
     # the game analysis, the move explainer and the product shell (welcome, games in, choices, the coach, the tour) live in their own files
-    for mark, name in (('/*__ANALYZE__*/', 'analyze.js'), ('/*__IDEAS__*/', 'ideas.js'), ('/*__PRODUCT_JS__*/', 'product.js'), ('/*__PRODUCT_CSS__*/', 'product.css'),
-                       ('/*__ENDINGS_JS__*/', 'endings.js'), ('/*__ENDINGS_CSS__*/', 'endings.css')):
+    for mark, name in (('/*__ANALYZE__*/', 'analyze.js'), ('/*__IDEAS__*/', 'ideas.js'), ('/*__WHY_JS__*/', 'why.js'), ('/*__PRODUCT_JS__*/', 'product.js'), ('/*__PRODUCT_CSS__*/', 'product.css'),
+                       ('/*__ENDINGS_JS__*/', 'endings.js'), ('/*__ENDINGS_CSS__*/', 'endings.css'), ('/*__PHONE_CSS__*/', 'phone.css')):
         assert body.count(mark) == 1, mark
         src = (paths.APP / name).read_text()
         for exp in ('Analyze', 'Ideas'): src = src.replace(f"if (typeof module !== 'undefined') module.exports = {exp};", '')
