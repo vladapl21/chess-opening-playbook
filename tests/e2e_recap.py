@@ -69,7 +69,8 @@ with sync_playwright() as p:
     assert got == sorted(f'{y}/{m:02d}' for y, m in KEYS)
     st = pg.evaluate("Object.fromEntries(Object.entries(Prog.d.recap.m).map(([k, M]) => [k, [M.all[0], M.fin, M.tc, M.rs.length > 1, Object.keys(M.ch).length > 3, !!M.best]]))"); print('months:', st)
     assert st[key(KEYS[0])][:2] == [30, False] and st[key(KEYS[1])][:2] == [45, True] and st[key(KEYS[2])][:2] == [30, True], 'bullet and other variants are left out; past months are final'
-    assert all(v[2] == 'blitz' and v[3] and v[4] and v[5] for v in st.values())
+    # a month's rating is a point a day: on the first two days of a month this month's games are all on one day
+    assert all(v[2] == 'blitz' and v[4] and v[5] and (v[3] or (k == key(KEYS[0]) and days_now == 1)) for k, v in st.items()), st
     size = pg.evaluate('JSON.stringify(Prog.d.recap).length'); print('stored:', size, 'characters'); assert size < 6000, 'a month is a small summary'
     txt = pg.inner_text('#view'); print('status:', pg.inner_text('.rcstat').replace('\n', ' | '))
     assert 'chess.com · aqua_alpaca' in txt and 'Checked just now' in txt and 'Next check after' in txt

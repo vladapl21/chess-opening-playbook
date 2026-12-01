@@ -6,6 +6,7 @@
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./docs",
-    "not_found_handling": "404-page"
+    // a place in the app is a path (mychessprep.com/drill): an address that is no file answers with the page
+    "not_found_handling": "single-page-application"
   }
 }

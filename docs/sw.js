@@ -13,11 +13,15 @@
      a list): the page itself, taken from the browser's own cache, the engine's files, and what came from the other
      hosts. The app opens with no connection from the first visit on.
 
+   - On the website a place in the app is a path (/drill, /unit/b-caro). Every such address is the one page: asked
+     for at the site's root and kept once, so any of them opens with no connection too.
+
    Nothing here knows the site's address: it works under any domain and in any folder. Change V to drop every copy. */
 const V = 'pb1', PAGES = V + '-pages', KEPT = V + '-kept';
 const SCOPE = new URL(self.registration.scope).pathname;
 const CDN = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
 const WAIT = 3500;      // how long the network has to answer before the kept page is shown
+const REAL = /^(v1|engine|img)(\/|$)|\.[a-z0-9]+$/i;      // not a place in the app: a kept copy of the site, a folder of files, a file by its name
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
@@ -29,8 +33,11 @@ const tag = r => r && (r.headers.get('etag') || r.headers.get('last-modified'));
 
 // the page: the network first, the kept copy when it is slow or away
 async function page(req){
-  const u = new URL(req.url), key = u.origin + u.pathname, c = await caches.open(PAGES), hit = await c.match(key);
-  const net = fetch(req).then(res => {
+  // a place in the app is a path on the website (/drill, /unit/b-caro): all of them are the one page at the site's root,
+  // asked for and kept once. A real file or folder (v1/, 404.html) is its own page.
+  const at = new URL(req.url), rest = at.pathname.slice(SCOPE.length), app = rest !== '' && !REAL.test(rest);
+  const u = app ? new URL(SCOPE, at.origin) : at, key = u.origin + u.pathname, c = await caches.open(PAGES), hit = await c.match(key);
+  const net = fetch(app ? key : req).then(res => {
     if (res.ok && res.type === 'basic' && !(tag(res) && tag(res) === tag(hit))) c.put(key, res.clone()).catch(() => {});
     return res;
   });

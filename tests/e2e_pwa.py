@@ -38,8 +38,11 @@ try:
           return {manifest: a('link[rel=manifest]', 'href'), touch: a('link[rel="apple-touch-icon"]', 'href'), theme: a('meta[name="theme-color"]', 'content'), capable: a('meta[name="apple-mobile-web-app-capable"]', 'content'),
             title: a('meta[name="apple-mobile-web-app-title"]', 'content'), icon: a('link[rel=icon][type="image/svg+xml"]', 'href'), fit: a('meta[name=viewport]', 'content'), doc: document.title}; })()""")
         print('head:', head)
-        assert head['manifest'] == 'manifest.webmanifest' and head['touch'] == 'apple-touch-icon.png' and head['capable'] == 'yes' and head['title'] == 'mychessprep' and 'viewport-fit=cover' in head['fit'] and head['doc'] == 'mychessprep'
-        assert not any(h and (h.startswith('/') or h.startswith('http')) for h in (head['manifest'], head['touch'], head['icon'])), 'relative addresses: any domain, any folder'
+        # the site's places are paths (/drill, /unit/<id>), so the head names its files from the site's own root: a file
+        # named beside the page would be looked for beside whatever path is open. Never another host.
+        assert head['manifest'] == '/manifest.webmanifest' and head['touch'] == '/apple-touch-icon.png' and head['capable'] == 'yes' and head['title'] == 'mychessprep' and 'viewport-fit=cover' in head['fit'] and head['doc'] == 'mychessprep'
+        assert all(h and h.startswith('/') and not h.startswith('//') for h in (head['manifest'], head['touch'], head['icon'])), 'from the root of the site, on any domain'
+        head = {k: (v[1:] if k in ('manifest', 'touch', 'icon') else v) for k, v in head.items()}
         M = json.loads(ctx.request.get(APP + head['manifest']).text())
         assert M['name'] == 'mychessprep' and M['short_name'] == 'mychessprep' and M['display'] == 'standalone' and M['start_url'] == './' and M['scope'] == './', M
         sizes = {}
@@ -120,6 +123,52 @@ try:
         ctx.set_offline(True); third = pg.evaluate(size); ctx.set_offline(False); ic.write_bytes(iold)
         print('a changed picture:', n0, first, second, third); assert first == n0 and second == n0 + 7 and third == n0 + 7
         pg.evaluate(size); pg.wait_for_timeout(400)
+
+        # ---- clean addresses. On the site's own domain a place is a path (mychessprep.com/drill), not a # (the page is
+        #      told it is on that domain here: window.__paths). Every place opens by its path, a reload stays there, an old
+        #      # link still opens its place and is rewritten, a path that is no place opens the app, the engine and the
+        #      head's files load from a deep path, and the kept copy opens any path with no connection.
+        pc = b.new_context(viewport={'width': 1280, 'height': 900}, service_workers='allow'); pc.add_init_script("window.__paths = true")
+        r = pc.new_page(); hook(r, 'paths'); r.goto(APP + 'drill'); r.wait_for_timeout(1300)
+        where = "[S.view, location.pathname, location.hash]"
+        assert r.evaluate('Route.paths') is True and r.evaluate(where) == ['drill', '/drill', ''], r.evaluate(where)
+        for v in ('sandbox', 'course', 'games', 'shop', 'endings'):
+            r.click(f'.tabs [data-view="{v}"]'); r.wait_for_timeout(300); assert r.evaluate(where) == [v, '/' + v, ''], (v, r.evaluate(where))
+        uid = r.evaluate("(Object.values(UNIT).find(u => !u.deep && u.kind !== 'skill' && !u.soon) || {}).id")
+        r.evaluate(f"S.unit = '{uid}'; go('unit')"); r.wait_for_timeout(300); assert r.evaluate(where) == ['unit', '/unit/' + uid, '']
+        r.reload(); r.wait_for_timeout(1200); assert r.evaluate("[S.view, S.unit, location.pathname]") == ['unit', uid, '/unit/' + uid], 'a reload stays in the unit'
+        # a lesson's line and an opening's page carry their book: White's as they are, Black's under /black
+        r.goto(APP + 'line/fried-liver'); r.wait_for_timeout(1200); assert r.evaluate("[S.view, SIDE, S.line, location.pathname]") == ['study', 'w', 'fried-liver', '/line/fried-liver']
+        r.goto(APP + 'black/line/bsl-slow'); r.wait_for_timeout(1200); assert r.evaluate("[S.view, SIDE, S.line, location.pathname]") == ['study', 'b', 'bsl-slow', '/black/line/bsl-slow']
+        ch = r.evaluate("BOOKS.b.chapters[1].id"); r.goto(APP + 'black/opening/' + ch); r.wait_for_timeout(1200)     # a book's first opening is /opening alone
+        assert r.evaluate("[S.view, SIDE, S.chapter, location.pathname]") == ['learn', 'b', ch, '/black/opening/' + ch], r.evaluate("[S.view, SIDE, S.chapter, location.pathname]")
+        eu = r.evaluate("(EG.libU()[0] || {}).id"); r.goto(APP + 'ending/' + eu); r.wait_for_timeout(1200); assert r.evaluate("[S.view, location.pathname]") == ['egunit', '/ending/' + eu], r.evaluate("[S.view, location.pathname]")
+        # an old link with a #, and one with the colour in front of a tab's name: the place opens, the address is the new one
+        for old_, new_ in (('#b.line.bsl-slow', '/black/line/bsl-slow'), ('#drill', '/drill'), ('#b.sandbox', '/sandbox'), ('#unit.' + uid, '/unit/' + uid), ('#cheat', None)):
+            assert r.evaluate('location.pathname') != '/'; r.goto(APP + old_); r.wait_for_timeout(1200)     # from a path, so this is a fresh load
+            got = r.evaluate("[location.pathname, location.hash]"); assert got[1] == '' and (new_ is None or got[0] == new_), (old_, got)
+        # a path that is no place: the app opens (the course), and the address says where it is
+        r.goto(APP + 'nothing/like/this'); r.wait_for_timeout(1200); assert r.evaluate(where) == ['course', '/course', ''], r.evaluate(where)
+        # from a deep path the files still come from the root: the manifest, the service worker, the engine
+        r.goto(APP + 'line/fried-liver'); r.wait_for_timeout(1200)
+        assert r.evaluate("fetch(document.querySelector('link[rel=manifest]').href).then(x => x.json()).then(j => j.name)") == 'mychessprep'
+        r.keyboard.press('End'); r.wait_for_timeout(200); r.click('#cEng'); r.wait_for_function("EngineUI.r && EngineUI.r.d >= 6", timeout=60000)
+        r.wait_for_function("navigator.serviceWorker.controller !== null", timeout=15000)
+        assert r.evaluate("navigator.serviceWorker.getRegistration().then(g => new URL(g.scope).pathname)") == '/'
+        for _ in range(40):
+            if r.evaluate("caches.open('pb1-pages').then(c => c.keys()).then(k => k.length)"): break
+            r.wait_for_timeout(250)
+        pages = r.evaluate("caches.open('pb1-pages').then(c => c.keys()).then(k => k.map(x => new URL(x.url).pathname))"); assert pages == ['/'], ('one kept page, whatever path was open', pages)
+        pc.set_offline(True)
+        r.goto(APP + 'unit/' + uid); r.wait_for_timeout(1500); assert r.evaluate("[S.view, S.unit, navigator.onLine]") == ['unit', uid, False], 'a deep path opens from the kept copy'
+        r.reload(); r.wait_for_timeout(1500); assert r.evaluate("[S.view, location.pathname]") == ['unit', '/unit/' + uid]
+        pc.set_offline(False); print('clean addresses:', r.evaluate('location.pathname'), '| kept:', pages)
+        r.close(); pc.close()
+        # anywhere else (the claude.ai copy, a preview address, a folder of github.io) a place is still a #
+        hc = b.new_context(viewport={'width': 1280, 'height': 900}); r = hc.new_page(); hook(r, 'hash'); r.goto(APP + '#drill'); r.wait_for_timeout(1200)
+        assert r.evaluate('Route.paths') is False and r.evaluate(where) == ['drill', '/', '#drill'], r.evaluate(where)
+        r.click('.tabs [data-view="shop"]'); r.wait_for_timeout(300); assert r.evaluate(where) == ['shop', '/', '#shop']
+        r.close(); hc.close()
 
         # ---- the player's data is never answered from a copy: a request to another host goes to the network
         seen = []

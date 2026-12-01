@@ -6,6 +6,7 @@ app/site.json has a project URL and publishable key)."""
 import hashlib, json, sys
 import paths
 from pieces import piece_svg_inner
+from mark import inner as mark_inner
 try:
     from lint_claims import lint_labels, lint_pins, lint_repeats
 except ImportError:     # no python-chess here: only books that already passed the check below can be assembled
@@ -92,17 +93,34 @@ def forward(home):
             'location.replace(' + json.dumps(home) + '+location.search+location.hash)}catch(e){}})()</script>')
 
 
+def site_root(site):
+    """The folder the site is served from ('/' on a domain of its own), when its addresses are paths; else nothing."""
+    if not site or not site.get('paths') or not site.get('home'): return ''
+    from urllib.parse import urlparse
+    path = urlparse(site['home']).path or '/'
+    return path if path.endswith('/') else path + '/'
+
+
 def site_html(body, site=None):
     """The standalone page. With a configured site, load supabase-js before the app and hand it the config."""
     home = (site or {}).get('home')
-    head = HEAD.replace('<!--__SHARE__-->', share_tags(home) + forward(home))
+    head, tail = HEAD.replace('<!--__SHARE__-->', share_tags(home) + forward(home)), TAIL
+    # With "paths" (a host that answers every address with the page: wrangler.jsonc) a place in the app is a path, which
+    # can be deeper than the site's root (/unit/b-caro). The files beside the page are then named from that root, not
+    # beside wherever the address happens to be.
+    root = site_root(site)
+    if root:
+        for f in ('manifest.webmanifest', 'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png'):
+            assert head.count(f'href="{f}"') == 1; head = head.replace(f'href="{f}"', f'href="{root}{f}"')
+        for a, b in (("register('sw.js')", f"register('{root}sw.js')"), ("[location.pathname, 'engine/stockfish-19-lite-single.js', 'engine/stockfish-19-lite-single.wasm']", f"['{root}', '{root}engine/stockfish-19-lite-single.js', '{root}engine/stockfish-19-lite-single.wasm']")):
+            assert tail.count(a) == 1; tail = tail.replace(a, b)
     if site and site.get('supabaseUrl') and site.get('supabaseKey'):
-        cfg = {k: site[k] for k in ('supabaseUrl', 'supabaseKey', 'home')}
+        cfg = {k: site[k] for k in ('supabaseUrl', 'supabaseKey', 'home', 'paths') if k in site}
         assert body.count('/*__SITE__*/null') == 1
         body = body.replace('/*__SITE__*/null', json.dumps(cfg))
         first = body.index('<script>')
         body = body[:first] + f'<script src="{SUPABASE_JS}"></script>\n' + body[first:]
-    return head + body + TAIL
+    return head + body + tail
 
 
 def main():
@@ -185,6 +203,8 @@ def main():
     # chess.js (BSD-2) is inlined: free exploration needs legal moves, checks and full positions for the engine
     chessjs = (paths.APP / 'vendor' / 'chess.js').read_text()
     assert '</script' not in chessjs
+    assert tpl.count('<!--__MARK__-->') == 1          # the header's mark: the one drawing the icons are made from, in the theme's colours
+    tpl = tpl.replace('<!--__MARK__-->', mark_inner('currentColor', 'var(--accent)'))
     body = tpl.replace('<!--__PIECES__-->', syms).replace('/*__DATA_W__*/', dump(W)).replace('/*__DATA_B__*/', dump(B)).replace('/*__DATA_C__*/', dump(C))
     body = body.replace('/*__CHESSJS__*/', chessjs).replace("/*__HOME__*/''", json.dumps(site.get('home', '')))
     # the opening names (data/openings, lichess-org/chess-openings, CC0) for any position on any board

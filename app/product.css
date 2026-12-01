@@ -149,7 +149,7 @@ svg [data-g]{filter:drop-shadow(0 .5px .45px var(--kn-drop))} .g-halo{filter:dro
 }
 /* on a phone the tabs are the bar at the bottom: a locked one carries its padlock on the corner of its picture */
 @media (max-width:640px){ .tabs button.lock::after{position:absolute;top:2px;left:calc(50% + 9px);margin:0;width:10px;height:10px} }
-body:has(.coach:not([hidden])) .foot{padding-right:100px}
+@media (min-width:641px){ body:has(.coach:not([hidden])) .foot{padding-right:100px} }
 
 /* the repertoire switch: folded away in Settings, a username to confirm */
 .repdet{border-top:1px solid var(--line);padding-top:14px}
