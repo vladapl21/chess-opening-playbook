@@ -1,5 +1,6 @@
 {
   "supabaseUrl": "https://afmheniyjznmdiryzhsy.supabase.co",
   "supabaseKey": "sb_publishable_1dkMW24QbpwkRIWxR4v2-Q_CrOcvWkG",
-  "home": "https://mychessprep.com/"
+  "home": "https://mychessprep.com/",
+  "paths": true
 }

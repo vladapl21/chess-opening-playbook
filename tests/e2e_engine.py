@@ -37,6 +37,23 @@ def ex_xy(pg, sq):
     return box['x'] + (f + .5) * box['width'] / 8, box['y'] + (7 - r + .5) * box['height'] / 8
 
 
+def square(pg, sq):
+    """the middle of a square of the drill board, on the screen"""
+    box = pg.locator('#db svg').bounding_box()
+    f = 'abcdefgh'.index(sq[0]); r = int(sq[1]) - 1
+    if pg.evaluate('FLIP'): f, r = 7 - f, 7 - r
+    return box['x'] + (f + .5) * box['width'] / 8, box['y'] + (7 - r + .5) * box['height'] / 8
+
+
+def play_out(pg):
+    """play the line on the drill board to its end, its own moves"""
+    for _ in range(120):
+        st = pg.evaluate('({state: S.drill.state, busy: S.drill.busy})')
+        if st['state'] == 'done': return
+        if st['busy']: pg.wait_for_timeout(150); continue
+        u = pg.evaluate('N[LINES[S.drill.id].n[S.drill.i + 1]].u'); pg.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); pg.wait_for_timeout(400)
+
+
 def ex_move(pg, u, drag=False):
     (x1, y1), (x2, y2) = ex_xy(pg, u[:2]), ex_xy(pg, u[2:4])
     if drag: pg.mouse.move(x1, y1); pg.mouse.down(); pg.mouse.move(x2, y2, steps=6); pg.mouse.up()
@@ -182,6 +199,15 @@ try:
         pg.click('#exBack'); pg.wait_for_timeout(400)
         assert pg.evaluate('S.view') == 'drill' and pg.evaluate('S.drill.state') == 'done'
         assert pg.evaluate("EngineUI.host && EngineUI.host.board") == 'db', 'back on the finished drill, the engine is on again'
+        # the same with the mouse, the way a player does it: a click on a piece picks it up, a click on a square it can go
+        # to plays the move (a finished line once left the board deaf to the pointer: tryMove alone never showed it)
+        u = pg.evaluate('legalFor()[0]'); a, t = square(pg, u[:2]), square(pg, u[2:4])
+        pg.mouse.click(*a); pg.wait_for_timeout(250)
+        assert pg.evaluate('S.drill.sel') == u[:2], ('a click picks the piece up at the end of a line', pg.evaluate('[S.drill.sel, S.drill.busy, S.drill.state]'))
+        pg.mouse.click(*t); pg.wait_for_timeout(600)
+        assert pg.evaluate('S.view') == 'explore' and pg.evaluate('S.ex.moves[S.ex.base]') == u and pg.evaluate('exChess(S.ex.base).fen()') == last, 'a clicked move plays on from the end'
+        pg.click('#exBack'); pg.wait_for_timeout(400)
+        assert pg.evaluate('S.view') == 'drill' and pg.evaluate('S.drill.state') == 'done'
         # the arrows under the board step back and forward through the line, as on a finished practice game: the board,
         # the engine and a move made on the board all follow the position the steps are on
         n = pg.evaluate("LINES['setup'].n.length - 1")
@@ -241,6 +267,15 @@ try:
         assert wait_depth(q, 10)
         assert q.evaluate('document.documentElement.scrollWidth') <= 390
         q.screenshot(path=out + 'engine_phone_explore_dark.png', full_page=True)
+        # a finished line on a phone: a tap picks a piece up, a tap on a square plays on from the end
+        q.evaluate("go('drill'); useSide('w'); startDrillLine('setup')"); q.wait_for_timeout(500); play_out(q); q.wait_for_timeout(600)
+        assert q.evaluate('S.drill.state') == 'done' and q.evaluate('drillOver(S.drill)')
+        q.evaluate('pageTo(0)'); q.wait_for_timeout(200)
+        u = q.evaluate('legalFor()[0]'); a, t = square(q, u[:2]), square(q, u[2:4])
+        q.touchscreen.tap(*a); q.wait_for_timeout(300)
+        assert q.evaluate('S.drill.sel') == u[:2], ('a tap picks the piece up at the end of a line', q.evaluate('[S.drill.sel, S.drill.busy]'))
+        q.touchscreen.tap(*t); q.wait_for_timeout(700)
+        assert q.evaluate('S.view') == 'explore' and q.evaluate('S.ex.moves[S.ex.base]') == u, 'a tapped move plays on from the end, on a phone'
 
         # ---- a Sandbox game that has ended keeps its board live: the verdict and the arrows under and on the board, steps
         #      back and forward through the game, and a move for either side plays on from there. No button to press.

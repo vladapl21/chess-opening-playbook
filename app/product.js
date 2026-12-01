@@ -282,7 +282,7 @@ async function resetAccount(){
   Prog.d = d; Prog.saveLocal();
   try { localStorage.removeItem('playbook-tour'); for (const sd of ['w', 'b']) localStorage.removeItem(SBK(sd)); sessionStorage.clear(); } catch(e){}
   try { if (Cloud.user) await Cloud.write(); if (Prog.ref) await Prog.push(); } catch(e){}
-  try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
+  Route.clear();
   location.reload();
 }
 // the welcome screen after a reset: the same chess account again. The hand-built playbook comes back as it was made.
@@ -672,7 +672,7 @@ const Product = {
     const cb = view.querySelector('[data-cback]'); if (cb) cb.onclick = () => { this.ci--; render(); };
     const rc = view.querySelector('[data-recheck]'); if (rc) rc.onclick = () => { const sh = this.short || this.me().short || {}; this.site = sh.site === 'lichess' ? 'lichess' : 'chess.com'; this.fetchUser(sh.user); };
     const ot = view.querySelector('[data-other]'); if (ot) ot.onclick = () => { this.short = null; this.fresh = true; this.pool = ''; this.msg = null; render(); };
-    const op = view.querySelector('[data-open]'); if (op) op.onclick = () => { try { history.replaceState(null, '', '#course'); } catch(e){} location.reload(); };
+    const op = view.querySelector('[data-open]'); if (op) op.onclick = () => { Route.write('course'); location.reload(); };
     const f = document.getElementById('uform'); if (f) f.onsubmit = e => { e.preventDefault(); if (!this.busy) this.fetchUser(); };
     const inp = document.getElementById('pgnFile'), drop = document.getElementById('drop');
     if (inp) inp.onchange = () => { if (inp.files.length) this.addFiles(inp.files); };

@@ -79,7 +79,9 @@ html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2.5px solid var(--accent);outline-offset:2px;border-radius:3px}
-.app{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px calc(48px + var(--nav-h))}
+.app{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px calc(22px + var(--nav-h));
+  display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}     /* a column as tall as the screen: the footer ends it, never the middle of a short page */
+.app > *{flex:none} .app > main{flex:1 0 auto;min-width:0}
 h1,h2,h3,h4{text-wrap:balance;margin:0}
 p{margin:0}
 .kicker{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
@@ -97,10 +99,17 @@ p{margin:0}
 .top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand util" "tabs tabs";align-items:center;gap:14px 16px;border-bottom:1px solid var(--line);margin-bottom:22px}
 .brandrow{grid-area:brand;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;min-width:0}
 .brand{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;cursor:pointer;text-align:left;flex:none}
-.brand .mark{width:40px;height:40px;border-radius:4px;background:var(--accent);display:grid;place-items:center;flex:none}
-.brand .mark svg{width:30px;height:30px}
-.wordmark{font-family:var(--f-body);font-weight:400;font-size:23px;line-height:1.05;letter-spacing:-.015em;white-space:nowrap;color:var(--ink)}
-.wordmark b{font-weight:700} .wordmark em{font-style:normal;font-weight:700;color:var(--accent)}
+.brand .mark{width:40px;height:40px;border-radius:24%;background:var(--accent);color:var(--accent-ink);display:block;flex:none;overflow:hidden}
+.brand .mark svg{display:block;width:100%;height:100%;transition:transform .35s cubic-bezier(.34,1.56,.64,1);transform-origin:50% 90%}
+/* the name: one word, one colour. Each letter is its own, so it can hop when the pointer crosses it, with its
+   neighbours rising a little beside it and all of them settling back with a spring */
+.wordmark{display:flex;font-family:var(--f-body);font-weight:700;font-size:24px;line-height:1.05;letter-spacing:-.025em;white-space:nowrap;color:var(--ink)}
+.wordmark span{display:block;transition:transform .42s cubic-bezier(.34,1.56,.64,1)}
+@media (hover:hover){
+  .brand:hover .mark svg{transform:rotate(-7deg)}
+  .wordmark span:hover{transform:translateY(-6px);transition:transform .11s ease-out}
+  .wordmark span:hover + span,.wordmark span:has(+ span:hover){transform:translateY(-2.5px);transition:transform .14s ease-out}
+}
 .corner{grid-area:util;display:flex;justify-content:flex-end;align-items:center;gap:8px;min-width:0}
 .tabs{grid-area:tabs;display:flex;gap:2px;margin-bottom:-1px;overflow-x:auto;scrollbar-width:none;max-width:100%}
 .tabs::-webkit-scrollbar{display:none}
@@ -117,7 +126,7 @@ p{margin:0}
   .tabs button{flex:1 1 0;min-width:0;text-align:center}
 }
 @media (max-width:640px){
-  .brand .mark{width:34px;height:34px} .brand .mark svg{width:26px;height:26px} .wordmark{font-size:19px}
+  .brand .mark{width:34px;height:34px} .wordmark{font-size:20px}
   .corner{gap:6px}
   .tabs button .lg{display:none} .tabs button .sm{display:inline}
   /* the bar: six sections do not fit across a phone's header, so here they are a bar fixed to the bottom of the
@@ -430,7 +439,7 @@ g.fx,.fx-ghost{pointer-events:none} .fx-ring{fill:none;stroke:var(--accent);stro
 .dmore[open] > summary::after{transform:rotate(225deg) translateY(-1px)}
 .dmore > summary > span{display:grid;gap:2px} .dmore > summary b{font-size:14.5px} .dmore > summary span span{font-size:13px;color:var(--muted)}
 .dmore[open]{display:grid;gap:12px}
-@media (max-width:640px){ .sgrid.idle .ccol{order:-1} footer.foot .fcopy{margin-left:0} .tside{margin-left:0;justify-items:start;grid-template-columns:auto auto;justify-content:space-between;align-items:center;width:100%} }
+@media (max-width:640px){ .sgrid.idle .ccol{order:-1} .tside{margin-left:0;justify-items:start;grid-template-columns:auto auto;justify-content:space-between;align-items:center;width:100%} }
 
 /* Your games: a switch, then one grid */
 .ghd{margin-bottom:16px}
@@ -762,7 +771,7 @@ button.ucard:hover{border-color:var(--accent);transform:translateY(-1px)}
 .xans input{width:18px;height:18px;accent-color:var(--arr-e);margin:0}
 @media (prefers-reduced-motion: reduce){.spin{animation:none}}
 
-footer.foot{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+footer.foot{margin-top:36px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 footer.foot .fcopy{margin-left:auto}
 .chnav{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 18px} .chnav .chip{border:0;cursor:pointer;font-size:12.5px;padding:5px 10px} .chnav .chip.on{background:var(--accent);color:var(--accent-ink)}
 
@@ -827,8 +836,8 @@ footer.foot .fcopy{margin-left:auto}
   <header class="top">
     <div class="brandrow">
       <button class="brand" data-go="course" aria-label="mychessprep home">
-        <span class="mark" aria-hidden="true"><svg viewBox="0 0 45 45"><use id="brandPiece" href="#p-wb"/></svg></span>
-        <span><h1 class="wordmark">my<b>chess</b><em>prep</em></h1></span>
+        <span class="mark" aria-hidden="true"><svg viewBox="0 0 48 48"><!--__MARK__--></svg></span>
+        <span><h1 class="wordmark" aria-label="mychessprep"><span aria-hidden="true">m</span><span aria-hidden="true">y</span><span aria-hidden="true">c</span><span aria-hidden="true">h</span><span aria-hidden="true">e</span><span aria-hidden="true">s</span><span aria-hidden="true">s</span><span aria-hidden="true">p</span><span aria-hidden="true">r</span><span aria-hidden="true">e</span><span aria-hidden="true">p</span></h1></span>
       </button>
     </div>
     <div class="corner">
@@ -1878,7 +1887,31 @@ function applySettings(){
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applySettings()); } catch(e){}
 // The links in account emails come back to the address the page is open at (the website under any domain); the
 // configured home where that isn't a web address of its own (a test, a file).
-function siteHome(){ return location.protocol === 'https:' && !/^(localhost|127\.)/.test(location.hostname) ? location.origin + location.pathname : SITE.home; }
+// The address of a place in the app. On the website's own domain it is a path (mychessprep.com/drill,
+// /unit/b-caro, /black/opening/caro); everywhere else (the claude.ai copy, a page opened as a file, a test server, the
+// old github.io address) it is the part after the #, as it always was, and an old # link still opens its place on the
+// website too. A place is one token inside the app ('unit.b-caro', 'b.line.x'): Route turns it into the address and back.
+// Paths need a host that answers every address with the page (app/site.json: "paths": true; wrangler.jsonc).
+const Route = {
+  root: (() => { try { if (SITE && SITE.paths && SITE.home){ const h = new URL(SITE.home); if (location.origin === h.origin || window.__paths) return h.pathname.replace(/[^/]*$/, ''); } } catch(e){} return null; })(),
+  get paths(){ return this.root !== null; },
+  NAMES: {b: 'black', learn: 'opening', egunit: 'ending'},
+  toPath(t){ const p = String(t).split('.'), N = this.NAMES; return p.map((x, i) => (i === 0 || (i === 1 && p[0] === 'b')) && N[x] ? N[x] : x).join('/'); },
+  fromPath(path){ const p = path.split('/').filter(Boolean), B = {}; for (const k in this.NAMES) B[this.NAMES[k]] = k;
+    return p.map((x, i) => (i === 0 || (i === 1 && p[0] === 'black')) && B[x] ? B[x] : x).join('.'); },
+  // the place the address names: the path, or (at the site's front door, and wherever there are no paths) what follows the #
+  read(){
+    if (this.paths){ let p = ''; try { p = decodeURIComponent(location.pathname.slice(this.root.length)); } catch(e){} p = p.replace(/\/+$/, ''); if (p && p !== 'index.html') return this.fromPath(p); }
+    return (location.hash || '').slice(1);
+  },
+  write(t){ try { history.replaceState(null, '', this.paths ? this.root + this.toPath(t) + location.search : '#' + t); } catch(e){} },
+  clear(){ try { history.replaceState(null, '', (this.paths ? this.root : location.pathname) + location.search); } catch(e){} },
+  // the page's own address, without a place in it
+  home(){ return location.origin + (this.paths ? this.root : location.pathname); },
+  // a file beside the page (the engine): from the site's root when the address may be a path deeper than that
+  file(f){ return (this.paths ? this.root : '') + f; }
+};
+function siteHome(){ return location.protocol === 'https:' && !/^(localhost|127\.)/.test(location.hostname) ? Route.home() : SITE.home; }
 // Install as an app: the website carries a manifest (the claude.ai copy doesn't, and has no row). Chrome and Edge hand
 // the page their install prompt (beforeinstallprompt); on an iPhone or iPad it is the Share menu's Add to Home Screen,
 // so there the row says where to tap. Gone once the page runs as the installed app.
@@ -1980,9 +2013,10 @@ function setTab(v){
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === t)));
 }
 function setHash(){
+  const bk = SIDE === 'b' ? 'b.' : '';      // only an opening's page and a lesson's line carry their colour: every tab holds both books
   const h = S.view === 'endings' ? 'endings' : S.view === 'egunit' ? 'egunit.' + S.egUnit : S.view === 'course' ? (S.deep ? 'deep.' + S.deep : S.coursePath && gradAt() ? 'course.path' : 'course') : S.view === 'grad' ? 'grad' : S.view === 'explore' ? 'explore' : (S.view === 'unit' || S.view === 'quiz') && S.unit ? 'unit.' + S.unit
-    : (SIDE === 'b' ? 'b.' : '') + (S.view === 'study' && S.line ? 'line.' + S.line : S.view === 'learn' && S.chapter !== DATA.chapters[0].id ? 'learn.' + S.chapter : S.view);
-  try { history.replaceState(null, '', '#' + h); } catch(e){}
+    : S.view === 'study' && S.line ? bk + 'line.' + S.line : S.view === 'learn' ? bk + (S.chapter !== DATA.chapters[0].id ? 'learn.' + S.chapter : 'learn') : S.view;
+  Route.write(h);
 }
 function go(v, opts = {}){
   stopPlay();
@@ -2108,7 +2142,11 @@ function learnBody(C, notes){
   const lv = S.lview === 'glance' && nG ? 'glance' : 'lessons';
   return (nG ? segHTML([['lessons', 'Lessons', nL], ['glance', 'At a glance', nG]], lv, 'lview') : '') + (lv === 'glance' ? glanceHTML(C) : partsHTML(C) + notes);
 }
-function wireLearn(){ view.querySelectorAll('[data-lview]').forEach(b => b.onclick = () => { S.lview = b.dataset.lview; renderLearn(); }); }
+function wireLearn(){ view.querySelectorAll('[data-lview]').forEach(b => b.onclick = () => { S.lview = b.dataset.lview; renderLearn(); });
+  // on a phone the openings are one row to swipe: bring the one on the page into it
+  const nv = view.querySelector('.chnav'), on = nv && nv.querySelector('.chip.on');
+  if (on && nv.scrollWidth > nv.clientWidth + 1) nv.scrollLeft = on.getBoundingClientRect().left - nv.getBoundingClientRect().left + nv.scrollLeft - (nv.clientWidth - on.offsetWidth) / 2;
+}
 // an opening's page: its story, every lesson in it and the notes, and every decision at a glance. Reached from Your games.
 function renderLearn(){
   const st = DATA.stats, C = CHAPTERS[S.chapter] || DATA.chapters[0];
@@ -2190,7 +2228,11 @@ function renderStudy(){
                     : `<span class="chip ${game.result === 'W' ? 'win' : 'loss'}">${game.result === 'W' ? 'Win' : 'Loss'}</span><span class="chip">${esc(game.tc)}</span><span class="chip">${esc(game.opp)} ${game.oppElo}</span>`;
   const title = les ? les.title : game.title;
   // lines in lesson
-  const linesHTML = allLines.length > 1 ? `<div class="linesin"><h4>${les ? 'Lines in this lesson' : 'Lines'}</h4><div class="seg">${allLines.map(id => `<button data-line="${id}" aria-pressed="${id === S.line}">${esc(LINES[id].main ? (les ? 'Main line' : 'The game') : LINES[id].title)}</button>`).join('')}</div></div>` : '';
+  // a lesson with many lines shows the first few (the one on the board always among them); the rest fold
+  const lineBtn = id => `<button data-line="${id}" aria-pressed="${id === S.line}">${esc(LINES[id].main ? (les ? 'Main line' : 'The game') : LINES[id].title)}</button>`;
+  const lCut = allLines.length > LINES_SHOWN + 2, lTop = lCut ? allLines.slice(0, LINES_SHOWN) : allLines, lRest = lCut ? allLines.slice(LINES_SHOWN) : [];
+  if (lRest.includes(S.line)){ lTop.push(S.line); lRest.splice(lRest.indexOf(S.line), 1); }
+  const linesHTML = allLines.length > 1 ? `<div class="linesin"><h4>${les ? 'Lines in this lesson' : 'Lines'}</h4><div class="seg">${lTop.map(lineBtn).join('')}</div>${lRest.length ? `<details class="xmore linemore" ${S.lineMore ? 'open' : ''}><summary>${lRest.length} more</summary><div class="seg">${lRest.map(lineBtn).join('')}</div></details>` : ''}</div>` : '';
   // move card
   const p = ply(idx);
   let mcard;
@@ -2271,6 +2313,7 @@ function renderStudy(){
     </div></div>`;
   const svg = document.querySelector('#sb svg');
   const om = view.querySelector('.optmore'); if (om) om.ontoggle = () => { S.optMore = om.open; };
+  const lm = view.querySelector('.linemore'); if (lm) lm.ontoggle = () => { S.lineMore = lm.open; };
   if (S.anim){ const a = S.anim; S.anim = null; animateMove(svg, a.u, a.meta, a.back); }
   const cn = document.getElementById('cNums'); if (cn) cn.onclick = () => { setSetting('nums', !SET.nums); render(); };
   S.ssel = null; wireStudyInput();
@@ -2433,6 +2476,7 @@ function nextSmart(exclude){
 // How long the other side takes to answer: just long enough to see your own move land. No "is choosing" line: a wait
 // that short says nothing, and one that says something every move is tiresome after an hour.
 const PACE = {own: 150, opp: 110, start: 200, along: 380};
+const LINES_SHOWN = 8;      // a lesson's list of lines: this many, then the rest behind "N more"
 // start the line nextSmart picked, in its own book
 function startSmart(x){ if (!x) return; if (x.s !== SIDE) useSide(x.s); startDrillLine(x.id); S.drill.msgWhy = x.why; renderDrillPanel(); }
 function startDrillLine(id, why, unit, o = {}){
@@ -2512,7 +2556,7 @@ function tryMove(from, to){
   D.sel = null;
   if (exp.includes(u)){
     if (D.kind === 'puz'){
-      D.state = 'done'; const P = DATA.puzzles[D.k]; if (D.tries === 0) Prog.puz(P.id, true);
+      D.state = 'done'; D.busy = false; const P = DATA.puzzles[D.k]; if (D.tries === 0) Prog.puz(P.id, true);
       const fen = puzAfter(dNode(), u);
       D.after = {fen, u}; D.flash = {sq: to, ok: true}; D.msg = '';
       renderDrillBoard(); renderDrillPanel(); return;
@@ -2551,7 +2595,7 @@ function tryMove(from, to){
 }
 function puzAfter(idx, u){ return applyMove(N[idx].f, u); } // puzzle reveal (fenAfter, below, replays moves from a full position)
 function finishLine(){
-  const D = S.drill; if (D.state === 'done') return; D.state = 'done';
+  const D = S.drill; if (D.state === 'done') return; D.state = 'done'; D.busy = false;      // not busy: the board stays live, a move plays on from here
   if (D.guided){ const L = lessonOf(D.id); D.hint = null; if (L && LINES[D.id].main && !D.tour) markSeen(L.id); render(); return; }
   if (!D.tour) Prog.record(D.id, D.mistakes === 0, D.slipAt);
   if (D.mistakes === 0) Sound.play('done');
@@ -2843,7 +2887,7 @@ function wireBoardInput(){
   const el = document.getElementById('db'); if (!el || el.dataset.wired) return; el.dataset.wired = '1';
   let drag = null;
   el.addEventListener('pointerdown', e => {
-    const D = S.drill; if (!D || D.busy || (D.state !== 'play' && !sbOver(D) && !drillOver(D))) return;
+    const D = S.drill, over = !!D && (sbOver(D) || drillOver(D)); if (!D || (D.busy && !over) || D.demo || (D.state !== 'play' && !over)) return;   // a finished board is never busy
     const svg = el.querySelector('svg'); if (!svg) return;
     const sq = squareAt(svg, e); if (!sq) return;
     const a = fenArr(dFen()), p = a[sqi(sq)];
@@ -3828,7 +3872,7 @@ function renderQuiz(){
 // Stockfish 19 (lite, single-threaded, GPLv3) runs in a web worker from the engine/ folder next to the page and starts
 // the first time it's needed. Its scores are turned to White's side and kept in the same form as the book's evals:
 // centipawns, or 'M3' / 'M-3' for a forced mate.
-const ENGINE_JS = 'engine/stockfish-19-lite-single.js';
+const ENGINE_JS = Route.file('engine/stockfish-19-lite-single.js');
 const HOME = /*__HOME__*/'';
 const ENG_KEY = 'playbook-engine';
 const uciObj = u => ({from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || 'q'});
@@ -4423,7 +4467,7 @@ function wireExInput(){
 /* ------------------------------------------------------------------ boot */
 function start(saved){
   Prog.load(); adoptSettings(); Cloud.init(); Product.boot();
-  let h = (location.hash || '').slice(1), side = 'w';
+  let h = Route.read(), side = 'w';
   try { const v = localStorage.getItem(SIDE_KEY); if (v && BOOKS[v]) side = v; } catch(e){}
   const hu = h.startsWith('unit.') ? UNIT[h.slice(5)] : null; // course hashes carry no colour: a unit brings its own book
   const hd = h.startsWith('deep.') ? DEEPOF[h.slice(5)] : null;
@@ -4432,7 +4476,7 @@ function start(saved){
   else if (hd) side = hd.side;
   else if (h === 'course' || h === 'course.path' || h === 'grad'){}
   else if (h.startsWith('b.')){ side = 'b'; h = h.slice(2); }
-  else if (h) side = 'w';
+  else if (/^(line|learn)(\.|$)/.test(h)) side = 'w';        // a tab's address carries no colour: it keeps the book that was open
   loadBook(side); S.chapter = savedChapter(SIDE);
   if (saved && saved.view){
     if (saved.view === 'cheat'){ saved.view = 'learn'; S.lview = 'glance'; }   // the cheat sheet is now part of each opening's page
@@ -4455,6 +4499,7 @@ function start(saved){
   else if (h === 'cheat'){ S.view = 'learn'; S.lview = 'glance'; }   // the old cheat sheet: an opening's page, at a glance
   Product.landing(h);
   render();
+  if (Route.paths) setHash();      // an old # link, or an address that names no place: the address bar gets the place's own path
   Prog.connect(); renderAcct();
   if (typeof Tour !== 'undefined') Tour.boot();
   try { window.claude && window.claude.hot && window.claude.hot.snapshot && window.claude.hot.snapshot(() => ({side: SIDE, view: S.view, unit: S.unit, slide: S.slide, line: S.line, i: S.i, studyFrom: S.studyFrom, chapter: S.chapter, deep: S.deep, coursePath: S.coursePath})); } catch(e){}

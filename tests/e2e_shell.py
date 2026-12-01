@@ -162,8 +162,24 @@ with sync_playwright() as p:
         assert len(m['mine']) >= 4, ('level, streak, settings and account all showing', m['mine'])
         assert m['ring'] and m['num'] == m['ink'], 'the level number is in ink on the page colour, the green is the ring around it'
         if w in (390, 1280): lp.screenshot(path=out + f's_header_{w}.png', clip={'x': 0, 'y': 0, 'width': w, 'height': 200})
+        if w == 1280:
+            # the wordmark: mychessprep in lower case and one colour (the ink), a letter to a span so each can hop by
+            # itself under the pointer, its neighbours a little, the rest still; the bishop on the mark leans. Read out
+            # as one word.
+            wm = lp.evaluate("""(() => { const h = document.querySelector('.wordmark'), sp = [...h.querySelectorAll('span')];
+              return {word: sp.map(x => x.textContent).join(''), label: h.getAttribute('aria-label'), hid: sp.every(x => x.getAttribute('aria-hidden') === 'true'),
+                cols: [...new Set(sp.map(x => getComputedStyle(x).color))], ink: getComputedStyle(document.body).color, mark: !!document.querySelector('.brand .mark svg path')}; })()""")
+            assert wm['word'] == 'mychessprep' and wm['label'] == 'mychessprep' and wm['hid'] and wm['cols'] == [wm['ink']] and wm['mark'], wm
+            bx = lp.locator('.wordmark span').nth(4).bounding_box(); lp.mouse.move(bx['x'] + bx['width'] / 2, bx['y'] + bx['height'] / 2); lp.wait_for_timeout(500)
+            up = lp.evaluate("[...document.querySelectorAll('.wordmark span')].map(x => Math.round(new DOMMatrix(getComputedStyle(x).transform).m42 * 10) / 10)")
+            tilt = lp.evaluate("getComputedStyle(document.querySelector('.brand .mark svg')).transform")
+            print('wordmark under the pointer:', up, tilt)
+            assert up[4] <= -5 and up[3] < 0 and up[5] < 0 and up[3] > up[4] and all(v == 0 for k, v in enumerate(up) if k not in (3, 4, 5)) and tilt not in ('none', 'matrix(1, 0, 0, 1, 0, 0)'), (up, tilt)
+            lp.mouse.move(640, 500); lp.wait_for_timeout(600)
+            assert lp.evaluate("[...document.querySelectorAll('.wordmark span')].every(x => Math.abs(new DOMMatrix(getComputedStyle(x).transform).m42) < .2)"), 'the letters settle back'
         # on a phone the sections are a bar along the bottom of the screen: a picture and a name each, big enough for a
         # thumb, no name cut short, the coach and the end of the page clear of it; wider, they are in the header
+        lp.evaluate("go('course')"); lp.wait_for_timeout(250)    # a page long enough to scroll (the Drill page with nothing on the board is one screen on a phone)
         bar = lp.evaluate("""(() => { pageTo(0); const R = e => e.getBoundingClientRect(), t = document.querySelector('.tabs'), tr = R(t), hr = R(document.querySelector('.top')), items = [...t.querySelectorAll('button:not([hidden])')];
           Coach.say('A word from the coach.'); const co = R(document.getElementById('coach') || document.querySelector('.coach'));
           pageTo(pager().scrollHeight); const foot = R(document.getElementById('foot')), tr2 = R(t);
@@ -210,6 +226,36 @@ with sync_playwright() as p:
         sw = lp.evaluate("""(() => { const g = document.querySelector('.shophd .gseg'), bs = [...g.querySelectorAll('button')], R = e => e.getBoundingClientRect(), col = R(document.querySelector('.shophd'));
           const room = bs.map(x => { const rg = document.createRange(); rg.selectNodeContents(x); return Math.round(R(x).width - rg.getBoundingClientRect().width); });
           return {w: Math.round(R(g).width), col: Math.round(col.width), h: bs.map(x => Math.round(R(x).height)), room, one: new Set(bs.map(x => Math.round(R(x).top))).size === 1, cut: bs.some(x => x.scrollWidth > x.clientWidth + 1)}; })()""")
+        # the page's layout on a phone. The end of the page: one small line in the middle, at the bottom of the screen even
+        # on a page shorter than the screen, clear of the coach. The buttons that lead on share a card's width. The Drill
+        # page with nothing on the board has no board. An opening's page: the other openings are one row to swipe, the one
+        # open in view. A lesson with many lines shows a few and folds the rest. Six buttons under a board are one row.
+        lp.evaluate("S.drill = S.drillState = null; go('drill'); pageTo(0)"); lp.wait_for_timeout(350)
+        ft = lp.evaluate("""(() => { const R = e => e.getBoundingClientRect(), f = document.getElementById('foot'), c = f.querySelector('.fcopy'), cr = R(c), t = R(document.querySelector('.tabs')), a = document.getElementById('app');
+          const co = document.querySelector('.coach:not([hidden])'), cf = co && [...co.querySelectorAll('button, .cface, svg')].map(R).filter(r => r.width > 30)[0];
+          return {text: c.textContent.trim(), mid: Math.round(cr.left + cr.width / 2), gap: Math.round(t.top - cr.bottom), size: parseFloat(getComputedStyle(c).fontSize), line: getComputedStyle(f).borderTopWidth,
+            fits: a.scrollHeight <= a.clientHeight + 1, board: !!document.querySelector('.sgrid.idle .bcol') && R(document.querySelector('.sgrid.idle .bcol')).height, hit: !!cf && !(cr.right < cf.left || cr.left > cf.right || cr.bottom < cf.top || cr.top > cf.bottom)}; })()""")
+        print('  the end of the page at', w, ft)
+        assert ft['text'].startswith('©') and ft['text'].endswith('mychessprep') and abs(ft['mid'] - w / 2) <= 2 and 0 <= ft['gap'] <= 16 and ft['size'] <= 11.5 and ft['line'] == '0px' and not ft['hit'], (w, 'one small line, in the middle, at the bottom of the screen', ft)
+        assert ft['fits'] and ft['board'] == 0, (w, 'the Drill page with nothing on the board is one screen, with no empty board', ft)
+        tall = lp.evaluate("(() => { go('course'); pageTo(pager().scrollHeight); const R = e => e.getBoundingClientRect(), last = [...document.querySelectorAll('#view > *')].pop(), c = document.querySelector('.fcopy'); return [Math.round(R(c).top - R(last).bottom), Math.round(R(document.querySelector('.tabs')).top - R(c).bottom)]; })()")
+        assert 0 <= tall[0] <= 90 and 0 <= tall[1] <= 16, (w, 'at the end of a long page the line takes no more room than the coach beside it', tall)
+        cta = lp.evaluate("""(() => { const R = e => e.getBoundingClientRect(), out = {};
+          go('sandbox'); const g = document.getElementById('sbGo'); out.start = [Math.round(R(g).width), Math.round(R(g.closest('.dpanel')).width)];
+          useSide('w'); S.chapter = DATA.chapters[2].id; go('learn'); const nv = document.querySelector('.chnav'), on = nv.querySelector('.chip.on'), tops = new Set([...nv.children].map(x => Math.round(R(x).top)));
+          out.chips = [tops.size, nv.scrollWidth > nv.clientWidth, R(on).left >= R(nv).left - 1 && R(on).right <= R(nv).right + 1, document.documentElement.scrollWidth];
+          const cs = [...document.querySelectorAll('.cta .btn')].map(R); out.cta = [Math.round(cs[0].left), Math.round(Math.max(...cs.map(r => r.right)))];
+          openLine('fried-liver', 4); const li = document.querySelector('.linesin'); out.lines = [li.querySelectorAll(':scope > .seg > button').length, !!li.querySelector('details.linemore:not([open])'), li.querySelectorAll('[data-line]').length, LESSONS[LINES['fried-liver'].lesson].lines.length];
+          const la = [...document.querySelectorAll('.lesson-actions > .btn:not(.small)')].map(R); out.acts = la.length ? [Math.round(Math.min(...la.map(r => r.left))), Math.round(Math.max(...la.map(r => r.right)))] : null;
+          document.getElementById('exHere').click(); const ct = [...document.querySelectorAll('#view .controls .ctl')]; out.ctl = [ct.length, new Set(ct.map(x => Math.round(R(x).top))).size, Math.round(Math.min(...ct.map(x => R(x).width)))];
+          return out; })()""")
+        print('  a phone\'s layout at', w, cta)
+        assert cta['start'][0] >= cta['start'][1] - 40, (w, 'Start a game is as wide as its card', cta)
+        assert cta['chips'][0] == 1 and cta['chips'][1] and cta['chips'][2] and cta['chips'][3] <= w, (w, 'the openings are one row to swipe, the open one in view, and the page still does not scroll sideways', cta)
+        assert cta['cta'][0] <= 17 and cta['cta'][1] >= w - 17 and cta['acts'][0] <= 17 and cta['acts'][1] >= w - 17, (w, 'the buttons that lead on run the width of the page', cta)
+        assert cta['lines'][0] <= 9 and cta['lines'][1] and cta['lines'][2] == cta['lines'][3] > 10, (w, 'a lesson with many lines shows a few, the rest folded, none lost', cta)
+        assert cta['ctl'][0] == 6 and cta['ctl'][1] == 1 and cta['ctl'][2] >= 40, (w, 'six buttons under the explore board are one row, each still a target', cta)
+        lp.evaluate("go('shop')"); lp.wait_for_timeout(300)
         print('  the shop\'s switch at', w, sw)
         assert sw['w'] >= sw['col'] - 2 and min(sw['h']) >= 44 and min(sw['room']) >= 24 and sw['one'] and not sw['cut'], (w, 'Daily shop | Locker: a full row, each half a target with room around its words', sw)
         if w == 390: lp.screenshot(path=out + 's_phone_shop.png')

@@ -23,8 +23,17 @@ class Site:
         shutil.copytree(ROOT / 'docs' / 'engine', Path(self.dir) / 'engine')
         for f in STATIC: shutil.copy(ROOT / 'docs' / f, Path(self.dir) / f)      # what the page installs as an app with
         s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
-        self.srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1'], cwd=self.dir,
-                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        # a place in the app can be a path (/drill, /unit/b-caro): an address that is no file answers with the page, as
+        # the website's host does (wrangler.jsonc). Anything with a file's name that isn't there is still a 404.
+        code = ("import http.server, os, sys\n"
+                "class H(http.server.SimpleHTTPRequestHandler):\n"
+                "    def send_head(self):\n"
+                "        p = self.path.split('?')[0].split('#')[0]\n"
+                "        if not os.path.exists(self.translate_path(self.path)) and '.' not in p.rsplit('/', 1)[-1] and not p.startswith(('/engine/', '/v1/', '/img/')): self.path = '/index.html'\n"
+                "        return super().send_head()\n"
+                "    def log_message(self, *a): pass\n"
+                "http.server.ThreadingHTTPServer(('127.0.0.1', int(sys.argv[1])), H).serve_forever()\n")
+        self.srv = subprocess.Popen([sys.executable, '-c', code, str(port)], cwd=self.dir, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(0.8)
         self.url = f'http://127.0.0.1:{port}/'
         return self.url
