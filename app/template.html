@@ -11,7 +11,7 @@
   --accent:#0D6A4E; --accent-ink:#FFFFFF; --accent-soft:#D3EBE0;
   --kn-sh:rgba(8,24,18,.2); --kn-hi:rgba(255,255,255,.22); --kn-drop:rgba(8,24,18,.34);
   --rosso:#B93628; --rosso-soft:#F6DDD8; --oro:#9C6F0E; --oro-soft:#F4E8C9; --blu:#2D5DAA; --blu-soft:#DCE5F5; --viola:#674C9E; --viola-soft:#E8E1F4;
-  --sq-light:#E6ECE2; --sq-dark:#84A390; --hl:rgba(240,201,64,.55); --sel:rgba(13,106,78,.38);
+  --sq-light:#E6ECE2; --sq-dark:#84A390; --hl:rgba(240,201,64,.55); --sel:rgba(13,106,78,.38); --cage:rgba(72,104,214,.30); --cage-line:rgba(52,84,196,.55);
   --arr-g:#11843F; --arr-r:#D2302A; --arr-b:#2F63C9; --arr-y:#E3A90E; --arr-e:#7646D6;
   --mk-key:#3E86C7; --mk-slip:#E0A91B; --mk-mis:#E57A2E; --mk-blun:#D2382F; --mk-ink:#FFFFFF; --mk-ink2:#2B2206; --ord:#7B48A8;
   --shadow:0 0 0 1px var(--line),0 2px 0 rgba(18,32,26,.05);
@@ -32,7 +32,7 @@
   --accent:#43C08F; --accent-ink:#06231A; --accent-soft:#173A2D;
   --kn-sh:rgba(0,0,0,.26); --kn-hi:rgba(255,255,255,.2); --kn-drop:rgba(0,0,0,.5);
   --rosso:#F2685B; --rosso-soft:#3D1C18; --oro:#E2B54C; --oro-soft:#3A2F14; --blu:#86AEF2; --blu-soft:#1B2A45; --viola:#B9A2EC; --viola-soft:#2C2342;
-  --sq-light:#CFD8CC; --sq-dark:#6F8D7B; --hl:rgba(240,201,64,.5); --sel:rgba(67,192,143,.42);
+  --sq-light:#CFD8CC; --sq-dark:#6F8D7B; --hl:rgba(240,201,64,.5); --sel:rgba(67,192,143,.42); --cage:rgba(106,138,240,.34); --cage-line:rgba(150,176,255,.6);
   --arr-g:#1FA155; --arr-r:#E8463D; --arr-b:#4F82E6; --arr-y:#F0B92A; --arr-e:#A78BF5;
   --mk-key:#5BA3E6; --mk-slip:#F2C445; --mk-mis:#F2924D; --mk-blun:#F0574D; --mk-ink:#10201A; --mk-ink2:#10201A; --ord:#B890E4;
   --flame:#FF8746; --flame-2:#FFC24A; --flame-ink:#2A1205; --flame-soft:#3B2216;
@@ -48,7 +48,7 @@
   --accent:#43C08F; --accent-ink:#06231A; --accent-soft:#173A2D;
   --kn-sh:rgba(0,0,0,.26); --kn-hi:rgba(255,255,255,.2); --kn-drop:rgba(0,0,0,.5);
   --rosso:#F2685B; --rosso-soft:#3D1C18; --oro:#E2B54C; --oro-soft:#3A2F14; --blu:#86AEF2; --blu-soft:#1B2A45; --viola:#B9A2EC; --viola-soft:#2C2342;
-  --sq-light:#CFD8CC; --sq-dark:#6F8D7B; --hl:rgba(240,201,64,.5); --sel:rgba(67,192,143,.42);
+  --sq-light:#CFD8CC; --sq-dark:#6F8D7B; --hl:rgba(240,201,64,.5); --sel:rgba(67,192,143,.42); --cage:rgba(106,138,240,.34); --cage-line:rgba(150,176,255,.6);
   --arr-g:#1FA155; --arr-r:#E8463D; --arr-b:#4F82E6; --arr-y:#F0B92A; --arr-e:#A78BF5;
   --mk-key:#5BA3E6; --mk-slip:#F2C445; --mk-mis:#F2924D; --mk-blun:#F0574D; --mk-ink:#10201A; --mk-ink2:#10201A; --ord:#B890E4;
   --flame:#FF8746; --flame-2:#FFC24A; --flame-ink:#2A1205; --flame-soft:#3B2216;
@@ -103,13 +103,13 @@ p{margin:0}
 .brand .mark{width:44px;height:44px;display:block;flex:none;filter:drop-shadow(0 2px 3px var(--kn-sh))}
 .brand .mark svg{display:block;width:100%;height:100%;overflow:visible}
 .brand .mark .mb{transition:transform .35s cubic-bezier(.34,1.56,.64,1);transform-box:view-box;transform-origin:24px 42px}
-.brand .mark .ms{transition:transform .45s cubic-bezier(.34,1.56,.64,1);transform-box:fill-box;transform-origin:50% 50%}
+.brand .mark .mq{transition:opacity .3s ease}
 /* the name: one word, one colour. Each letter is its own, so it can hop when the pointer crosses it, with its
    neighbours rising a little beside it and all of them settling back with a spring */
 .wordmark{display:flex;font-family:var(--f-body);font-weight:700;font-size:24px;line-height:1.05;letter-spacing:-.025em;white-space:nowrap;color:var(--ink)}
 .wordmark span{display:block;transition:transform .42s cubic-bezier(.34,1.56,.64,1)}
 @media (hover:hover){
-  .brand:hover .mark .mb{transform:rotate(-8deg)} .brand:hover .mark .ms{transform:scale(1.3) rotate(90deg)} .brand:hover .mark .ms1{transition-delay:.06s} .brand:hover .mark .ms2{transition-delay:.12s}
+  .brand:hover .mark .mb{transform:rotate(-8deg)} .brand:hover .mark .mq{opacity:0} .brand:hover .mark .mq2{opacity:1}
   .wordmark span:hover{transform:translateY(-6px);transition:transform .11s ease-out}
   .wordmark span:hover + span,.wordmark span:has(+ span:hover){transform:translateY(-2.5px);transition:transform .14s ease-out}
 }
@@ -207,7 +207,7 @@ g.fx,.fx-ghost{pointer-events:none} .fx-ring{fill:none;stroke:var(--accent);stro
 .sq-l{fill:var(--sq-light)} .sq-d{fill:var(--sq-dark)}
 .coord{font-family:var(--f-body);font-weight:700;font-size:15px}
 .coord.on-l{fill:var(--sq-dark)} .coord.on-d{fill:var(--sq-light)}
-.hl{fill:var(--hl)} .selsq{fill:var(--sel)}
+.hl{fill:var(--hl)} .selsq{fill:var(--sel)} .cagesq{fill:var(--cage);stroke:var(--cage-line);stroke-width:3}
 .flash-ok{fill:rgba(17,132,63,.45)} .flash-bad{fill:rgba(210,48,42,.45)}
 .arr path{fill:none;stroke-linecap:round} .arr{opacity:.82}
 .arr.g path{stroke:var(--arr-g)} .arr.g polygon{fill:var(--arr-g)}
@@ -455,6 +455,8 @@ g.fx,.fx-ghost{pointer-events:none} .fx-ring{fill:none;stroke:var(--accent);stro
 .gseg button span{font-size:12px;font-weight:700;min-width:22px;padding:1px 7px;border-radius:9px;background:var(--surface);color:var(--muted);text-align:center}
 .gseg button[aria-selected="true"] span{background:var(--accent-soft);color:var(--accent)}
 .gseg i{font-style:normal} .gseg .sm{display:none}
+.gseg .gi{display:grid;place-items:center;margin-right:-1px} .gseg .gi svg{width:17px;height:17px}
+@media (max-width:640px){ .gseg .gi{display:none} }      /* a phone's switch is a full row of short names: no room for pictures */
 .chapter > .gseg{margin:30px 0 26px}
 .otiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
 .otile{display:grid;grid-template-rows:auto 1fr;gap:10px;padding:10px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);cursor:pointer;min-width:0;font:inherit;color:inherit;transition:border-color .15s,transform .15s}
@@ -568,7 +570,7 @@ g.fx,.fx-ghost{pointer-events:none} .fx-ring{fill:none;stroke:var(--accent);stro
 .ministeps li{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:5px 11px;border-radius:8px;background:var(--surface-2);color:var(--muted)}
 .ministeps li.done{background:var(--accent-soft);color:var(--accent)}
 .ministeps li.next{background:var(--ink);color:var(--bg)}
-.ministeps li svg{width:13px;height:13px}
+.ministeps li svg{width:14px;height:14px}
 .path{list-style:none;margin:0;padding:0}
 .urow{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px}
 .rail{position:relative;display:flex;justify-content:center}
@@ -614,7 +616,7 @@ button.ucard:hover{border-color:var(--accent);transform:translateY(-1px)}
 .step.next{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
 .step .sn{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-mono);font-size:13px;font-weight:600;background:var(--surface-2);color:var(--muted)}
 .step.done .sn{background:var(--accent);color:var(--accent-ink)}
-.step .sn svg{width:15px;height:15px}
+.step .sn svg{width:17px;height:17px} .step.done .sn svg{width:15px;height:15px}
 .step h3{font-size:17px;font-weight:650;line-height:1.3;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .step h3 .cnt{font-family:var(--f-mono);font-size:12.5px;font-weight:600;color:var(--muted)}
 .step .sp{font-size:14px;color:var(--muted);margin-top:3px;max-width:64ch}
@@ -832,6 +834,7 @@ footer.foot .fcopy{margin-left:auto}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 /*__PRODUCT_CSS__*/
 /*__ENDINGS_CSS__*/
+/*__DESK_CSS__*/
 /*__PHONE_CSS__*/
 </style>
 
@@ -847,8 +850,8 @@ footer.foot .fcopy{margin-left:auto}
     </div>
     <div class="corner">
       <button class="lvbtn" id="lvBtn" type="button" aria-haspopup="dialog" hidden><span class="lvc tnum" id="lvN">1</span><span class="lvw">Level</span></button>
-      <button class="mebtn zero" id="meBtn" type="button" aria-haspopup="dialog" hidden><svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.2c.5 3-1 4.6-2.6 6.3C8.3 10.3 6.5 12.2 6.5 15.3 6.5 19 9 21.8 12 21.8s5.5-2.5 5.5-6.1c0-2.7-1.4-4.4-2.4-5.6-.2 1.4-.8 2.5-1.9 3 .6-3.6-.2-7.1-.6-10.9z"/><path class="fl-in" d="M12.2 13.2c-1.4 1.3-2.4 2.3-2.4 3.9 0 1.5 1 2.6 2.2 2.6s2.2-1.1 2.2-2.6c0-1.5-.9-2.4-2-3.9z"/></svg><b class="tnum" id="meN">0</b></button>
-      <button class="gear" id="setBtn" type="button" aria-haspopup="dialog" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.5 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5z"/></svg></button>
+      <button class="mebtn zero" id="meBtn" type="button" aria-haspopup="dialog" hidden><svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.2c.5 3-1 4.6-2.6 6.3C8.3 10.3 6.5 12.2 6.5 15.3 6.5 19 9 21.8 12 21.8s5.5-2.5 5.5-6.1c0-2.7-1.4-4.4-2.4-5.6-.2 1.4-.8 2.5-1.9 3 .6-3.6-.2-7.1-.6-10.9z"/><path class="fl-in" d="M12.2 13.2c-1.4 1.3-2.4 2.3-2.4 3.9 0 1.5 1 2.6 2.2 2.6s2.2-1.1 2.2-2.6c0-1.5-.9-2.4-2-3.9z"/></svg><b class="tnum" id="meN">0</b><span class="mew">days</span></button>
+      <button class="gear" id="setBtn" type="button" aria-haspopup="dialog" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.5 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5z"/></svg><span class="gearw">Settings</span></button>
       <button class="acct out" id="acctBtn" type="button" aria-haspopup="dialog" hidden>Sign in</button>
     </div>
     <nav class="tabs" role="tablist" aria-label="Sections">
@@ -947,7 +950,7 @@ const sbOver = D => !!D && D.kind === 'sb' && D.state === 'done' && !D.tour;
 // a line drill (Play along too), a missed shot, a review drill or an ending that has ended: like a finished game, the
 // engine comes on, the arrows under the board step back and forward through it, and a move for either side plays on
 // from the position on the board on the explore board
-const drillOver = D => !!D && D.state === 'done' && !D.tour && (D.kind === 'line' || D.kind === 'puz' || D.kind === 'rv' || D.kind === 'eg');
+const drillOver = D => !!D && D.state === 'done' && !D.tour && !(D.L && D.L.step) && (D.kind === 'line' || D.kind === 'puz' || D.kind === 'rv' || D.kind === 'eg');      // (a step of a mate taught a step at a time is not a finished game: its questions come next)
 const chapterOf = L => CHAPTERS[PARTS[L.part].ch];
 const pctTxt = q => q >= 0.995 ? '100%' : q >= 0.095 ? Math.round(q * 100) + '%' : q >= 0.01 ? (q * 100).toFixed(q >= 0.05 ? 0 : 1).replace(/\.0$/, '') + '%' : '<1%';
 function lessonOf(lineId){ const l = LINES[lineId]; return LESSONS[l.lesson] || null; }
@@ -1035,6 +1038,7 @@ function boardSVGInner(fen, o){
   for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if ((r + c) % 2 === 0){ const [x, y] = sqxy(r * 8 + c); s += `<rect x="${x}" y="${y}" width="100" height="100" class="sq-d"/>`; }
   if (o.last){ for (const q of o.last){ const [x, y] = sqxy(sqi(q)); s += `<rect x="${x}" y="${y}" width="100" height="100" class="hl"/>`; } }
   if (o.sel){ const [x, y] = sqxy(sqi(o.sel)); s += `<rect x="${x}" y="${y}" width="100" height="100" class="selsq"/>`; }
+  for (const q of (o.cage || [])){ const [x, y] = sqxy(sqi(q)); s += `<rect x="${x + 5}" y="${y + 5}" width="90" height="90" rx="14" class="cagesq"/>`; }      // the squares their king can reach (an ending taught by the cage)
   if (o.flash){ const [x, y] = sqxy(sqi(o.flash.sq)); s += `<rect x="${x}" y="${y}" width="100" height="100" class="${o.flash.ok ? 'flash-ok' : 'flash-bad'}"/>`; }
   if (o.coords){
     const lc = flipNow() ? 7 : 0, br = flipNow() ? 7 : 0; // left-edge file and bottom-edge rank
@@ -1849,7 +1853,7 @@ function renderChrome(){
   const T = TXT[SIDE];
   const mb = document.getElementById('meBtn'), st = Daily.streak(), hold = Daily.hold(), np = typeof PERSONA !== 'undefined' && PERSONA === 'new';
   document.documentElement.dataset.flame = flameTier(hold ? 0 : st).k;                // a streak on hold burns grey until it is won back
-  if (mb){ mb.hidden = np; mb.classList.toggle('zero', !st); mb.classList.toggle('hold', !!hold); document.getElementById('meN').textContent = st;
+  if (mb){ mb.hidden = np; mb.classList.toggle('zero', !st); mb.classList.toggle('hold', !!hold); document.getElementById('meN').textContent = st; const mw = mb.querySelector('.mew'); if (mw) mw.textContent = st === 1 ? 'day' : 'days';
     mb.setAttribute('aria-label', `Your profile: ${st} ${st === 1 ? 'day' : 'days'} in a row${hold ? ', on hold' : ''}`); }
   const lb = document.getElementById('lvBtn'), L = Level.of();
   if (lb){ lb.hidden = np; const c = document.getElementById('lvN'); c.textContent = L.n; c.style.setProperty('--p', Math.round(L.into / L.need * 100));
@@ -1995,11 +1999,13 @@ const Settings = {
 document.getElementById('setBtn').addEventListener('click', () => Settings.open());
 // The name beside the mark shows wherever it fits. What it has to fit beside changes (the level, the streak, the gear, the
 // account), so it is measured, not guessed from the width of the screen.
+// a wide screen has the header as a sidebar (app/desk.css): --side-w is its width, 0px where there is none
+function sideNav(){ return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--side-w')) > 0; }
 function fitBrand(){
   const top = document.querySelector('header.top'); if (!top) return;
   top.classList.remove('nameoff');
   const b = top.querySelector('.brand').getBoundingClientRect(), c = top.querySelector('.corner').getBoundingClientRect();
-  top.classList.toggle('nameoff', b.right > c.left - 8);
+  top.classList.toggle('nameoff', !sideNav() && b.right > c.left - 8);
 }
 if (typeof ResizeObserver === 'function'){ const ro = new ResizeObserver(() => fitBrand()); ro.observe(document.querySelector('header.top')); ro.observe(document.querySelector('.corner')); }
 window.addEventListener('resize', fitBrand); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBrand);
@@ -2639,7 +2645,8 @@ function renderDrillBoard(anim){
   }
   else if (D.kind === 'puz' && D.after){ fen = D.after.fen; o = {coords: true, last: [D.after.u.slice(0,2), D.after.u.slice(2,4)]}; }
   else if (D.kind === 'rv'){ fen = dFen(); o = {coords: true}; const lu = Review.lastU(D); if (lu) o.last = [lu.slice(0, 2), lu.slice(2, 4)]; }
-  else if (D.kind === 'eg' || D.kind === 'egq'){ fen = EG.fen(D); o = {coords: true}; const lu = EG.lastU(D); if (lu) o.last = [lu.slice(0, 2), lu.slice(2, 4)]; if (D.arrows) o.arrows = D.arrows.slice(); }
+  else if (D.kind === 'eg' || D.kind === 'egq'){ fen = EG.fen(D); o = {coords: true}; const lu = EG.lastU(D); if (lu) o.last = [lu.slice(0, 2), lu.slice(2, 4)]; if (D.arrows) o.arrows = D.arrows.slice();
+    if ((D.cage || (S.egCage && D.kind === 'eg' && !D.guided && EGC.fits(D.k))) && D.state !== 'done') o.cage = EGC.of(fen, D.me); }
   else { const idx = dNode(); fen = N[idx].f; o = {coords: true}; if (N[idx].u) o.last = [N[idx].u.slice(0, 2), N[idx].u.slice(2, 4)];
     // the word comes with the move and goes again: a board drawn a second time for the same move (a piece picked up) has the signs only
     if (D.kind === 'sb' || D.kind === 'line'){ o.marks = liveMarks(idx, D.mkAt !== idx); D.mkAt = idx; } }
@@ -3346,7 +3353,7 @@ function renderSandbox(){
 // A tile opens the opening's page (renderLearn): every lesson in it, and every decision in it at a glance.
 // a switch between the parts of a page: [key, label, count, short label for a phone]
 function segHTML(segs, cur, attr){
-  return `<div class="gseg" role="tablist">${segs.map(([k, label, n, short, dot]) => `<button role="tab" type="button" data-${attr}="${k}" aria-selected="${k === cur}">${short ? `<i class="lg">${esc(label)}</i><i class="sm">${esc(short)}</i>` : esc(label)}${n !== undefined ? `<span class="tnum">${n}</span>` : ''}${dot ? '<b class="sgdot" title="New"><i class="sr">New</i></b>' : ''}</button>`).join('')}</div>`;
+  return `<div class="gseg" role="tablist">${segs.map(([k, label, n, short, dot]) => `<button role="tab" type="button" data-${attr}="${k}" aria-selected="${k === cur}">${SEG_PIC[k] ? `<b class="gi" aria-hidden="true">${PIC[SEG_PIC[k]]}</b>` : ''}${short ? `<i class="lg">${esc(label)}</i><i class="sm">${esc(short)}</i>` : esc(label)}${n !== undefined ? `<span class="tnum">${n}</span>` : ''}${dot ? '<b class="sgdot" title="New"><i class="sr">New</i></b>' : ''}</button>`).join('')}</div>`;
 }
 // the lines of an opening that a drill can ask for. s is the book, so a tile can show the other colour's opening too.
 function chLines(s, C){
@@ -3456,6 +3463,27 @@ const ICON = {
   lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
   next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'};
+const PIC = {
+  idea: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.4 18.2h5.2M10.3 21h3.4"/><path d="M12 3.2a6 6 0 0 0-3.7 10.7c.7.6 1.100 1.300 1.100 2.100v.2h5.200v-.2c0-.8.4-1.500 1.100-2.100A6 6 0 0 0 12 3.200z"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M10.300 8.500v7l5.500-3.500z" fill="currentColor" stroke-width="1.2"/></svg>',
+  target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/></svg>',
+  board: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.6"/><path d="M12 3.5v17M3.5 12h17"/><path d="M3.5 6.1a2.6 2.6 0 0 1 2.6-2.6H12V12H3.5zM12 12h8.5v5.9a2.6 2.6 0 0 1-2.6 2.6H12z" fill="currentColor" fill-opacity=".3" stroke="none"/></svg>',
+  flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4"/><path d="M6 4.800h11.500l-2.600 3.700 2.600 3.700H6"/></svg>',
+  crown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19.500h14M5.600 15.800 4 7.600l4.700 3.500L12 4.800l3.300 6.300L20 7.600l-1.600 8.200z"/></svg>',
+  stack: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.800 3.800 8 12 12.200 20.200 8z"/><path d="M3.800 12 12 16.200 20.200 12"/><path d="M3.800 16 12 20.200 20.200 16"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.600C10.300 5.300 7.800 4.700 4.500 4.900v12.600c3.300-.2 5.800.4 7.500 1.700 1.700-1.300 4.200-1.900 7.500-1.700V4.900c-3.300-.2-5.800.4-7.500 1.700z"/><path d="M12 6.600v12.600"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.300V12l3.100 2"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.200 3.200 5.600 13.600h5.200l-1 7.200 8.600-11.400h-5.600z"/></svg>',
+  list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6.500h11M9 12h11M9 17.500h11"/><path d="M4.500 6.500h.01M4.500 12h.01M4.500 17.500h.01" stroke-width="2.6"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.800" y="5" width="16.400" height="15.200" rx="2.200"/><path d="M3.800 9.900h16.400M8.200 3.200v3.400M15.800 3.200v3.400"/></svg>',
+  exit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4.500H6.500a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H10"/><path d="M14.700 8l4 4-4 4M18.500 12H9.800"/></svg>',
+  grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.800" height="6.800" rx="1.500"/><rect x="13.200" y="4" width="6.800" height="6.800" rx="1.500"/><rect x="4" y="13.200" width="6.800" height="6.800" rx="1.500"/><rect x="13.200" y="13.200" width="6.800" height="6.800" rx="1.500"/></svg>',
+  bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.600 8.600h12.800l1 11h-14.800zM8.800 8.600V7.200a3.200 3.200 0 0 1 6.400 0v1.400"/></svg>',
+  hanger: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.600V7.500a2 2 0 1 0-2-2"/><path d="M12 8.600 4.300 14.800a1.300 1.300 0 0 0 .8 2.300h13.800a1.300 1.300 0 0 0 .8-2.300z"/></svg>'};
+// a picture for each step of a unit and each part of a page with a switch, so a list of names reads at a glance
+const STEP_PIC = {idea: 'idea', learn: 'play', along: 'play', drill: 'target', spar: 'board', prac: 'crown', s1: 'stack', s2: 'stack', cp: 'flag'};
+const SEG_PIC = {open: 'book', last: 'clock', shots: 'bolt', games: 'list', recap: 'cal', leaks: 'exit', lessons: 'book', glance: 'grid', shop: 'bag', locker: 'hanger'};
+const stepPic = key => PIC[STEP_PIC[key]] || '';
 const cprog = () => Prog.d.course || {u: {}, seen: {}};
 const up = id => (cprog().u || {})[id] || {};
 function upW(id){ const c = Prog.d.course || (Prog.d.course = {u: {}, seen: {}}); c.u = c.u || {}; return c.u[id] || (c.u[id] = {}); }
@@ -3591,11 +3619,11 @@ function renderCourse(){
     hero = `<section class="chero"><div class="board">${slideSVG(cur, cur.idea[0])}</div>
       <div><div class="chips">${sideChip(cur)}<span class="chip">Up next · ${unitNo(cur)} of ${COURSE.length}</span></div>
         <h3>${esc(cur.title)}</h3>
-        <ol class="ministeps" aria-label="Steps in this unit">${steps.map(s => `<li class="${s.done ? 'done' : s === nx ? 'next' : ''}">${s.done ? ICON.check : ''}${esc(s.title)}</li>`).join('')}</ol>
+        <ol class="ministeps" aria-label="Steps in this unit">${steps.map(s => `<li class="${s.done ? 'done' : s === nx ? 'next' : ''}">${s.done ? ICON.check : stepPic(s.key)}${esc(s.title)}</li>`).join('')}</ol>
         <div class="cta"><button class="btn primary" id="cGo">${esc(nn ? nn.cta : stepCta(cur, nx))}</button></div></div></section>`;
   } else hero = `<section class="chero done"><div><h3>Every unit passed</h3><div class="cta"><button class="btn primary" data-go="drill">Keep it fresh in Drill</button></div></div></section>`;
   const lib = gradAt() ? `<div class="crumbs"><button class="btn small" data-lib>← Library</button><span class="where">Your first course · finished ${new Date(gradAt()).toLocaleDateString(undefined, {month: 'short', day: 'numeric', year: 'numeric'})}</span></div>` : '';
-  view.innerHTML = `${lib}<div class="nudge" id="nudge" hidden></div>${changedNote()}<div class="chead solo"><div class="cmeter"><div class="bar" aria-hidden="true">${bar}</div><span>${passedN} of ${open.length} units passed</span></div></div>
+  view.innerHTML = `${lib}<div class="nudge" id="nudge" hidden></div>${changedNote()}<div class="chead solo"><div class="cmeter"><div class="bar" aria-hidden="true">${bar}</div><span>${passedN} of ${open.length} units passed</span></div><h3 class="colh">Openings</h3></div>
     ${hero}<ol class="path" aria-label="Course units">${COURSE.map(U => unitRow(U, cur)).join('')}</ol>`;
   const g = document.getElementById('cGo'); if (g) g.onclick = () => { const nx = unitSteps(cur).find(s => !s.done); if (!nx) return openUnit(cur.id); const m = nx.key !== 'idea' && unitNext(cur); if (m) m.go(); else doStep(cur, nx.key); };
   courseNotes();
@@ -3647,7 +3675,7 @@ function stepHTML(U, s, k, nx, open){
     body = head('Checkpoint', s.best !== undefined ? `${s.best}/${n}` : '') + `<p class="sp">${need} of ${n} to pass</p>
       <div class="sx"><div class="lesson-actions"><button class="btn ${prim}" data-ustep="cp" ${dis}>${s.done ? 'Take it again' : 'Take the checkpoint'}</button></div></div>`;
   }
-  return `<li class="step ${s.done ? 'done' : ''} ${isNext ? 'next' : ''} ${S.stepOpen === U.id + ':' + s.key ? 'open' : ''}" data-skey="${U.id}:${s.key}"><span class="sn">${s.done ? ICON.check : k + 1}</span><div>${body}</div></li>`;
+  return `<li class="step ${s.done ? 'done' : ''} ${isNext ? 'next' : ''} ${S.stepOpen === U.id + ':' + s.key ? 'open' : ''}" data-skey="${U.id}:${s.key}"><span class="sn">${s.done ? ICON.check : stepPic(s.key) || k + 1}</span><div>${body}</div></li>`;
 }
 // On a phone a unit lays open only the step that is next; the others are their name and their count, and a tap on one
 // opens it (one at a time). On a wider screen every step is open and the tap changes nothing.

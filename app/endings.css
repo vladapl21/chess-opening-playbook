@@ -30,3 +30,10 @@ details.egg > .seg{padding:0 12px 12px}
 .eglv{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:var(--muted)}
 .eglv b{color:var(--ink);font-family:var(--f-mono);font-weight:600}
 .eglv .seg button{padding:5px 12px}
+
+/* a mate taught a step at a time: the step's rule under its name, the count of the squares their king can reach (the
+   cage, drawn on the board in the same colour), and the cage for the asking in a game of your own */
+.grule{font-size:14px;color:var(--muted);line-height:1.45;margin:12px 0 2px;max-width:60ch} .grule b{color:var(--ink);font-weight:650}
+.gcage{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:13.5px;color:var(--muted)} .gcage b{color:var(--ink);font-weight:700}
+.gcage i{flex:none;width:14px;height:14px;border-radius:4px;background:var(--cage);box-shadow:inset 0 0 0 1.5px var(--cage-line)}
+.gcagebtn{margin-top:10px;min-height:40px} .gcagebtn[aria-pressed="true"]{border-color:var(--cage-line)}

@@ -139,7 +139,8 @@ with sync_playwright() as p:
     assert ph.evaluate("document.getElementById('setPanel').scrollWidth <= document.getElementById('setPanel').clientWidth + 1")
 
     # ---- the header: brand and the player's things (level, streak, settings, account) on one row, the tabs on a row of
-    # their own under it, so nothing ever sits on a tab (on a phone the tabs are a bar at the bottom of the screen).
+    # their own under it, so nothing ever sits on a tab (on a phone the tabs are a bar at the bottom of the screen; from
+    # 1180px it is a sidebar down the left: the brand, the tabs each with its picture, the player's things at the foot).
     # Shown with everything a signed-in player on a streak has, at every width from a small phone to a wide monitor.
     SEED = """(() => { const now = Date.now(); for (const id of DRILLABLE.slice(0, 120)) Prog.d.lines[id] = {box: 3, seen: 3, clean: 3, last: now, due: now + 2 * DAY, v: VER[id] || 1};
       const D = Prog.d.days = Prog.d.days || {}; for (let k = 0; k <= 5; k++) D[dayKey(-k)] = ['a', 'b', 'c', 'd', 'e']; Prog.d.lvl = 99; Prog.save(); Badges.queue = []; Coach.hush();
@@ -153,12 +154,33 @@ with sync_playwright() as p:
       const t = document.querySelector('.tabs'), g = R(document.getElementById('setBtn')), tr = R(t), lv = document.getElementById('lvN');
       return {over, mine: mine.map(name), page: document.documentElement.scrollWidth, tabsFit: t.scrollWidth <= t.clientWidth + 1,
         tabsInView: tabs.every(b => R(b).left >= -1 && R(b).right <= innerWidth + 1), gearAboveTabs: g.bottom <= tr.top + 1, gearInHeader: !!document.querySelector('.top #setBtn'),
+        side: (() => { const h = document.querySelector('header.top'), hr = R(h), br = R(document.querySelector('.brand')), cr = R(document.querySelector('.corner')), mr = R(document.getElementById('view')), shown = tabs.filter(vis);
+          return {fixed: getComputedStyle(h).position === 'fixed', w: Math.round(hr.width), tall: Math.round(hr.height), order: br.bottom <= tr.top + 1 && tr.bottom <= cr.top + 1, inside: [...mine, ...shown].every(e => R(e).left >= hr.left - 1 && R(e).right <= hr.right + 1 && R(e).bottom <= innerHeight + 1),
+            clear: mr.left >= hr.right + 16, noScroll: h.scrollHeight <= h.clientHeight + 1, column: shown.every((b, i) => !i || R(b).top >= R(shown[i - 1]).bottom - 1),
+            pics: shown.every(b => { const i = b.querySelector('.ti'), l = b.querySelector('.tl'); return vis(i) && R(i).width >= 28 && vis(l) && R(l).left >= R(i).right; }),
+            words: [...document.querySelectorAll('.gearw,.mew')].filter(vis).map(e => e.textContent), pageW: Math.round(mr.width), var: getComputedStyle(document.documentElement).getPropertyValue('--side-w').trim()}; })(),
+        topPics: tabs.filter(vis).every(b => vis(b.querySelector('.ti'))),
         ring: getComputedStyle(lv).backgroundImage.includes('conic-gradient'), num: getComputedStyle(lv).color, ink: getComputedStyle(document.body).color}; })()"""
-    for w in (320, 360, 390, 430, 480, 521, 600, 641, 700, 761, 1000, 1280, 1536, 1920):   # phone, tablet, desktop
+    for w in (320, 360, 390, 430, 480, 521, 600, 641, 700, 761, 1000, 1179, 1180, 1280, 1536, 1920):   # phone, tablet, desktop
+        wide = w >= 1180      # the header is a sidebar
         hc = b.new_context(viewport={'width': w, 'height': 800}); lp = hc.new_page(); hook(lp); lp.goto(URL + '#b.drill'); lp.wait_for_timeout(800)
         lp.evaluate(SEED); lp.wait_for_timeout(400); lp.evaluate("document.querySelectorAll('#lvup,.lvfloat').forEach(e => e.remove())")
         m = lp.evaluate(LAYOUT); print('header at', w, {k: m[k] for k in ('over', 'mine', 'page', 'tabsFit')})
-        assert not m['over'] and m['page'] <= w and m['tabsFit'] and m['tabsInView'] and m['gearAboveTabs'] and m['gearInHeader'], (w, m)
+        assert not m['over'] and m['page'] <= w and m['tabsFit'] and m['tabsInView'] and m['gearInHeader'], (w, m)
+        sd = m['side']
+        if wide:
+            # the sidebar: fixed to the left for the height of the screen, the brand over the tabs over the player's
+            # things, every tab a picture and then its name, Settings and the streak with their words, nothing to scroll
+            # to, and the page beside it, never under it
+            print('  sidebar:', sd)
+            assert sd['fixed'] and sd['tall'] == 800 and 200 <= sd['w'] <= 260 and sd['var'] == f"{sd['w']}px" and sd['order'] and sd['inside'] and sd['clear'] and sd['noScroll'] and sd['column'] and sd['pics'], (w, sd)
+            assert sd['words'] == ['days', 'Settings'] and (sd['pageW'] >= w - sd['w'] - 100 or sd['pageW'] >= 1500), (w, 'the page takes the rest of the screen', sd)
+            lp.set_viewport_size({'width': w, 'height': 620}); lp.wait_for_timeout(250)      # a short laptop screen: still nothing to scroll to
+            sh = lp.evaluate(LAYOUT)['side']; assert sh['noScroll'] and sh['inside'] and sh['order'] and not lp.evaluate(LAYOUT)['over'], (w, 'at 620 tall', sh)
+            lp.set_viewport_size({'width': w, 'height': 800}); lp.wait_for_timeout(200)
+        else:
+            assert m['gearAboveTabs'] and not sd['fixed'] and sd['var'] == '0px' and not sd['words'], (w, m)
+            assert m['topPics'] == (w >= 900 or w <= 640), (w, 'between a tablet and the sidebar a tab has its picture beside its name; narrower, the names alone, and on a phone the bar\'s pictures')
         # a wide screen has all four of the player's things; a phone that is signed in has three (the account's picture
         # stands in for the gear, and Settings is a button in the sheet it opens), which leaves room for the name
         assert m['mine'] == (['lvBtn', 'meBtn', 'acctBtn'] if w <= 640 else ['lvBtn', 'meBtn', 'setBtn', 'acctBtn']), (w, 'the player\'s things', m['mine'])
@@ -166,7 +188,7 @@ with sync_playwright() as p:
           return {shown: getComputedStyle(h).display !== 'none', gap: Math.round(R(document.querySelector('.corner')).left - R(document.querySelector('.brand')).right),
             av: [Math.round((R(v).left + R(v).right - R(a).left - R(a).right) * 5) / 10, Math.round((R(v).top + R(v).bottom - R(a).top - R(a).bottom) * 5) / 10, Math.round(R(a).width), Math.round(R(a).height)]}; })()""")
         print('  the name at', w, nm)
-        assert nm['gap'] >= 8 and (nm['shown'] if w >= 430 else True) and (not nm['shown'] if w <= 320 else True), (w, 'the name shows where it fits, and never meets the corner', nm)
+        assert (nm['gap'] >= 8 or wide) and (nm['shown'] if w >= 430 else True) and (not nm['shown'] if w <= 320 else True), (w, 'the name shows where it fits, and never meets the corner', nm)
         if w <= 640: assert abs(nm['av'][0]) <= .5 and abs(nm['av'][1]) <= .5 and nm['av'][2] == nm['av'][3] >= 40, (w, 'the account\'s picture sits in the middle of a round target', nm)
         assert m['ring'] and m['num'] == m['ink'], 'the level number is in ink on the page colour, the green is the ring around it'
         if w in (390, 1280): lp.screenshot(path=out + f's_header_{w}.png', clip={'x': 0, 'y': 0, 'width': w, 'height': 200})
@@ -180,8 +202,11 @@ with sync_playwright() as p:
             assert wm['word'] == 'mychessprep.com' and wm['label'] == 'mychessprep.com' and wm['hid'] and wm['cols'] == [wm['ink']] and wm['mark'], wm
             bx = lp.locator('.wordmark span').nth(4).bounding_box(); lp.mouse.move(bx['x'] + bx['width'] / 2, bx['y'] + bx['height'] / 2); lp.wait_for_timeout(500)
             up = lp.evaluate("[...document.querySelectorAll('.wordmark span')].map(x => Math.round(new DOMMatrix(getComputedStyle(x).transform).m42 * 10) / 10)")
-            tilt = lp.evaluate("getComputedStyle(document.querySelector('.brand .mark .mb')).transform")      # the bishop leans on its tile (and the sparks turn)
-            assert lp.evaluate("[...document.querySelectorAll('.brand .mark .ms')].every(e => getComputedStyle(e).transform !== 'none') && document.querySelectorAll('.brand .mark .ms').length === 3")
+            tilt = lp.evaluate("getComputedStyle(document.querySelector('.brand .mark .mb')).transform")      # the bishop leans on its tile, and the board's squares change places
+            sq = lp.evaluate("[...document.querySelectorAll('.brand .mark .mq')].map(e => +getComputedStyle(e).opacity)")
+            assert sq == [0, 1], sq
+            # the mark is a board with three pieces and two colours: nothing gold, no stars
+            assert lp.evaluate("!document.querySelector('.brand .mark .ms') && getComputedStyle(document.documentElement).getPropertyValue('--lg-gold') === '' && document.querySelectorAll('.brand .mark .mq rect').length === 16")
             print('wordmark under the pointer:', up, tilt)
             assert up[4] <= -5 and up[3] < 0 and up[5] < 0 and up[3] > up[4] and all(v == 0 for k, v in enumerate(up) if k not in (3, 4, 5)) and tilt not in ('none', 'matrix(1, 0, 0, 1, 0, 0)'), (up, tilt)
             lp.mouse.move(640, 500); lp.wait_for_timeout(600)
@@ -215,7 +240,7 @@ with sync_playwright() as p:
             assert 'user-scalable=no' in bar['zoom'] and 'maximum-scale=1' in bar['zoom'] and bar['touch'] == 'pan-x pan-y', (w, 'no zoom on a touch screen', bar)
             if w == 390: lp.screenshot(path=out + 's_bar_390.png')
         else:
-            assert not bar['fixed'] and bar['inHeader'] and not bar['pics'], (w, 'wider than a phone the tabs are in the header, in words', bar)
+            assert not bar['fixed'] and bar['inHeader'] and bar['pics'] == (w >= 900) and bar['sel'] == 1 and bar['dot'], (w, 'wider than a phone the tabs are in the header (a sidebar from 1180px), with their pictures from 900px', bar)
         hc.close()
 
     # ---- three coaches: the face and the name change, the words do not

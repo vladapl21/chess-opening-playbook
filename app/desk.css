@@ -1,0 +1,95 @@
+/* A wide screen (1180px and up): the header is a sidebar down the left of the screen, and the page takes the rest.
+
+   Top to bottom in the sidebar: the mark and the name, the six sections each with its picture and its name, and at
+   the foot the player's things (level and streak side by side, Settings, the account). The markup is the header's
+   own, laid out another way: nothing is drawn twice, and under 1180px it is the header again (and under 640px the
+   bar along the bottom). --side-w is the sidebar's width, 0px where there is none: whatever is fixed to the left of
+   the screen or centred on it adds it.
+
+   The page beside it is as wide as the screen allows (up to --page-w) and a board is as tall as the screen allows
+   (--bd), so a board and its panel fill a laptop's screen with nothing to scroll and no empty band either side.
+   This file holds every size that differs on a wide screen; a new page's grid gets its wide size here. */
+:root{--side-w:0px}
+.gearw,.mew,.colh{display:none}
+
+/* between a tablet and the sidebar the tabs stay in the header, each with its picture beside its name */
+@media (min-width:900px) and (max-width:1179.98px){
+  .tabs button{display:inline-flex;align-items:center;gap:7px}
+  .tabs button .ti{display:grid;place-items:center} .tabs button .ti svg{width:18px;height:18px}
+  .tabs button .todo{margin-left:0}
+}
+
+@media (min-width:1180px){
+  :root{--side-w:232px;--page-w:1520px;--bd:clamp(520px,calc(100dvh - 196px),820px)}
+  .app{max-width:none;margin:0;padding-left:calc(var(--side-w) + clamp(24px,2.6vw,44px));padding-right:clamp(24px,2.6vw,44px);padding-block:24px 20px}
+  .app > main{width:100%;max-width:var(--page-w);margin-inline:auto}
+  .app > footer.foot{width:100%;max-width:var(--page-w);margin:36px auto 0}
+
+  /* ---- the sidebar */
+  header.top{position:fixed;left:0;top:0;bottom:0;width:var(--side-w);box-sizing:border-box;z-index:40;display:flex;flex-direction:column;align-items:stretch;gap:0;
+    margin:0;padding:18px 12px 14px;border:0;border-right:1px solid var(--line);background:var(--surface);overflow-y:auto;scrollbar-width:none}
+  header.top::-webkit-scrollbar{display:none}
+  header.top.nameoff .wordmark{display:flex}        /* the name always fits here: it is sized to */
+  .brandrow{order:0;padding:2px 6px 18px}
+  .brand{gap:10px} .brand .mark{width:36px;height:36px} .wordmark{font-size:19px}
+  .tabs{order:1;flex-direction:column;gap:3px;margin:0;overflow:visible;max-width:none}
+  .tabs button{display:flex;align-items:center;gap:12px;width:100%;padding:7px 10px 7px 7px;border-radius:11px;font-size:15.5px;font-weight:650;text-align:left;color:var(--ink);transition:background-color .15s ease}
+  .tabs button[hidden]{display:none}
+  .tabs button .ti{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;background:var(--surface-2);color:var(--muted);transition:background-color .15s ease,color .15s ease,transform .15s ease}
+  .tabs button .ti svg{width:21px;height:21px}
+  .tabs button .tl{flex:1 1 auto;min-width:0}
+  .tabs button .todo{margin-left:0;flex:none}
+  .tabs button[aria-selected="true"]{background:var(--accent-soft)}
+  .tabs button[aria-selected="true"]::before{display:none}
+  .tabs button[aria-selected="true"] .ti{background:var(--accent);color:var(--accent-ink)}
+  .tabs button.lock::after{margin-left:auto;flex:none}
+
+  /* the player's things, at the foot: level and streak share a row, Settings and the account a row each */
+  .corner{order:2;margin-top:auto;padding-top:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;justify-content:stretch;align-items:stretch}
+  .corner .lvbtn,.corner .mebtn{justify-content:center;min-height:44px;border-radius:11px;padding:4px 8px;gap:7px}
+  .corner .lvbtn:only-of-type{grid-column:1 / -1}
+  .mew{display:inline;font:600 12px/1.1 var(--f-body);color:var(--muted)}
+  .corner .gear{grid-column:1 / -1;width:auto;height:auto;min-height:44px;border-radius:11px;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:4px 10px 4px 7px;border-color:transparent;background:none;color:var(--ink);font:650 15px var(--f-body)}
+  .corner .gear svg{box-sizing:content-box;width:20px;height:20px;padding:8px;border-radius:10px;background:var(--surface-2);color:var(--muted)}
+  .gearw{display:inline}
+  .corner .acct{grid-column:1 / -1;min-height:44px;border-radius:11px;justify-content:flex-start;gap:12px;padding:4px 10px 4px 7px}
+  .corner .acct.out{justify-content:center;padding:6px 16px}
+  .corner .acct .av{width:34px;height:34px;font-size:15px}
+  .corner .acct .acctx::before{content:"Account · ";color:var(--ink)}
+  @media (hover:hover){
+    .tabs button:not([aria-selected="true"]):hover,.corner .gear:hover{background:var(--surface-2)}
+    .tabs button:not([aria-selected="true"]):hover .ti,.corner .gear:hover svg{background:var(--line);color:var(--ink)}
+    .tabs button:hover .ti{transform:scale(1.06)}
+  }
+  /* what is fixed to the screen's left or centred on it keeps clear of the sidebar */
+  .toast{left:calc(50% + var(--side-w) / 2)}
+  .opill,.opanel{left:calc(var(--side-w) + 14px)}
+  .lvup{top:auto;right:auto;left:calc(var(--side-w) + 14px);bottom:max(18px,env(safe-area-inset-bottom,0px));animation-name:lvside}      /* the level-up card beside the level, which is at the sidebar's foot */
+  .lvup.out{transform:translateX(-8px)}
+  @keyframes lvside{from{opacity:0;transform:translateX(-14px) scale(.96)}to{opacity:1;transform:none}}
+
+  /* ---- the page: a board as tall as the screen allows, with its panel beside it */
+  .sgrid{grid-template-columns:minmax(0,var(--bd)) minmax(420px,1fr);gap:clamp(24px,2.4vw,40px)}
+  .sgrid.study{--bd:clamp(440px,calc(100dvh - 262px),820px)}      /* a lesson has the way back above its board and the engine's row under it */
+  .ugrid{grid-template-columns:minmax(0,clamp(460px,calc(100dvh - 320px),600px)) minmax(0,1fr);gap:clamp(28px,2.6vw,44px)}
+}
+/* Home: the openings down the left and the endings down the right, each a list of its own, so the page is half as
+   long and neither list is a row of empty cards. Everything but the endings is the left column. */
+@media (min-width:1180px){
+  #view:has(> ol.path):has(> .egsec){display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);column-gap:clamp(28px,2.6vw,44px);align-items:start;align-content:start}
+  #view:has(> ol.path):has(> .egsec) > *{grid-column:1;min-width:0}
+  #view:has(> ol.path):has(> .egsec) > .egsec{grid-column:2;grid-row:1 / span 40;margin-top:0;padding-top:0;border-top:0}
+  #view:has(> ol.path):has(> .egsec) > .chead.solo{justify-content:space-between;align-items:baseline;gap:16px;margin:0 0 12px}
+  #view:has(> ol.path):has(> .egsec) .cmeter{flex:0 1 300px;order:1}
+  #view:has(> ol.path):has(> .egsec) .colh{display:block;order:0;font-family:var(--f-display);font-size:26px;font-weight:700;line-height:1.1}
+  #view:has(> ol.path):has(> .egsec) .eglib{margin-top:0}
+  #view:has(> ol.path):has(> .egsec) > .chero{grid-template-columns:minmax(0,clamp(180px,17vw,260px)) minmax(0,1fr);gap:clamp(16px,1.8vw,26px);margin-bottom:26px;padding:clamp(14px,1.5vw,22px)}
+  #view:has(> ol.path):has(> .egsec) > .chero h3{font-size:clamp(26px,2.5vw,40px)}
+}
+
+/* a short wide screen (a small laptop): the sidebar's rows a little tighter, so the foot never needs scrolling to */
+@media (min-width:1180px) and (max-height:700px){
+  header.top{padding-top:12px} .brandrow{padding-bottom:10px}
+  .tabs button{padding-block:4px} .tabs button .ti{width:32px;height:32px}
+  .corner{padding-top:10px;gap:6px} .corner .lvbtn,.corner .mebtn,.corner .gear,.corner .acct{min-height:38px}
+}

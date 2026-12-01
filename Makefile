@@ -1,6 +1,6 @@
 PY ?= python3
 
-.PHONY: build test check shots
+.PHONY: build test check shots tables4
 
 # Rebuild both books and the page (needs only python-chess while data/cache covers every position and every line end)
 build:
@@ -10,6 +10,11 @@ build:
 	$(PY) pipeline/plan_lines.py
 	$(PY) pipeline/build_endings.py
 	$(PY) pipeline/assemble.py
+
+# The exact tables for two pieces against a lone king (33 MB each, not committed). Only a changed step-by-step mate in
+# content/endings.py needs them: what the build works out with them is kept in data/cache/end_build_cache.json.
+tables4:
+	node --max-old-space-size=4096 pipeline/endtables4.mjs
 
 # Browser tests against docs/index.html (needs Playwright + Chromium; the engine test serves the page over local HTTP)
 test: build
@@ -36,6 +41,7 @@ test: build
 	node tests/analyze_check.js
 	node tests/nudge_check.mjs
 	node tests/ideas_check.js
+	node tests/cage_check.mjs
 
 # Engine and wording checks: the Black book, and the White book's packs after the first (the London and the English),
 # and the counts the README quotes against the built books (lint_counts.py --write puts them right)

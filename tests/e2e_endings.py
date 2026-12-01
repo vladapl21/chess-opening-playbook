@@ -295,14 +295,74 @@ try:
             pg.click('#iNext'); pg.wait_for_timeout(120)
         assert pg.evaluate("EG.steps(EG.unit('eg-r'))[0].done")
         pg.screenshot(path=out + 'eg_unit.png', full_page=True); clean(pg, 'unit')
-        pg.click('[data-egalong="0"]'); pg.wait_for_timeout(500)
-        assert pg.evaluate('S.drill.guided') and pg.evaluate('S.drill.hint')
-        u = pg.evaluate('S.drill.hint'); wrong = pg.evaluate(f"legalFor().find(x => x !== '{u}')")
-        pg.evaluate(f"tryMove('{wrong[:2]}', '{wrong[2:4]}')"); pg.wait_for_timeout(200)
-        assert pg.evaluate('S.drill.moves.length') == 0 and 'green arrow' in pg.evaluate('S.drill.msg'), 'Play along: only the arrow\'s move goes'
-        pg.screenshot(path=out + 'eg_along.png'); clean(pg, 'along')
-        st = play(pg, 'S.drill.hint', 60)
-        assert st[1] == 'along' and pg.evaluate("EG.steps(EG.unit('eg-r'))[1].done")
+        # ---- a mate taught a step at a time: the unit lists its steps by name and then the whole mate; a step is its
+        # line to play along (its name, its rule, a reason written for every move, the squares their king can reach
+        # drawn on the board and counted) and then its own questions, where a wrong move is answered and tried again;
+        # it counts when the questions are answered. The engine stays off between a step's line and its questions.
+        U = pg.evaluate("""(() => { const U = EG.unit('eg-r'), rows = [...document.querySelectorAll('[data-egalong]')].map(b => b.querySelector('b').innerText);
+          return {walk: EG.walk(U), n: U.along.length, rows, title: document.querySelector('[data-skey="eg-r:along"] h3').innerText, cta: document.getElementById('uGo').innerText,
+            lines: U.along.map(l => [l.name, l.moves.length, l.say.length, (l.tries || []).length, !!l.step]), plain: U.along.every(l => l.say.every(t => !/\\b[KQRBN]?[a-h][1-8]\\b|[+#]/.test(t.replace(/f[27]/g, ''))))}; })()""")
+        print('the rook mate, step by step:', U)
+        assert U['walk'] and U['n'] == 4 and U['rows'] == ['1. The box', '2. Rook and king take turns', '3. Mate on the edge', 'The whole mate'] and 'Step by step' in U['title'] and U['cta'] == 'Step 1: the box', U
+        assert all(n and say == (n + 1) // 2 for _, n, say, _, _ in U['lines']) and all(t >= 1 for _, _, _, t, st in U['lines'] if st) and U['lines'][-1][3] == 0 and U['plain'], ('a reason for every move, questions after every step, no notation', U)
+        asked = 0
+        for k in range(3):
+            pg.click(f'[data-egalong="{k}"]'); pg.wait_for_timeout(500)
+            assert pg.evaluate('S.drill.guided') and pg.evaluate('S.drill.hint')
+            if k == 0:
+                u = pg.evaluate('S.drill.hint'); wrong = pg.evaluate(f"legalFor().find(x => x !== '{u}')")
+                pg.evaluate(f"tryMove('{wrong[:2]}', '{wrong[2:4]}')"); pg.wait_for_timeout(200)
+                assert pg.evaluate('S.drill.moves.length') == 0 and 'green arrow' in pg.evaluate('S.drill.msg'), 'Play along: only the arrow\'s move goes'
+                pg.wait_for_timeout(800)
+            L = pg.evaluate("""(() => { const p = document.getElementById('dpanel'), D = S.drill, t = s => (p.querySelector(s) || {}).innerText || '';
+              return {kick: t('.kicker'), h: t('h3'), rule: t('.grule'), why: t('.gwhy'), say: D.L.say[0], n: +t('.gcage b'), drawn: document.querySelectorAll('#db .cagesq').length, cg: D.L.cg[0], name: D.L.name, r: D.L.rule}; })()""")
+            print('  step', k + 1, L)
+            assert L['kick'].lower() == f'step {k + 1} of 3' and L['h'] == L['name'] and L['rule'].endswith(L['r']) and L['why'] == L['say'], ('the step\'s name, its rule and the move\'s own reason', L)
+            assert L['n'] == L['drawn'] == L['cg'] > 0, ('the cage is drawn, counted, and the build\'s', L)
+            if k == 0: pg.screenshot(path=out + 'eg_along.png'); clean(pg, 'along')
+            st = play(pg, 'S.drill.hint', 60)
+            assert st[1] == 'along' and not pg.evaluate(f"!!(EG.rd().u['eg-r'].a || {{}})[EG.unit('eg-r').along[{k}].id]"), 'a step does not count before its questions'
+            now = pg.evaluate("[document.querySelector('#dpanel .donebox h4').innerText, !!document.getElementById('egTries'), drillOver(S.drill), !!(EngineUI.host && EngineUI.host.board === 'db'), document.querySelectorAll('#db .cagesq').length]")
+            assert now == ['Now you', True, False, False, 0], ('the line is over: its questions next, and no engine', now)
+            pg.click('#egTries'); pg.wait_for_timeout(400)
+            n = pg.evaluate('S.drill.items.length'); assert pg.evaluate('S.drill.kind') == 'egq' and pg.evaluate('S.drill.tries') and n >= 1
+            for j in range(n):
+                q = pg.evaluate("[document.querySelector('#dpanel h3').innerText, S.drill.items[S.drill.k].ask, document.querySelector('#dpanel .kicker').innerText, document.querySelectorAll('#db .cagesq').length]")
+                assert q[0] == q[1] and 'your turn' in q[2].lower() and q[3] > 0, q
+                if not asked:
+                    # a wrong move first: what it runs into, the answer not shown yet, Try again; a second miss shows it
+                    bad = pg.evaluate("Object.keys(S.drill.items[S.drill.k].bad)[0]")
+                    pg.evaluate(f"tryMove('{bad[:2]}', '{bad[2:4]}')"); pg.wait_for_timeout(200)
+                    w = pg.evaluate("[S.drill.arrows.map(a => a[4]), !!document.getElementById('egRetry'), !!document.getElementById('egQNext'), document.querySelector('#dpanel .feedback').innerText.length > 5]")
+                    assert w == [['r'], True, False, True], ('a wrong move in a step\'s question', w)
+                    pg.screenshot(path=out + 'eg_step_wrong.png')
+                    pg.click('#egRetry'); pg.wait_for_timeout(150)
+                    pg.evaluate(f"tryMove('{bad[:2]}', '{bad[2:4]}')"); pg.wait_for_timeout(200)
+                    assert pg.evaluate("S.drill.arrows.map(a => a[4])") == ['r', 'g'], 'the second miss shows the move'
+                    pg.click('#egRetry'); pg.wait_for_timeout(150)
+                asked += 1
+                u = pg.evaluate('S.drill.items[S.drill.k].ok[0]')
+                pg.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); pg.wait_for_timeout(200)
+                assert pg.evaluate("S.drill.answered") == 'ok' and pg.evaluate("!document.getElementById('egRetry')")
+                pg.click('#egQNext'); pg.wait_for_timeout(250)
+            d = pg.evaluate(f"[document.querySelector('#dpanel .donebox h4').innerText, !!(EG.rd().u['eg-r'].a || {{}})[EG.unit('eg-r').along[{k}].id], (document.getElementById('egUnitNext') || {{}}).innerText]")
+            print('   done:', d)
+            assert d[0] == 'Step done' and d[1] and d[2] == ('Step 2: rook and king take turns', 'Step 3: mate on the edge', 'Play the whole mate')[k], d
+            pg.evaluate("EG.openUnit('eg-r')"); pg.wait_for_timeout(300)
+        assert not pg.evaluate("EG.steps(EG.unit('eg-r'))[1].done") and pg.evaluate("EG.steps(EG.unit('eg-r'))[1].n") == 3
+        # the whole mate: every move under the name of its step, to the mate
+        pg.click('[data-egalong="3"]'); pg.wait_for_timeout(500)
+        seen = []
+        for _ in range(40):
+            if pg.evaluate("S.drill.state") == 'done': break
+            assert idle(pg, 60)
+            if pg.evaluate("S.drill.state") == 'done': break
+            seen.append(pg.evaluate("[document.querySelector('#dpanel .kicker').innerText.toLowerCase(), document.querySelector('#dpanel h3').innerText, document.querySelector('#dpanel .gwhy').innerText === S.drill.L.say[S.drill.mine]]"))
+            u = pg.evaluate('S.drill.hint'); pg.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); pg.wait_for_timeout(250)
+        idle(pg, 60)
+        names = [x[1] for x in seen]; print('  the whole mate:', len(seen), 'moves;', sorted(set(names), key=names.index))
+        assert len(seen) == 14 and all(x[2] for x in seen) and sorted(set(names), key=names.index) == ['The box', 'Rook and king take turns', 'Mate on the edge'] and seen[0][0] == 'the whole mate · step 1 of 3' and seen[-1][0] == 'the whole mate · step 3 of 3', seen
+        assert pg.evaluate("S.drill.res") == 'along' and pg.evaluate("new Chess(EG.fen(S.drill)).in_checkmate()") and pg.evaluate("EG.steps(EG.unit('eg-r'))[1].done")
         # the endings to win: two more rook mates, clean
         for it in ('r-2', 'r-3'):
             pg.evaluate(f"EG.start('{it}', {{unit: 'eg-r'}})"); pg.wait_for_timeout(400)

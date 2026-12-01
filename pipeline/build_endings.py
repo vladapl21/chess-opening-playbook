@@ -10,10 +10,12 @@ From content/endings.py:
     legal move judged: the moves that answer the question, and for each other move the reply that punishes it).
 Stockfish's results are kept in data/cache/end_build_cache.json, so a second run needs no engine (STOCKFISH otherwise).
 """
+import hashlib
 import json, math, os, random, re, sys
 import paths
 import chess, chess.engine
 import endtb
+import method
 import endings as E
 
 CACHE = paths.CACHE / 'end_build_cache.json'
@@ -75,6 +77,14 @@ def save(full=False):
     tmp = CACHE.with_suffix('.tmp')
     json.dump({k: v for k, v in _c.items() if k in _used} if full else _c, open(tmp, 'w'))
     os.replace(tmp, CACHE)
+
+
+def tb(key, fn):
+    """What the exact tables for two pieces answer (pipeline/method.py; their files are not committed), kept in the
+    same cache, so a rebuild needs neither them nor the script that makes them."""
+    key = 'tb|' + key; _used.add(key)
+    if key not in _c: _c[key] = fn()
+    return _c[key]
 
 
 def pov(v, color): return v if color == chess.WHITE else -v
@@ -920,6 +930,27 @@ def gen_checks(gen, n, seed):
     return out
 
 
+def gen_items(c, seed):
+    """The questions of one kind made from the tables (c: gen, n, ask), each with its answers and what every other
+    move runs into."""
+    items = []
+    for b in gen_checks(c['gen'], c['n'], seed):
+        if c['gen'] == 'krk-box':
+            vals = {}
+            for m in b.legal_moves:
+                rr = endtb.after(b, m)
+                if b.piece_type_at(m.from_square) == chess.ROOK and rr and rr[0] == 1:
+                    b.push(m); vals[m] = box(b, chess.WHITE); b.pop()
+            lo = min(vals.values()); ok = [m for m, a in vals.items() if a == lo]
+            items.append(dict(fen=b.fen(), me='w', ask=c['ask'], ok=[m.uci() for m in ok], why=E.WHY['b'],
+                              bad={m.uci(): outcome(b, m, chess.WHITE) for m in b.legal_moves if m not in ok}))
+        else:
+            items.append(judge(b.fen(), c['ask'], hold=c['gen'] in ('kpk-hold', 'kpk-edge')))
+            if c['gen'].startswith('kpk') and len(items[-1]['ok']) == 1:
+                items[-1]['why'] = E.WHY[why_one(b, chess.Move.from_uci(items[-1]['ok'][0]), 'kpk', b.turn)]
+    return items
+
+
 ASK = {1: 'Find the mate.', 2: 'Find the mate in two.', 3: 'Find the mate in three.', 4: 'Find the mate in four.'}
 ASKED = set()      # the positions the questions with `band` have taken, over every unit: none asked twice
 
@@ -954,21 +985,7 @@ def unit_checks(U, made=()):
             it = pool[-1]; asked.add(it['fen'])
             ask = c.get('ask') or ASK[it['par']]
             items.append(judge(it['fen'], ask, hold='holds the draw' in ask))
-        elif 'gen' in c:
-            for b in gen_checks(c['gen'], c['n'], sum(map(ord, c['gen']))):
-                if c['gen'] == 'krk-box':
-                    a0 = box(b, chess.WHITE); vals = {}
-                    for m in b.legal_moves:
-                        rr = endtb.after(b, m)
-                        if b.piece_type_at(m.from_square) == chess.ROOK and rr and rr[0] == 1:
-                            b.push(m); vals[m] = box(b, chess.WHITE); b.pop()
-                    lo = min(vals.values()); ok = [m for m, a in vals.items() if a == lo]
-                    items.append(dict(fen=b.fen(), me='w', ask=c['ask'], ok=[m.uci() for m in ok], why=E.WHY['b'],
-                                      bad={m.uci(): outcome(b, m, chess.WHITE) for m in b.legal_moves if m not in ok}))
-                else:
-                    items.append(judge(b.fen(), c['ask'], hold=c['gen'] in ('kpk-hold', 'kpk-edge')))
-                    if c['gen'].startswith('kpk') and len(items[-1]['ok']) == 1:
-                        items[-1]['why'] = E.WHY[why_one(b, chess.Move.from_uci(items[-1]['ok'][0]), 'kpk', b.turn)]
+        elif 'gen' in c: items += gen_items(c, sum(map(ord, c['gen'])))
         else:
             hold = 'holds the draw' in c['ask']
             items.append(judge(c['fen'], c['ask'], hold=hold, only=c.get('ok')))
@@ -986,7 +1003,68 @@ def first_line(K):
     return m.group(1) if m else t
 
 
+def walk_try(fen, ask, ok, why=None):
+    """A step's own question, judged by the exact tables: the answers given by hand (or 'best': every quickest move),
+    each checked to keep the mate; every other move with what it runs into (stale: stalemate; draw: a piece falls,
+    with the move that takes it; less: it still mates, but it is not the step's move)."""
+    b = chess.Board(fen); assert b.is_valid(), fen
+    vals = {m: method.after(b, m) for m in b.legal_moves}
+    best = min(v for v in vals.values() if v is not None)
+    oks = [m for m, v in vals.items() if v == best] if ok == 'best' else [chess.Move.from_uci(u) for u in ok]
+    for m in oks: assert m in vals and vals[m] is not None, ('an answer that throws the mate away', fen, m.uci())
+    bad = {}
+    for m in b.legal_moves:
+        if m in oks: continue
+        b.push(m)
+        if b.is_stalemate(): r = [None, 'stale']
+        elif vals[m] is None:
+            cap = next((x for x in b.legal_moves if b.is_capture(x)), None)
+            r = [cap.uci() if cap else None, 'draw']
+        else: r = [method.defend(b).uci(), 'less']
+        b.pop(); bad[m.uci()] = r
+    out = dict(fen=fen, me='w' if b.turn == chess.WHITE else 'b', ask=ask, ok=sorted(m.uci() for m in oks), bad=bad)
+    if why: out['why'] = why
+    return out
+
+
+def make_walk(U):
+    """A mate taught a step at a time (a unit's `walk`): the whole mate is one line written by hand, cut into its
+    steps. Every move of yours is checked against the exact tables (it keeps the mate, leaves no stalemate and no
+    piece to be taken), the line has to end in mate, and each move has its reason, written for it. Out come the lines
+    to play along, one for each step with the step's own questions after it, and then the whole mate with every move
+    under the name of its step. cg: the squares their king can reach, before the line and after each move of yours
+    (the page draws the same cage itself: tests/cage_check.mjs holds the two to each other)."""
+    W = U['walk']; b = chess.Board(W['fen']); assert b.is_valid(), W['fen']
+    me = b.turn; side = 'w' if me == chess.WHITE else 'b'; out = []; n = len(W['steps'])
+    caged = W.get('cage', True)      # False where the cage says nothing (a knight shuts no lines: bishop and knight is taught by the knight's path)
+    allm = []; alls = []; at = []; allc = [len(method.cage(b, me)[0])]
+    for k, S in enumerate(W['steps']):
+        fen0 = b.fen(); moves = S['moves'].split(); cg = [len(method.cage(b, me)[0])]
+        assert len(S['say']) == (len(moves) + 1) // 2, ('a reason for every move of yours', U['id'], S['h'])
+        assert len(moves) % 2 == 0 or k == n - 1, ('a step ends on their move', U['id'], S['h'])
+        for u in moves:
+            m = chess.Move.from_uci(u); assert m in b.legal_moves, (U['id'], S['h'], u)
+            if b.turn == me:
+                assert method.after(b, m) is not None, ('the move throws the mate away', U['id'], S['h'], u)
+                st, _, c1 = method.step(b, m); assert st != 'x', (U['id'], S['h'], u)
+                cg.append(c1)
+            b.push(m)
+        tries = []
+        for t in S.get('tries', []):
+            tries += gen_items(t, sum(map(ord, t['gen'])) + 7919 * (k + 1)) if 'gen' in t else [walk_try(t['fen'], t['ask'], t['ok'], t.get('why'))]
+        for j, t in enumerate(tries): t['id'] = f"{U['id']}-s{k + 1}-t{j + 1}"
+        out.append(dict(id=f"{U['id']}-s{k + 1}", name=S['h'], rule=S['rule'], step=[k + 1, n], fen=fen0, me=side, moves=moves, say=S['say'], tries=tries, **({'cg': cg} if caged else {})))
+        allm += moves; alls += S['say']; at += [k] * len(S['say']); allc += cg[1:]
+    assert b.is_checkmate(), ('the walk does not end in mate', U['id'])
+    out.append(dict(id=f"{U['id']}-all", name='The whole mate', fen=W['fen'], me=side, moves=allm, say=alls, at=at,
+                    steps=[S['h'] for S in W['steps']], rules=[S['rule'] for S in W['steps']], **({'cg': allc} if caged else {})))
+    return out
+
+
 def unit_lines(U):
+    if 'walk' in U:
+        key = hashlib.sha1(json.dumps(U['walk'], sort_keys=True).encode()).hexdigest()[:16]
+        return tb(f"walk|{U['id']}|{key}", lambda: make_walk(U))
     out = []
     for k, a in enumerate(U['along']):
         fen = a.get('fen')
@@ -1030,6 +1108,9 @@ def good_move(b, m):
     if endtb.which(b):
         res = lambda x: (endtb.after(b, x) or (0,))[0]
         return res(m) == max(res(x) for x in b.legal_moves)
+    k = method.kind_of(b)
+    if k and k[0] in ('kbbk', 'kbnk', 'krrk') and f'{b.epd()}|18|all' not in _c:      # a mate with two pieces: the move keeps the mate
+        return tb(f'good|{b.epd()}|{m.uci()}', lambda: method.after(b, m) is not None)
     a = sfall(b, 18); v = a[m.uci()]; top = max(a.values())
     if top > MATE - 5000: return v > MATE - 5000
     if top >= WIN: return v >= WIN and (v >= top - 200 or v >= 500)       # a win kept: within 2 of the best, or +5 at least
