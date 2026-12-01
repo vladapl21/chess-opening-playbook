@@ -749,12 +749,20 @@ function profileHTML(){
   const one = B => { const at = have[B.id], need = badgeNeed(B, x), cur = Math.min(need, B.n(x));
     return `<li class="bdg ${at ? 'got' : 'lock'}" title="${esc(B.need)}">${medalSVG(at ? B.tier : 'locked', B.glyph)}<b>${esc(B.name)}</b>${at ? '' : `<span>${esc(B.need)}</span>`}${at ? '' : `<i class="bprog" aria-hidden="true"><i style="width:${Math.round(cur / need * 100)}%"></i></i>`}</li>`; };
   const L = Level.of(), pts = [['A line without a slip', XP.clean], ['A line with a slip', XP.slip], ['A lesson studied', XP.lesson], ['A practice game', XP.game], ['Today\'s five', XP.day], ['A checkpoint passed', XP.pass]];
-  return `<div class="prof"><div class="plevel"><span class="lvc big tnum" style="--p:${Math.round(L.into / L.need * 100)}">${L.n}</span><div><b>Level ${L.n}</b><span class="tnum">${L.into} / ${L.need}</span><span class="lvbar wide" aria-hidden="true"><i style="width:${Math.round(L.into / L.need * 100)}%"></i></span>
-      ${L.n < SHOP_AT ? `<span class="lvnote">Shop at level ${SHOP_AT}</span>` : ''}</div></div>
-    <details class="pxp"><summary>How points add up</summary><ul>${pts.map(([t, n]) => `<li><span>${t}</span><b class="tnum">+${n}</b></li>`).join('')}</ul></details>
-    <div class="pstreak ${st ? '' : 'zero'} ${hold ? 'hold' : ''}">${FLAME}<div><b class="tnum">${st}</b><span>${streakWords(st, hold)}</span></div><p>Best: ${best}${(f => f.next ? ` · new flame at ${f.next}` : '')(flameTier(st))}</p></div>
-    <ol class="week" aria-label="The last seven days">${week}</ol>
-    <div class="bdgs"><p class="kicker">Badges · ${got} of ${BADGES.length}</p>${groups.map(g => `<div><p class="bgh">${esc(g)}</p><ul class="bgrid">${BADGES.filter(B => B.group === g).map(one).join('')}</ul></div>`).join('')}</div></div>`;
+  const ft = flameTier(st), from = FLAMES[ft.k][0], pct = Math.round(L.into / L.need * 100);
+  // two boxes built the same way: a picture, a number with its words, one thing on the right, a bar or a row under them
+  return `<div class="prof">
+    <section class="pbox pstreak ${st ? '' : 'zero'} ${hold ? 'hold' : ''}">
+      <div class="phead"><span class="itile fl">${FLAME}</span><div class="pnum"><b class="tnum">${st}</b><span>${streakWords(st, hold)}</span></div><p class="pside">Best <b class="tnum">${best}</b></p></div>
+      <ol class="week wide" aria-label="The last seven days">${week}</ol>
+      ${ft.next ? `<p class="pfoot"><span>${FLAMES[ft.k + 1][1]} flame at ${ft.next} days</span><i class="pmeter" aria-hidden="true"><i style="width:${Math.round(Math.max(0, Math.min(1, (st - from) / (ft.next - from))) * 100)}%"></i></i></p>` : ''}
+    </section>
+    <section class="pbox plevel">
+      <div class="phead"><span class="lvc big tnum" style="--p:${pct}">${L.n}</span><div class="pnum"><b>Level ${L.n}</b><span class="tnum">${L.into} of ${L.need} points</span></div>${L.n < SHOP_AT ? `<p class="pside lvnote">Shop at level ${SHOP_AT}</p>` : ''}</div>
+      <span class="lvbar wide" aria-hidden="true"><i style="width:${pct}%"></i></span>
+      <details class="pxp"><summary>How points add up</summary><ul>${pts.map(([t, n]) => `<li><span>${t}</span><b class="tnum">+${n}</b></li>`).join('')}</ul></details>
+    </section>
+    <div class="bdgs"><div class="bhd"><h3>Badges</h3><span class="tnum">${got} of ${BADGES.length}</span></div>${groups.map(g => `<div><p class="bgh">${esc(g)}</p><ul class="bgrid">${BADGES.filter(B => B.group === g).map(one).join('')}</ul></div>`).join('')}</div></div>`;
 }
 
 /* ---- the shop. Tokens are worked out from the progress (badges earned, days in a row, levels) minus what has been

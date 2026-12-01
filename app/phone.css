@@ -20,7 +20,7 @@
   .eswitch{min-height:42px;padding:6px 14px 6px 8px;font-size:14px} .eswitch i{width:34px;height:20px} .eswitch i::after{width:16px;height:16px} .eswitch[aria-pressed="true"] i::after{transform:translateX(14px)}
   /* the corner */
   .gear{width:42px;height:42px} .gear svg{width:21px;height:21px} .mebtn,.lvbtn,.acct{min-height:42px} .brand .mark{width:42px;height:42px}
-  .corner .lvbtn{width:42px;padding:0;justify-content:center;border-radius:50%}      /* the level's ring in the middle of a round target */
+  .corner .lvbtn{width:42px;padding:0;justify-content:center}      /* the level's ring in the middle of its target */
   /* signed in: the account's picture is a round target of its own, in the middle of it, and stands in for the gear
      (Settings is a button in the sheet it opens). Three things in the corner leave room for the name. */
   .acct:not(.out){width:42px;padding:0;justify-content:center;border-radius:50%} .acct .av{width:32px;height:32px;font-size:15px}
@@ -36,7 +36,6 @@
   /* the coach's word on a wrong move comes straight under the board: the panel's heading waits */
   .dpanel:has(.wycard) > .kicker,.dpanel:has(.wycard) > .opn,.dpanel:has(.wycard) > .progressbar,.dpanel:has(.wycard) > .status,.dpanel:has(.wycard) > h3{display:none}
   .dpanel:has(.wycard) .wycard{margin-top:0}
-  #view:has(.wycard) #sbwhere{display:none}
   .wycard .wyord .wyk{flex-basis:100%;margin:0 0 1px} .wycard .wyt{font-size:22px} .wycard .wyface{width:42px;height:42px} .wycard .wyhd{gap:11px} .wycard .wyshow{min-height:40px;padding:9px 14px 9px 11px}
   /* the end of the page: one small line in the middle, at the bottom of the screen on a short page. With the coach out
      it keeps the height of the coach's picture clear, so the last thing on a page is never under it. */
@@ -46,13 +45,27 @@
   body:has(.coach:not([hidden])) footer.foot{margin-top:8px;min-height:76px;align-items:flex-end}
   /* the buttons that lead on share the width: one alone is as wide as its card, two are halves */
   .cta > .btn,.lesson-actions > .btn:not(.small){flex:1 1 auto;justify-content:center;text-align:center}
-  /* the Drill page with nothing on the board: no empty board under the list */
-  .sgrid.idle .bcol{display:none}
+  /* the Drill page with nothing on the board: no empty board under the list. The Sandbox's menu is the page too. */
+  .sgrid.idle .bcol,.sbg.menu .bcol{display:none}
+  /* the Sandbox. Its menu: an opening row is one line to swipe, the colour staying at its head; Play keeps to the
+     bottom of the screen. A game: the board's bars a little lower, and under a finished one the steps as a row of
+     thumb-sized buttons with the engine's word beside them. */
+  .sbrow{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px;
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent 100%)}
+  .sbrow::-webkit-scrollbar{display:none} .sbrow button{flex:none;white-space:nowrap}
+  .sbg.menu .ccol > #sbpanel{position:sticky;bottom:calc(var(--nav-h) + 10px + env(safe-area-inset-bottom,0px));z-index:5}
+  .sbmode{min-height:76px} .sbmode b{font-size:13px}
+  .plyr{height:34px} .plyr.top{margin-bottom:5px} .plyr.bot{margin-top:5px}
+  .sbtool .ctl{width:44px;height:44px} .sbtool .controls{gap:5px} .sbtool .evaltext{font-size:12.5px}
+  .sbvs{font-size:21px}
   /* a board and what goes with it: closer together, and six buttons under a board still fit across (the explore
      board's row has the flip) */
+  /* the way back on a phone: the bar spans the screen and, once the header has scrolled away, sits at the top with the
+     phone's own top inset painted over */
+  .crumbs{margin-inline:-16px;padding-inline:16px;top:-14px}      /* the page's own top padding is 14px under the phone's inset: the bar sticks at the inset itself */
+  .crumbs.stuck::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:env(safe-area-inset-top,0px);background:var(--bg)}
+  .crumbs > .btn:first-child{min-height:44px;padding-inline:13px 16px}
   .sgrid{gap:14px} .crumbs:has(+ .sgrid){margin-bottom:2px} .controls:has(> :nth-child(6)){gap:6px} .controls:has(> :nth-child(6)) .ctl{width:48px}
-  /* a game under way: the board, then its panel. Where games start waits until the game is over */
-  #view:has(#sbpanel > .dpanel > .status) #sbwhere{display:none}
   /* a card inside a card inside a card: less padding at each step, so the engine's lines keep their width */
   .donebox{padding:12px} .donebox .eng{padding:12px 11px} .erow{padding:7px 8px;gap:7px}
   /* an opening's page: the other openings are one row to swipe, not three rows above the board */

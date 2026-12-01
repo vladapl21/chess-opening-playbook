@@ -1,5 +1,5 @@
 /* the Endings tab and the endings course (app/endings.js): everything else is the drill board's and the course's own */
-.egcount{margin:2px 0 10px;color:var(--muted);font-size:13px;font-family:var(--f-mono)}
+.egcount{margin:2px 0 10px;color:var(--muted);font-size:13px;font-family:var(--f-body);font-variant-numeric:tabular-nums}
 .egstars{display:flex;gap:4px;margin:6px 0 2px}
 .egstars svg{width:26px;height:26px;fill:var(--line)}
 .egstars svg.on{fill:var(--gold)}
@@ -28,7 +28,7 @@ details.egg > .seg{padding:0 12px 12px}
 
 /* the level the positions are picked at, with Easier and Harder */
 .eglv{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:var(--muted)}
-.eglv b{color:var(--ink);font-family:var(--f-mono);font-weight:600}
+.eglv b{color:var(--ink);font-family:var(--f-body);font-variant-numeric:tabular-nums;font-weight:600}
 .eglv .seg button{padding:5px 12px}
 
 /* a mate taught a step at a time: the step's rule under its name, the count of the squares their king can reach (the

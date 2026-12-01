@@ -106,7 +106,7 @@ if __name__ == '__main__':
         play_sandbox(pg, 0.3, 'all/real')
         pg.screenshot(path=out + 'v2_sb_report.png', full_page=True)
         for scope, odds in [('sic', 'real'), ('caro', 'even'), ('e5x', 'weak'), ('italian', 'real'), ('pirc', 'even'), ('rare', 'even'), ('scandi', 'real'), ('french', 'real')]:
-            pg.click('[data-sbf="scope:all"]'); pg.click(f'[data-sbf="pick:w:{scope}"]'); pg.click(f'[data-sbf="odds:{odds}"]'); pg.wait_for_timeout(100)
+            pg.evaluate("S.sbMenu || document.getElementById('sbOpt').click()"); pg.click('[data-sbf="scope:all"]'); pg.click(f'[data-sbf="pick:w:{scope}"]'); pg.click(f'[data-sbf="odds:{odds}"]'); pg.wait_for_timeout(100)
             pg.click('#sbAgain'); pg.wait_for_timeout(200)
             r = play_sandbox(pg, 0.15, f'{scope}/{odds}')
             assert r['state'] == 'done'
@@ -116,7 +116,7 @@ if __name__ == '__main__':
         pg.screenshot(path=out + 'v2_sb_report2.png', full_page=True)
         print('sb stats', pg.evaluate("JSON.stringify(Prog.d.sb)")[:200])
         # mid-game screenshot
-        pg.click('[data-sbf="scope:all"]'); pg.click('[data-sbf="side:w"]'); pg.click('#sbAgain'); pg.wait_for_timeout(2600)
+        pg.evaluate("S.sbMenu || document.getElementById('sbOpt').click()"); pg.click('[data-sbf="scope:all"]'); pg.click('[data-sbf="side:w"]'); pg.click('#sbAgain'); pg.wait_for_timeout(2600)
         pg.screenshot(path=out + 'v2_sb_mid.png')
         # drill by chapter
         pg.click('.tabs button[data-view="drill"]'); pg.wait_for_timeout(300)
