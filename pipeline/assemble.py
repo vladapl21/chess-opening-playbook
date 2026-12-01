@@ -6,7 +6,7 @@ app/site.json has a project URL and publishable key)."""
 import hashlib, json, sys
 import paths
 from pieces import piece_svg_inner
-from mark import logo as mark_logo, tokens as mark_tokens
+from mark import logo as mark_logo, tokens as mark_tokens, version as mark_version
 try:
     from lint_claims import lint_labels, lint_pins, lint_repeats
 except ImportError:     # no python-chess here: only books that already passed the check below can be assembled
@@ -109,9 +109,13 @@ def site_html(body, site=None):
     # can be deeper than the site's root (/unit/b-caro). The files beside the page are then named from that root, not
     # beside wherever the address happens to be.
     root = site_root(site)
+    # the icons carry the drawing's version in their address: a browser keeps a tab's icon under an address it has seen
+    # long after the file changed. The manifest's icons carry the same (make_icons.py writes it there).
+    v = mark_version()
+    assert f'icon-192.png?v={v}"' in (paths.ROOT / 'docs' / 'manifest.webmanifest').read_text(), 'the mark changed: run pipeline/make_icons.py'
+    for f in ('manifest.webmanifest', 'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png'):
+        assert head.count(f'href="{f}"') == 1; head = head.replace(f'href="{f}"', f'href="{root}{f}{"" if f.endswith("manifest") else "?v=" + v}"')
     if root:
-        for f in ('manifest.webmanifest', 'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png'):
-            assert head.count(f'href="{f}"') == 1; head = head.replace(f'href="{f}"', f'href="{root}{f}"')
         for a, b in (("register('sw.js')", f"register('{root}sw.js')"), ("[location.pathname, 'engine/stockfish-19-lite-single.js', 'engine/stockfish-19-lite-single.wasm']", f"['{root}', '{root}engine/stockfish-19-lite-single.js', '{root}engine/stockfish-19-lite-single.wasm']")):
             assert tail.count(a) == 1; tail = tail.replace(a, b)
     if site and site.get('supabaseUrl') and site.get('supabaseKey'):
@@ -213,7 +217,7 @@ def main():
     body = body.replace("/*__OPENINGS__*/''", dump(NAMES.page_table()))
     # the game analysis, the move explainer and the product shell (welcome, games in, choices, the coach, the tour) live in their own files
     for mark, name in (('/*__ANALYZE__*/', 'analyze.js'), ('/*__IDEAS__*/', 'ideas.js'), ('/*__WHY_JS__*/', 'why.js'), ('/*__PRODUCT_JS__*/', 'product.js'), ('/*__PRODUCT_CSS__*/', 'product.css'),
-                       ('/*__ENDINGS_JS__*/', 'endings.js'), ('/*__ENDINGS_CSS__*/', 'endings.css'), ('/*__PHONE_CSS__*/', 'phone.css')):
+                       ('/*__ENDINGS_JS__*/', 'endings.js'), ('/*__ENDINGS_CSS__*/', 'endings.css'), ('/*__DESK_CSS__*/', 'desk.css'), ('/*__PHONE_CSS__*/', 'phone.css')):
         assert body.count(mark) == 1, mark
         src = (paths.APP / name).read_text()
         for exp in ('Analyze', 'Ideas'): src = src.replace(f"if (typeof module !== 'undefined') module.exports = {exp};", '')

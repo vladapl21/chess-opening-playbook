@@ -40,7 +40,7 @@ try:
         print('head:', head)
         # the site's places are paths (/drill, /unit/<id>), so the head names its files from the site's own root: a file
         # named beside the page would be looked for beside whatever path is open. Never another host.
-        assert head['manifest'] == '/manifest.webmanifest' and head['touch'] == '/apple-touch-icon.png' and head['capable'] == 'yes' and head['title'] == 'mychessprep' and 'viewport-fit=cover' in head['fit'] and head['doc'] == 'mychessprep.com'      # the name is mychessprep.com; the label under a home-screen icon is the short one, which fits
+        assert head['manifest'] == '/manifest.webmanifest' and head['touch'].startswith('/apple-touch-icon.png?v=') and head['icon'].startswith('/favicon.svg?v=') and head['icon'].split('?')[1] == head['touch'].split('?')[1] and head['capable'] == 'yes' and head['title'] == 'mychessprep' and 'viewport-fit=cover' in head['fit'] and head['doc'] == 'mychessprep.com'      # the name is mychessprep.com; the label under a home-screen icon is the short one, which fits
         assert all(h and h.startswith('/') and not h.startswith('//') for h in (head['manifest'], head['touch'], head['icon'])), 'from the root of the site, on any domain'
         head = {k: (v[1:] if k in ('manifest', 'touch', 'icon') else v) for k, v in head.items()}
         M = json.loads(ctx.request.get(APP + head['manifest']).text())

@@ -34,7 +34,7 @@ with sync_playwright() as p:
     # ---- no colour switch in the header and no count on Drill; a mark on Drill until today's five are done
     assert pg.locator('.top .sidesw, .tabs .badge').count() == 0
     assert pg.is_visible('#drillDot') and pg.inner_text('#drillDot') == '!'
-    assert pg.is_visible('#meBtn') and pg.inner_text('#meBtn').strip() == '0'
+    assert pg.is_visible('#meBtn') and pg.inner_text('#meN').strip() == '0' and pg.inner_text('#meBtn').split() == ['0', 'days']      # (in the sidebar the streak has its word)
     foot = pg.inner_text('#foot'); print('footer:', foot.replace('\n', ' | ')); assert '© ' in foot and 'coach' not in foot and 'Stockfish' not in foot   # the copyright only: where a playbook came from isn't the same for everyone
 
     # ---- today's five: the oldest slip first, from either book, from move one

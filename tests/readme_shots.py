@@ -186,7 +186,8 @@ with sync_playwright() as p:
       for (const id of BOOKS.b.drillable){ if (Level.n() >= 5) break; Prog.d.lines[id] = {box: 2, seen: 2, clean: 2, last: now, due: now + 2 * DAY, v: VER[id] || 1}; }
       S.drill = S.drillState = S.sbState = null; Prog.d.lvl = 4; Badges.queue = []; Coach.hush(); go('course'); Prog.save(); Badges.queue = []; Coach.hush(); })()""")
     pg.wait_for_timeout(1400); pg.evaluate("Coach.hush()"); settle(pg, 200)
-    box = pg.evaluate("(() => { const c = document.getElementById('lvup').getBoundingClientRect(), b = document.getElementById('lvBtn').getBoundingClientRect(); return [Math.min(c.left, b.left) - 24, 0, innerWidth, c.bottom + 24]; })()")
+    # (on a wide screen the level is at the sidebar's foot and its card comes up beside it)
+    box = pg.evaluate("(() => { const c = document.getElementById('lvup').getBoundingClientRect(), b = document.getElementById('lvBtn').getBoundingClientRect(); return sideNav() ? [0, Math.min(c.top, b.top) - 150, c.right + 28, innerHeight] : [Math.min(c.left, b.left) - 24, 0, innerWidth, c.bottom + 24]; })()")
     save(pg.screenshot(), 'levels.png', crop=tuple(round(v * 2) for v in box))
     pg.evaluate("const el = document.getElementById('lvup'); if (el) el.remove()")
     # Your games: some of every opening's lines known (a different share in each), the openings first
@@ -397,6 +398,16 @@ with sync_playwright() as p:
         bottom = q.evaluate("Math.max(document.querySelector('.ideacap').getBoundingClientRect().bottom, document.querySelector('ol.steps').getBoundingClientRect().bottom) + scrollY + 28")
         full = q.screenshot(full_page=True); w, h = Image.open(io.BytesIO(full)).size
         save(full, 'endings-course.png', crop=(0, 0, w, min(h, round(bottom * 2))))
+        # a mate taught a step at a time: step 2 of two bishops, a few moves in, with the cage on the board
+        q.evaluate("S.drill = S.egState = null; EG.along('eg-2b', 1)"); q.wait_for_timeout(700)
+        for _ in range(2):
+            q.wait_for_function("S.drill && !S.drill.busy && S.drill.hint", timeout=15000)
+            q.evaluate("EG.tryMove(S.drill.hint, S.drill.hint.slice(2, 4))"); q.wait_for_timeout(300)
+        q.wait_for_function("S.drill && !S.drill.busy && S.drill.hint", timeout=15000)
+        q.evaluate("window.scrollTo(0, 0); Coach.hush()"); settle(q, 500)
+        bottom = q.evaluate("Math.max(document.getElementById('dpanel').getBoundingClientRect().bottom, document.getElementById('db').parentElement.getBoundingClientRect().bottom) + scrollY + 28")
+        full = q.screenshot(full_page=True); w, h = Image.open(io.BytesIO(full)).size
+        save(full, 'endings-steps.png', crop=(0, 0, w, min(h, round(bottom * 2))))
         c.close()
     finally:
         site.stop()

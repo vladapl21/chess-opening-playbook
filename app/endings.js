@@ -76,6 +76,34 @@ function egMid(fen){
   return best && best.u;
 }
 
+// The cage: the squares their king can stand on or walk to while your pieces stand still. It steps a king's step at a
+// time onto squares your pieces neither stand on nor attack (through the king itself: backing away along the line
+// it is checked on is no way out); its own square counts unless it is in check there. pipeline/method.py has the
+// same cage (the build writes its size after every move of a step's line, and tests/cage_check.mjs holds the two to
+// each other). Drawn on the board in the lines of a mate taught a step at a time, and wherever a player asks for it.
+const EGC = {
+  KD: [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]], ND: [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]],
+  of(fen, strong){
+    const a = fenArr(fen.split(' ')[0]), mine = p => !!p && (p === p.toUpperCase()) === (strong === 'w');
+    let k0 = -1; for (let i = 0; i < 64; i++) if (a[i] && a[i].toLowerCase() === 'k' && !mine(a[i])) k0 = i;
+    if (k0 < 0) return [];
+    a[k0] = null;
+    const att = new Uint8Array(64), on = (f, r) => f >= 0 && f < 8 && r >= 0 && r < 8;
+    const ray = (s, df, dr) => { let f = (s & 7) + df, r = (s >> 3) + dr; while (on(f, r)){ const t = r * 8 + f; att[t] = 1; if (a[t]) break; f += df; r += dr; } };
+    const hop = (s, list) => { for (const [df, dr] of list){ const f = (s & 7) + df, r = (s >> 3) + dr; if (on(f, r)) att[r * 8 + f] = 1; } };
+    for (let i = 0; i < 64; i++){ const p = a[i]; if (!mine(p)) continue; const t = p.toLowerCase();
+      if (t === 'k') hop(i, this.KD); else if (t === 'n') hop(i, this.ND);
+      else if (t === 'p') hop(i, strong === 'w' ? [[1, 1], [-1, 1]] : [[1, -1], [-1, -1]]);
+      else { if (t !== 'b') for (const d of this.KD.slice(0, 4)) ray(i, d[0], d[1]); if (t !== 'r') for (const d of this.KD.slice(4)) ray(i, d[0], d[1]); } }
+    const seen = new Set(att[k0] ? [] : [k0]), todo = [k0];
+    while (todo.length){ const s = todo.pop();
+      for (const [df, dr] of this.KD){ const f = (s & 7) + df, r = (s >> 3) + dr; if (!on(f, r)) continue; const t = r * 8 + f;
+        if (t === k0 || seen.has(t) || att[t] || a[t]) continue; seen.add(t); todo.push(t); } }
+    return [...seen].map(sqn);
+  },
+  // the kinds it means something for: one king against pieces alone
+  fits(K){ return !!K && ['kqk', 'krk', 'bare'].includes(K.how); }
+};
 const EG = {
   pick: (() => { try { return JSON.parse(localStorage.getItem('playbook-endings') || 'null'); } catch(e){ return null; } })(),
   last: null,
@@ -159,7 +187,7 @@ const EG = {
     await EGTB.load();
     const U = this.unit(uid), L = U && U.along[k]; if (!L) return;
     const it = {id: L.id, fen: L.fen, me: L.me, k: U.kinds[0]};
-    S.egState = {kind: 'eg', guided: true, id: L.id, it, k: Object.assign({}, this.kind(U.kinds[0]), {goal: 'along'}), me: L.me, line: L.moves, ex: L.ex || '', hist: [L.fen], moves: [],
+    S.egState = {kind: 'eg', guided: true, id: L.id, it, L, lk: k, cage: !!L.cg, k: Object.assign({}, this.kind(U.kinds[0]), {goal: 'along'}), me: L.me, line: L.moves, ex: L.ex || '', hist: [L.fen], moves: [],
       keys: [egKey(L.fen)], state: 'play', busy: false, sel: null, flash: null, hint: L.moves[0], msg: '', feed: '', tries: 0, slips: 0, mine: 0, unit: uid, tick: 0};
     S.view = 'endings'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
   },
@@ -172,7 +200,7 @@ const EG = {
     const K = this.kindFor(it), line = this.solOf(it);
     if (!line && Engine.state === 'failed'){ toast('Show me how needs the engine, and it couldn\'t start here.'); return; }
     this.last = id;
-    S.egState = {kind: 'eg', guided: true, show: true, live: !line, id, it, k: K, me: it.me, line, ex: line ? it.ex || '' : '', hist: [it.fen], moves: [], keys: [egKey(it.fen)],
+    S.egState = {kind: 'eg', guided: true, show: true, live: !line, cage: EGC.fits(K), id, it, k: K, me: it.me, line, ex: line ? it.ex || '' : '', hist: [it.fen], moves: [], keys: [egKey(it.fen)],
       state: 'play', busy: false, sel: null, flash: null, hint: line ? line[0] : null, msg: '', feed: '', tries: 0, slips: 0, mine: 0, unit: o.unit || null, tick: 0};
     S.view = 'endings'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
     if (!line) this.liveHint(S.egState);
@@ -186,6 +214,7 @@ const EG = {
   },
   // why a move of yours is played: the build's reason for the line's move, else what the board shows it does
   whyOf(D, fen, u, k){
+    if (D.L && D.L.say && D.L.say[k]) return D.L.say[k];
     const c = D.ex && D.ex[k], w = c && EGD.why && EGD.why[c]; if (w) return w;
     try { const x = typeof Ideas !== 'undefined' && Ideas.of(fen, u, {me: D.me}); return (x && x.lines && x.lines[0]) || ''; } catch(e){ return ''; }
   },
@@ -316,6 +345,7 @@ const EG = {
     const won = res === 'won' || res === 'held', par = D.it.par;
     D.stars = !won ? 0 : D.slips ? (D.slips === 1 ? 2 : 1) : par ? (D.mine <= par + 2 ? 3 : D.mine <= par + 6 ? 2 : 1) : 3;
     if (res === 'along' && D.show){}
+    else if (res === 'along' && D.L && D.L.tries && D.L.tries.length){}      // a step: played along, and now its questions (tries); it counts when they are answered
     else if (res === 'along'){ const u = this.up(D.unit), a = u.a || (u.a = {}); a[D.id] = Date.now(); Prog.save(); }
     else if (!D.tour){
       const p = this.st().p, r = p[D.id] || [0, 0, 0, 0];
@@ -335,16 +365,27 @@ const EG = {
     if (D.guided){
       const mine = D.line ? Math.ceil(D.line.length / 2) : 0, par = D.it.par;
       const bar = mine ? `<div class="progressbar" aria-hidden="true"><i style="width:${D.state === 'done' ? 100 : Math.round(D.mine / mine * 100)}%"></i></div>` : '';
-      const head = `<p class="kicker">${D.show ? 'Show me how' : 'Play along'}</p><h3>${esc(D.show ? this.goalOf(K, D.it) : U ? U.title : K.name)}</h3>${bar}`
+      // a step of a mate taught a step at a time: its number and name, and its rule; the whole mate names the step
+      // each move belongs to as it comes
+      const L = D.L && D.L.name ? D.L : null, at = L && L.at ? L.at[Math.min(D.mine, L.at.length - 1)] : null;
+      const cageN = D.cage && D.state !== 'done' ? EGC.of(this.fen(D), D.me).length : null;
+      // (the rule comes after the move and its reason: on a phone the panel is under the board, and the move is what is read first)
+      const rule = L ? `<p class="grule"><b>The step.</b> ${esc(L.step ? L.rule : L.rules[at])}</p>` : '';
+      const head = L ? `<p class="kicker">${L.step ? `Step ${L.step[0]} of ${L.step[1]}` : `The whole mate · step ${at + 1} of ${L.steps.length}`}</p><h3>${esc(L.step ? L.name : L.steps[at])}</h3>${bar}`
+        : `<p class="kicker">${D.show ? 'Show me how' : 'Play along'}</p><h3>${esc(D.show ? this.goalOf(K, D.it) : U ? U.title : K.name)}</h3>${bar}`
         + (D.show ? `<p class="egcount tnum">${plural(D.mine, 'move')}${par ? ` · par ${par}` : ''}</p>` : '');
+      const cageLine = cageN !== null ? `<p class="gcage"><i aria-hidden="true"></i>Their king can reach <b class="tnum">${cageN}</b> ${cageN === 1 ? 'square' : 'squares'}</p>` : '';
+      if (D.state === 'done' && L && L.tries && L.tries.length && !D.show)
+        return `<div class="dpanel">${head}<div class="donebox"><h4>Now you</h4><p class="egsub">${L.tries.length === 1 ? 'One position' : `${L.tries.length} positions`} on this step.</p>
+          <div class="lesson-actions"><button class="btn primary" id="egTries">Your turn</button><button class="btn" id="egAgain">Watch it again</button></div></div></div>`;
       if (D.state === 'done'){
         if (D.show) return `<div class="dpanel">${head}<div class="donebox"><h4>${par && D.mine <= par ? 'That\'s par' : 'That\'s how'}</h4>
           <div class="lesson-actions"><button class="btn primary" id="egTry">Try it yourself</button><button class="btn" id="egAgain">Again</button></div><div id="deng"></div></div></div>`;
-        return `<div class="dpanel">${head}<div class="donebox"><h4>Played along</h4><div class="lesson-actions">${this.nextBtn(D)}<button class="btn" id="egAgain">Again</button></div><div id="deng"></div></div></div>`;
+        return `<div class="dpanel">${head}<div class="donebox"><h4>${L && !L.step ? 'That is the whole mate' : 'Played along'}</h4><div class="lesson-actions">${this.nextBtn(D)}<button class="btn" id="egAgain">Again</button></div><div id="deng"></div></div></div>`;
       }
       const my = !D.busy && D.hint, fen = this.fen(D), said = D.feed ? `<p class="gsaid">${esc(D.feed)}</p>` : '';
       const why = my ? this.whyOf(D, fen, D.hint, D.mine) : '', point = D.show && !D.moves.length && D.it.pt ? `<p class="gsaid">${esc(D.it.pt)}</p>` : '';
-      return `<div class="dpanel">${head}<div class="coachnote gcoach" role="status"><div class="cntx">${point}${said}${my ? `<p class="gmove">${esc(wordsAt(fen, D.hint))}</p>${why ? `<p class="gwhy">${esc(why)}</p>` : ''}` : `<p class="gmove wait">${OPP} is thinking…</p>`}${D.msg ? `<p class="gwarn">${esc(D.msg)}</p>` : ''}</div></div>
+      return `<div class="dpanel">${head}<div class="coachnote gcoach" role="status"><div class="cntx">${point}${said}${my ? `<p class="gmove">${esc(wordsAt(fen, D.hint))}</p>${why ? `<p class="gwhy">${esc(why)}</p>` : ''}` : '<p class="gmove wait">&nbsp;</p>'}${D.msg ? `<p class="gwarn">${esc(D.msg)}</p>` : ''}</div></div>${cageLine}${rule}
         ${D.show && my ? '<div class="lesson-actions"><button class="btn" id="egPlayIt">Play it</button></div>' : ''}</div>`;
     }
     const par = D.it.par, cnt = K.goal === 'hold' ? `<div class="progressbar" aria-hidden="true"><i style="width:${Math.round(Math.min(1, D.mine / (D.it.hold || 10)) * 100)}%"></i></div><p class="egcount tnum">${D.mine} of ${D.it.hold || 10} moves held</p>`
@@ -352,8 +393,10 @@ const EG = {
     const head = `<p class="kicker">${esc(K.name)}${D.it.src ? ' · vs ' + esc(D.it.src.split(' ').slice(1).join(' ')) : U ? ' · ' + esc(U.title) : ''}</p><h3>${this.goalText(D)}</h3>${cnt}`;
     if (D.state === 'done') return `<div class="dpanel">${head}${this.doneBox(D)}</div>`;
     const status = 'Your move';
+    // their king's squares, for the asking: the same cage the step-by-step lines draw
+    const cg = EGC.fits(K) ? `<button class="btn small gcagebtn" id="egCage" type="button" aria-pressed="${!!S.egCage}">${S.egCage ? `Their king can reach ${EGC.of(this.fen(D), D.me).length}` : 'Show their king\'s squares'}</button>` : '';
     return `<div class="dpanel">${head}<div class="status ${D.busy ? 'wait' : ''} ${D.tries ? 'bad' : ''}"><span class="bub"></span>${status}</div>
-      <p class="feedback">${D.msg ? esc(D.msg) : D.feed ? esc(D.feed) : '&nbsp;'}</p></div>`;
+      <p class="feedback">${D.msg ? esc(D.msg) : D.feed ? esc(D.feed) : '&nbsp;'}</p>${cg}</div>`;
   },
   starsHTML(n){ return `<span class="egstars" aria-label="${n} of 3 stars">${[1, 2, 3].map(k => `<svg viewBox="0 0 24 24" class="${k <= n ? 'on' : ''}" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>`).join('')}</span>`; },
   doneBox(D){
@@ -376,7 +419,11 @@ const EG = {
     const D = S.drill, p = document.getElementById('dpanel'); if (!p || !D) return;
     const b = id => document.getElementById(id);
     if (b('egNext')) b('egNext').onclick = () => { const it = this.next(); this.peek = null; if (it) this.start(it.id); };
-    if (b('egAgain')) b('egAgain').onclick = () => D.kind === 'egq' ? this.quiz(D.unit) : D.show ? this.show(D.id, {unit: D.unit}) : D.guided ? this.along(D.unit, this.unit(D.unit).along.findIndex(l => l.id === D.id)) : this.start(D.id, {unit: D.unit});
+    if (b('egTries')) b('egTries').onclick = () => this.tries(D.unit, D.lk);
+    if (b('egRetry')) b('egRetry').onclick = () => this.retry(D);
+    if (b('egWatch')) b('egWatch').onclick = () => this.along(D.unit, D.lk);
+    if (b('egCage')) b('egCage').onclick = () => { S.egCage = !S.egCage; renderDrillBoard(); renderDrillPanel(); };
+    if (b('egAgain')) b('egAgain').onclick = () => D.kind === 'egq' ? (D.tries ? this.tries(D.unit, D.lk) : this.quiz(D.unit)) : D.show ? this.show(D.id, {unit: D.unit}) : D.guided ? this.along(D.unit, this.unit(D.unit).along.findIndex(l => l.id === D.id)) : this.start(D.id, {unit: D.unit});
     if (b('egShow')) b('egShow').onclick = () => this.show(D.id, {unit: D.unit});
     if (b('egTry')) b('egTry').onclick = () => this.start(D.id, {unit: D.unit});
     if (b('egPlayIt')) b('egPlayIt').onclick = () => this.playIt(D);
@@ -392,31 +439,58 @@ const EG = {
     S.egState = {kind: 'egq', unit: uid, items, k: 0, res: [], state: 'play', sel: null, flash: null, msg: '', view: null, lastU: null, arrows: null, me: items[0].me, busy: false, answered: null};
     S.view = 'endings'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
   },
+  // A step's own questions, straight after its line: the same board as the checkpoint, but practice. A wrong move is
+  // answered (what it runs into) and tried again, and the second miss shows the move; the step counts as done when
+  // every question has been answered.
+  tries(uid, k){
+    const U = this.unit(uid), L = U && U.along[k]; if (!L || !L.tries || !L.tries.length) return;
+    S.egState = {kind: 'egq', tries: true, unit: uid, L, lk: k, cage: !!L.cg, items: L.tries, k: 0, res: [], miss: 0, state: 'play', sel: null, flash: null, msg: '', view: null, lastU: null, arrows: null, me: L.tries[0].me, busy: false, answered: null};
+    S.view = 'endings'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
+  },
+  retry(D){ D.answered = null; D.arrows = null; D.flash = null; D.msg = ''; D.sel = null; renderDrillBoard(); renderDrillPanel(); },
   need: n => n <= 3 ? n - 1 : Math.ceil(n * .8),
   // a question with a position for each band of ratings: the one nearest the player's level
   pickAlt(alts){ const t = this.level(); return alts.slice().sort((a, b) => this.dist(a) - this.dist(b) || Math.abs(a.r - t) - Math.abs(b.r - t))[0]; },
   answer(D, u, to){
     if (D.answered) return;
     const it = D.items[D.k], ok = it.ok.includes(u);
-    D.res[D.k] = ok; D.answered = ok ? 'ok' : 'bad'; D.sel = null; D.flash = {sq: to, ok};
-    if (ok){ D.arrows = [u + 'g']; D.msg = /mate/i.test(it.ask) ? 'Mate.' : 'That\'s it.'; }
+    if (D.res[D.k] === undefined) D.res[D.k] = ok;                    // the first try is the one that counts
+    D.answered = ok ? 'ok' : 'bad'; D.sel = null; D.flash = {sq: to, ok};
+    if (ok){ D.arrows = [u + 'g']; D.msg = /mate/i.test(it.ask) && !/pass|wait/i.test(it.ask) ? 'Mate.' : 'That\'s it.'; }
     else {
       const [r, what] = it.bad[u] || [null, 'draw'], ch = new Chess(it.fen); ch.move(uciObj(u));
       const said = r ? `${OPP}: ${lc(wordsAt(ch.fen(), r))}` : '';
-      D.arrows = [u + 'r', it.ok[0] + 'g'];
-      D.msg = {stale: 'Stalemate: a draw.', draw: `${said}. A draw.`, lose: `${said}. That loses.`, mated: `${said}: mate.`, less: 'That still wins, but it isn\'t the move.'}[what] || '';
+      // the checkpoint shows the answer at once; a step's question shows it on the second miss
+      if (D.tries) D.miss = (D.missAt === D.k ? D.miss : 0) + 1, D.missAt = D.k;
+      D.arrows = D.tries && D.miss < 2 ? [u + 'r'] : [u + 'r', it.ok[0] + 'g'];
+      D.msg = {stale: 'Stalemate: a draw.', draw: said ? `${said}. A draw.` : 'A draw.', lose: `${said}. That loses.`, mated: `${said}: mate.`,
+        less: D.tries ? 'That still mates, but it is not this step\'s move.' : 'That still wins, but it isn\'t the move.'}[what] || '';
     }
     renderDrillBoard(); renderDrillPanel();
   },
   quizNext(D){
     if (D.k + 1 < D.items.length){ D.k++; D.answered = null; D.arrows = null; D.flash = null; D.msg = ''; D.me = D.items[D.k].me; render(); return; }
     D.state = 'done';
+    if (D.tries){ const u = this.up(D.unit), a = u.a || (u.a = {}); a[D.L.id] = Date.now(); Prog.save(); if (D.res.every(Boolean)) Sound.play('done'); return render(); }      // the step is done: watched, and answered
     const score = D.res.filter(Boolean).length, n = D.items.length, u = this.up(D.unit), q = u.q || [0, n, 0];
     if (score >= q[0]) u.q = [score, n, Date.now()];
     Prog.save(); render();
   },
   quizPanelHTML(D){
     const U = this.unit(D.unit), n = D.items.length;
+    if (D.tries){
+      const L = D.L, kick = `Step ${L.step[0]} of ${L.step[1]} · ${esc(L.name)}`;
+      if (D.state === 'done'){ const first = D.res.filter(Boolean).length;
+        return `<div class="dpanel"><p class="kicker">${kick}</p><div class="donebox"><h4>Step done</h4><p class="egsub">${first === n ? (n === 1 ? 'First try' : 'Every one first try') : `${first} of ${n} first try`}</p>
+          <div class="lesson-actions">${this.nextBtn(D)}<button class="btn" id="egWatch">Watch the step again</button></div></div></div>`; }
+      const it = D.items[D.k], cageN = D.cage ? EGC.of(it.fen, D.me).length : null;
+      return `<div class="dpanel"><p class="kicker">${kick} · your turn${n > 1 ? `, ${D.k + 1} of ${n}` : ''}</p><h3>${esc(it.ask)}</h3>
+        <div class="progressbar" aria-hidden="true"><i style="width:${Math.round(D.k / n * 100)}%"></i></div>
+        ${D.answered === 'ok' ? `<p class="feedback good">${esc(D.msg)}${it.why ? `<span class="pwhy">${esc(it.why)}</span>` : ''}</p><div class="lesson-actions"><button class="btn primary" id="egQNext">${D.k + 1 < n ? 'Next' : 'Done'}</button></div>`
+          : D.answered ? `<p class="feedback bad">${esc(D.msg)}${D.miss >= 2 && it.why ? `<span class="pwhy">${esc(it.why)}</span>` : ''}</p><div class="lesson-actions"><button class="btn primary" id="egRetry">Try again</button></div>`
+          : `<div class="status"><span class="bub"></span>${MYC} to move</div><p class="grule">${esc(L.rule)}</p>`}
+        ${cageN !== null && !D.answered ? `<p class="gcage"><i aria-hidden="true"></i>Their king can reach <b class="tnum">${cageN}</b> ${cageN === 1 ? 'square' : 'squares'}</p>` : ''}</div>`;
+    }
     if (D.state === 'done'){
       const score = D.res.filter(Boolean).length, pass = score >= this.need(n);
       return `<div class="dpanel"><p class="kicker">Checkpoint · ${esc(U.title)}</p><div class="bigstat"><b class="tnum">${score}/${n}</b><span>${pass ? 'Passed' : `${this.need(n)} to pass`}</span></div>
@@ -433,11 +507,13 @@ const EG = {
   steps(U){
     const u = this.rd().u[U.id] || {}, a = u.a || {}, won = this.won(U), q = u.q;
     const st = [{key: 'idea', title: 'The idea', done: !!u.l}];
-    if (U.along.length) st.push({key: 'along', title: 'Play along', n: U.along.filter(l => a[l.id]).length, of: U.along.length, done: U.along.every(l => a[l.id])});
+    if (U.along.length) st.push({key: 'along', title: this.walk(U) ? 'Step by step' : 'Play along', n: U.along.filter(l => a[l.id]).length, of: U.along.length, done: U.along.every(l => a[l.id])});
     st.push({key: 'prac', title: 'Win them', n: Math.min(won, U.need), of: U.need, done: won >= U.need});
     st.push({key: 'cp', title: 'Checkpoint', best: q ? q[0] : undefined, of: U.check.length, done: !!q && q[0] >= this.need(U.check.length)});
     return st;
   },
+  // a mate taught a step at a time: each line to play along is one step with its own questions, and the last the whole mate
+  walk: U => !!(U.along[0] && U.along[0].name),
   // the endings of a unit's kinds won without a slip, each position once
   won(U){ const p = this.rd().p; return EGD.items.filter(it => U.kinds.includes(it.k) && p[it.id] && p[it.id][1] > 0).length; },
   passed(U){ return this.steps(U).every(s => s.done); },
@@ -451,7 +527,8 @@ const EG = {
     const s = this.steps(U).find(x => !x.done); if (!s) return null;
     const a = (this.rd().u[U.id] || {}).a || {};
     if (s.key === 'idea') return {cta: 'See the idea', go: () => this.openUnit(U.id)};
-    if (s.key === 'along'){ const k = U.along.findIndex(l => !a[l.id]); return {cta: 'Play along', go: () => this.along(U.id, k)}; }
+    if (s.key === 'along'){ const k = U.along.findIndex(l => !a[l.id]), L = U.along[k];
+      return {cta: !L.name ? 'Play along' : L.step ? `Step ${L.step[0]}: ${lc(L.name)}` : 'Play the whole mate', go: () => this.along(U.id, k)}; }
     if (s.key === 'prac') return {cta: 'Win an ending', go: () => { const it = this.next(U.id); if (it) this.start(it.id, {unit: U.id}); }};
     return {cta: 'Take the checkpoint', go: () => this.quiz(U.id)};
   },
@@ -518,10 +595,10 @@ const EG = {
       const prim = x === nx ? 'primary' : '';
       let body;
       if (x.key === 'idea') body = head('The idea');
-      else if (x.key === 'along') body = head('Play along', `${x.n}/${x.of}`) + `<div class="sx"><div class="lrows">${U.along.map((l, i) => `<button class="lrow" data-egalong="${i}"><div class="thumb">${boardSVG(l.fen.split(' ')[0], {mini: true, flip: l.me === 'b'})}</div><span><b>${esc(U.title)}${U.along.length > 1 ? ' · ' + (i + 1) : ''}</b></span><span class="tick ${a[l.id] ? '' : 'no'}">${a[l.id] ? ICON.check + 'Played' : ''}</span></button>`).join('')}</div></div>`;
+      else if (x.key === 'along') body = head(x.title, `${x.n}/${x.of}`) + (this.walk(U) ? '<p class="sp">Watch a step, then play it yourself</p>' : '') + `<div class="sx"><div class="lrows">${U.along.map((l, i) => `<button class="lrow" data-egalong="${i}"><div class="thumb">${boardSVG(l.fen.split(' ')[0], {mini: true, flip: l.me === 'b'})}</div><span><b>${l.name ? esc((l.step ? l.step[0] + '. ' : '') + l.name) : esc(U.title) + (U.along.length > 1 ? ' · ' + (i + 1) : '')}</b>${l.name && !l.step ? '<span class="s">Every step, start to finish</span>' : ''}</span><span class="tick ${a[l.id] ? '' : 'no'}">${a[l.id] ? ICON.check + 'Done' : ''}</span></button>`).join('')}</div></div>`;
       else if (x.key === 'prac') body = head('Win them', `${x.n}/${x.of}`) + `<p class="sp">Without a slip</p><div class="sx"><div class="lesson-actions"><button class="btn ${prim}" data-egstep="prac">Win an ending</button></div></div>`;
       else body = head('Checkpoint', x.best !== undefined ? `${x.best}/${x.of}` : '') + `<p class="sp">${this.need(x.of)} of ${x.of} to pass</p><div class="sx"><div class="lesson-actions"><button class="btn ${prim}" data-egstep="cp">${x.done ? 'Take it again' : 'Take the checkpoint'}</button></div></div>`;
-      return `<li class="step ${x.done ? 'done' : ''} ${x === nx ? 'next' : ''} ${S.stepOpen === U.id + ':' + x.key ? 'open' : ''}" data-skey="${U.id}:${x.key}"><span class="sn">${x.done ? ICON.check : j + 1}</span><div>${body}</div></li>`;
+      return `<li class="step ${x.done ? 'done' : ''} ${x === nx ? 'next' : ''} ${S.stepOpen === U.id + ':' + x.key ? 'open' : ''}" data-skey="${U.id}:${x.key}"><span class="sn">${x.done ? ICON.check : stepPic(x.key) || j + 1}</span><div>${body}</div></li>`;
     };
     const prev = list[k - 1], next = list[k + 1];
     view.innerHTML = `<div class="crumbs"><button class="btn small" id="egBack">← Home</button><span class="where">${U.lib && this.mineU().length ? 'The basics · ' : ''}Unit ${k + 1} of ${list.length}</span><span class="spacer"></span>
