@@ -1,10 +1,10 @@
 """The app's icons, for the home screen and the browser tab (not part of the build: run it when the mark changes).
 
-The mark is the header's (app/mark.py): a bishop in one piece on the accent green. Written into docs/, where the website is served from:
-  apple-touch-icon.png      180: iPhone and iPad home screens (square and opaque: iOS rounds the corners itself)
-  icon-192.png, icon-512.png     the manifest's, with rounded corners
-  icon-maskable-512.png     the manifest's for Android's shaped icons: the mark inside the safe middle
-  favicon.svg, favicon-32.png    the browser tab
+The mark is the header's (app/mark.py): a bishop between two pawns on a green tile. Written into docs/, where the website is served from:
+  apple-touch-icon.png      180: iPhone and iPad home screens (square and opaque, the tile filling it: iOS rounds the corners itself)
+  icon-192.png, icon-512.png     the manifest's: the tile as drawn, corners rounded, on its lip
+  icon-maskable-512.png     the manifest's for Android's shaped icons: the tile filling it, everything on it inside the safe middle
+  favicon.svg, favicon-32.png    the browser tab: the bishop alone and larger (the pawns are noise at 16)
   og.png                    1200x630: the picture a link to the site shows where it is shared
 
 python3 pipeline/make_icons.py   (needs Playwright's Chromium, like the tests)"""
@@ -14,17 +14,14 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'app')); sys.path.insert(0, str(ROOT / 'tests'))
 from pieces import piece_svg_inner  # noqa: E402
-from mark import inner as mark_inner, TALL  # noqa: E402
-GREEN, PAGE, INK, CREAM = '#0D6A4E', '#EDF1EC', '#12201A', '#FBF8F1'
+from mark import logo  # noqa: E402
+PAGE, INK = '#EDF1EC', '#12201A'
+NAME = 'mychessprep.com'
 
 
-def mark(size, radius, scale):
-    """The mark as an SVG: a square of the accent green (corners rounded by `radius`, a share of the side) with the
-    bishop in the middle, `scale` of the side tall."""
-    k = scale / TALL
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 48 48">'
-            f'<rect width="48" height="48" rx="{48 * radius:.2f}" fill="{GREEN}"/>'
-            f'<g transform="translate(24 24) scale({k:.4f}) translate(-24 -25)">{mark_inner(CREAM, GREEN)}</g></svg>')
+def mark(size, tile=True, fit=1.0, detail=True, u='i'):
+    """The mark as an SVG of `size`: see app/mark.py for what the others say."""
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 48 48">{logo(u=u, tile=tile, fit=fit, detail=detail)}</svg>'
 
 
 def board(sq=64):
@@ -44,13 +41,13 @@ def board(sq=64):
 
 def main():
     out = ROOT / 'docs'
-    (out / 'favicon.svg').write_text(mark(64, .24, .66))
-    jobs = [('apple-touch-icon.png', 180, mark(180, 0, .6)), ('icon-192.png', 192, mark(192, .24, .64)), ('icon-512.png', 512, mark(512, .24, .64)),
-            ('icon-maskable-512.png', 512, mark(512, 0, .5)), ('favicon-32.png', 32, mark(32, .24, .7))]
+    (out / 'favicon.svg').write_text(mark(64, detail=False))
+    jobs = [('apple-touch-icon.png', 180, mark(180, tile=False, fit=.94)), ('icon-192.png', 192, mark(192)), ('icon-512.png', 512, mark(512)),
+            ('icon-maskable-512.png', 512, mark(512, tile=False, fit=.76)), ('favicon-32.png', 32, mark(32, detail=False))]
     og = f'''<div style="width:1200px;height:630px;background:{PAGE};display:flex;align-items:center;gap:64px;padding:0 72px;box-sizing:border-box;font-family:Barlow,'Segoe UI',sans-serif;color:{INK}">
       <div style="flex:none;border-radius:10px;overflow:hidden;box-shadow:0 0 0 2px #D0D9D2;line-height:0">{board(58)}</div>
-      <div><div style="margin-bottom:30px;line-height:0">{mark(80, .24, .64)}</div>
-        <div style="font:700 84px/1 Barlow,'Segoe UI',sans-serif;letter-spacing:-.03em;white-space:nowrap">mychessprep</div>
+      <div><div style="margin-bottom:30px;line-height:0">{mark(112, u='o')}</div>
+        <div style="font:700 72px/1 Barlow,'Segoe UI',sans-serif;letter-spacing:-.03em;white-space:nowrap">{NAME}</div>
         <div style="font:500 31px/1.3 Barlow,'Segoe UI',sans-serif;color:#566960;margin-top:26px;max-width:520px">Chess openings built from your own games. No notation.</div></div></div>'''
     from e2e_white import CH
     with sync_playwright() as p:

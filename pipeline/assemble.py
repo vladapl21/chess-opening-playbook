@@ -6,7 +6,7 @@ app/site.json has a project URL and publishable key)."""
 import hashlib, json, sys
 import paths
 from pieces import piece_svg_inner
-from mark import inner as mark_inner
+from mark import logo as mark_logo, tokens as mark_tokens
 try:
     from lint_claims import lint_labels, lint_pins, lint_repeats
 except ImportError:     # no python-chess here: only books that already passed the check below can be assembled
@@ -75,7 +75,7 @@ def share_tags(home):
     if not home: return ''
     home = home if home.endswith('/') else home + '/'
     return (f'<link rel="canonical" href="{home}"><meta property="og:type" content="website"><meta property="og:url" content="{home}">'
-            '<meta property="og:title" content="mychessprep"><meta property="og:site_name" content="mychessprep"><meta property="og:description" content="Chess openings built from your own games. No notation.">'
+            '<meta property="og:title" content="mychessprep.com"><meta property="og:site_name" content="mychessprep.com"><meta property="og:description" content="Chess openings built from your own games. No notation.">'
             f'<meta property="og:image" content="{home}og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
             '<meta name="twitter:card" content="summary_large_image">')
 
@@ -203,8 +203,8 @@ def main():
     # chess.js (BSD-2) is inlined: free exploration needs legal moves, checks and full positions for the engine
     chessjs = (paths.APP / 'vendor' / 'chess.js').read_text()
     assert '</script' not in chessjs
-    assert tpl.count('<!--__MARK__-->') == 1          # the header's mark: the one drawing the icons are made from, in the theme's colours
-    tpl = tpl.replace('<!--__MARK__-->', mark_inner('currentColor', 'var(--accent)'))
+    assert tpl.count('<!--__MARK__-->') == 1 and tpl.count('/*__LOGO__*/') == 1      # the header's mark: the one drawing the icons are made from, its colours the --lg-* tokens
+    tpl = tpl.replace('<!--__MARK__-->', mark_logo(u='h', css=True)).replace('/*__LOGO__*/', mark_tokens() + ';')
     body = tpl.replace('<!--__PIECES__-->', syms).replace('/*__DATA_W__*/', dump(W)).replace('/*__DATA_B__*/', dump(B)).replace('/*__DATA_C__*/', dump(C))
     body = body.replace('/*__CHESSJS__*/', chessjs).replace("/*__HOME__*/''", json.dumps(site.get('home', '')))
     # the opening names (data/openings, lichess-org/chess-openings, CC0) for any position on any board

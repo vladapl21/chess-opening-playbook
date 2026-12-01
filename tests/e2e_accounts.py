@@ -168,7 +168,19 @@ with sync_playwright() as p:
     bp.screenshot(path=out + 'acct_phone_account.png')
     assert bp.locator('#acctPanel .bdg').count() > 10 and bp.locator('#acctPanel [data-mail]').count() == 1, 'the profile: badges and the reminder switch'
     assert bp.evaluate('document.getElementById("acctPanel").scrollWidth <= document.getElementById("acctPanel").clientWidth + 1')
-    bp.click('#acctPanel [data-act="close"]')
+    # a signed-in phone: the account's picture stands in for the gear (three things in the corner, not four), sits in
+    # the middle of its round target, and its sheet has Settings; a wide screen keeps the gear and has no such button
+    hd = bp.evaluate("""(() => { const R = e => e.getBoundingClientRect(), a = document.getElementById('acctBtn'), v = a.querySelector('.av'), g = document.getElementById('setBtn');
+      return {gear: getComputedStyle(g).display, off: [Math.round((R(v).left + R(v).right - R(a).left - R(a).right) * 5) / 10, Math.round((R(v).top + R(v).bottom - R(a).top - R(a).bottom) * 5) / 10], box: [Math.round(R(a).width), Math.round(R(a).height)],
+        set: !!document.querySelector('#acctPanel [data-acctset]') && R(document.querySelector('#acctPanel [data-acctset]')).height}; })()""")
+    print('the corner on a signed-in phone:', hd)
+    assert hd['gear'] == 'none' and hd['off'] == [0, 0] and hd['box'][0] == hd['box'][1] >= 40 and hd['set'] >= 40, hd
+    bp.click('#acctPanel [data-acctset]'); bp.wait_for_timeout(300)
+    assert bp.locator('#acctSheet').is_hidden() and bp.locator('#setSheet').is_visible() and bp.locator('#setPanel .setrow').count() > 3, 'Settings opens from the account sheet'
+    bp.evaluate('Settings.close()'); bp.wait_for_timeout(150)
+    a.click('#acctBtn'); a.wait_for_timeout(200)
+    assert a.locator('#setBtn').is_visible() and a.locator('#acctPanel [data-acctset]').count() == 1 and not a.locator('#acctPanel [data-acctset]').is_visible(), 'a wide screen keeps the gear'
+    a.click('#acctPanel [data-act="close"]')
 
     # ---- the coach, the look and the reminder choice follow the account to the other device
     a.evaluate("setSetting('who', 'rook'); setSetting('board', 'wood'); setSetting('nums', false); setSetting('animk', 'arcade'); setSetting('snd', false); setSetting('egl', -1)"); a.click('#acctBtn'); a.wait_for_timeout(200)

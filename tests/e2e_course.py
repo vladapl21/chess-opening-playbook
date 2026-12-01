@@ -185,7 +185,7 @@ with sync_playwright() as p:
     assert pg.locator('.ubub.pass').count() == 2
     pg.screenshot(path=out + 'c_course_after.png', full_page=True)
 
-    # ---- links and reloads keep the course place; the Course tab goes back to the path
+    # ---- links and reloads keep the course place; the Home tab goes back to the path
     pg.goto(URL + '#unit.b-italian'); pg.reload(); pg.wait_for_timeout(900)
     print('deep link b-italian ->', pg.evaluate('[S.view, S.unit, SIDE]'))
     assert pg.evaluate('[S.view, S.unit, SIDE]') == ['unit', 'b-italian', 'b']

@@ -1,7 +1,7 @@
 """After the first course: the big moment, the library with the coach's picks, deep dives and their parts.
 
 The last unit's checkpoint finishes the course and opens the congratulations screen (once, stamped in the progress).
-From then on the Course tab is a library: the coach's pick and two more deep dives chosen from how the course went,
+From then on the Home tab is a library: the coach's pick and two more deep dives chosen from how the course went,
 the finished course with its path one click away, and the other deep dives folded away. A deep dive's parts work like
 units: idea cards, lessons, drills, practice games and a checkpoint that opens the next part.
 """
@@ -61,7 +61,7 @@ with sync_playwright() as p:
     pg.goto(URL); pg.wait_for_timeout(900)
     n_deep = pg.evaluate('DEEP.length')
     assert n_deep >= 8 and pg.evaluate("DEEP.every(X => X.units.every(U => U.deep === X.id && UNIT[U.id] === U))"), n_deep
-    # ---- before the course is finished: deep dives stay shut, the Course tab is the path
+    # ---- before the course is finished: deep dives stay shut, the Home tab is the path
     pg.evaluate("openUnit('x-w-italian-1')"); pg.wait_for_timeout(300)
     assert pg.evaluate('unitOpen(UNIT["x-w-italian-1"])') is False and 'Finish your first course to open this' in pg.inner_text('#view')
     last = pg.evaluate(SEED); pg.reload(); pg.wait_for_timeout(900)
@@ -86,7 +86,7 @@ with sync_playwright() as p:
     assert pg.evaluate('S.view') == 'grad' and pg.locator('.grconf').count() == 0, 'the confetti falls once'
     print('grad screen: medal, five numbers, the coach\'s pick; the last checkpoint one click away')
 
-    # ---- the Course tab is a library now: the coach's pick, two more beside it, the finished course, the rest folded
+    # ---- the Home tab is a library now: the coach's pick, two more beside it, the finished course, the rest folded
     pg.click('.tabs [data-view="course"]'); pg.wait_for_timeout(400)
     v = pg.inner_text('#view'); no_notation(v, 'library')
     assert "What's next" in v and 'Also for you' in v.replace('ALSO FOR YOU', 'Also for you') and 'Your first course' in v, v[:600]
@@ -108,7 +108,7 @@ with sync_playwright() as p:
 
     # ---- the path of the first course is one click away, and its units point to their deep dives
     pg.click('[data-cpath]'); pg.wait_for_timeout(300)
-    assert pg.evaluate('location.hash') == '#course.path' and pg.locator('#view > ol.path .urow').count() == pg.evaluate('COURSE.length') and '← Library' in pg.inner_text('.crumbs')
+    assert pg.evaluate('location.hash') == '#home.path' and pg.locator('#view > ol.path .urow').count() == pg.evaluate('COURSE.length') and '← Library' in pg.inner_text('.crumbs')
     pg.evaluate("openUnit('w-italian')"); pg.wait_for_timeout(300)
     assert '← Your course' in pg.inner_text('.crumbs') and pg.locator('[data-deep="x-w-italian"]').count() == 1
     pg.click('[data-deep="x-w-italian"]'); pg.wait_for_timeout(300)
@@ -159,6 +159,7 @@ with sync_playwright() as p:
     # ---- hashes bring each view back
     for h, want, check in (('#grad', 'grad', "!!document.querySelector('.gradv')"), ('#deep.x-w-italian', 'course', "S.deep === 'x-w-italian' && !!document.querySelector('.chero')"),
                            ('#course.path', 'course', "S.coursePath && !S.deep && !!document.querySelector('.path') && !document.querySelector('.libcoach')"),
+                           ('#home.path', 'course', "S.coursePath && !S.deep && !!document.querySelector('.path') && !document.querySelector('.libcoach')"),      # the tab's new name; the old one above still opens it
                            ('#unit.x-w-italian-2', 'unit', "S.unit === 'x-w-italian-2' && unitOpen(UNIT['x-w-italian-2'])")):
         pg.goto(URL + h); pg.reload(); pg.wait_for_timeout(700)
         assert pg.evaluate('S.view') == want and pg.evaluate(check), (h, pg.evaluate('S.view'))
