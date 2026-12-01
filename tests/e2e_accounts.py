@@ -195,6 +195,9 @@ with sync_playwright() as p:
     a.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); a.wait_for_timeout(900)
     assert a.evaluate("[SET.who, SET.board]") == ['pawn', 'wood'], 'the newer change wins, the rest stays'
     assert a.evaluate("mergeProg({set: {who: 'rook', t: 5}}, {set: {who: 'pawn', t: 3}}).set.who") == 'rook'
+    # the Sandbox's run of clean games: the newest copy stands whichever way the two are merged, the best run is the higher
+    mr = a.evaluate("(() => { const x = {sb: {games: 3, clean: 3, slips: 0, seen: {}, run: [3, 10], best: 3}}, y = {sb: {games: 5, clean: 4, slips: 1, seen: {}, run: [0, 20], best: 5}}; return [mergeProg(x, y).sb, mergeProg(y, x).sb].map(s => [s.run, s.best, s.games]); })()")
+    assert mr == [[[0, 20], 5, 5], [[0, 20], 5, 5]], mr
 
     # ---- setting by setting: a board changed on B never undoes a coach picked on A, even with both pages open
     # (the two saves can cross on the way to the account; the next pull on each side puts both changes together)

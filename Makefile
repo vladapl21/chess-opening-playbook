@@ -38,6 +38,7 @@ test: build
 	$(PY) tests/e2e_review.py
 	$(PY) tests/e2e_marks.py
 	$(PY) tests/e2e_endings.py
+	$(PY) tests/e2e_nav.py
 	node tests/analyze_check.js
 	node tests/nudge_check.mjs
 	node tests/ideas_check.js

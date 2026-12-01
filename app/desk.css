@@ -33,7 +33,7 @@
   .brandrow{order:0;padding:2px 6px 18px}
   .brand{gap:10px} .brand .mark{width:36px;height:36px} .wordmark{font-size:19px}
   .tabs{order:1;flex-direction:column;gap:3px;margin:0;overflow:visible;max-width:none}
-  .tabs button{display:flex;align-items:center;gap:12px;width:100%;padding:7px 10px 7px 7px;border-radius:11px;font-size:15.5px;font-weight:650;text-align:left;color:var(--ink);transition:background-color .15s ease}
+  .tabs button{display:flex;align-items:center;gap:12px;width:100%;padding:7px 10px 7px 7px;border-radius:12px;font-size:15.5px;font-weight:650;text-align:left;color:var(--ink);transition:background-color .15s ease}
   .tabs button[hidden]{display:none}
   .tabs button .ti{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;background:var(--surface-2);color:var(--muted);transition:background-color .15s ease,color .15s ease,transform .15s ease}
   .tabs button .ti svg{width:21px;height:21px}
@@ -46,13 +46,13 @@
 
   /* the player's things, at the foot: level and streak share a row, Settings and the account a row each */
   .corner{order:2;margin-top:auto;padding-top:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;justify-content:stretch;align-items:stretch}
-  .corner .lvbtn,.corner .mebtn{justify-content:center;min-height:44px;border-radius:11px;padding:4px 8px;gap:7px}
+  .corner .lvbtn,.corner .mebtn{justify-content:center;min-height:44px;border-radius:12px;padding:4px 8px;gap:7px}
   .corner .lvbtn:only-of-type{grid-column:1 / -1}
-  .mew{display:inline;font:600 12px/1.1 var(--f-body);color:var(--muted)}
-  .corner .gear{grid-column:1 / -1;width:auto;height:auto;min-height:44px;border-radius:11px;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:4px 10px 4px 7px;border-color:transparent;background:none;color:var(--ink);font:650 15px var(--f-body)}
+  .mew{display:inline}
+  .corner .gear{grid-column:1 / -1;width:auto;height:auto;min-height:44px;border-radius:12px;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:4px 10px 4px 7px;border-color:transparent;background:none;color:var(--ink);font:650 15px var(--f-body)}
   .corner .gear svg{box-sizing:content-box;width:20px;height:20px;padding:8px;border-radius:10px;background:var(--surface-2);color:var(--muted)}
   .gearw{display:inline}
-  .corner .acct{grid-column:1 / -1;min-height:44px;border-radius:11px;justify-content:flex-start;gap:12px;padding:4px 10px 4px 7px}
+  .corner .acct{grid-column:1 / -1;min-height:44px;border-radius:12px;justify-content:flex-start;gap:12px;padding:4px 10px 4px 7px}
   .corner .acct.out{justify-content:center;padding:6px 16px}
   .corner .acct .av{width:34px;height:34px;font-size:15px}
   .corner .acct .acctx::before{content:"Account · ";color:var(--ink)}

@@ -24,6 +24,9 @@ def own_move(pg):
     return at_once, reply
 
 
+# while a game is on the board (or just over) its settings wait behind one button
+def opts(pg): pg.evaluate("(() => { const b = document.getElementById('sbOpt'); if (b && !S.sbMenu) b.click(); })()"); pg.wait_for_timeout(120)
+
 with sync_playwright() as p:
     b = launch(p)
     pg = b.new_page(viewport={'width': 1280, 'height': 900})
@@ -43,7 +46,7 @@ with sync_playwright() as p:
     assert [t[0] for t in turns] in (['w', 'b', 'w', 'b'], ['b', 'w', 'b', 'w']) and all(t[0] == t[1] and t[2] == (t[0] == 'b') and t[3] == 'all' for t in turns), 'White and Black in turn, the board turned to match'
     assert pg.evaluate("S.sbSession.games") == 4, 'one session for both colours'
     # a whole colour, then one opening of it; the last pick taken away is everything again
-    pg.click('[data-sbf="side:b"]'); pg.wait_for_timeout(150)
+    opts(pg); pg.click('[data-sbf="side:b"]'); pg.wait_for_timeout(150)
     assert pg.evaluate("[SB_STATE.w.scope, SB_STATE.b.scope, sbSides()]") == ['none', 'all', ['b']] and pg.inner_text('#sbside .queue div:nth-child(3) small') == '/' + str(pg.evaluate('BOOKS.b.drillable.length'))
     pg.click('[data-sbf="side:w"]'); pg.wait_for_timeout(150); assert pg.evaluate("sbEverything()"), 'both colours picked is everything'
     pg.click('[data-sbf="pick:b:ruy"]'); pg.wait_for_timeout(150)
@@ -56,7 +59,7 @@ with sync_playwright() as p:
         r = play_sandbox(pg, 0.0, f'two openings {k}'); assert r['state'] == 'done'
         both.add(pg.evaluate(f"SIDE + ':' + chapterOf(lessonOf('{r['line']}')).id"))
     print('a French and a Ruy Lopez session:', sorted(both)); assert both == {'w:french', 'b:ruy'}, both
-    pg.click('[data-sbf="pick:b:ruy"]'); pg.click('[data-sbf="pick:w:french"]'); pg.wait_for_timeout(150); assert pg.evaluate("sbEverything()"), 'nothing picked is everything'
+    opts(pg); pg.click('[data-sbf="pick:b:ruy"]'); pg.click('[data-sbf="pick:w:french"]'); pg.wait_for_timeout(150); assert pg.evaluate("sbEverything()"), 'nothing picked is everything'
     # an opening's lines are the lines of its lessons, the odd ones filed under it too: every one of them can come up
     for sd in ('w', 'b'):
         pg.evaluate(f"useSide('{sd}')")
@@ -77,9 +80,10 @@ with sync_playwright() as p:
     assert pg.locator('#sbElse > div > *').count() > 0, 'with the other moves in it'
     pg.evaluate("renderSbPanel()"); assert fold()[:2] == [True, True], 'it stays open when the panel is drawn again'
     pg.click('#sbElse > summary'); pg.wait_for_timeout(200); assert fold()[:2] == [False, False], 'and a tap on the arrow folds it away'
-    # the count beside the session numbers: every line a game can end on with these settings, counted from the book
-    cnt = pg.evaluate("[document.querySelector('#sbside .queue div:nth-child(3) small').innerText, DRILLABLE.filter(id => inScopeLine(id, 'caro')).length, document.querySelector('#sbside .queue div:nth-child(3) span').innerText]")
+    # the count beside the score: every line a game can end on with these settings, counted from the book
+    opts(pg); cnt = pg.evaluate("[document.querySelector('#sbside .queue div:nth-child(3) small').innerText, DRILLABLE.filter(id => inScopeLine(id, 'caro')).length, document.querySelector('#sbside .queue div:nth-child(3) span').innerText]")
     print('lines met, of:', cnt); assert cnt[0] == '/' + str(cnt[1]) and 0 < cnt[1] < pg.evaluate('DRILLABLE.length') and cnt[2] == 'lines met', cnt
+    pg.click('#sbOpt'); pg.wait_for_timeout(150)                                           # folded away again
     # play two correct moves, then switch the chips mid-game
     for _ in range(2):
         for _ in range(20):
@@ -87,7 +91,8 @@ with sync_playwright() as p:
             if not st['busy'] and st['wtm']: break
             pg.wait_for_timeout(200)
         u = pg.evaluate("sbMyKids(S.drill.node).map(c => N[c].u)[0]"); drag(pg, u[:2], u[2:4]); pg.wait_for_timeout(900)
-    pg.click('[data-sbf="pick:w:sic"]'); pg.click('[data-sbf="pick:w:caro"]'); pg.click('[data-sbf="odds:even"]')   # add the Sicilian, take the Caro-Kann out; pg.wait_for_timeout(300)
+    assert pg.locator('#sbside [data-sbf]').count() == 0 and pg.locator('#sbOpt').count() == 1, 'a game on the board: the settings are out of the way, behind one button'
+    opts(pg); pg.click('[data-sbf="pick:w:sic"]'); pg.click('[data-sbf="pick:w:caro"]'); pg.click('[data-sbf="odds:even"]')   # add the Sicilian, take the Caro-Kann out; pg.wait_for_timeout(300)
     print('pending note:', pg.inner_text('.sbpend') if pg.query_selector('.sbpend') else None); assert 'Applies from the next game' in pg.inner_text('.sbpend')
     random.seed(1)
     r = play_sandbox(pg, 0.0, 'after switch')
@@ -96,24 +101,25 @@ with sync_playwright() as p:
     pg.click('#sbAgain'); pg.wait_for_timeout(1500)
     print('new game scope:', pg.evaluate("S.drill.scope"), pg.evaluate("S.drill.odds"))
     # start-now button path
-    pg.click('[data-sbf="scope:all"]'); pg.click('[data-sbf="pick:w:french"]'); pg.wait_for_timeout(200)
+    assert pg.evaluate('!S.sbMenu'), 'a new game folds the settings away again'
+    opts(pg); pg.click('[data-sbf="scope:all"]'); pg.click('[data-sbf="pick:w:french"]'); pg.wait_for_timeout(200)
     pg.click('#sbNow'); pg.wait_for_timeout(1500)
     print('after start-now:', pg.evaluate("S.drill.scope"))
     r = play_sandbox(pg, 0.0, 'french')
     assert r['state'] == 'done'
     # several openings at once: every game stays inside the ones that are picked, and both come up
-    pg.click('[data-sbf="pick:w:caro"]'); pg.wait_for_timeout(150)
+    opts(pg); pg.click('[data-sbf="pick:w:caro"]'); pg.wait_for_timeout(150)
     assert pg.evaluate('SB_STATE.w.scope') == 'm:caro,french', pg.evaluate('SB_STATE.w.scope')
     assert pg.evaluate("[...document.querySelectorAll('[data-sbf^=\"pick:\"][aria-pressed=\"true\"]')].map(b => b.dataset.sbf)") == ['pick:w:caro', 'pick:w:french']
     met = set()
     for k in range(24):                                   # the Caro-Kann is twice as common: play on until the French has come up too
         if k >= 8 and len(met) == 2: break
         pg.click('#sbNow' if pg.query_selector('#sbNow') else '#sbAgain'); pg.wait_for_timeout(300)
-        r = play_sandbox(pg, 0.0, f'mix {k}'); assert r['state'] == 'done'
+        r = play_sandbox(pg, 0.0, f'mix {k}'); assert r['state'] == 'done'; opts(pg)
         met.add(pg.evaluate(f"chapterOf(lessonOf('{r['line']}')).id"))
     print('mixed session met:', sorted(met), '| label:', pg.evaluate('scopeLabel(SB_STATE.w.scope)')); assert met == {'caro', 'french'}, met
     pg.screenshot(path=out + 'sb_mix.png')
-    pg.click('[data-sbf="pick:w:french"]'); assert pg.evaluate('SB_STATE.w.scope') == 'caro'
+    opts(pg); pg.click('[data-sbf="pick:w:french"]'); assert pg.evaluate('SB_STATE.w.scope') == 'caro'
     for c in pg.evaluate('BOOKS.w.chapters.map(C => C.id)'):
         if c != 'caro': pg.click(f'[data-sbf="pick:w:{c}"]')
     assert pg.evaluate('[SB_STATE.w.scope, SB_STATE.b.scope]') == ['all', 'none'] and pg.get_attribute('[data-sbf="side:w"]', 'aria-pressed') == 'true', 'every White opening picked is the whole colour'
@@ -124,9 +130,11 @@ with sync_playwright() as p:
     else: pg.evaluate("SB_STATE.w.scope = 'all'; SB_STATE.b.scope = 'none'; sbSave(); renderSbSide()")
     allc = pg.evaluate("[document.querySelector('#sbside .queue div:nth-child(3) small').innerText, DRILLABLE.length, DATA.lines.filter(l => LESSONS[l.lesson] && !l.n.some(i => (N[i].g || []).includes('warn') && isMine(N[i]))).length, SIDE]")
     print('every White opening:', allc); assert allc[0] == '/' + str(allc[1]) and allc[1] == allc[2] and allc[1] > 300 and allc[3] == 'w', 'every drillable line of the book in play'
-    # the start position has its place under the board, not at the bottom of the side column
-    where = pg.evaluate("(() => { const b = document.getElementById('db').getBoundingClientRect(), w = document.getElementById('sbwhere').getBoundingClientRect(), s = document.getElementById('sbside').getBoundingClientRect(), u = document.getElementById('sbSetUp').getBoundingClientRect(); return [w.top >= b.bottom, Math.abs(w.left - b.left) < 30, w.right <= s.left + 2, Math.abs((u.left + u.right) / 2 - (b.left + b.right) / 2) < 3, document.getElementById('sbwhere').innerText]; })()")
-    print('under the board, centred:', where[:4], ' '.join(where[4].split())[:90]); assert where[:4] == [True, True, True, True] and 'Set up a position' in where[4] and pg.locator('#sbwhere .thumb').count() == 0, where
+    # the start position is the last row of the menu, over Play: nothing sits under an empty board
+    where = pg.evaluate("(() => { const R = e => e.getBoundingClientRect(), m = R(document.querySelector('#sbside .sbmenu')), w = R(document.getElementById('sbwhere')), g = R(document.getElementById('sbGo')), b = R(document.getElementById('db')); return [w.top >= m.top && w.bottom <= m.bottom + 1, g.top >= m.bottom, document.getElementById('sbctl').getBoundingClientRect().height === 0, g.left > b.right, document.getElementById('sbwhere').innerText, document.getElementById('sbGo').innerText.trim()]; })()")
+    print('in the menu, over Play:', where[:4], ' '.join(where[4].split())[:90], '|', where[5]); assert where[:4] == [True, True, True, True] and 'Set up a position' in where[4] and where[5] == 'Play' and pg.locator('#sbwhere .thumb').count() == 0, where
+    # the score over the menu: clean games in a row, the best run, the lines met
+    sc = pg.evaluate("[...document.querySelectorAll('#sbside .sbscore > div')].map(d => d.querySelector('span').innerText)"); assert sc == ['clean in a row', 'best run', 'lines met'], sc
 
     # ---- practice from a chosen position: set it up with the book's moves for both sides, by the board or the chips
     pg.click('#sbSetUp'); pg.wait_for_timeout(400)
@@ -166,12 +174,12 @@ with sync_playwright() as p:
         assert pg.evaluate(f"LINES['{r['line']}'].n.includes({at}) && S.drill.hist.indexOf({at}) === 4"), 'every game goes through the position'
         lines.add(r['line'])
     print('lines from the position:', sorted(lines))
-    wh = ' '.join(pg.inner_text('#sbwhere').split()); print('under the board:', wh[:120])
+    opts(pg); wh = ' '.join(pg.inner_text('#sbwhere').split()); print('where games start:', wh[:120])
     assert 'From move 2' in wh and 'Change the position' in wh and 'Start from move one' in wh and pg.locator('#sbwhere .thumb').count() == 1
     assert pg.locator('[data-sbf^="pick:"]').count() == 0 and 'After move' not in pg.inner_text('#sbside'), 'the side panel leaves the openings out and no longer carries the position'
     frm = pg.evaluate(f"[document.querySelector('#sbside .queue div:nth-child(3) small').innerText, DRILLABLE.filter(id => LINES[id].n.includes({at})).length, document.querySelector('#sbside .queue div:nth-child(3) span').innerText]")
     print('lines from the position:', frm); assert frm[0] == '/' + str(frm[1]) and frm[1] >= len(lines) and frm[2] == 'lines met', frm
-    pg.click('#sbFromClear'); pg.wait_for_timeout(300)
+    pg.click('#sbFromClear'); pg.wait_for_timeout(300); opts(pg)
     assert pg.evaluate("sbFrom()") is None and pg.locator('[data-sbf^="pick:"]').count() > 0
     # from a lesson: Practise from here
     pg.evaluate("useSide('b'); openLine(DATA.lessons[3].lines[0], 6)"); pg.wait_for_timeout(600)
@@ -210,6 +218,39 @@ with sync_playwright() as p:
     one = pg.evaluate(PLAY.replace('GAMES', '3'), pick['at']); print('three games with one line to play:', one)
     assert one == [pick['line']] * 3, one
     pg.evaluate("sbSetFrom(SIDE, null); S.drill = S.sbState = null")
+
+    # ---- a game of its own: the menu, the players beside the board, the result and its run of clean games
+    pg.evaluate("useSide('w'); sbSetFrom(null); SB_STATE.w.scope = SB_STATE.b.scope = 'all'; SB_STATE.w.odds = SB_STATE.b.odds = 'real'; S.drill = S.sbState = null; Prog.d.sb.run = [0, 1]; Prog.d.sb.best = 2; Prog.save(); go('sandbox')"); pg.wait_for_timeout(400)
+    menu = pg.evaluate("""(() => { const R = e => e.getBoundingClientRect();
+      return {mode: document.getElementById('sbg').className, modes: [...document.querySelectorAll('.sbmode')].map(b => [b.dataset.sbf, b.getAttribute('aria-pressed'), !!b.querySelector('svg')]), hint: document.querySelector('.sbhint').innerText,
+        score: [...document.querySelectorAll('#sbside .sbscore b')].map(b => b.childNodes[0].textContent), over: R(document.getElementById('sbside')).bottom <= R(document.getElementById('sbGo')).top, name: document.querySelector('.plyr.top').innerText.trim(),
+        go: [document.getElementById('sbGo').innerText.trim(), R(document.getElementById('sbGo')).height >= 50]}; })()""")
+    print('the menu:', menu)
+    assert 'menu' in menu['mode'] and menu['modes'] == [['odds:real', 'true', True], ['odds:even', 'false', True], ['odds:weak', 'false', True]] and menu['over'] and menu['go'] == ['Play', True] and menu['score'][:2] == ['0', '2'] and menu['name'] == 'Practice games', menu
+    pg.click('[data-sbf="odds:weak"]'); assert 'slip' in pg.inner_text('.sbhint') and pg.inner_text('.sbhint') != menu['hint'], 'each way of playing has its own line'
+    pg.click('[data-sbf="odds:real"]'); pg.evaluate("document.activeElement && document.activeElement.blur()")
+    pg.keyboard.press('Enter'); pg.wait_for_timeout(250)                                        # Enter is Play
+    side = pg.evaluate("S.drill && S.drill.side"); me, them = ('White', 'Black') if side == 'w' else ('Black', 'White')
+    vs = pg.evaluate("[S.drill.kind, (document.querySelector('.sbvs') || {}).innerText, document.getElementById('sbg').className.includes('play'), [...document.querySelectorAll('.plyr .pwho')].map(e => e.innerText.replace(/\\s+/g, ' ').trim()), getComputedStyle(document.querySelector('.sbvs')).pointerEvents]")
+    print('a game starts:', vs); assert vs == ['sb', f'You play {me}', True, [f'{them} Like real games', f'You {me}'], 'none'], vs
+    assert pg.locator('#sbside [data-sbf]').count() == 0 and pg.locator('#sbctl *').count() == 0 and pg.locator('#dbmt, #dbmb').count() == 2, 'a game: the board between its two players, and its panel'
+    r = play_sandbox(pg, 0.0, 'run 1'); assert r['state'] == 'done' and r['slips'] == 0, r
+    res = pg.evaluate("""(() => { const R = e => e.getBoundingClientRect(), d = document.querySelector('#sbpanel .sbres'), a = R(document.getElementById('sbAgain')), h = R(d.querySelector('.sbreshd')), c = R(document.querySelector('.sbtool .controls')), e = R(document.getElementById('sbeval')), b = R(document.getElementById('db'));
+      return {h: d.querySelector('h4').innerText, run: d.querySelector('.sbrun').innerText.replace(/\\s+/g, ' ').trim(), under: Math.round(a.top - h.bottom), row: Math.abs((c.top + c.bottom) / 2 - (e.top + e.bottom) / 2) < 14, left: Math.round(c.left - b.left), right: Math.round(b.right - e.right), sb: [Prog.d.sb.run[0], Prog.d.sb.best], done: document.getElementById('sbg').className.includes('done')}; })()""")
+    print('a clean game:', res)
+    assert res['h'] == 'Clean game' and res['run'] == '1 in a row' and 0 <= res['under'] <= 24 and res['row'] and abs(res['left']) <= 2 and abs(res['right']) <= 2 and res['sb'] == [1, 2] and res['done'], res
+    for k in (2, 3):
+        pg.evaluate("document.activeElement && document.activeElement.blur()"); pg.keyboard.press('Enter'); pg.wait_for_timeout(300)   # Enter is Next game
+        r = play_sandbox(pg, 0.0, f'run {k}'); assert r['state'] == 'done' and r['slips'] == 0, r
+    top = pg.evaluate("[S.drill.run, S.drill.top, Prog.d.sb.best, document.querySelector('.sbrun').className.includes('top'), document.querySelector('.sbrun').innerText.replace(/\\s+/g, ' ').trim()]")
+    print('a run that beats the best:', top); assert top == [3, True, 3, True, '3 new best'], top
+    pg.click('#sbAgain'); pg.wait_for_timeout(300); random.seed(3); r = play_sandbox(pg, 0.4, 'a slip'); assert r['state'] == 'done' and r['slips'] > 0, r
+    end = pg.evaluate("[Prog.d.sb.run[0], Prog.d.sb.best, S.drill.ended, document.querySelector('#sbpanel .sbres h4').innerText, document.querySelector('.sbrun') === null, document.querySelector('.sbdue').innerText, document.querySelectorAll('.sbres .slipc').length]")
+    print('a slip ends it:', end); assert end[:3] == [0, 3, 3] and 'slip' in end[3] and end[4] and end[5] == 'A run of 3 ends here' and end[6] == r['slips'], end
+    order = pg.evaluate("(() => { const R = e => e.getBoundingClientRect(); return R(document.getElementById('sbAgain')).bottom <= R(document.querySelector('.sbres .slips')).top; })()"); assert order, 'Next game stays straight under the headline, over the slips'
+    opts(pg); assert pg.locator('#sbside .sbmenu').count() == 1 and pg.locator('#sbQuit').count() == 0, 'the settings open under a finished game (End this game is for one under way)'
+    pg.click('#sbAgain'); pg.wait_for_timeout(500); opts(pg); pg.click('#sbQuit'); pg.wait_for_timeout(300)
+    assert pg.evaluate("[S.drill, document.getElementById('sbg').className.includes('menu'), !!document.getElementById('sbGo')]") == [None, True, True], 'End this game goes back to the menu'
     print('errors', errors)
     assert not [e for e in errors if 'ERR_' not in e], 'page errors'
     b.close()

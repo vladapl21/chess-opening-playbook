@@ -133,6 +133,11 @@ with sync_playwright() as p:
     a.evaluate("Prog.d.end.p['r-1'] = [3, 1, 1700000002000, 3]; Prog.d.end.p['q-1'] = [1, 1, 1700000002500, 3]; Prog.d.end.u['eg-r'].q = [4, 5, 1700000003000]; Prog.save()"); a.wait_for_timeout(1200)
     got = bp.evaluate("[Prog.d.end.p['r-1'], Prog.d.end.p['q-1'], Prog.d.end.u['eg-r'].q, Prog.d.end.u['eg-r'].a['eg-r-a1']]"); print('endings on the other device:', got)
     assert got == [[3, 1, 1700000002000, 3], [1, 1, 1700000002500, 3], [4, 5, 1700000003000], 1700000000600] and stored()['end']['p']['q-1'][1] == 1, got
+    # ---- the Sandbox's run of clean games: the newest copy stands on both devices, and the best run is the higher
+    bp.evaluate("Prog.d.sb = Object.assign({games: 0, clean: 0, slips: 0, seen: {}}, Prog.d.sb, {run: [4, 1700000004000], best: 4}); Prog.save()"); bp.wait_for_timeout(1200)
+    assert a.evaluate("[Prog.d.sb.run, Prog.d.sb.best]") == [[4, 1700000004000], 4]
+    a.evaluate("Prog.d.sb.run = [0, 1700000005000]; Prog.d.sb.best = 6; Prog.save()"); a.wait_for_timeout(1200)
+    got = bp.evaluate("[Prog.d.sb.run, Prog.d.sb.best]"); print('the Sandbox run on the other device:', got); assert got == [[0, 1700000005000], 6], got
 
     # ---- the artifact's owner has a switch nobody else has: it works on a copy that is never written to the database,
     # while what other devices write keeps arriving underneath and is there when the switch goes off
