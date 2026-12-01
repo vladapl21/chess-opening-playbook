@@ -21,7 +21,7 @@ with sync_playwright() as p:
     pg = ctx.new_page(); hook(pg); pg.goto(URL); pg.wait_for_timeout(1000)
     tabs = [t.split('\n')[0].strip() for t in pg.locator('.tabs button').all_inner_texts()]
     # the house player's: six, Endings beside the Sandbox
-    print('tabs:', tabs); assert tabs[:3] == ['Sandbox', 'Endings', 'Course'] and tabs[3].startswith('Drill') and tabs[4] == 'Your games' and tabs[5] == 'Shop' and len(tabs) == 6
+    print('tabs:', tabs); assert tabs[:3] == ['Home', 'Sandbox', 'Endings'] and tabs[3].startswith('Drill') and tabs[4] == 'Your games' and tabs[5] == 'Shop' and len(tabs) == 6      # Home (the course) comes first
 
     # no colour switch: the header is the brand and the player's corner, and every tab holds both books
     assert pg.locator('.top .sidesw, #brandKick, [data-side]').count() == 0, 'no White/Black switch'
@@ -42,7 +42,7 @@ with sync_playwright() as p:
     assert pg.evaluate('[SIDE, S.view]') == ['w', 'learn'] and tab(pg) == 'Your games'
     pg.click('.tabs [data-view="drill"]'); pg.wait_for_timeout(400)
     assert pg.evaluate('[SIDE, FLIP, S.view, S.drill && S.drill.id]') == ['b', True, 'drill', lid], pg.evaluate('[SIDE, S.view, S.drill && S.drill.id]')
-    pg.evaluate("S.drill = S.drillState = null"); pg.click('.tabs [data-view="course"]'); pg.wait_for_timeout(300); assert tab(pg) == 'Course'
+    pg.evaluate("S.drill = S.drillState = null"); pg.click('.tabs [data-view="course"]'); pg.wait_for_timeout(300); assert tab(pg) == 'Home'
     # a lesson opened from an opening's page stays under Your games
     pg.evaluate("useSide('w'); openLine('setup', undefined, 'learn')"); pg.wait_for_timeout(300)
     assert tab(pg) == 'Your games' and pg.evaluate('[SIDE, S.view, S.line]') == ['w', 'study', 'setup']
@@ -159,23 +159,40 @@ with sync_playwright() as p:
         lp.evaluate(SEED); lp.wait_for_timeout(400); lp.evaluate("document.querySelectorAll('#lvup,.lvfloat').forEach(e => e.remove())")
         m = lp.evaluate(LAYOUT); print('header at', w, {k: m[k] for k in ('over', 'mine', 'page', 'tabsFit')})
         assert not m['over'] and m['page'] <= w and m['tabsFit'] and m['tabsInView'] and m['gearAboveTabs'] and m['gearInHeader'], (w, m)
-        assert len(m['mine']) >= 4, ('level, streak, settings and account all showing', m['mine'])
+        # a wide screen has all four of the player's things; a phone that is signed in has three (the account's picture
+        # stands in for the gear, and Settings is a button in the sheet it opens), which leaves room for the name
+        assert m['mine'] == (['lvBtn', 'meBtn', 'acctBtn'] if w <= 640 else ['lvBtn', 'meBtn', 'setBtn', 'acctBtn']), (w, 'the player\'s things', m['mine'])
+        nm = lp.evaluate("""(() => { const R = e => e.getBoundingClientRect(), h = document.querySelector('.wordmark'), a = document.getElementById('acctBtn'), v = a.querySelector('.av');
+          return {shown: getComputedStyle(h).display !== 'none', gap: Math.round(R(document.querySelector('.corner')).left - R(document.querySelector('.brand')).right),
+            av: [Math.round((R(v).left + R(v).right - R(a).left - R(a).right) * 5) / 10, Math.round((R(v).top + R(v).bottom - R(a).top - R(a).bottom) * 5) / 10, Math.round(R(a).width), Math.round(R(a).height)]}; })()""")
+        print('  the name at', w, nm)
+        assert nm['gap'] >= 8 and (nm['shown'] if w >= 430 else True) and (not nm['shown'] if w <= 320 else True), (w, 'the name shows where it fits, and never meets the corner', nm)
+        if w <= 640: assert abs(nm['av'][0]) <= .5 and abs(nm['av'][1]) <= .5 and nm['av'][2] == nm['av'][3] >= 40, (w, 'the account\'s picture sits in the middle of a round target', nm)
         assert m['ring'] and m['num'] == m['ink'], 'the level number is in ink on the page colour, the green is the ring around it'
         if w in (390, 1280): lp.screenshot(path=out + f's_header_{w}.png', clip={'x': 0, 'y': 0, 'width': w, 'height': 200})
         if w == 1280:
-            # the wordmark: mychessprep in lower case and one colour (the ink), a letter to a span so each can hop by
+            # the wordmark: mychessprep.com in lower case and one colour (the ink), a letter to a span so each can hop by
             # itself under the pointer, its neighbours a little, the rest still; the bishop on the mark leans. Read out
             # as one word.
             wm = lp.evaluate("""(() => { const h = document.querySelector('.wordmark'), sp = [...h.querySelectorAll('span')];
               return {word: sp.map(x => x.textContent).join(''), label: h.getAttribute('aria-label'), hid: sp.every(x => x.getAttribute('aria-hidden') === 'true'),
                 cols: [...new Set(sp.map(x => getComputedStyle(x).color))], ink: getComputedStyle(document.body).color, mark: !!document.querySelector('.brand .mark svg path')}; })()""")
-            assert wm['word'] == 'mychessprep' and wm['label'] == 'mychessprep' and wm['hid'] and wm['cols'] == [wm['ink']] and wm['mark'], wm
+            assert wm['word'] == 'mychessprep.com' and wm['label'] == 'mychessprep.com' and wm['hid'] and wm['cols'] == [wm['ink']] and wm['mark'], wm
             bx = lp.locator('.wordmark span').nth(4).bounding_box(); lp.mouse.move(bx['x'] + bx['width'] / 2, bx['y'] + bx['height'] / 2); lp.wait_for_timeout(500)
             up = lp.evaluate("[...document.querySelectorAll('.wordmark span')].map(x => Math.round(new DOMMatrix(getComputedStyle(x).transform).m42 * 10) / 10)")
-            tilt = lp.evaluate("getComputedStyle(document.querySelector('.brand .mark svg')).transform")
+            tilt = lp.evaluate("getComputedStyle(document.querySelector('.brand .mark .mb')).transform")      # the bishop leans on its tile (and the sparks turn)
+            assert lp.evaluate("[...document.querySelectorAll('.brand .mark .ms')].every(e => getComputedStyle(e).transform !== 'none') && document.querySelectorAll('.brand .mark .ms').length === 3")
             print('wordmark under the pointer:', up, tilt)
             assert up[4] <= -5 and up[3] < 0 and up[5] < 0 and up[3] > up[4] and all(v == 0 for k, v in enumerate(up) if k not in (3, 4, 5)) and tilt not in ('none', 'matrix(1, 0, 0, 1, 0, 0)'), (up, tilt)
             lp.mouse.move(640, 500); lp.wait_for_timeout(600)
+            # on a wide screen a unit shows the arrows to its neighbours and every step laid open, and Home's hero its steps
+            un = lp.evaluate("""(() => { const R = e => e.getBoundingClientRect(), laid = () => [...document.querySelectorAll('.step')].filter(x => x.querySelector('.sx') && R(x.querySelector('.sx')).height > 0).map(x => x.dataset.skey.split(':')[1]);
+          const out = {}; S.stepOpen = null; S.slide = 0; S.unit = COURSE[1].id; go('unit'); const nav = [...document.querySelectorAll('.crumbs .unav')]; out.nav = [nav.length, nav.filter(x => R(x).width > 0).length];
+          S.unit = COURSE[0].id; go('unit'); out.next = ((document.querySelector('.step.next') || {dataset: {skey: ':'}}).dataset.skey || ':').split(':')[1]; out.open = laid();
+          const st = [...document.querySelectorAll('.step')].filter(x => x.querySelector('.sx')); st[1].querySelector('h3').click(); out.one = laid(); st[0].querySelector('h3').click(); out.other = laid(); st[0].querySelector('h3').click(); out.shut = laid();
+          out.steps = st.map(x => x.dataset.skey.split(':')[1]); go('course'); const mini = document.querySelector('.chero .ministeps'); out.mini = mini ? Math.round(R(mini).height) : -1; out.cta = !!document.getElementById('cGo'); return out; })()""")
+            assert un['nav'] == [1, 1] and un['open'] == un['steps'] and un['shut'] == un['steps'] and un['mini'] > 0, ('a unit on a wide screen', un)
+            lp.evaluate("go('drill')"); lp.wait_for_timeout(200)
             assert lp.evaluate("[...document.querySelectorAll('.wordmark span')].every(x => Math.abs(new DOMMatrix(getComputedStyle(x).transform).m42) < .2)"), 'the letters settle back'
         # on a phone the sections are a bar along the bottom of the screen: a picture and a name each, big enough for a
         # thumb, no name cut short, the coach and the end of the page clear of it; wider, they are in the header
@@ -236,7 +253,7 @@ with sync_playwright() as p:
           return {text: c.textContent.trim(), mid: Math.round(cr.left + cr.width / 2), gap: Math.round(t.top - cr.bottom), size: parseFloat(getComputedStyle(c).fontSize), line: getComputedStyle(f).borderTopWidth,
             fits: a.scrollHeight <= a.clientHeight + 1, board: !!document.querySelector('.sgrid.idle .bcol') && R(document.querySelector('.sgrid.idle .bcol')).height, hit: !!cf && !(cr.right < cf.left || cr.left > cf.right || cr.bottom < cf.top || cr.top > cf.bottom)}; })()""")
         print('  the end of the page at', w, ft)
-        assert ft['text'].startswith('©') and ft['text'].endswith('mychessprep') and abs(ft['mid'] - w / 2) <= 2 and 0 <= ft['gap'] <= 16 and ft['size'] <= 11.5 and ft['line'] == '0px' and not ft['hit'], (w, 'one small line, in the middle, at the bottom of the screen', ft)
+        assert ft['text'].startswith('©') and ft['text'].endswith('mychessprep.com') and abs(ft['mid'] - w / 2) <= 2 and 0 <= ft['gap'] <= 16 and ft['size'] <= 11.5 and ft['line'] == '0px' and not ft['hit'], (w, 'one small line, in the middle, at the bottom of the screen', ft)
         assert ft['fits'] and ft['board'] == 0, (w, 'the Drill page with nothing on the board is one screen, with no empty board', ft)
         tall = lp.evaluate("(() => { go('course'); pageTo(pager().scrollHeight); const R = e => e.getBoundingClientRect(), last = [...document.querySelectorAll('#view > *')].pop(), c = document.querySelector('.fcopy'); return [Math.round(R(c).top - R(last).bottom), Math.round(R(document.querySelector('.tabs')).top - R(c).bottom)]; })()")
         assert 0 <= tall[0] <= 90 and 0 <= tall[1] <= 16, (w, 'at the end of a long page the line takes no more room than the coach beside it', tall)
@@ -255,6 +272,16 @@ with sync_playwright() as p:
         assert cta['cta'][0] <= 17 and cta['cta'][1] >= w - 17 and cta['acts'][0] <= 17 and cta['acts'][1] >= w - 17, (w, 'the buttons that lead on run the width of the page', cta)
         assert cta['lines'][0] <= 9 and cta['lines'][1] and cta['lines'][2] == cta['lines'][3] > 10, (w, 'a lesson with many lines shows a few, the rest folded, none lost', cta)
         assert cta['ctl'][0] == 6 and cta['ctl'][1] == 1 and cta['ctl'][2] >= 40, (w, 'six buttons under the explore board are one row, each still a target', cta)
+        # a unit on a phone has one way on: no arrows to the units either side, and only the step that is next laid open
+        # (the first unit's next step is the idea, which has nothing to lay open); a tap opens a step, one at a time
+        un = lp.evaluate("""(() => { const R = e => e.getBoundingClientRect(), laid = () => [...document.querySelectorAll('.step')].filter(x => x.querySelector('.sx') && R(x.querySelector('.sx')).height > 0).map(x => x.dataset.skey.split(':')[1]);
+          const out = {}; S.stepOpen = null; S.slide = 0; S.unit = COURSE[1].id; go('unit'); const nav = [...document.querySelectorAll('.crumbs .unav')]; out.nav = [nav.length, nav.filter(x => R(x).width > 0).length];
+          S.unit = COURSE[0].id; go('unit'); out.next = ((document.querySelector('.step.next') || {dataset: {skey: ':'}}).dataset.skey || ':').split(':')[1]; out.open = laid();
+          const st = [...document.querySelectorAll('.step')].filter(x => x.querySelector('.sx')); st[1].querySelector('h3').click(); out.one = laid(); st[0].querySelector('h3').click(); out.other = laid(); st[0].querySelector('h3').click(); out.shut = laid();
+          out.steps = st.map(x => x.dataset.skey.split(':')[1]); go('course'); const mini = document.querySelector('.chero .ministeps'); out.mini = mini ? Math.round(R(mini).height) : -1; out.cta = !!document.getElementById('cGo'); return out; })()""")
+        print('  a unit at', w, un)
+        assert un['nav'] == [1, 0] and un['next'] == 'idea' and un['open'] == [] and un['one'] == [un['steps'][1]] and un['other'] == [un['steps'][0]] and un['shut'] == [], (w, 'a unit on a phone', un)
+        assert un['mini'] == 0 and un['cta'], (w, 'Home\'s hero is the board, the name and the button', un)
         lp.evaluate("go('shop')"); lp.wait_for_timeout(300)
         print('  the shop\'s switch at', w, sw)
         assert sw['w'] >= sw['col'] - 2 and min(sw['h']) >= 44 and min(sw['room']) >= 24 and sw['one'] and not sw['cut'], (w, 'Daily shop | Locker: a full row, each half a target with room around its words', sw)
@@ -291,11 +318,11 @@ with sync_playwright() as p:
     for _ in range(len(first) - 2): cp.click('#topNext'); cp.wait_for_timeout(350)
     assert cp.inner_text('#topNext').startswith('Done'); cp.click('#topNext'); cp.wait_for_timeout(400)
     assert cp.evaluate("[S.view, S.unit]") == ['unit', 'w-italian'] and cp.evaluate("UNIT['w-italian'].lessons.filter(l => lessonSeen('w', l)).length") == 1
-    # Play along from the lesson page: the same line on the drill board with the arrow, still under the Course tab
+    # Play along from the lesson page: the same line on the drill board with the arrow, still under the Home tab
     cp.evaluate("openUnitLesson(UNIT['w-italian'], UNIT['w-italian'].lessons[1])"); cp.wait_for_timeout(500)
     cp.click('#playAlong'); cp.wait_for_timeout(600)
     assert cp.evaluate("[S.view, !!S.drill.guided, S.drill.unit, LINES[S.drill.id].lesson]") == ['drill', True, 'w-italian', first[1]]
-    assert tab(cp) == 'Course'
+    assert tab(cp) == 'Home'
 
     # ---- a practice game from the course, then free play in the Sandbox
     cp.evaluate("doStep(UNIT['w-italian'], 'spar')"); cp.wait_for_timeout(700)

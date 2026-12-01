@@ -521,11 +521,11 @@ const EG = {
       else if (x.key === 'along') body = head('Play along', `${x.n}/${x.of}`) + `<div class="sx"><div class="lrows">${U.along.map((l, i) => `<button class="lrow" data-egalong="${i}"><div class="thumb">${boardSVG(l.fen.split(' ')[0], {mini: true, flip: l.me === 'b'})}</div><span><b>${esc(U.title)}${U.along.length > 1 ? ' · ' + (i + 1) : ''}</b></span><span class="tick ${a[l.id] ? '' : 'no'}">${a[l.id] ? ICON.check + 'Played' : ''}</span></button>`).join('')}</div></div>`;
       else if (x.key === 'prac') body = head('Win them', `${x.n}/${x.of}`) + `<p class="sp">Without a slip</p><div class="sx"><div class="lesson-actions"><button class="btn ${prim}" data-egstep="prac">Win an ending</button></div></div>`;
       else body = head('Checkpoint', x.best !== undefined ? `${x.best}/${x.of}` : '') + `<p class="sp">${this.need(x.of)} of ${x.of} to pass</p><div class="sx"><div class="lesson-actions"><button class="btn ${prim}" data-egstep="cp">${x.done ? 'Take it again' : 'Take the checkpoint'}</button></div></div>`;
-      return `<li class="step ${x.done ? 'done' : ''} ${x === nx ? 'next' : ''}"><span class="sn">${x.done ? ICON.check : j + 1}</span><div>${body}</div></li>`;
+      return `<li class="step ${x.done ? 'done' : ''} ${x === nx ? 'next' : ''} ${S.stepOpen === U.id + ':' + x.key ? 'open' : ''}" data-skey="${U.id}:${x.key}"><span class="sn">${x.done ? ICON.check : j + 1}</span><div>${body}</div></li>`;
     };
     const prev = list[k - 1], next = list[k + 1];
-    view.innerHTML = `<div class="crumbs"><button class="btn small" id="egBack">← Course</button><span class="where">${U.lib && this.mineU().length ? 'The basics · ' : ''}Unit ${k + 1} of ${list.length}</span><span class="spacer"></span>
-        ${prev ? `<button class="btn small" data-egunit="${prev.id}" aria-label="Previous unit">‹<span class="navtxt"> Unit ${k}</span></button>` : ''}${next ? `<button class="btn small" data-egunit="${next.id}" aria-label="Next unit"><span class="navtxt">Unit ${k + 2} </span>›</button>` : ''}</div>
+    view.innerHTML = `<div class="crumbs"><button class="btn small" id="egBack">← Home</button><span class="where">${U.lib && this.mineU().length ? 'The basics · ' : ''}Unit ${k + 1} of ${list.length}</span><span class="spacer"></span>
+        ${prev ? `<button class="btn small unav" data-egunit="${prev.id}" aria-label="Previous unit">‹<span class="navtxt"> Unit ${k}</span></button>` : ''}${next ? `<button class="btn small unav" data-egunit="${next.id}" aria-label="Next unit"><span class="navtxt">Unit ${k + 2} </span>›</button>` : ''}</div>
       <div class="ugrid"><div class="bcol">${idea}</div><div class="ucol"><header class="uhead">${this.passed(U) ? '<div class="chips"><span class="chip good">Passed</span></div>' : ''}<h2>${esc(U.title)}</h2><p class="egwhy">${esc(U.why)}</p>
         ${nx ? `<div class="cta" style="margin-top:14px"><button class="btn primary" id="uGo">${nx.key === 'idea' ? 'Next picture' : esc(act.cta)}</button></div>` : ''}</header>
         <ol class="steps">${st.map(step).join('')}</ol></div></div>`;
@@ -536,6 +536,7 @@ const EG = {
     const g = document.getElementById('uGo'); if (g) g.onclick = () => { const x = this.steps(U).find(y => !y.done); if (x && x.key === 'idea') return slide(1); const m = this.unitNext(U); if (m) m.go(); };
     view.querySelectorAll('[data-egunit]').forEach(b => b.onclick = () => this.openUnit(b.dataset.egunit));
     view.querySelectorAll('[data-egalong]').forEach(b => b.onclick = () => this.along(U.id, +b.dataset.egalong));
+    wireSteps();
     view.querySelectorAll('[data-egstep]').forEach(b => b.onclick = () => { if (b.dataset.egstep === 'cp') return this.quiz(U.id); const it = this.next(U.id); if (it) this.start(it.id, {unit: U.id}); });
   },
 

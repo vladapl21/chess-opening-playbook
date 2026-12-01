@@ -10,9 +10,9 @@ rating on the puzzle scale picks the positions (Everything leaves out the kinds 
 move it; a unit's practice is near it and never a checkpoint's position; a position from a real game is solved by
 playing its solution through, with the game's own replies. Show me how plays a line with why each move is played,
 to par, and Try it yourself starts the game; with no line it plays the engine's moves. Every way back works (a unit's
-← Course, the units either side, a unit game's crumb, ← Endings), and a player with a playbook of their own gets the
+← Home, the units either side, a unit game's crumb, ← Endings), and a player with a playbook of their own gets the
 basics at their level and none of the house player's own. The course: the Openings | Endings
-switch on the Course tab, a unit's pictures, its line to play along, its endings to win and its checkpoint (a wrong
+switch on the Home tab, a unit's pictures, its line to play along, its endings to win and its checkpoint (a wrong
 answer shows both arrows), until the unit is passed; a unit of the basics with its line and checkpoint. Then the phone at 390px in the dark, the deep links, the merge of
 two copies of the record, and no notation anywhere the player reads."""
 import re, sys
@@ -235,7 +235,7 @@ try:
         pg.evaluate("S.drill = S.egState = null; EG.peek = null; EG.render()"); pg.wait_for_timeout(200)
         assert pg.locator('#egShowTop').count() == 1
 
-        # ---- every way back: a unit's ← Course (the player's own and the basics), the units either side, a unit game's
+        # ---- every way back: a unit's ← Home (the player's own and the basics), the units either side, a unit game's
         # crumb, the tab's ← Endings
         for uid in ('eg-kp', 'eg-opp'):
             pg.evaluate(f"EG.openUnit('{uid}')"); pg.wait_for_timeout(300)
@@ -271,7 +271,7 @@ try:
         nlib = pg.evaluate('EG.libU().length')
         order = pg.evaluate("(() => { const p = document.querySelector('#view > ol.path'), e = document.getElementById('egsec'); return !!(p && e && (p.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)); })()")
         assert order, 'the endings come after the openings'
-        assert pg.locator('#egsec .path').first.locator('.urow').count() == 7 and pg.locator('#egsec .path .urow').count() == 7 + nlib and pg.url.endswith('#course')
+        assert pg.locator('#egsec .path').first.locator('.urow').count() == 7 and pg.locator('#egsec .path .urow').count() == 7 + nlib and pg.url.endswith('#home')
         assert nlib >= 10 and 'the basics' in pg.inner_text('#egsec').lower() and pg.inner_text('#egsec .eglib h3').lower() == 'endings'
         # after the course the tab is the library: the endings are under it too, and one or two of them are among the
         # picks, chosen by what got away (a unit from the games first; then where the tries slipped)

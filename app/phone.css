@@ -20,6 +20,12 @@
   .eswitch{min-height:42px;padding:6px 14px 6px 8px;font-size:14px} .eswitch i{width:34px;height:20px} .eswitch i::after{width:16px;height:16px} .eswitch[aria-pressed="true"] i::after{transform:translateX(14px)}
   /* the corner */
   .gear{width:42px;height:42px} .gear svg{width:21px;height:21px} .mebtn,.lvbtn,.acct{min-height:42px} .brand .mark{width:42px;height:42px}
+  .corner .lvbtn{width:42px;padding:0;justify-content:center;border-radius:50%}      /* the level's ring in the middle of a round target */
+  /* signed in: the account's picture is a round target of its own, in the middle of it, and stands in for the gear
+     (Settings is a button in the sheet it opens). Three things in the corner leave room for the name. */
+  .acct:not(.out){width:42px;padding:0;justify-content:center;border-radius:50%} .acct .av{width:32px;height:32px;font-size:15px}
+  .corner:has(.acct:not(.out):not([hidden])) .gear{display:none}
+  .acctset{display:inline-flex}
   .sheet .x{width:44px;height:44px;top:10px;right:10px;font-size:22px} .lvup .x{width:44px;height:44px}
   /* what folds open */
   .xmore > summary,.how summary,.pxp summary,.libmore summary,.rvpaste summary,.notemore > summary{padding-block:11px;font-size:14px}
@@ -53,6 +59,15 @@
   .chnav{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px;
     -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent 100%)}
   .chnav::-webkit-scrollbar{display:none} .chnav .chip{flex:none;white-space:nowrap}
+  /* a unit: one way on. No arrows to the units beside it (Home lists them all), and only the step that is next is laid
+     open: the others are their name and their count until one is tapped (wireSteps) */
+  .crumbs .unav{display:none}
+  .step:not(.next):not(.open) .sx,.step:not(.next):not(.open) .sp{display:none}
+  .step:has(.sx):not(.next) > div > h3{cursor:pointer;min-height:32px;align-items:center;flex-wrap:nowrap}
+  .step:has(.sx):not(.next) > div > h3::after{content:"";flex:none;margin-left:auto;margin-right:4px;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+  .step.open:not(.next) > div > h3::after{transform:translateY(2px) rotate(-135deg)}
+  /* Home: the unit that is next is its board, its name and its button; its steps are on its own page */
+  .chero .ministeps{display:none}
   /* the sign-in sheet: its switch and its one link are targets too */
   .atabs button{min-height:42px} .sheet .linkish{min-height:40px}
   /* the profile: the week runs the width of the sheet */
@@ -60,6 +75,8 @@
   /* Settings: every choice a full target */
   .setseg button{min-height:44px;font-size:14px}
 }
+/* under 390 the name beside the mark is a size smaller, so it still fits on a 375 phone (fitBrand hides it where it can't) */
+@media (max-width:389px){ .wordmark{font-size:15px} .brand{gap:6px} }
 /* narrow phones: the streak and the week are a row each on the Today card, so "days in a row" stays one line */
 @media (max-width:380px){
   .tside{grid-template-columns:minmax(0,1fr);justify-content:stretch} .tside .week{justify-content:space-between}

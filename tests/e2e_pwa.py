@@ -40,11 +40,11 @@ try:
         print('head:', head)
         # the site's places are paths (/drill, /unit/<id>), so the head names its files from the site's own root: a file
         # named beside the page would be looked for beside whatever path is open. Never another host.
-        assert head['manifest'] == '/manifest.webmanifest' and head['touch'] == '/apple-touch-icon.png' and head['capable'] == 'yes' and head['title'] == 'mychessprep' and 'viewport-fit=cover' in head['fit'] and head['doc'] == 'mychessprep'
+        assert head['manifest'] == '/manifest.webmanifest' and head['touch'] == '/apple-touch-icon.png' and head['capable'] == 'yes' and head['title'] == 'mychessprep' and 'viewport-fit=cover' in head['fit'] and head['doc'] == 'mychessprep.com'      # the name is mychessprep.com; the label under a home-screen icon is the short one, which fits
         assert all(h and h.startswith('/') and not h.startswith('//') for h in (head['manifest'], head['touch'], head['icon'])), 'from the root of the site, on any domain'
         head = {k: (v[1:] if k in ('manifest', 'touch', 'icon') else v) for k, v in head.items()}
         M = json.loads(ctx.request.get(APP + head['manifest']).text())
-        assert M['name'] == 'mychessprep' and M['short_name'] == 'mychessprep' and M['display'] == 'standalone' and M['start_url'] == './' and M['scope'] == './', M
+        assert M['name'] == 'mychessprep.com' and M['short_name'] == 'mychessprep' and M['display'] == 'standalone' and M['start_url'] == './' and M['scope'] == './', M
         sizes = {}
         for ic in M['icons']:
             r = ctx.request.get(APP + ic['src']); assert r.ok, ic
@@ -63,7 +63,7 @@ try:
         # ---- the site's own address: what a shared link and a search engine are given, and the old github.io address
         # goes on to it (the script is there; it only acts on that host)
         share = pg.evaluate("[document.querySelector('link[rel=canonical]').href, document.querySelector('meta[property=\"og:url\"]').content, document.querySelector('meta[property=\"og:image\"]').content, document.querySelector('meta[property=\"og:title\"]').content, [...document.head.querySelectorAll('script')].some(x => /github\\\\.io/.test(x.textContent) && x.textContent.includes('location.replace(\"https://mychessprep.com/\"+location.search+location.hash)') && x.textContent.includes('h===\"www.mychessprep.com\"') && x.textContent.includes('(h===\"mychessprep.com\"&&location.protocol===\"http:\")'))]")
-        print('shared as:', share); assert share == ['https://mychessprep.com/', 'https://mychessprep.com/', 'https://mychessprep.com/og.png', 'mychessprep', True], share
+        print('shared as:', share); assert share == ['https://mychessprep.com/', 'https://mychessprep.com/', 'https://mychessprep.com/og.png', 'mychessprep.com', True], share
         assert pg.evaluate('siteHome()') == 'https://mychessprep.com/', 'account emails link to the page\'s own address when it is a secure one (this test page is not), else to the site\'s'
 
         # ---- the service worker takes the page over and keeps a copy of it, on this first visit: the page had loaded
@@ -75,7 +75,7 @@ try:
         kept = pg.evaluate("""async () => { const out = {}; for (const k of await caches.keys()) out[k] = (await (await caches.open(k)).keys()).map(r => new URL(r.url).pathname); return out; }""")
         print('kept on the first visit:', kept)
         assert kept.get('pb1-pages') == ['/'] and sorted(x for x in kept.get('pb1-kept', []) if x.startswith('/engine/')) == ['/engine/stockfish-19-lite-single.js', '/engine/stockfish-19-lite-single.wasm'], kept
-        same = pg.evaluate("caches.open('pb1-pages').then(c => c.match(location.origin + '/')).then(r => r.text()).then(t => [t.length, t.includes('<title>mychessprep</title>')])")
+        same = pg.evaluate("caches.open('pb1-pages').then(c => c.match(location.origin + '/')).then(r => r.text()).then(t => [t.length, t.includes('<title>mychessprep.com</title>')])")
         assert same[1] and same[0] > 5e6, ('the kept copy is the whole page', same)
         scope = pg.evaluate("navigator.serviceWorker.getRegistration().then(r => new URL(r.scope).pathname)"); assert scope == '/', scope
 
@@ -103,7 +103,7 @@ try:
 
         # ---- a newer page: shown on the next opening, and the kept copy replaced
         idx = Path(site.dir) / 'index.html'; old = idx.read_text()
-        idx.write_text(old.replace('<title>mychessprep</title>', '<title>mychessprep 2</title>', 1)); assert 'mychessprep 2' in idx.read_text()
+        idx.write_text(old.replace('<title>mychessprep.com</title>', '<title>mychessprep 2</title>', 1)); assert 'mychessprep 2' in idx.read_text()
         pg.goto(APP); pg.wait_for_timeout(1200); assert pg.title() == 'mychessprep 2', pg.title()
         pg.wait_for_timeout(800); ctx.set_offline(True); pg.reload(); pg.wait_for_timeout(1500)
         assert pg.title() == 'mychessprep 2', 'the kept copy is the newer page'
@@ -112,11 +112,11 @@ try:
         # ---- the manifest is never held back by its kept copy (the app's name changed once): a new one is read at once,
         #      and the kept one answers with no connection. A picture: its kept copy now, the new one the next time
         name = "fetch('manifest.webmanifest', {cache: 'no-store'}).then(r => r.json()).then(j => j.name)"
-        assert pg.evaluate(name) == 'mychessprep'
-        mf = Path(site.dir) / 'manifest.webmanifest'; mold = mf.read_text(); mf.write_text(mold.replace('"mychessprep"', '"mychessprep 3"', 1))
+        assert pg.evaluate(name) == 'mychessprep.com'
+        mf = Path(site.dir) / 'manifest.webmanifest'; mold = mf.read_text(); mf.write_text(mold.replace('"mychessprep.com"', '"mychessprep 3"', 1))
         assert pg.evaluate(name) == 'mychessprep 3', 'a changed manifest is read from the network'
         ctx.set_offline(True); assert pg.evaluate(name) == 'mychessprep 3', 'and kept for when there is no connection'
-        ctx.set_offline(False); mf.write_text(mold); assert pg.evaluate(name) == 'mychessprep'
+        ctx.set_offline(False); mf.write_text(mold); assert pg.evaluate(name) == 'mychessprep.com'
         size = "fetch('icon-192.png', {cache: 'no-store'}).then(r => r.arrayBuffer()).then(b => b.byteLength)"
         ic = Path(site.dir) / 'icon-192.png'; iold = ic.read_bytes(); n0 = pg.evaluate(size); assert n0 == len(iold)
         ic.write_bytes(iold + b'\0' * 7); first = pg.evaluate(size); pg.wait_for_timeout(500); second = pg.evaluate(size)
@@ -132,8 +132,8 @@ try:
         r = pc.new_page(); hook(r, 'paths'); r.goto(APP + 'drill'); r.wait_for_timeout(1300)
         where = "[S.view, location.pathname, location.hash]"
         assert r.evaluate('Route.paths') is True and r.evaluate(where) == ['drill', '/drill', ''], r.evaluate(where)
-        for v in ('sandbox', 'course', 'games', 'shop', 'endings'):
-            r.click(f'.tabs [data-view="{v}"]'); r.wait_for_timeout(300); assert r.evaluate(where) == [v, '/' + v, ''], (v, r.evaluate(where))
+        for v in ('sandbox', 'course', 'games', 'shop', 'endings'):      # the Home tab is the view `course`: its address says home
+            r.click(f'.tabs [data-view="{v}"]'); r.wait_for_timeout(300); assert r.evaluate(where) == [v, '/' + ('home' if v == 'course' else v), ''], (v, r.evaluate(where))
         uid = r.evaluate("(Object.values(UNIT).find(u => !u.deep && u.kind !== 'skill' && !u.soon) || {}).id")
         r.evaluate(f"S.unit = '{uid}'; go('unit')"); r.wait_for_timeout(300); assert r.evaluate(where) == ['unit', '/unit/' + uid, '']
         r.reload(); r.wait_for_timeout(1200); assert r.evaluate("[S.view, S.unit, location.pathname]") == ['unit', uid, '/unit/' + uid], 'a reload stays in the unit'
@@ -144,14 +144,17 @@ try:
         assert r.evaluate("[S.view, SIDE, S.chapter, location.pathname]") == ['learn', 'b', ch, '/black/opening/' + ch], r.evaluate("[S.view, SIDE, S.chapter, location.pathname]")
         eu = r.evaluate("(EG.libU()[0] || {}).id"); r.goto(APP + 'ending/' + eu); r.wait_for_timeout(1200); assert r.evaluate("[S.view, location.pathname]") == ['egunit', '/ending/' + eu], r.evaluate("[S.view, location.pathname]")
         # an old link with a #, and one with the colour in front of a tab's name: the place opens, the address is the new one
-        for old_, new_ in (('#b.line.bsl-slow', '/black/line/bsl-slow'), ('#drill', '/drill'), ('#b.sandbox', '/sandbox'), ('#unit.' + uid, '/unit/' + uid), ('#cheat', None)):
+        for old_, new_ in (('#b.line.bsl-slow', '/black/line/bsl-slow'), ('#drill', '/drill'), ('#b.sandbox', '/sandbox'), ('#unit.' + uid, '/unit/' + uid), ('#cheat', None), ('#course', '/home'), ('#home', '/home')):
             assert r.evaluate('location.pathname') != '/'; r.goto(APP + old_); r.wait_for_timeout(1200)     # from a path, so this is a fresh load
             got = r.evaluate("[location.pathname, location.hash]"); assert got[1] == '' and (new_ is None or got[0] == new_), (old_, got)
+        # the tab was once called Course: its old path still opens it, under its new address
+        r.goto(APP + 'course'); r.wait_for_timeout(1200); assert r.evaluate(where) == ['course', '/home', ''], r.evaluate(where)
+        r.goto(APP + 'sandbox'); r.wait_for_timeout(900); r.click('.brand'); r.wait_for_timeout(300); assert r.evaluate(where) == ['course', '/home', ''], 'the mark goes home'
         # a path that is no place: the app opens (the course), and the address says where it is
-        r.goto(APP + 'nothing/like/this'); r.wait_for_timeout(1200); assert r.evaluate(where) == ['course', '/course', ''], r.evaluate(where)
+        r.goto(APP + 'nothing/like/this'); r.wait_for_timeout(1200); assert r.evaluate(where) == ['course', '/home', ''], r.evaluate(where)
         # from a deep path the files still come from the root: the manifest, the service worker, the engine
         r.goto(APP + 'line/fried-liver'); r.wait_for_timeout(1200)
-        assert r.evaluate("fetch(document.querySelector('link[rel=manifest]').href).then(x => x.json()).then(j => j.name)") == 'mychessprep'
+        assert r.evaluate("fetch(document.querySelector('link[rel=manifest]').href).then(x => x.json()).then(j => j.name)") == 'mychessprep.com'
         r.keyboard.press('End'); r.wait_for_timeout(200); r.click('#cEng'); r.wait_for_function("EngineUI.r && EngineUI.r.d >= 6", timeout=60000)
         r.wait_for_function("navigator.serviceWorker.controller !== null", timeout=15000)
         assert r.evaluate("navigator.serviceWorker.getRegistration().then(g => new URL(g.scope).pathname)") == '/'
@@ -168,6 +171,8 @@ try:
         hc = b.new_context(viewport={'width': 1280, 'height': 900}); r = hc.new_page(); hook(r, 'hash'); r.goto(APP + '#drill'); r.wait_for_timeout(1200)
         assert r.evaluate('Route.paths') is False and r.evaluate(where) == ['drill', '/', '#drill'], r.evaluate(where)
         r.click('.tabs [data-view="shop"]'); r.wait_for_timeout(300); assert r.evaluate(where) == ['shop', '/', '#shop']
+        r.click('.tabs [data-view="course"]'); r.wait_for_timeout(300); assert r.evaluate(where) == ['course', '/', '#home'], r.evaluate(where)
+        r.click('.brand'); r.wait_for_timeout(300); assert r.evaluate(where) == ['course', '/', '#home'], 'the mark goes home'
         r.close(); hc.close()
 
         # ---- the player's data is never answered from a copy: a request to another host goes to the network

@@ -85,6 +85,14 @@ Facts that shape the design:
 - **mychessprep**, one word in lower case: the wordmark (light, bold, bold in green), the title, the name under the home-screen icon, the shared-link picture.
 - **Found on the live site, and fixed in the page:** plain `http://` was served as it was (no service worker there, and a second sign-in beside the real one), so the page now sends it to `https://` and says so in a header; the `www` name is sent on the same way once it exists; an expired email link, which the accounts service reports after the `#`, now says it has expired instead of showing the welcome screen; a link's code survives the hop from the old github.io address.
 
+## Phase 1.35: Home, mychessprep.com, a mark with some life in it (done, November 30)
+
+- **Home.** The Course tab is **Home**, first from the left, with a house for its picture, at `mychessprep.com/home`. The mark in the corner goes there. `/course` and old `#course` links still open it.
+- **mychessprep.com.** The name carries its `.com`: the wordmark, the tab's title, the footer, the picture a shared link shows. The label under a home-screen icon stays the short form, which fits there.
+- **A new mark.** A bishop between two pawns on a green tile: lighter at the top, a lip like the side of a button, a long hard shadow, gold sparks. One drawing for the header, the tab, the home-screen icons and the shared-link picture; the tab's smallest sizes take the bishop alone. Under the pointer the bishop leans and the sparks turn.
+- **A phone's header.** The name shows beside the mark wherever it fits. The account's picture sits in the middle of a round target (it sat to the left of a wider one), and on a signed-in phone it stands in for the gear: Settings is a button in the sheet it opens.
+- **A unit on a phone has one way on.** No arrows to the units either side, and only the step that is next is laid open; the others are a name and a count until tapped. Home's hero is the next unit's board, name and button.
+
 ## Phase 1.34: addresses without a #, a board that plays on, a phone gone over screen by screen (done, November 30)
 
 - **A place is a path.** On the website the address bar reads `mychessprep.com/drill`, `/unit/<id>`, `/black/line/<id>`: no `#`, a reload stays where it was, and an old `#` link still opens its place and is rewritten. The claude.ai copy and any other host keep the `#`. Cloudflare and the service worker both answer a path with the page, so a deep link opens with no connection too.
