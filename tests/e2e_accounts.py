@@ -148,6 +148,13 @@ with sync_playwright() as p:
     assert not bp.evaluate("!!up('w-italian').idea")
     assert bp.evaluate('document.documentElement.scrollWidth') <= 390
     bp.screenshot(path=out + 'acct_phone_nudge_new.png')
+    # the sign-in sheet on a phone: everything in it that is tapped is big enough for a thumb, fields at 16px
+    bp.evaluate("Acct.open('signin')"); bp.wait_for_timeout(400)
+    small = bp.evaluate("""(() => { const R = e => e.getBoundingClientRect(), P = document.getElementById('acctPanel');
+      return {small: [...P.querySelectorAll('button, a[href], input')].filter(e => R(e).width > 0 && (R(e).height < 39.5 || R(e).width < 40)).map(e => (e.textContent || e.type).trim().slice(0, 20) + ' ' + Math.round(R(e).width) + 'x' + Math.round(R(e).height)),
+        tiny: [...P.querySelectorAll('input')].filter(e => parseFloat(getComputedStyle(e).fontSize) < 16).length, n: P.querySelectorAll('button, input').length, wide: document.documentElement.scrollWidth}; })()""")
+    assert not small['small'] and not small['tiny'] and small['n'] >= 5 and small['wide'] <= 390, small
+    bp.screenshot(path=out + 'acct_phone_signin.png'); bp.evaluate('Acct.close()')
     sheet(bp, 'signin', 'vlad@example.com', 'wrong password')
     print('wrong password ->', bp.inner_text('#acctPanel .formmsg'))
     assert 'Invalid login' in bp.inner_text('#acctPanel .formmsg')
