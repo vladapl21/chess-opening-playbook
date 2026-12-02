@@ -123,20 +123,46 @@ try:
     pu = q.evaluate("(() => { const R = e => e.getBoundingClientRect(), u = document.querySelector('#view .upbar'), b = u.querySelector('button'); return [Math.round(R(u).left), Math.round(R(u).right), Math.round(R(b).height), R(u).bottom <= R(document.getElementById('db')).top, b.innerText.trim(), document.documentElement.scrollWidth]; })()")
     print('a game on a phone:', pu); assert pu[:2] == [0, 390] and pu[2] >= 44 and pu[3] and pu[4] == 'Leave the game' and pu[5] <= 390, pu
     q.go_back(); q.wait_for_timeout(700); assert q.evaluate("[S.view, S.drill]") == ['sandbox', None], 'Back leaves the game on a phone too'
-    # the Sandbox: its menu is the page; a finished game keeps the board on the screen and brings Next game into view
+    # the Sandbox: its menu is the page, three rows that fold open (nothing swipes sideways) and Play under the thumb
     q.evaluate("S.drill = S.sbState = null; go('sandbox')"); q.wait_for_timeout(400)
     m = q.evaluate("""(() => { const R = e => e.getBoundingClientRect(), g = R(document.getElementById('sbGo')), a = document.getElementById('app');
       return {board: getComputedStyle(document.querySelector('.sbg .bcol')).display, page: a.scrollHeight - a.clientHeight, go: [Math.round(g.width), Math.round(g.height), Math.round(innerHeight - g.bottom)], sticky: getComputedStyle(document.getElementById('sbpanel')).position,
-        rows: [...document.querySelectorAll('.sbrow')].map(r => [getComputedStyle(r).flexWrap, r.scrollWidth > r.clientWidth]), wide: document.documentElement.scrollWidth}; })()""")
+        sums: [...document.querySelectorAll('.sbmenu .sbsum')].map(b => [b.querySelector('.kicker').innerText.trim().toLowerCase(), b.querySelector('b').innerText.trim(), Math.round(R(b).height), b.getAttribute('aria-expanded')]),
+        rows: document.querySelectorAll('.sbrow').length, wide: document.documentElement.scrollWidth, inplay: document.documentElement.classList.contains('inplay'), tabs: Math.round(R(document.querySelector('nav.tabs')).height)}; })()""")
     print('the Sandbox menu on a phone:', m)
-    assert m['board'] == 'none' and m['go'][0] >= 340 and m['go'][1] >= 50 and m['go'][2] >= 55 and m['sticky'] == 'sticky' and m['wide'] <= 390 and all(r == ['nowrap', True] for r in m['rows']), m
-    q.click('#sbGo'); q.wait_for_timeout(600)
-    g = q.evaluate("(() => { const R = e => e.getBoundingClientRect(), b = R(document.getElementById('db')); return [getComputedStyle(document.querySelector('.sbg .bcol')).display, Math.round(b.top) >= 0, Math.round(b.width), document.querySelectorAll('.plyr .pav').length]; })()")
-    assert g[0] != 'none' and g[1] and g[2] >= 340 and g[3] == 2, g
+    assert m['board'] == 'none' and m['go'][0] >= 340 and m['go'][1] >= 50 and m['go'][2] >= 55 and m['sticky'] == 'sticky' and m['wide'] <= 390 and not m['inplay'] and m['tabs'] >= 50, m
+    assert m['sums'] == [['openings', 'Everything', m['sums'][0][2], 'false'], ['the other side plays', 'Like real games', m['sums'][1][2], 'false'], ['start from', 'Move one', m['sums'][2][2], 'false']] and all(x[2] >= 44 for x in m['sums']) and m['rows'] == 0, m
+    q.click('[data-sbsec="open"]'); q.wait_for_timeout(250)
+    op = q.evaluate("""(() => { const rows = [...document.querySelectorAll('.sbrow')]; return {open: document.querySelector('[data-sbsec="open"]').getAttribute('aria-expanded'),
+      rows: rows.map(r => [getComputedStyle(r).flexWrap, r.scrollWidth > r.clientWidth + 1, getComputedStyle(r).overflowX]), chips: document.querySelectorAll('.sbrow [data-sbf^="pick:"]').length, wide: document.documentElement.scrollWidth,
+      small: [...document.querySelectorAll('.sbmenu button')].filter(b => { const r = b.getBoundingClientRect(); return r.height && (r.height < 40 || r.width < 40); }).length}; })()""")
+    print('  Openings laid open:', op); assert op['open'] == 'true' and len(op['rows']) == 2 and all(r[0] == 'wrap' and not r[1] for r in op['rows']) and op['chips'] > 10 and op['wide'] <= 390 and op['small'] == 0, op
+    q.click('.sbrow [data-sbf^="pick:w:"]'); q.wait_for_timeout(250)
+    assert q.evaluate("[document.querySelector('[data-sbsec=\"open\"] b').innerText.trim(), document.querySelector('[data-sbsec=\"open\"]').getAttribute('aria-expanded'), sbEverything()]") == [q.evaluate("BOOKS.w.chapters[0].name"), 'true', False], 'the row says what is picked, and stays open'
+    q.click('[data-sbsec="odds"]'); q.wait_for_timeout(250)
+    assert q.evaluate("[...document.querySelectorAll('.sbmenu .sbsum')].map(b => b.getAttribute('aria-expanded'))") == ['false', 'true', 'false'] and q.locator('.sbmodes .sbmode').count() == 3 and q.locator('.sbrow').count() == 0, 'one part open at a time'
+    q.click('[data-sbsec="odds"]'); q.wait_for_timeout(200); q.evaluate("SB_STATE.w.scope = SB_STATE.b.scope = 'all'; sbSave(); renderSbSide()")
+    # a game: the header and the tabs step aside, the bar that leaves is the first thing on the screen, and the board sits under it
+    q.click('#sbGo'); q.wait_for_timeout(2400)
+    g = q.evaluate("""(() => { const R = e => e.getBoundingClientRect(), b = R(document.getElementById('db')), u = R(document.querySelector('#view .upbar')), p = R(document.getElementById('sbpanel'));
+      return {bcol: getComputedStyle(document.querySelector('.sbg .bcol')).display, board: [Math.round(b.top), Math.round(b.width), Math.round(b.bottom)], pav: document.querySelectorAll('.plyr .pav').length, inplay: document.documentElement.classList.contains('inplay'),
+        header: getComputedStyle(document.querySelector('header.top')).display, navh: getComputedStyle(document.documentElement).getPropertyValue('--nav-h').trim(), up: [Math.round(u.top), Math.round(u.bottom)], panel: Math.round(p.top), y: pageY(), opt: getComputedStyle(document.querySelector('.sbopt') || document.body).display}; })()""")
+    print('a game on a phone:', g)
+    assert g['bcol'] != 'none' and g['board'][1] >= 340 and g['pav'] == 2 and g['inplay'] and g['header'] == 'none' and g['navh'] == '0px' and 0 <= g['up'][0] <= 12 and g['up'][1] <= g['board'][0] and g['board'][0] <= 120 and g['board'][2] < g['panel'] < 844 - 150 and g['y'] == 0, g
+    assert q.locator('#sbOpt').count() == 0 or g['opt'] == 'none', 'the next game\'s settings are on the menu'
+    # a finished game: the page has not moved, and the row under the board is the steps, the result and Next game
     assert q.evaluate(f"({PLAY})()") == 'done'; q.wait_for_timeout(1200)
-    e = q.evaluate("(() => { const R = e => e.getBoundingClientRect(), b = R(document.getElementById('db')), a = R(document.getElementById('sbAgain')), t = R(document.querySelector('.sbtool')); return [Math.round(b.top), Math.round(innerHeight - 55 - a.bottom), Math.round(t.top - b.bottom), Math.round(t.height), [...document.querySelectorAll('.sbtool .ctl')].every(x => R(x).height >= 44 && R(x).width >= 44)]; })()")
-    print('a finished game on a phone: board top, room under Next game, the row under the board:', e)
-    assert e[0] >= 0 and e[1] >= 0 and 0 <= e[2] <= 60 and e[3] <= 60 and e[4], e
+    e = q.evaluate("""(() => { const R = e => e.getBoundingClientRect(), b = R(document.getElementById('db')), t = R(document.querySelector('.bcol .sbtool')), d = document.querySelector('.bcol .sbtool > .dbar'), n = d && d.querySelector('.btn'), vis = x => { const r = R(x); return r.width > 0 && r.height > 0; };
+      return {y: pageY(), board: Math.round(b.top), gap: Math.round(t.top - b.bottom), bar: d && [d.querySelector('b').innerText.trim(), n.innerText.trim(), Math.round(R(n).height), Math.round(R(n).bottom)], ctl: [...document.querySelectorAll('.sbtool .ctl')].filter(vis).map(x => [Math.round(R(x).width), Math.round(R(x).height)]),
+        own: [document.querySelector('.donebox .sbrest h4'), document.getElementById('sbAgain')].map(vis), cue: !!(document.getElementById('cue') && !document.getElementById('cue').hidden), up: document.querySelector('#sbup button').innerText.trim(), wide: document.documentElement.scrollWidth}; })()""")
+    print('a finished game on a phone:', e)
+    assert e['y'] == 0 and e['board'] == g['board'][0] and 0 <= e['gap'] <= 60 and e['bar'] and e['bar'][0] in ('Clean game', '1 slip') and e['bar'][1] == 'Next game' and e['bar'][2] >= 44 and e['bar'][3] <= 844 and e['ctl'] == [[44, 44], [44, 44]] and e['own'] == [False, False] and not e['cue'] and e['up'] == 'Back to the menu' and e['wide'] <= 390, e
+    # scrolled down to the report, the button that leads on is off the screen: the pill has it, and a tap is that button
+    q.evaluate("pageBy(900, 'auto')"); q.wait_for_timeout(350)
+    cue = q.evaluate("(() => { const c = document.getElementById('cue'); return c && [!c.hidden, c.innerText.trim(), Math.round(c.getBoundingClientRect().height)]; })()"); print('  down the page:', cue); assert cue == [True, 'Next game', cue[2]] and cue[2] >= 44, cue
+    h0 = q.evaluate("S.drill.hist.length"); q.click('#cue'); q.wait_for_timeout(2400)
+    assert q.evaluate("[S.drill.kind, S.drill.state, S.drill.hist.length < 6, !!(document.getElementById('cue') && !document.getElementById('cue').hidden)]") == ['sb', 'play', True, False], 'the next game is on the board'
+    q.click('#sbQuit'); q.wait_for_timeout(500); assert q.evaluate("[S.view, S.drill, document.documentElement.classList.contains('inplay'), getComputedStyle(document.querySelector('header.top')).display !== 'none']") == ['sandbox', None, False, True], 'left: the header and the tabs are back'
     ph.close(); b.close()
 finally:
     site.stop()

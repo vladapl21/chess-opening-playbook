@@ -306,11 +306,12 @@ const EG = {
     }, D.guided ? PACE.along : PACE.opp);
   },
   slip(D, fen0, fen1, to, v, t){
+    const mu = D.moves[D.moves.length - 1];
     D.hist.pop(); D.moves.pop(); D.keys.pop(); D.busy = false;
     if (v.why === 'noeng'){ D.msg = this.whyText(v, fen1); renderDrillBoard(); renderDrillPanel(); return; }
     if (D.tries === 0) D.slips++;
     D.tries++; D.flash = {sq: to, ok: false};
-    D.msg = this.whyText(v, fen1);
+    D.msg = this.whyText(v, fen1); keepSaid(D, fen0, D.msg, typeof mu === 'string' ? mu : null);      // kept for a step back to this move once the ending is over
     renderDrillBoard(); renderDrillPanel();
     setTimeout(() => { if (S.drill === D && D.flash && !D.flash.ok){ D.flash = null; renderDrillBoard(); } }, 650);
     if (D.tries < 2) return;

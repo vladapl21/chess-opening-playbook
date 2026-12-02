@@ -144,21 +144,82 @@ try:
         assert pg.locator('.wycard').count() == 0 and pg.evaluate('S.drill.state') == 'play' and pg.evaluate('S.drill.why') is None
         ctx.close()
 
-        # ---- on a phone the panel is under the board: the coach's word comes straight under it (the panel's heading
-        # waits), with the board at the top of the screen, and Show me brings the board back into view
-        ph = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=2); q = ph.new_page(); hook(q, 'phone')
+        # ---- the card is kept: a line or a game that is over shows it again at the move it was said about. Stepped back
+        # to with the arrow keys (or the button in the done box), the board has the move played in red and the book's in
+        # green, the engine's arrows step aside, and the card is over the box without its what-to-do-now line and its
+        # Show me; a step on and it is gone
+        kc = b.new_context(viewport={'width': 1280, 'height': 900}); k = kc.new_page(); hook(k, 'kept')
+        k.goto(APP + '#drill'); k.wait_for_timeout(900)
+        k.evaluate("useSide('w'); startDrillLine('fried-liver', '', null, {from0: true})"); k.wait_for_timeout(400)
+        my_turn(k, 5); t0 = wrong(k, 'd3'); u = k.evaluate('expectedMove()[0]'); k.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); k.wait_for_timeout(400)
+        for _ in range(60):
+            st = k.evaluate("({s: S.drill.state, b: S.drill.busy})")
+            if st['s'] == 'done': break
+            if st['b']: k.wait_for_timeout(120); continue
+            u = k.evaluate('expectedMove()[0]'); k.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); k.wait_for_timeout(250)
+        assert k.evaluate("[S.drill.state, drillOver(S.drill), Object.keys(S.drill.whys).length]") == ['done', True, 1]
+        assert k.locator('#pastwhy').count() == 1 and k.inner_text('#pastwhy').strip() == '' and k.inner_text('#dSlip').strip() == 'See the slip on the board'
+        seen = None
+        for _ in range(40):
+            k.keyboard.press('ArrowLeft'); k.wait_for_timeout(120)
+            if k.locator('#pastwhy .wycard').count(): seen = k.evaluate('drillAt(S.drill).i'); break
+        pv = k.evaluate("[document.querySelectorAll('#db .arr.r').length, document.querySelectorAll('#db .arr.g').length, document.querySelectorAll('#db svg g.eng > *').length, document.querySelectorAll('#pastwhy .wygo, #pastwhy #whyShow').length, getComputedStyle(document.querySelector('#pastwhy .wywhy')).display]")
+        pt = ' '.join(k.inner_text('#pastwhy').split()); print('a line, stepped back to the slip at', seen, pv, '|', pt[:150])
+        assert seen is not None and pv == [1, 1, 0, 0, 'none'] and 'YOU PLAYED D-pawn one square' in pt and 'YOUR BOOK PLAYS' in pt and 'Your turn again' not in pt, (seen, pv, pt)
+        k.keyboard.press('ArrowRight'); k.wait_for_timeout(250); assert k.locator('#pastwhy .wycard').count() == 0 and k.locator('#db .arr.r:not(.threat)').count() == 0
+        k.keyboard.press('End'); k.wait_for_timeout(200); k.click('#dSlip'); k.wait_for_timeout(500)
+        assert k.evaluate('drillAt(S.drill).i') == seen and k.locator('#pastwhy .wycard').count() == 1, 'the button goes to the same move'
+        # a Sandbox game: a tap on the slip in the report
+        k.evaluate("S.drill = S.drillState = null; SB_STATE.w.scope = 'italian'; SB_STATE.b.scope = 'none'; sbStart()"); k.wait_for_timeout(600)
+        k.evaluate("tryMove('h2', 'h3')"); k.wait_for_selector('#sbpanel .wycard', timeout=5000); u = k.evaluate("S.drill.hint"); k.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); k.wait_for_timeout(400)
+        for _ in range(80):
+            st = k.evaluate("({s: S.drill.state, b: S.drill.busy, m: myTurnAt(S.drill.node)})")
+            if st['s'] == 'done': break
+            if st['b'] or not st['m']: k.wait_for_timeout(120); continue
+            u = k.evaluate("N[sbMyKids(S.drill.node)[0]].u"); k.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); k.wait_for_timeout(250)
+        assert k.evaluate("[S.drill.state, S.drill.slips.length]") == ['done', 1] and k.locator('.donebox button.slipc[data-sbslip]').count() == 1
+        k.click('.donebox [data-sbslip]'); k.wait_for_timeout(500)
+        sv = k.evaluate("[S.drill.vi, S.drill.hist.indexOf(S.drill.slips[0].at), !!document.querySelector('#pastwhy .wycard'), document.querySelectorAll('#db .arr.r').length, document.querySelectorAll('#db .arr.g').length]")
+        print('a game, the slip tapped in the report:', sv); assert sv[0] == sv[1] and sv[2:] == [True, 1, 1], sv
+        assert 'YOU PLAYED H-pawn one square' in ' '.join(k.inner_text('#pastwhy').split())
+        k.keyboard.press('ArrowLeft'); k.wait_for_timeout(250); assert k.locator('#pastwhy .wycard').count() == 0
+        k.keyboard.press('ArrowRight'); k.wait_for_timeout(250); assert k.locator('#pastwhy .wycard').count() == 1, 'and the arrow keys come back to it'
+        kc.close()
+
+        # ---- on a phone the panel is under the board, and the page never moves by itself: the header and the tabs have
+        # stepped aside, so the verdict and what to do now are under the board; Why, beside the verdict, says the reasons
+        # are further down and a tap goes there; Show me, tapped down the page, brings the board back
+        ph = b.new_context(viewport={'width': 390, 'height': 664}, is_mobile=True, has_touch=True, device_scale_factor=2); q = ph.new_page(); hook(q, 'phone')
         q.goto(APP + '#drill'); q.wait_for_timeout(1000)
-        q.evaluate("useSide('w'); startDrillLine('fried-liver', '', null, {from0: true})"); q.wait_for_timeout(400)
-        my_turn(q, 5); wrong(q, 'd3'); q.wait_for_timeout(700)
-        ph1 = q.evaluate("""(() => { const R = e => e.getBoundingClientRect(), b = R(document.getElementById('db')), c = R(document.querySelector('.wycard')), bar = R(document.querySelector('nav.tabs'));
-          return {board: Math.round(b.top), gap: Math.round(c.top - b.bottom), cardTop: Math.round(c.top), bar: Math.round(bar.top), head: [...document.querySelectorAll('#dpanel .dpanel > .kicker, #dpanel .dpanel > .opn, #dpanel .dpanel > .progressbar, #dpanel .dpanel > .status')].filter(e => getComputedStyle(e).display !== 'none').length,
-            wide: document.documentElement.scrollWidth, title: Math.round(R(document.querySelector('.wycard .wyt')).bottom), show: R(document.getElementById('whyShow')).height}; })()""")
+        q.evaluate("useSide('w'); startDrillLine('fried-liver', '', null, {from0: true})"); q.wait_for_timeout(700)
+        my_turn(q, 5); y0 = q.evaluate("pageY()"); b0 = q.evaluate("Math.round(document.getElementById('db').getBoundingClientRect().top)")
+        wrong(q, 'd3'); q.wait_for_timeout(900)
+        ph1 = q.evaluate("""(() => { const R = e => e.getBoundingClientRect(), b = R(document.getElementById('db')), c = R(document.querySelector('.wycard')), w = document.querySelector('.wycard .wywhy'), cue = document.getElementById('cue');
+          return {y: pageY(), board: Math.round(b.top), gap: Math.round(c.top - b.bottom), inplay: document.documentElement.classList.contains('inplay'), header: getComputedStyle(document.querySelector('header.top')).display,
+            head: [...document.querySelectorAll('#dpanel .dpanel > .kicker, #dpanel .dpanel > .opn, #dpanel .dpanel > .progressbar, #dpanel .dpanel > .status')].filter(e => getComputedStyle(e).display !== 'none').length,
+            wide: document.documentElement.scrollWidth, title: Math.round(R(document.querySelector('.wycard .wyt')).bottom), go: Math.round(R(document.querySelector('.wycard .wygo')).bottom), goText: document.querySelector('.wycard .wygo').innerText.trim(),
+            why: [w.innerText.trim(), getComputedStyle(w).visibility, Math.round(R(w).height), Math.round(R(w).bottom)], side: Math.round(R(document.querySelector('.wycard .wyside')).top), cue: !!(cue && !cue.hidden), h: innerHeight}; })()""")
         print('on a phone:', ph1)
-        assert abs(ph1['board']) <= 30 and ph1['head'] == 0 and ph1['gap'] < 90 and ph1['title'] < ph1['bar'] and ph1['wide'] <= 390 and ph1['show'] >= 40, ph1
+        assert ph1['y'] == y0 and ph1['board'] == b0, ('the page did not move', ph1, y0, b0)
+        assert ph1['inplay'] and ph1['header'] == 'none' and ph1['head'] == 0 and ph1['gap'] < 60 and ph1['wide'] <= 390, ph1
+        assert ph1['title'] < ph1['h'] and ph1['go'] <= ph1['h'] and ph1['goText'] == 'Your turn again. Play the green arrow.', ('the verdict and what to do now are on the screen', ph1)
+        assert ph1['why'][0] == 'Why' and ph1['why'][1] == 'visible' and ph1['why'][2] >= 40 and ph1['why'][3] < ph1['h'] and ph1['side'] > ph1['h'] - 64 and not ph1['cue'], ('Why says the reasons are further down', ph1)
         q.screenshot(path=out + 'why_phone.png')
-        q.evaluate("document.getElementById('whyShow').scrollIntoView({block: 'center'})"); q.wait_for_timeout(200); q.click('#whyShow'); q.wait_for_timeout(1200)
-        assert abs(q.evaluate("document.getElementById('db').getBoundingClientRect().top")) <= 40 and q.evaluate('!!S.drill.demo'), 'the board comes back into view to show it'
+        q.tap('.wycard .wywhy'); q.wait_for_timeout(700)
+        ph2 = q.evaluate("(() => { const s = document.querySelector('.wycard .wyside').getBoundingClientRect(); return [pageY() > 0, Math.round(s.top), getComputedStyle(document.querySelector('.wycard .wywhy')).visibility]; })()")
+        print('  after Why:', ph2); assert ph2[0] and 0 <= ph2[1] <= 140 and ph2[2] == 'hidden', ph2
+        q.evaluate("document.getElementById('whyShow').scrollIntoView({block: 'center'})"); q.wait_for_timeout(200); q.tap('#whyShow'); q.wait_for_timeout(1200)
+        sh = q.evaluate("(() => { const r = document.getElementById('db').getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom), innerHeight, !!S.drill.demo]; })()")
+        print('  Show me, from down the page:', sh); assert 0 <= sh[0] <= 120 and sh[1] <= sh[2] and sh[3], 'the board comes back into view to show it'
         q.wait_for_function("S.drill && !S.drill.demo", timeout=15000)
+        # with the reasons off the screen and the verdict too (the page scrolled up past them is not possible here: a
+        # short screen), the pill at the bottom says it; the right move takes the card and the pill away
+        q.set_viewport_size({'width': 390, 'height': 480}); q.evaluate("pageTo(0, 'auto')"); q.wait_for_timeout(400)
+        cue = q.evaluate("(() => { const c = document.getElementById('cue'); return c && [!c.hidden, c.innerText.trim(), Math.round(c.getBoundingClientRect().height), Math.round(innerHeight - c.getBoundingClientRect().bottom)]; })()")
+        print('  a short screen:', cue); assert cue and cue[0] and cue[1] == 'See why' and cue[2] >= 44 and 0 < cue[3] < 40, cue
+        q.tap('#cue'); q.wait_for_timeout(700); assert q.evaluate("pageY()") > 0 and q.evaluate("document.querySelector('.wycard .wyside').getBoundingClientRect().top") < 200
+        u = q.evaluate("expectedMove()[0]"); q.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); q.wait_for_timeout(600)
+        assert q.locator('.wycard').count() == 0 and q.evaluate("!!(document.getElementById('cue') && !document.getElementById('cue').hidden)") is False
         ph.close()
 
         # ---- no engine (the page opened as a file): what the board shows is said at once, and nothing is claimed for an engine

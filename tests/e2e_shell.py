@@ -270,8 +270,8 @@ with sync_playwright() as p:
           return {w: Math.round(R(g).width), col: Math.round(col.width), h: bs.map(x => Math.round(R(x).height)), room, one: new Set(bs.map(x => Math.round(R(x).top))).size === 1, cut: bs.some(x => x.scrollWidth > x.clientWidth + 1)}; })()""")
         # the page's layout on a phone. The end of the page: one small line in the middle, at the bottom of the screen even
         # on a page shorter than the screen, clear of the coach. The buttons that lead on share a card's width. The Drill
-        # page with nothing on the board has no board. An opening's page: the other openings are one row to swipe, the one
-        # open in view. A lesson with many lines shows a few and folds the rest. Six buttons under a board are one row.
+        # page with nothing on the board has no board. An opening's page has no row of the other openings. A lesson with
+        # many lines shows a few and folds the rest. Six buttons under a board are one row.
         lp.evaluate("S.drill = S.drillState = null; go('drill'); pageTo(0)"); lp.wait_for_timeout(350)
         ft = lp.evaluate("""(() => { const R = e => e.getBoundingClientRect(), f = document.getElementById('foot'), c = f.querySelector('.fcopy'), cr = R(c), t = R(document.querySelector('.tabs')), a = document.getElementById('app');
           const co = document.querySelector('.coach:not([hidden])'), cf = co && [...co.querySelectorAll('button, .cface, svg')].map(R).filter(r => r.width > 30)[0];
@@ -284,8 +284,8 @@ with sync_playwright() as p:
         assert 0 <= tall[0] <= 90 and 0 <= tall[1] <= 16, (w, 'at the end of a long page the line takes no more room than the coach beside it', tall)
         cta = lp.evaluate("""(() => { const R = e => e.getBoundingClientRect(), out = {};
           go('sandbox'); const g = document.getElementById('sbGo'); out.start = [Math.round(R(g).width), Math.round(R(g.closest('.dpanel')).width)];
-          useSide('w'); S.chapter = DATA.chapters[2].id; go('learn'); const nv = document.querySelector('.chnav'), on = nv.querySelector('.chip.on'), tops = new Set([...nv.children].map(x => Math.round(R(x).top)));
-          out.chips = [tops.size, nv.scrollWidth > nv.clientWidth, R(on).left >= R(nv).left - 1 && R(on).right <= R(nv).right + 1, document.documentElement.scrollWidth];
+          useSide('w'); S.chapter = DATA.chapters[2].id; go('learn'); const nv = document.querySelector('.chnav'), bd = document.querySelector('#view .board');
+          out.chips = [getComputedStyle(nv).display, Math.round(R(bd).top), document.documentElement.scrollWidth, !!document.querySelector('#view > .crumbs .btn.up')];
           const cs = [...document.querySelectorAll('.cta .btn')].map(R); out.cta = [Math.round(cs[0].left), Math.round(Math.max(...cs.map(r => r.right)))];
           openLine('fried-liver', 4); const li = document.querySelector('.linesin'); out.lines = [li.querySelectorAll(':scope > .seg > button').length, !!li.querySelector('details.linemore:not([open])'), li.querySelectorAll('[data-line]').length, LESSONS[LINES['fried-liver'].lesson].lines.length];
           const la = [...document.querySelectorAll('.lesson-actions > .btn:not(.small)')].map(R); out.acts = la.length ? [Math.round(Math.min(...la.map(r => r.left))), Math.round(Math.max(...la.map(r => r.right)))] : null;
@@ -293,10 +293,51 @@ with sync_playwright() as p:
           return out; })()""")
         print('  a phone\'s layout at', w, cta)
         assert cta['start'][0] >= cta['start'][1] - 40, (w, 'Start a game is as wide as its card', cta)
-        assert cta['chips'][0] == 1 and cta['chips'][1] and cta['chips'][2] and cta['chips'][3] <= w, (w, 'the openings are one row to swipe, the open one in view, and the page still does not scroll sideways', cta)
+        assert cta['chips'][0] == 'none' and cta['chips'][1] < h * .4 and cta['chips'][2] <= w and cta['chips'][3], (w, 'an opening\'s page has no row of the other openings to swipe (Your games, one tap back, lists them), and its board is high on the first screen', cta)
         assert cta['cta'][0] <= 17 and cta['cta'][1] >= w - 17 and cta['acts'][0] <= 17 and cta['acts'][1] >= w - 17, (w, 'the buttons that lead on run the width of the page', cta)
         assert cta['lines'][0] <= 9 and cta['lines'][1] and cta['lines'][2] == cta['lines'][3] > 10, (w, 'a lesson with many lines shows a few, the rest folded, none lost', cta)
         assert cta['ctl'][0] == 6 and cta['ctl'][1] == 1 and cta['ctl'][2] >= 40, (w, 'six buttons under the explore board are one row, each still a target', cta)
+        # nothing on a phone swipes sideways: no row, on any of these pages, is wider than its box (a row of openings to
+        # swipe through was sent back). The one exception is a table of numbers.
+        for js, name in PLACES[:10] + [("useSide('w'); S.chapter = DATA.chapters[2].id; go('learn')", 'an opening'), ("S.drill = S.sbState = null; S.sbSec = 'open'; go('sandbox')", 'the Sandbox with its openings laid open')]:
+            lp.keyboard.press('Escape'); lp.evaluate(f"(() => {{ {js} }})()"); lp.wait_for_timeout(350)
+            sw2 = lp.evaluate("""[...document.querySelectorAll('#view *')].filter(e => { const cs = getComputedStyle(e); return e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1 && (cs.overflowX === 'auto' || cs.overflowX === 'scroll') && !e.closest('table, .tblwrap, .board'); }).map(e => (e.id || String(e.className).split(' ')[0] || e.tagName) + ' ' + e.scrollWidth + '>' + e.clientWidth)""")
+            assert not sw2, (w, name, 'nothing swipes sideways', sw2)
+        lp.evaluate("S.sbSec = null")
+        # a board in play. The header and the tabs step aside, so the way back is the first thing on the screen, the board
+        # is under it, and the word on a move fits under the board: the page never moves by itself. A wrong move: the
+        # verdict with Why beside it, on the screen, the page where it was. A finished game: the steps, the result and Next
+        # game in the row under the board. Everything is still big enough for a thumb, and nothing is wider than the screen.
+        lp.evaluate("SB_STATE.w.scope = 'all'; SB_STATE.b.scope = 'none'; S.drill = S.sbState = null; go('sandbox'); sbStart()"); lp.wait_for_timeout(2300); lp.evaluate("Coach.hush()")
+        pl = lp.evaluate("""(() => { const R = e => e.getBoundingClientRect(), b = R(document.getElementById('db')), u = R(document.querySelector('#view .upbar button')), p = R(document.getElementById('sbpanel'));
+          return {inplay: document.documentElement.classList.contains('inplay'), header: getComputedStyle(document.querySelector('header.top')).display, navh: getComputedStyle(document.documentElement).getPropertyValue('--nav-h').trim(),
+            up: [Math.round(u.top), Math.round(u.height), document.querySelector('#view .upbar button').innerText.trim()], board: [Math.round(b.top), Math.round(b.width), Math.round(b.bottom)], panel: Math.round(p.top), y: pageY(), coach: !!document.querySelector('.coach:not([hidden])') && getComputedStyle(document.querySelector('.coach')).display !== 'none'}; })()""")
+        r = lp.evaluate(SMALL); print('  a game at', w, pl)
+        assert pl['inplay'] and pl['header'] == 'none' and pl['navh'] == '0px' and 0 <= pl['up'][0] <= 14 and pl['up'][1] >= 40 and pl['up'][2] == 'Leave the game' and pl['board'][0] <= 112 and pl['board'][1] >= w - 34 and pl['y'] == 0 and not pl['coach'], (w, 'a game on a phone', pl)
+        assert h - pl['panel'] >= (120 if h >= 700 else 70) and not r['small'] and r['wide'] <= w, (w, 'room under the board for the word on a move', pl, r)
+        lp.evaluate("(() => { const D = S.drill, ks = sbMyKids(D.node), bad = legalFor().find(u => !ks.some(c => N[c].u === u)); tryMove(bad.slice(0, 2), bad.slice(2, 4)); })()"); lp.wait_for_timeout(900)
+        wr = lp.evaluate("""(() => { const R = e => e.getBoundingClientRect(), c = document.querySelector('.wycard'), y = c.querySelector('.wywhy'), t = R(c.querySelector('.wyt')), cue = document.getElementById('cue');
+          return {y: pageY(), board: Math.round(R(document.getElementById('db')).top), title: Math.round(t.bottom), why: [getComputedStyle(y).display, getComputedStyle(y).visibility, Math.round(R(y).height), Math.round(R(y).top)], side: Math.round(R(c.querySelector('.wyside')).top), cue: !!(cue && !cue.hidden), h: innerHeight}; })()""")
+        r = lp.evaluate(SMALL); print('  a wrong move at', w, wr)
+        assert wr['y'] == 0 and wr['board'] == pl['board'][0], (w, 'a wrong move does not move the page', wr, pl)
+        assert wr['why'][0] != 'none' and wr['why'][2] >= 40 and ((wr['why'][1] == 'visible' and wr['why'][3] <= wr['h'] - 26) or wr['cue'] or wr['side'] <= wr['h'] - 64), (w, 'the reasons are on the screen, or Why says they are further down, or the pill does', wr)
+        assert wr['title'] <= wr['h'] and not r['small'] and r['wide'] <= w, (w, 'the verdict is on the screen with the board', wr, r)
+        lp.evaluate("(() => { const u = S.drill.hint; tryMove(u.slice(0, 2), u.slice(2, 4)); })()"); lp.wait_for_timeout(500)
+        assert lp.evaluate("""(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms)); for (let i = 0; i < 60; i++){ let k = 0; while (S.drill && S.drill.state === 'play' && S.drill.busy && k++ < 80) await sleep(50);
+          const D = S.drill; if (!D || D.state !== 'play') break; const ks = sbMyKids(D.node); if (!ks.length) break; const u = N[ks[0]].u; tryMove(u.slice(0, 2), u.slice(2, 4)); await sleep(60); } return S.drill.state; })()""") == 'done'
+        lp.wait_for_timeout(1100); lp.evaluate("Coach.hush(); document.querySelectorAll('#lvup,.lvfloat').forEach(e => e.remove())")
+        dn = lp.evaluate("""(() => { const R = e => e.getBoundingClientRect(), d = document.querySelector('.bcol .sbtool > .dbar'), n = d && d.querySelector('.btn'), vis = x => x && R(x).width > 0;
+          return {y: pageY(), bar: d && [d.querySelector('b').innerText.trim(), n.innerText.trim(), Math.round(R(n).bottom)], steps: [...document.querySelectorAll('.sbtool .ctl')].filter(vis).length, own: [vis(document.querySelector('.donebox .sbrest h4')), vis(document.getElementById('sbAgain'))], slip: document.querySelectorAll('.donebox [data-sbslip]').length, h: innerHeight}; })()""")
+        r = lp.evaluate(SMALL); print('  a finished game at', w, dn)
+        assert dn['y'] == 0 and dn['bar'] and dn['bar'][:2] == ['1 slip', 'Next game'] and dn['bar'][2] <= dn['h'] and dn['steps'] == 2 and dn['own'] == [False, False] and dn['slip'] == 1, (w, 'a finished game: the result and Next game under the board, the page where it was', dn)
+        assert not r['small'] and r['wide'] <= w, (w, 'a finished game', r)
+        # a tap on the slip in the report puts it on the board, with the coach's word on it
+        lp.evaluate("document.querySelector('.donebox [data-sbslip]').click()"); lp.wait_for_timeout(700)
+        bk = lp.evaluate("[!!document.querySelector('#pastwhy .wycard'), document.querySelectorAll('#db .arr.r').length, document.querySelectorAll('#db .arr.g').length, document.querySelectorAll('#pastwhy .wygo, #pastwhy #whyShow').length, Math.round(document.getElementById('db').getBoundingClientRect().top) >= 0]")
+        assert bk == [True, 1, 1, 0, True], (w, 'the slip on the board again', bk)
+        r = lp.evaluate(SMALL); assert not r['small'] and r['wide'] <= w, (w, 'the slip stepped back to', r)
+        lp.evaluate("S.drill = S.sbState = null; SB_STATE.w.scope = SB_STATE.b.scope = 'all'; sbSave(); go('course')"); lp.wait_for_timeout(300)
+        assert lp.evaluate("[document.documentElement.classList.contains('inplay'), getComputedStyle(document.querySelector('header.top')).display !== 'none', getComputedStyle(document.documentElement).getPropertyValue('--nav-h').trim()]") == [False, True, '55px'], (w, 'away from the board the header and the tabs are back')
         # a unit on a phone has one way on: no arrows to the units either side, and only the step that is next laid open
         # (the first unit's next step is the idea, which has nothing to lay open); a tap opens a step, one at a time
         un = lp.evaluate("""(() => { const R = e => e.getBoundingClientRect(), laid = () => [...document.querySelectorAll('.step')].filter(x => x.querySelector('.sx') && R(x.querySelector('.sx')).height > 0).map(x => x.dataset.skey.split(':')[1]);
@@ -374,13 +415,13 @@ with sync_playwright() as p:
     u = tq.evaluate("N[sbMyKids(S.drill.node)[0]].u"); n0 = tq.evaluate("S.drill.hist.length"); a, z = at(u[:2]), at(u[2:4])
     home = tq.evaluate(f"(() => {{ const p = document.querySelector('#db use[data-sq=\"{u[:2]}\"]'); return [+p.getAttribute('x'), +p.getAttribute('y')]; }})()")
     touch('touchStart', a); tq.wait_for_timeout(150); held = tq.evaluate(hand)
-    assert held['up'] and held['lift'] and held['over'] == 'visible' and held['g'][2] >= 170 and held['h'] is None, ('held: bigger, no disc yet', held)
+    assert held['up'] and held['lift'] and held['over'] == 'visible' and 150 <= held['g'][2] <= 165 and held['h'] is None, ('held: bigger (half again and a little, no more: 185 was sent back), no disc yet', held)
     assert abs(held['g'][0] + held['g'][2] / 2 - (home[0] + 50)) < 1 and abs(held['g'][1] + held['g'][2] - (home[1] + 100)) < 1, ('it stands on its own square', held, home)
     for k in range(1, 6): touch('touchMove', [a[0] + (z[0] - a[0]) * k / 5, a[1] + (z[1] - a[1]) * k / 5]); tq.wait_for_timeout(40)
     over = tq.evaluate(hand); want = tq.evaluate(f"(() => {{ const f = 'abcdefgh'.indexOf('{u[2]}'), k = {u[3]} - 1; return [(FLIP ? 7 - f : f) * 100 + 50, (FLIP ? k : 7 - k) * 100 + 50]; }})()")
     print('a piece under a finger:', held, '->', over)
     assert over['h'][:2] == want and over['h'][2] >= 90 and 'rgba' in over['fill'], ('the disc is on the square under the finger, wider than the square', over, want)
-    assert over['g'][1] + over['g'][2] < want[1] and abs(over['g'][0] + over['g'][2] / 2 - want[0]) < 2, ('the piece rides above the finger', over, want)
+    assert 5 <= want[1] - (over['g'][1] + over['g'][2]) <= 20 and abs(over['g'][0] + over['g'][2] / 2 - want[0]) < 2, ('the piece rides just above the finger (a fifth of a square at most: nearly half a square was too high)', over, want)
     touch('touchEnd'); tq.wait_for_timeout(500)
     done = tq.evaluate("[S.drill.hist.length, N[S.drill.hist[" + str(n0) + "]].u, document.querySelectorAll('#db .ghost, #db .hov').length, document.getElementById('db').classList.contains('lift')]")
     assert done[0] > n0 and done[1] == u and done[2:] == [0, False], ('let go on the square: the move is made and nothing is left behind', done)

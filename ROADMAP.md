@@ -85,6 +85,18 @@ Facts that shape the design:
 - **mychessprep**, one word in lower case: the wordmark (light, bold, bold in green), the title, the name under the home-screen icon, the shared-link picture.
 - **Found on the live site, and fixed in the page:** plain `http://` was served as it was (no service worker there, and a second sign-in beside the real one), so the page now sends it to `https://` and says so in a header; the `www` name is sent on the same way once it exists; an expired email link, which the accounts service reports after the `#`, now says it has expired instead of showing the welcome screen; a link's code survives the hop from the old github.io address.
 
+## Phase 1.39: a phone that keeps the board still (done, December 1)
+
+- **A board in play has the screen to itself.** On a phone a game, a line, an ending, a checkpoint, a lesson and the board with the engine have no header and no bar of tabs: the way back is at the top, the board under it, and what is said about a move fits under the board. The tabs are one tap back.
+- **The page never moves by itself.** A wrong move used to push the page down to its explanation, and the end of a game to its buttons. Now nothing does. The verdict and what to do now are under the board; **Why**, beside the verdict, says the reasons are further down and goes there when tapped; a pill at the bottom of the screen does the same on a screen too short for the verdict.
+- **The end of a game, under the board.** The row under the board is the two step arrows, the result and **Next game** (or Next line, Next ending): the next game is one tap away with the board in view, and the report is under it.
+- **A mistake can be seen again.** Every wrong move's card is kept with the game. Once it is over, stepping back to that move (the arrows, the arrow keys, a tap on the slip in the report) shows the move played in red, the book's in green and the coach's word again, on any screen. An ending and a review drill keep their one line the same way.
+- **Flip the board.** The set-up board is turned with one button under the board, two arrows going round and the words. It was a White | Black switch on the panel, which did not say what it did. The set-up board has **Back to the menu** over its panel like a game.
+- **The Sandbox's menu on a phone is three rows.** Openings, The other side plays, Start from, each with what is picked beside its name; a tap lays one open. The two rows of openings to swipe sideways are gone, and so is every other row that swiped: nothing on a phone scrolls sideways.
+- **A held piece, a little smaller and lower.** It grows by a little more than half and rides just above the finger.
+- **Less on a phone.** No coach's picture when the coach has nothing to say (it covered the button under it), no bar beside a board, no tags over a lesson's name, no settings for the next game in the middle of this one; a line drill's panel, Play along and a lesson each lead with the word on the move.
+- **Next.** The lesson page on a phone is shorter but still long under the board: the list of lines could fold away until it is asked for. The step arrows could take a swipe across the board as well.
+
 ## Phase 1.38: a way out you can see, eight endings taught a step at a time, a piece under a finger (done, December 1)
 
 - **The way out of a game.** A Sandbox game has a bar over its panel, as wide as the panel: **Leave the game**, and **Back to the menu** once it is over. It was a row at the bottom of the settings, behind a button. The browser's Back leaves a game for the menu too.
@@ -93,7 +105,7 @@ Facts that shape the design:
 - **Level and streak, as rows.** At the foot of the sidebar the level and the streak were two small boxes in three typefaces. They are rows in the tabs' own look now, like Settings under them: a picture on its tile, a name, the number at the right. In the header's chips both numbers are in one face.
 - **The endings course is eight units, every one a step at a time.** King and pawn (winning it, and holding it from the other side), the Lucena bridge and the Philidor defence are taught the way the mates are: one line cut into steps, a rule for each, a reason for every move, the step's own questions straight after. Ten units that were pictures and a quiz are out of the course (checks, forks and skewers among them); their endings are all still in the Endings tab, and points earned in them stand. The course is the same for every playbook: the queen and rook mates were the hand-built one's alone.
 - **A piece under a finger.** On a touch screen a held piece grows, rides above the finger, and a soft disc marks the square it will land on, as chess.com does it. One piece of code carries a piece on the three boards that take moves.
-- **Next.** The lesson page on a phone is still almost three screens long: the board should stay on the screen while the moves and the lines scroll under it. The named mates could come back to the course as a unit that teaches one pattern at a time (watch it, then find it twice).
+- **Next.** The named mates could come back to the course as a unit that teaches one pattern at a time (watch it, then find it twice). (The lesson page on a phone: Phase 1.39.)
 
 ## Phase 1.37: the Sandbox as a game of its own, a way back that stays, one look for the small things (done, December 1)
 

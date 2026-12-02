@@ -138,10 +138,15 @@ with sync_playwright() as p:
 
     # ---- practice from a chosen position: set it up with the book's moves for both sides, by the board or the chips
     pg.click('#sbSetUp'); pg.wait_for_timeout(400)
-    # whose book the position is in: a switch on the set-up panel, and the board turns with it
-    assert pg.evaluate("[SIDE, document.querySelector('[data-sbset=\"w\"]').getAttribute('aria-pressed')]") == ['w', 'true']
-    pg.click('[data-sbset="b"]'); pg.wait_for_timeout(300); assert pg.evaluate("[SIDE, S.drill.kind, S.drill.node, FLIP]") == ['b', 'sbset', 0, True]
-    pg.click('[data-sbset="w"]'); pg.wait_for_timeout(300); assert pg.evaluate("[SIDE, S.drill.kind, S.drill.node, FLIP]") == ['w', 'sbset', 0, False]
+    # whose book the position is in: Flip the board, one button under the board at the end of the row of steps (no
+    # White | Black switch: that was sent back), and the board turns with it. The way out is the bar over the panel.
+    fl = pg.evaluate("""(() => { const R = e => e.getBoundingClientRect(), f = document.querySelector('#sbctl .flipbtn'), b = R(document.getElementById('db')), r = R(f);
+      return [SIDE, f.innerText.trim(), !!f.querySelector('svg'), r.top >= b.bottom, Math.round(b.right - r.right), document.querySelectorAll('.sidesw, [aria-pressed][data-sbset]').length, document.querySelector('#sbup button').innerText.trim(), document.querySelectorAll('#sbSetCancel').length]; })()""")
+    print('the set-up board:', fl); assert fl[:4] == ['w', 'Flip the board', True, True] and abs(fl[4]) <= 2 and fl[5] == 0 and fl[6] == 'Back to the menu' and fl[7] == 0, fl
+    pg.click('#sbctl .flipbtn'); pg.wait_for_timeout(300); assert pg.evaluate("[SIDE, S.drill.kind, S.drill.node, FLIP]") == ['b', 'sbset', 0, True]
+    pg.click('#sbctl .flipbtn'); pg.wait_for_timeout(300); assert pg.evaluate("[SIDE, S.drill.kind, S.drill.node, FLIP]") == ['w', 'sbset', 0, False]
+    pg.click('#sbQuit'); pg.wait_for_timeout(300); assert pg.evaluate("[S.view, S.drill]") == ['sandbox', None], 'the bar leads back to the menu'
+    pg.click('#sbSetUp'); pg.wait_for_timeout(400)
     assert pg.evaluate("[S.drill.kind, S.drill.node, document.getElementById('sbFromGo').disabled]") == ['sbset', 0, True], 'nothing to practise from the start'
     drag(pg, 'e2', 'e4'); pg.wait_for_timeout(500)
     pg.click('[data-sbk] >> nth=0'); pg.wait_for_timeout(500)                      # Black's most common book move, from the chips
