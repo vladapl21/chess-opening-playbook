@@ -69,6 +69,29 @@ try:
     brd = pg.evaluate("(() => { const c = document.querySelector('#view > .crumbs').getBoundingClientRect(), b = document.querySelector('.bcol'); return b ? [getComputedStyle(b).position, Math.round(b.getBoundingClientRect().top - c.bottom)] : null; })()")
     print('the bar:', b0, '->', b1, '| the board column under it:', brd); assert brd is None or brd[0] != 'sticky' or brd[1] >= 0, brd
 
+    # ---- a board and its panel: the way back is a bar over the panel, as wide as it, with the name of where it leads.
+    # A Sandbox game is a place deeper than the menu, so the browser's Back leaves it; the board with the engine goes
+    # back to the game it was opened from.
+    pg.evaluate("S.drill = S.sbState = null; go('sandbox')"); pg.wait_for_timeout(300); d0 = pg.evaluate("[Nav.depth(), !!Nav.crumb()]")
+    over = """(() => { const R = e => e.getBoundingClientRect(), b = Nav.crumb(), r = R(b), g = b.closest('.sgrid'), p = R(g.querySelector('.ccol')), bc = R(g.querySelector('.bcol'));
+      return {text: b.innerText.trim().split('\\n')[0], id: b.id, h: Math.round(r.height), wide: Math.abs(r.left - p.left) < 2 && Math.abs(r.right - p.right) < 2, beside: r.left > bc.right, top: Math.round(r.top - bc.top), over: r.bottom <= p.top + 1,
+        pic: !!b.querySelector('.upi'), depth: Nav.depth(), d: Nav.d, path: location.pathname, crumbs: document.querySelectorAll('#view > .crumbs').length}; })()"""
+    pg.evaluate("sbStart()"); pg.wait_for_timeout(900); g = pg.evaluate(over); print('a game:', g)
+    assert d0 == [1, False] and g['text'] == 'Leave the game' and g['id'] == 'sbQuit' and g['h'] >= 48 and g['wide'] and g['beside'] and abs(g['top']) <= 2 and g['over'] and g['pic'] and g['depth'] == 2 and g['d'] == 2 and g['path'] == '/sandbox', g
+    pg.go_back(); pg.wait_for_timeout(700); assert pg.evaluate("[S.view, S.drill, Nav.d, !!document.getElementById('sbGo')]") == ['sandbox', None, 1, True], 'Back leaves the game for the menu'
+    pg.evaluate("sbStart()"); pg.wait_for_timeout(700); assert pg.evaluate(f"({PLAY})()") == 'done'; pg.wait_for_timeout(700)
+    assert pg.inner_text('#sbQuit').strip() == 'Back to the menu'
+    pg.evaluate("(() => { const u = legalFor()[0]; sbEndTry(u.slice(0, 2), u.slice(2, 4)); })()"); pg.wait_for_timeout(900)
+    x = pg.evaluate(over); print('the board with the engine:', x)
+    assert x['text'] == 'Back to your game' and x['id'] == 'exBack' and x['h'] >= 48 and x['wide'] and x['beside'] and abs(x['top']) <= 2 and x['over'] and x['crumbs'] == 0 and x['depth'] == 2, x
+    line = pg.evaluate("(() => { const m = document.querySelector('#view .mat.top'); return [getComputedStyle(m).borderBottomWidth, getComputedStyle(document.querySelector('header.top')).position]; })()")
+    assert line[0] == '0px', ('no line over the board: the header\'s rules are the header\'s alone', line)
+    pg.evaluate("pageTo(500, 'auto')"); pg.wait_for_timeout(250)
+    st = pg.evaluate("(() => { const u = document.querySelector('#view .upbar'), r = u.getBoundingClientRect(); return [Math.round(r.top), u.classList.contains('stuck'), getComputedStyle(u).position]; })()")
+    assert st == [0, True, 'sticky'], ('scrolled: the bar stays at the top of the panel', st)
+    pg.click('#exBack'); pg.wait_for_timeout(600); assert pg.evaluate("[S.view, !!S.drill, S.drill && S.drill.state]") == ['sandbox', True, 'done'], 'back on the finished game'
+    pg.evaluate("S.drill = S.sbState = null; go('course')"); pg.wait_for_timeout(400)
+
     # ---- a link straight to a lesson: nothing of ours under it, so the page's button goes up without leaving, and Back leaves
     d2 = c.new_page(); d2.goto(URL + 'unit/' + U); d2.wait_for_timeout(1200)
     assert d2.evaluate("[S.view, Nav.d, Nav.base]") == ['unit', 2, 2], d2.evaluate("[S.view, Nav.d, Nav.base]")
@@ -95,6 +118,11 @@ try:
     pb = bar(q); print('a phone, scrolled:', pb); assert pb[0] == 0 and pb[1] is True and pb[2] >= 44 and pb[3] >= 44, pb
     assert q.evaluate("(() => { const r = document.querySelector('#view > .crumbs').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; })()") == [0, 390], 'the bar runs the width of the screen'
     q.go_back(); q.wait_for_timeout(600); assert q.evaluate("[S.view, location.pathname]") == ['course', '/home']
+    # a game on a phone: the way out is the first thing on the page, the width of the screen, and stays there
+    q.evaluate("S.drill = S.sbState = null; go('sandbox'); sbStart()"); q.wait_for_timeout(900)
+    pu = q.evaluate("(() => { const R = e => e.getBoundingClientRect(), u = document.querySelector('#view .upbar'), b = u.querySelector('button'); return [Math.round(R(u).left), Math.round(R(u).right), Math.round(R(b).height), R(u).bottom <= R(document.getElementById('db')).top, b.innerText.trim(), document.documentElement.scrollWidth]; })()")
+    print('a game on a phone:', pu); assert pu[:2] == [0, 390] and pu[2] >= 44 and pu[3] and pu[4] == 'Leave the game' and pu[5] <= 390, pu
+    q.go_back(); q.wait_for_timeout(700); assert q.evaluate("[S.view, S.drill]") == ['sandbox', None], 'Back leaves the game on a phone too'
     # the Sandbox: its menu is the page; a finished game keeps the board on the screen and brings Next game into view
     q.evaluate("S.drill = S.sbState = null; go('sandbox')"); q.wait_for_timeout(400)
     m = q.evaluate("""(() => { const R = e => e.getBoundingClientRect(), g = R(document.getElementById('sbGo')), a = document.getElementById('app');

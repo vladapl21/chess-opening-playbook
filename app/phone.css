@@ -64,7 +64,8 @@
      phone's own top inset painted over */
   .crumbs{margin-inline:-16px;padding-inline:16px;top:-14px}      /* the page's own top padding is 14px under the phone's inset: the bar sticks at the inset itself */
   .crumbs.stuck::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:env(safe-area-inset-top,0px);background:var(--bg)}
-  .crumbs > .btn:first-child{min-height:44px;padding-inline:13px 16px}
+  .upbar{margin-inline:-16px;padding-inline:16px;top:-14px} .upbar.stuck::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:env(safe-area-inset-top,0px);background:var(--bg)}
+  .upbar .btn.up{min-height:48px;padding-block:6px} .sgrid.hasup{row-gap:10px}
   .sgrid{gap:14px} .crumbs:has(+ .sgrid){margin-bottom:2px} .controls:has(> :nth-child(6)){gap:6px} .controls:has(> :nth-child(6)) .ctl{width:48px}
   /* a card inside a card inside a card: less padding at each step, so the engine's lines keep their width */
   .donebox{padding:12px} .donebox .eng{padding:12px 11px} .erow{padding:7px 8px;gap:7px}

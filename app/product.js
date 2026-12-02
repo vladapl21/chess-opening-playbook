@@ -920,7 +920,7 @@ function renderShop(){
   const crateBanner = () => `<section class="cratebox" data-cratepage><div class="crateart">${CRATE_ART}</div>
       <div class="crateinfo"><h3>Collector's crate</h3>
         <div class="crateacts">${buyCrate}<button class="btn" type="button" data-cratepage>What's inside</button></div></div></section>`;
-  const crateHTML = () => `<div class="crumbs"><button class="btn small" type="button" data-shoptab="shop">← Daily shop</button></div>
+  const crateHTML = () => `<div class="crumbs"><button class="btn up" type="button" data-shoptab="shop"><i class="upi" aria-hidden="true"></i><b>Daily shop</b></button></div>
     <section class="cratebox"><div class="crateart">${CRATE_ART}</div>
       <div class="crateinfo"><h3>Collector's crate</h3>
         <div class="crateacts">${buyCrate}</div>
@@ -1104,7 +1104,7 @@ function renderDeep(X){
         <ol class="ministeps" aria-label="Steps in this part">${steps.map(s => `<li class="${s.done ? 'done' : s === nx ? 'next' : ''}">${s.done ? ICON.check : stepPic(s.key)}${esc(s.title)}</li>`).join('')}</ol>
         <div class="cta">${open ? `<button class="btn primary" id="dGo">${esc(stepCta(cur, nx))}</button>` : `<button class="btn" data-unit="${cur.id}">Open the part</button>`}</div></div></section>`;
   } else hero = `<section class="chero done dfin"><span class="dmedal">${medalSVG('silver', 'flag')}</span><div><h3>Deep dive finished</h3><div class="cta"><button class="btn primary" data-lib>Back to the library</button></div></div></section>`;
-  view.innerHTML = `<div class="crumbs"><button class="btn small" data-lib>← Library</button><span class="where">Deep dive · ${word}</span></div>
+  view.innerHTML = `<div class="crumbs"><button class="btn up" data-lib><i class="upi" aria-hidden="true"></i><b>Library</b></button><span class="where">Deep dive · ${word}</span></div>
     <div class="chead"><div><div class="chips">${sideChip(X.units[0])}<span class="chip">${X.units.length} parts · ${deepLessons(X)} lessons</span></div>
       <h2 style="font-size:clamp(30px,4vw,46px)">${esc(X.title)}</h2></div></div>
     <div class="nudge" id="nudge" hidden></div>${changedNote()}${hero}<ol class="path" aria-label="Parts of this deep dive">${X.units.map(U => unitRow(U, cur)).join('')}</ol>`;
@@ -1863,7 +1863,7 @@ const Lv = {
   sync(){ this.last = Level.xp(); const n = Level.n(); if (Prog.d.lvl !== undefined && n > Prog.d.lvl) Prog.d.lvl = n; },
   paint(){
     const L = Level.of(), n = document.getElementById('lvN'), b = document.getElementById('lvBtn');
-    if (n){ n.textContent = L.n; n.style.setProperty('--p', Math.round(L.into / L.need * 100)); }
+    if (n){ n.textContent = L.n; n.style.setProperty('--p', Math.round(L.into / L.need * 100)); const v = document.getElementById('lvV'); if (v) v.textContent = L.n; }
     if (b) b.setAttribute('aria-label', `Level ${L.n}: ${L.into} of ${L.need} points to level ${L.n + 1}`);
   },
   // after every save: points gained since the last look, and a new level if there is one

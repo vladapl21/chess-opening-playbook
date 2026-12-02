@@ -407,6 +407,53 @@ with sync_playwright() as p:
         bottom = q.evaluate("Math.max(document.getElementById('dpanel').getBoundingClientRect().bottom, document.getElementById('db').parentElement.getBoundingClientRect().bottom) + scrollY + 28")
         full = q.screenshot(full_page=True); w, h = Image.open(io.BytesIO(full)).size
         save(full, 'endings-steps.png', crop=(0, 0, w, min(h, round(bottom * 2))))
+        # a draw held a step at a time: king and pawn from the lone king's side, the last row, one move in
+        q.evaluate("S.drill = S.egState = null; EG.along('eg-opp', 2)"); q.wait_for_timeout(700)
+        q.wait_for_function("S.drill && !S.drill.busy && S.drill.hint", timeout=15000)
+        q.evaluate("EG.tryMove(S.drill.hint, S.drill.hint.slice(2, 4))"); q.wait_for_timeout(300)
+        q.wait_for_function("S.drill && !S.drill.busy && S.drill.hint", timeout=15000)
+        q.evaluate("window.scrollTo(0, 0); Coach.hush()"); settle(q, 500)
+        bottom = q.evaluate("Math.max(document.getElementById('dpanel').getBoundingClientRect().bottom, document.getElementById('db').parentElement.getBoundingClientRect().bottom) + scrollY + 28")
+        full = q.screenshot(full_page=True); w, h = Image.open(io.BytesIO(full)).size
+        save(full, 'endings-hold.png', crop=(0, 0, w, min(h, round(bottom * 2))))
+        c.close()
+
+        # A piece under a finger, on a phone: held, it grows on its square; on its way, it rides above the finger with
+        # a soft disc on the square the finger is over. (Touch events through the browser's own protocol.)
+        c = b.new_context(viewport={'width': 390, 'height': 700}, device_scale_factor=2, is_mobile=True, has_touch=True); local_fonts(c)
+        q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(app + '#sandbox'); q.wait_for_timeout(900)
+        q.evaluate("Coach.hush(); SB_STATE.w.scope = 'all'; SB_STATE.b.scope = 'none'; sbStart()"); q.wait_for_timeout(2600); q.evaluate("Coach.hush(); pageTo(document.querySelector('.plyr.top').getBoundingClientRect().top + pageY() - 70, 'auto')"); settle(q, 300)
+        cdp = c.new_cdp_session(q); touch = lambda kind, pt=None: cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': pt[0], 'y': pt[1]}] if pt else []})
+        u = q.evaluate("N[sbMyKids(S.drill.node)[0]].u"); a, z = xy(q, u[:2]), xy(q, u[2:4]); two = []
+        touch('touchStart', a); q.wait_for_timeout(200); two.append(Image.open(io.BytesIO(q.screenshot())).convert('RGB'))
+        for k in range(1, 6): touch('touchMove', [a[0] + (z[0] - a[0]) * k / 5, a[1] + (z[1] - a[1]) * k / 5]); q.wait_for_timeout(50)
+        q.wait_for_timeout(150); two.append(Image.open(io.BytesIO(q.screenshot())).convert('RGB')); touch('touchEnd'); q.wait_for_timeout(300)
+        pw, ph = two[0].size; pad, gap = 60, 56
+        canvas = Image.new('RGB', (pad * 2 + pw * 2 + gap, pad * 2 + ph), (206, 217, 208))
+        for i, im in enumerate(two):
+            x = pad + i * (pw + gap)
+            mask = Image.new('L', im.size, 0); ImageDraw.Draw(mask).rounded_rectangle([0, 0, pw - 1, ph - 1], radius=56, fill=255)
+            canvas.paste(Image.new('RGB', im.size, (178, 192, 181)), (x + 8, pad + 12), mask); canvas.paste(im, (x, pad), mask)
+        buf = io.BytesIO(); canvas.save(buf, 'PNG'); save(buf.getvalue(), 'touch.png', width=1200)
+        c.close()
+
+        # The way back over the panel: the board with the engine, opened from a finished practice game
+        c = b.new_context(viewport={'width': 1440, 'height': 900}, device_scale_factor=2); local_fonts(c)
+        q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(app + '#sandbox'); q.wait_for_timeout(900)
+        q.evaluate("Coach.hush(); SB_STATE.w.scope = 'all'; SB_STATE.b.scope = 'none'; SB_STATE.w.odds = SB_STATE.b.odds = 'real'; sbStart()"); q.wait_for_timeout(900)
+        for _ in range(200):
+            st = q.evaluate("({state: S.drill.state, busy: S.drill.busy, mine: myTurnAt(S.drill.node)})")
+            if st['state'] == 'done': break
+            if st['busy'] or not st['mine']: q.wait_for_timeout(200); continue
+            u = q.evaluate("N[sbMyKids(S.drill.node)[0]].u"); q.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); q.wait_for_timeout(300)
+        for _ in range(120):
+            if q.evaluate('!!(EngineUI.r && EngineUI.r.done)'): break
+            q.wait_for_timeout(250)
+        q.evaluate("(() => { const u = legalFor()[0]; sbEndTry(u.slice(0, 2), u.slice(2, 4)); })()"); q.wait_for_timeout(600)
+        for _ in range(120):
+            if q.evaluate('!!(EngineUI.r && EngineUI.r.done)'): break
+            q.wait_for_timeout(250)
+        q.evaluate("window.scrollTo(0, 0); Coach.hush()"); settle(q, 500); save(q.screenshot(), 'wayback.png')
         c.close()
     finally:
         site.stop()

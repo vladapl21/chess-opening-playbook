@@ -174,7 +174,7 @@ with sync_playwright() as p:
             # to, and the page beside it, never under it
             print('  sidebar:', sd)
             assert sd['fixed'] and sd['tall'] == 800 and 200 <= sd['w'] <= 260 and sd['var'] == f"{sd['w']}px" and sd['order'] and sd['inside'] and sd['clear'] and sd['noScroll'] and sd['column'] and sd['pics'], (w, sd)
-            assert sd['words'] == ['days', 'Settings'] and (sd['pageW'] >= w - sd['w'] - 100 or sd['pageW'] >= 1500), (w, 'the page takes the rest of the screen', sd)
+            assert sd['words'] == ['Day streak', 'Settings'] and (sd['pageW'] >= w - sd['w'] - 100 or sd['pageW'] >= 1500), (w, 'the page takes the rest of the screen', sd)
             lp.set_viewport_size({'width': w, 'height': 620}); lp.wait_for_timeout(250)      # a short laptop screen: still nothing to scroll to
             sh = lp.evaluate(LAYOUT)['side']; assert sh['noScroll'] and sh['inside'] and sh['order'] and not lp.evaluate(LAYOUT)['over'], (w, 'at 620 tall', sh)
             lp.set_viewport_size({'width': w, 'height': 800}); lp.wait_for_timeout(200)
@@ -358,6 +358,37 @@ with sync_playwright() as p:
     st = cp.evaluate("[S.view, S.drill, S.sbState, document.querySelectorAll('.sbcourse, #sbFree').length, document.querySelectorAll('[data-sbf^=\"pick:\"]').length > 3, !!document.getElementById('sbGo')]")
     print('free play:', st); assert st == ['sandbox', None, None, 0, True, True]
     cp.click('#sbGo'); cp.wait_for_timeout(600); assert cp.evaluate("S.drill.scope") == 'all' and cp.evaluate("sbEverything()") and cp.locator('.sbcourse, #sbFree').count() == 0
+    # a course's game has the same bar over its panel, back to its unit
+    cp.evaluate("doStep(UNIT['w-italian'], 'spar')"); cp.wait_for_timeout(700)
+    assert cp.inner_text('#sbup button').strip() == 'Back to the unit' and cp.locator('.sbcourse .btn').count() == 0
+    cp.click('#sbup button'); cp.wait_for_timeout(400); assert cp.evaluate("[S.view, S.unit]") == ['unit', 'w-italian']
+
+    # ---- a piece under a finger (a phone): held, it grows on its square; dragged, it rides above the finger and a soft
+    # disc marks the square the finger is over; let go there, the move is made. A mouse carries it as before.
+    tp = b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, device_scale_factor=2); tq = tp.new_page(); hook(tq)
+    tq.goto(URL + '#sandbox'); tq.wait_for_timeout(1200); tq.evaluate("Coach.hush && Coach.hush(); SB_STATE.w.scope = 'all'; SB_STATE.b.scope = 'none'; sbStart()"); tq.wait_for_timeout(2400)
+    cdp = tp.new_cdp_session(tq)
+    at = lambda s: tq.evaluate("s => { const r = document.querySelector('#db svg').getBoundingClientRect(), f = 'abcdefgh'.indexOf(s[0]), k = +s[1] - 1; return [r.left + ((FLIP ? 7 - f : f) + .5) * r.width / 8, r.top + ((FLIP ? k : 7 - k) + .5) * r.height / 8]; }", s)
+    touch = lambda kind, pt=None: cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': pt[0], 'y': pt[1]}] if pt else []})
+    hand = "(() => { const d = document.getElementById('db'), g = d.querySelector('.ghost'), h = d.querySelector('.hov'), n = e => e && ['x', 'y', 'width', 'cx', 'cy', 'r'].map(k => e.getAttribute(k)).filter(v => v !== null).map(Number); return {g: n(g), up: !!g && g.classList.contains('up'), h: n(h), lift: d.classList.contains('lift'), over: getComputedStyle(d).overflow, fill: h ? getComputedStyle(h).fill : ''}; })()"
+    u = tq.evaluate("N[sbMyKids(S.drill.node)[0]].u"); n0 = tq.evaluate("S.drill.hist.length"); a, z = at(u[:2]), at(u[2:4])
+    home = tq.evaluate(f"(() => {{ const p = document.querySelector('#db use[data-sq=\"{u[:2]}\"]'); return [+p.getAttribute('x'), +p.getAttribute('y')]; }})()")
+    touch('touchStart', a); tq.wait_for_timeout(150); held = tq.evaluate(hand)
+    assert held['up'] and held['lift'] and held['over'] == 'visible' and held['g'][2] >= 170 and held['h'] is None, ('held: bigger, no disc yet', held)
+    assert abs(held['g'][0] + held['g'][2] / 2 - (home[0] + 50)) < 1 and abs(held['g'][1] + held['g'][2] - (home[1] + 100)) < 1, ('it stands on its own square', held, home)
+    for k in range(1, 6): touch('touchMove', [a[0] + (z[0] - a[0]) * k / 5, a[1] + (z[1] - a[1]) * k / 5]); tq.wait_for_timeout(40)
+    over = tq.evaluate(hand); want = tq.evaluate(f"(() => {{ const f = 'abcdefgh'.indexOf('{u[2]}'), k = {u[3]} - 1; return [(FLIP ? 7 - f : f) * 100 + 50, (FLIP ? k : 7 - k) * 100 + 50]; }})()")
+    print('a piece under a finger:', held, '->', over)
+    assert over['h'][:2] == want and over['h'][2] >= 90 and 'rgba' in over['fill'], ('the disc is on the square under the finger, wider than the square', over, want)
+    assert over['g'][1] + over['g'][2] < want[1] and abs(over['g'][0] + over['g'][2] / 2 - want[0]) < 2, ('the piece rides above the finger', over, want)
+    touch('touchEnd'); tq.wait_for_timeout(500)
+    done = tq.evaluate("[S.drill.hist.length, N[S.drill.hist[" + str(n0) + "]].u, document.querySelectorAll('#db .ghost, #db .hov').length, document.getElementById('db').classList.contains('lift')]")
+    assert done[0] > n0 and done[1] == u and done[2:] == [0, False], ('let go on the square: the move is made and nothing is left behind', done)
+    tp.close()
+    mq = b.new_page(viewport={'width': 1280, 'height': 900}); hook(mq); mq.goto(URL + '#sandbox'); mq.wait_for_timeout(1200); mq.evaluate("Coach.hush && Coach.hush(); SB_STATE.w.scope = 'all'; SB_STATE.b.scope = 'none'; sbStart()"); mq.wait_for_timeout(2400)
+    u = mq.evaluate("N[sbMyKids(S.drill.node)[0]].u"); pt = mq.evaluate("s => { const r = document.querySelector('#db svg').getBoundingClientRect(), f = 'abcdefgh'.indexOf(s[0]), k = +s[1] - 1; return [r.left + (f + .5) * r.width / 8, r.top + (7 - k + .5) * r.height / 8]; }", u[:2])
+    mq.mouse.move(pt[0], pt[1]); mq.mouse.down(); mq.mouse.move(pt[0] + 30, pt[1] - 30, steps=3); ms = mq.evaluate(hand); mq.mouse.up()
+    assert ms['g'][2] == 100 and not ms['up'] and ms['h'] is None and not ms['lift'], ('under a mouse the piece is its own size at the pointer', ms)
     b.close()
 site.stop()
 print('ERRORS:', errors); assert not errors

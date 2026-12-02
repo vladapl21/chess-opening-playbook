@@ -44,21 +44,27 @@
   .tabs button[aria-selected="true"] .ti{background:var(--accent);color:var(--accent-ink)}
   .tabs button.lock::after{margin-left:auto;flex:none}
 
-  /* the player's things, at the foot: level and streak share a row, Settings and the account a row each */
-  .corner{order:2;margin-top:auto;padding-top:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;justify-content:stretch;align-items:stretch}
-  .corner .lvbtn,.corner .mebtn{justify-content:center;min-height:44px;border-radius:12px;padding:4px 8px;gap:7px}
-  .corner .lvbtn:only-of-type{grid-column:1 / -1}
-  .mew{display:inline}
-  .corner .gear{grid-column:1 / -1;width:auto;height:auto;min-height:44px;border-radius:12px;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:4px 10px 4px 7px;border-color:transparent;background:none;color:var(--ink);font:650 15px var(--f-body)}
-  .corner .gear svg{box-sizing:content-box;width:20px;height:20px;padding:8px;border-radius:10px;background:var(--surface-2);color:var(--muted)}
-  .gearw{display:inline}
-  .corner .acct{grid-column:1 / -1;min-height:44px;border-radius:12px;justify-content:flex-start;gap:12px;padding:4px 10px 4px 7px}
-  .corner .acct.out{justify-content:center;padding:6px 16px}
-  .corner .acct .av{width:34px;height:34px;font-size:15px}
-  .corner .acct .acctx::before{content:"Account · ";color:var(--ink)}
+  /* The player's things, at the foot, in the tabs' own language: a picture on its tile, its name, and for the level and
+     the streak their number at the right. One row each: level, streak, Settings, the account. */
+  .corner{order:2;margin-top:auto;padding-top:10px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr);gap:2px;justify-content:stretch;align-items:stretch}
+  .corner .lvbtn,.corner .mebtn,.corner .gear{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:auto;height:auto;min-height:50px;padding:7px 12px 7px 7px;border:0;border-radius:12px;background:none;color:var(--ink);font:650 15.5px/1.2 var(--f-body);text-align:left}
+  .cpic,.corner .gear svg{flex:none;box-sizing:border-box;width:36px;height:36px;border-radius:10px;background:var(--surface-2);color:var(--muted);transition:background-color .12s ease,color .12s ease,transform .12s ease}
+  .cpic{display:grid;place-items:center} .corner .gear svg{padding:8px}
+  .corner .lvw,.corner .mew,.gearw{display:inline;flex:1 1 auto;min-width:0;font:inherit;color:inherit}
+  .cnum{display:inline} .corner .cnum,.corner .mebtn b{font:700 15.5px/1 var(--f-body);font-variant-numeric:tabular-nums;color:var(--ink)} .corner .mebtn.zero b{color:var(--muted)}
+  /* the level's ring, small on its tile: how far the points are towards the next level (its number is at the right) */
+  .corner .lvc{width:24px;height:24px;font-size:0;background:conic-gradient(var(--accent) calc(var(--p) * 1%),color-mix(in srgb,var(--muted) 32%,transparent) 0);
+    -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4.5px),#000 calc(100% - 4px));mask:radial-gradient(closest-side,transparent calc(100% - 4.5px),#000 calc(100% - 4px))}
+  .corner .mebtn .flame{width:24px;height:24px}
+  .corner .mebtn.hold{border:0} .corner .mebtn.hold .cpic{outline:1.5px dashed var(--flame);outline-offset:-1.5px}
+  /* the account, signed in: a row like the others, its picture where their tiles are, then its name and how the copy stands */
+  .corner .acct{display:flex;min-height:50px;border-radius:12px;justify-content:flex-start;gap:12px;padding:7px 12px 7px 7px;border-color:transparent;background:none;font:650 15.5px/1.2 var(--f-body);text-align:left}
+  .corner .acct.out{justify-content:center;min-height:44px;padding:6px 16px;margin-top:6px;background:var(--ink);border-color:var(--ink);font-size:14.5px}
+  .corner .acct .av{flex:none;width:36px;height:36px;border-radius:10px;font-size:15px}
+  .corner .acct .acctx{display:grid;gap:2px;min-width:0;font-size:12.5px;font-weight:500} .corner .acct .acctx::before{content:"Account";color:var(--ink);font:650 15.5px/1.2 var(--f-body)}
   @media (hover:hover){
-    .tabs button:not([aria-selected="true"]):hover,.corner .gear:hover{background:var(--surface-2)}
-    .tabs button:not([aria-selected="true"]):hover .ti,.corner .gear:hover svg{background:var(--line);color:var(--ink)}
+    .tabs button:not([aria-selected="true"]):hover,.corner .gear:hover,.corner .lvbtn:hover,.corner .mebtn:hover,.corner .acct:not(.out):hover{background:var(--surface-2)}
+    .tabs button:not([aria-selected="true"]):hover .ti,.corner .gear:hover svg,.corner :hover > .cpic{background:var(--line);color:var(--ink)}
     .tabs button:hover .ti{transform:scale(1.06)}
   }
   /* what is fixed to the screen's left or centred on it keeps clear of the sidebar */
@@ -91,5 +97,5 @@
 @media (min-width:1180px) and (max-height:700px){
   header.top{padding-top:12px} .brandrow{padding-bottom:10px}
   .tabs button{padding-block:4px} .tabs button .ti{width:32px;height:32px}
-  .corner{padding-top:10px;gap:6px} .corner .lvbtn,.corner .mebtn,.corner .gear,.corner .acct{min-height:38px}
+  .corner{padding-top:6px;gap:0} .corner .lvbtn,.corner .mebtn,.corner .gear,.corner .acct{min-height:40px;padding-block:4px} .cpic,.corner .gear svg,.corner .acct .av{width:32px;height:32px} .corner .gear svg{padding:7px}
 }
