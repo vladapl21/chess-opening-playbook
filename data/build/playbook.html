@@ -11013,9 +11013,12 @@ const Dash = {
 
   /* ---- the same numbers on an opening's own page: its record under the hero's buttons, each lesson's on its card */
   heroHTML(s, C){
-    const T = this.fold('all'), t = T.ch[s + ':' + C.id]; if (!t || !t[0]) return '';
-    const m = this.mark(T, s, T.own[s + ':' + C.id]);
-    return `<div class="hrec"><span class="hrn"><b class="tnum">${this.n(t[0])}<\/b> ${t[0] === 1 ? 'game' : 'games'}<\/span>${this.bar(t)}<b class="osc tnum ${m > 0 ? 'up' : m < 0 ? 'dn' : ''}">${this.score(t)}%<\/b><\/div>`;
+    const T = this.fold('all'), key = s + ':' + C.id, all = T.ch[key], own = T.own[key];
+    // a line just switched to is not judged on the games before it: its own games once there are some, and until then
+    // the games against this opening, said to be from before
+    const fresh = T.src === 'months' && this.since(key), t = fresh && own && own[0] ? own : all; if (!t || !t[0]) return '';
+    const m = fresh && t === all ? 0 : this.mark(T, s, own), word = t[0] === 1 ? 'game' : 'games';
+    return `<div class="hrec"><span class="hrn"><b class="tnum">${this.n(t[0])}<\/b> ${fresh ? (t === all ? `${word} before this line` : `${word} with this line`) : word}<\/span>${this.bar(t)}<b class="osc tnum ${m > 0 ? 'up' : m < 0 ? 'dn' : ''}">${this.score(t)}%<\/b><\/div>`;
   },
   lessonRec(s, id){
     const T = this.fold('all'), t = T.ls[s + ':' + id]; if (!t || !t[0]) return '';

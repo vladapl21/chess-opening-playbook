@@ -30,6 +30,14 @@ def redate(g, y, m, d, elo):
 def own(): return ['[Event ' + g for g in (ROOT / 'data/games' / f'{USER}.pgn').read_text().split('[Event ')[1:]]
 
 
+def reresult(g, res):
+    """The same game with another result for the account (1, 0 or 0.5): the tag and the last word of the moves."""
+    white = f'[White "{USER}"]' in g; wr = res if white else 1 - res
+    r = '1-0' if wr == 1 else '0-1' if wr == 0 else '1/2-1/2'
+    g = re.sub(r'\[Result "[^"]*"\]', f'[Result "{r}"]', g)
+    return re.sub(r'(1-0|0-1|1/2-1/2)\s*$', r + '\n', g)
+
+
 def line_game(side, line_id, res, rng, y, m, d, elo, cut=None, tail=24):
     """A game down one of the book's lines: `res` is 1, 0 or 0.5 for the account. cut: leave the book that many of the
     line's plies in, with a legal move that is not the book's; then `tail` plies of any legal moves."""
@@ -60,9 +68,11 @@ PLAN = [('w', ['fr-qb6', 'fr-other5', 'fr-early', 'fr-qb6-bd7', 'fr-other5-cxd4'
         ('w', ['ck-march', 'ck-nf6', 'ck-h5'], 0.07, 0.44), ('w', ['sd-qa5', 'sd-qd8', 'sd-qe6'], 0.07, 0.72)]
 
 
-def make(n=20, seed=7, today=None):
+def make(n=20, seed=7, today=None, vary=0):
     """{(y, m): [pgn]} for n months, the newest first in `months(n)`: more games in some months than others, the rating
-    climbing, the French losing more than it wins."""
+    climbing, the French losing more than it wins. vary: the share of the account's own games given a result of their
+    own (the fixture is fifty games, so over a long history each comes many times with the one result it had: a line
+    met in a single lost game would stand at nought from twenty games; the pictures want something likelier)."""
     rng = random.Random(seed); G = own(); KS = months(n, today); t = today or datetime.datetime.now(datetime.timezone.utc); out = {}
     W = book('w'); ok = {l['id'] for l in W['lines']}; met = [0] * len(PLAN)
     for k, ym in enumerate(KS):
@@ -75,7 +85,10 @@ def make(n=20, seed=7, today=None):
                     # the score is kept exactly, a run of ten at a time, so a short history shows it as well as a long one
                     lid = rng.choice([l for l in lines if l in ok]); res = 1 if (met[j] * 7) % 10 < round(score * 10) else 0; met[j] += 1
                     made = line_game(side, lid, res, rng, *ym, d, elo, cut=rng.choice([None, None, 6, 8, 10]), tail=rng.choice([14, 30, 60])); break
-            gs.append(made or redate(rng.choice(G), *ym, d, elo))
+            if not made:
+                made = redate(rng.choice(G), *ym, d, elo)
+                if vary and rng.random() < vary: x = rng.random(); made = reresult(made, 1 if x < .56 else 0.5 if x < .6 else 0)
+            gs.append(made)
         out[ym] = gs
     return out
 

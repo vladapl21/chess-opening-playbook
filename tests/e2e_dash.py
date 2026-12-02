@@ -123,6 +123,11 @@ with sync_playwright() as p:
     assert not any(a[1].startswith('French') for a in X['adv']), 'a line just switched to is not judged on the games played before it'
     games(pg, 'open'); row = pg.inner_text('.dop[data-ch="frenchx"]').replace('\n', ' | '); print('  its row:', row)
     assert 'French: the Exchange' in row and f"{T['fr'][0]} games" in row and 'New line since' in row and pg.locator('.dop[data-ch="french"]').count() == 0
+    # the new line's own page says whose games those are: the opening's, from before this line
+    pg.click('.dop[data-ch="frenchx"]'); pg.wait_for_timeout(500); hero = pg.inner_text('.hrec').replace('\n', ' '); print('  its page:', hero)
+    assert pg.evaluate('[S.view, S.chapter]') == ['learn', 'frenchx'] and hero.startswith(f"{T['fr'][0]} games before this line") and pg.locator('.hrec .osc.dn, .hrec .osc.up').count() == 0, hero
+    assert pg.evaluate("(() => { Dash._memo = null; const k = 'w:frenchx', T = Dash.fold('all'); T.own[k] = [4, 3, 1, 0, 0]; const h = Dash.heroHTML('w', BOOKS.w.chapters.find(c => c.id === 'frenchx')); delete T.own[k]; Dash._memo = null; return h.replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim(); })()").startswith('4 games with this line'), 'its own games once it has some'
+    games(pg, 'open')
     assert not [u for u in hits if not u.endswith(f'{KS[0][0]}/{KS[0][1]:02d}')], ('a switch reads no month of the history again', hits)   # (the page came back on Your games: the last three games look at this month)
 
     # ---- two copies: the mark of the whole history (the newest) and the time of each switch (the latest for each slot)

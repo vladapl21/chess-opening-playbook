@@ -291,7 +291,7 @@ with sync_playwright() as p:
             for _ in range(12): q.keyboard.press('ArrowRight'); q.wait_for_timeout(90)
             q.evaluate("pageTo(0, 'auto'); Coach.hush()")      # a lesson on a phone has the screen to itself: the way back, its name, the board
         if hash_.endswith('games'):
-            q.evaluate("S.gseg = 'open'; renderGames(); pageBy(document.querySelector('.gseg').getBoundingClientRect().top - 16); Coach.hush()")
+            q.evaluate("S.gseg = 'open'; renderGames(); pageBy(document.querySelector('header.top').getBoundingClientRect().bottom); Coach.hush()")
         q.wait_for_timeout(300); phones.append(Image.open(io.BytesIO(q.screenshot())).convert('RGB')); c.close()
     pw, ph = phones[0].size; pad, gap = 60, 56
     canvas = Image.new('RGB', (pad * 2 + pw * 3 + gap * 2, pad * 2 + ph), (206, 217, 208))
@@ -304,7 +304,7 @@ with sync_playwright() as p:
     # Your games as a dashboard, with a history behind it (tests/history.py: eighteen months, the French far under the
     # rest): the Overview, the openings with the lines to work on, and the Exchange's own page once it is switched to
     import history
-    c = b.new_context(viewport={'width': 1280, 'height': 860}, device_scale_factor=2); local_fonts(c); history.route(c, history.make(18))
+    c = b.new_context(viewport={'width': 1280, 'height': 860}, device_scale_factor=2); local_fonts(c); history.route(c, history.make(18, vary=.5))
     q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(URL + '#course'); q.wait_for_timeout(900)
     q.evaluate("""(() => { const now = Date.now(), share = [.6, .35, .5, .25, .45, .15, .3, .55]; Review.tried = now + 864e5;
       for (const s of ['w', 'b']) BOOKS[s].chapters.forEach((C, k) => { const ls = chLines(s, C); ls.slice(0, Math.round(ls.length * share[(k + (s === 'b' ? 3 : 0)) % share.length])).forEach(id => Prog.d.lines[id] = {box: 1, seen: 1, clean: 1, last: now, due: now + DAY, v: VER[id] || 1}); });
