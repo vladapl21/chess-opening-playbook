@@ -183,7 +183,9 @@ document.addEventListener('click', e => {
   if (typeof Tour !== 'undefined' && Tour.on) Tour.paint();
 });
 
-/* ---- the systems the library has, and the ones being written. `keys` are the analysis names for what a player already plays. */
+/* ---- the systems the library has, and the ones being written. `keys` are the analysis names for what a player already plays.
+   `feel` says what kind of game a variation makes (open or closed), where a step offers one of each: the dashboard's coach
+   offers the other one to a player who scores better in that kind (app/dash.js). */
 const CATALOG = [
   {slot: 'white', ask: 'With White, would you rather…', flip: false, opts: [
     {id: 'e4', keys: ['e4'], ready: true, name: 'Open with the e-pawn', line: 'e4 e5 Nf3 Nc6 Bc4', pitch: 'Fast development and open lines. Your bishop aims at f7 from move three, and every reply has a ready answer.'},
@@ -195,11 +197,14 @@ const CATALOG = [
     {id: 'slow', keys: ['slow'], ready: false, name: 'Build first (slow Italian)', line: 'e4 e5 Nf3 Nc6 Bc4 Bc5 d3 Nf6 c3 d6 O-O', pitch: 'Two small pawn moves and one setup in one order. Little to memorise, and the fight comes later.'},
     {id: 'ruy', keys: ['ruy'], ready: false, name: 'Lean on the knight (Ruy Lopez)', line: 'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1', pitch: 'The bishop comes at the knight that guards the e-pawn. Castle, rook, c-pawn, then the d-pawn: the most played opening there is.'}]},
   {slot: 'whiteCaro', within: ['white', 'e4'], label: 'Against the Caro-Kann', ask: 'Against the Caro-Kann, would you rather…', flip: false, opts: [
-    {id: 'classical', keys: ['classical'], ready: false, name: 'Bring the knight out (main line)', line: 'e4 c6 d4 d5 Nc3 dxe4 Nxe4', pitch: 'Develop and let Black trade in the middle. Two lines cover most games.'},
-    {id: 'advance', keys: ['advance'], ready: false, name: 'Push past (Advance)', line: 'e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2', pitch: 'Take space and keep it. A quiet setup behind the pawns, the same against everything.'}]},
+    {id: 'classical', keys: ['classical'], ready: false, feel: 'open', name: 'Bring the knight out (main line)', line: 'e4 c6 d4 d5 Nc3 dxe4 Nxe4', pitch: 'Develop and let Black trade in the middle. Two lines cover most games.'},
+    {id: 'advance', keys: ['advance'], ready: false, feel: 'closed', name: 'Push past (Advance)', line: 'e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2', pitch: 'Take space and keep it. A quiet setup behind the pawns, the same against everything.'}]},
   {slot: 'whiteSic', within: ['white', 'e4'], label: 'Against the Sicilian', ask: 'Against the Sicilian, would you rather…', flip: false, opts: [
     {id: 'alapin', keys: ['alapin'], ready: false, name: 'Build a center first (Alapin)', line: 'e4 c5 c3 Nf6 e5 Nd5 d4', pitch: 'The small c-pawn move, then the d-pawn two squares. Little to learn, and Black\'s main lines never happen.'},
     {id: 'open', keys: ['open'], ready: false, name: 'Open the middle (Open Sicilian)', line: 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 f3 e6 Be3', pitch: 'One setup against every Sicilian, then castle long and send the pawns at Black\'s king. Sharper, with more to know.'}]},
+  {slot: 'whiteFrench', within: ['white', 'e4'], label: 'Against the French', ask: 'Against the French, would you rather…', flip: false, opts: [
+    {id: 'advance', keys: ['advance'], ready: false, feel: 'closed', name: 'Push past (Advance)', line: 'e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3', pitch: 'Lock the middle and keep the space. Your c-pawn holds the chain when Black hits it.'},
+    {id: 'exchange', keys: ['exchange'], ready: false, feel: 'open', name: 'Trade and open the game (Exchange)', line: 'e4 e6 d4 d5 exd5 exd5 c4 Nf6 Nc3', pitch: 'Take the pawn, then the c-pawn two squares. The middle never locks, and every piece has an open line.'}]},
   {slot: 'blackE4', ask: 'Against the e-pawn, would you rather…', flip: true, chapters: ['italian', 'ruy', 'scotch', 'vienna', 'attacks'], opts: [
     {id: 'e5', keys: ['e5'], ready: true, name: 'Meet it head-on', line: 'e4 e5 Nf3 Nc6 Bc4 Bc5', pitch: 'Your own e-pawn, your bishop on the same diagonal as theirs, and an early castle. Classical and direct.'},
     {id: 'sicilian', keys: ['sicilian'], ready: false, name: 'Fight from the side (Sicilian)', line: 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6', pitch: 'Unbalanced from move one. More to learn and more winning chances.'},
@@ -294,6 +299,7 @@ async function resetAgain(){
 function setPack(slot, id){
   if (PERSONA === 'ready'){ const me = meOf(Prog.d); me.picks = Object.assign({}, me.picks, {[slot]: id}); me.updated = Date.now(); }
   else Prog.d.packs = Object.assign({}, Prog.d.packs, {[slot]: id, updated: Date.now()});
+  Prog.d.sw = Object.assign({}, Prog.d.sw, {[slot]: Date.now()});      // when each slot was last switched (merged as the latest: mergeProg)
   Prog.save(); try { sessionStorage.removeItem('packs-reload'); } catch(e2){} Rep.ask = null; Settings.close(); syncPacks();
 }
 const repOk = v => { const t = String(v || '').trim().toLowerCase(), names = repNames(); return !!t && (names.length ? names.includes(t) : t === 'switch'); };
@@ -631,35 +637,6 @@ const Product = {
     const P = this.me().P || {n: 0};
     return `<section class="done-art"><div class="cface pop">${knightSVG('cheer')}</div><h2>Your playbook is <em>ready</em>.</h2>
       <div class="cta"><button class="btn primary" data-open style="min-height:48px;padding:12px 24px;font-size:16px">Open my course</button></div></section>`;
-  },
-  /* -- Your games, for a player with a profile. The same switch as the house page: your openings (both colours, every
-     one in the playbook, the ones met most first), where you leave the book, and the recent games with where you score. */
-  games(){
-    const P = this.me().P;
-    const cn = (s, id) => (BOOKS[s].chapters.find(c => c.id === id) || {}).name || '';
-    const group = s => { const side = s === 'w' ? P.white : P.black, sys = side.systems || {}, n = id => (sys[id] || {}).n || 0;
-      const cs = BOOKS[s].chapters.slice().sort((a, b) => n(b.id) - n(a.id));
-      return `<div class="ogroup"><p class="kicker">With ${s === 'w' ? 'White' : 'Black'}${side.all && side.all.n ? ` · ${plural(side.all.n, 'game')} · ${rec(side.all)}` : ''}</p><div class="otiles">${cs.map(C => openTile(s, C, sys[C.id], `data-pch="${s}:${C.id}"`)).join('')}</div></div>`; };
-    const leaks = P.leaks.filter(L => BOOKS[L.side].chapters.some(c => c.id === L.ch)).slice(0, 8), games = P.games.slice(0, 40);   // only where the book in play was left
-    const segs = [['open', 'Your openings', BOOKS.w.chapters.length + BOOKS.b.chapters.length, 'Openings'], ['leaks', 'Where you leave the book', leaks.length, 'Off the book'], ['games', 'Recent games', games.length, 'Games']].filter(x => x[0] === 'open' || x[2]);
-    segs.splice(1, 0, ['last', 'Last 3 games', undefined, 'Last 3']);
-    if (Recap.on()) segs.push(['recap', 'Monthly recap', undefined, 'Recap']);
-    const seg = segs.some(x => x[0] === S.gseg) ? S.gseg : 'open';
-    segs[1][4] = seg !== 'last' && Review.fresh();
-    const rows = games.map(g => `<tr><td>${g.me === 'w' ? 'White' : 'Black'}</td><td>${esc(g.opp)}${g.oe ? ` <span style="color:var(--muted)">${g.oe}</span>` : ''}</td><td><span class="chip ${g.r === 1 ? 'win' : g.r === 0 ? 'loss' : 'draw'}">${g.r === 1 ? 'Won' : g.r === 0 ? 'Lost' : 'Draw'}</span></td><td>${esc(g.ch ? cn(g.me, g.ch) || 'Outside the playbook' : 'Outside the playbook')}</td><td>${g.ch ? plural(Math.floor(g.bp / 2), 'move') + ' in the book' : ''}</td></tr>`).join('');
-    const body = seg === 'last' ? Review.html() : seg === 'recap' ? Recap.html() : seg === 'leaks' ? `<div class="leaks">${leaks.map(L => this.leakHTML(L, true)).join('')}</div>`
-      : seg === 'games' ? `${P.facts.length ? `<div class="pcard"><p class="kicker">Where you score</p><ul class="factl">${P.facts.map(f => `<li><b>${f.big}</b><span>${esc(f.text)}</span></li>`).join('')}</ul></div>` : ''}
-          <div class="gwrap pcard" style="padding:6px 10px"><table class="gtable"><thead><tr><th>Colour</th><th>Opponent</th><th>Result</th><th>Opening</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
-      : `${group('w')}${group('b')}`;
-    const num = (b, w) => `<span><b class="tnum">${b}</b> ${w}</span>`;
-    if (Recap.on()) segs[segs.length - 1][4] = Recap.fresh();      // after the body: opening a finished month marks it seen
-    view.innerHTML = `<div class="pv"><div class="chead ghd"><div><p class="kicker">Your games${P.user ? ' · ' + esc(P.user) : ''}</p>
-        <p class="grec">${num(P.n, P.n === 1 ? 'game' : 'games')}${num(P.all.w, P.all.w === 1 ? 'win' : 'wins')}${num(P.all.l, P.all.l === 1 ? 'loss' : 'losses')}${P.all.d ? num(P.all.d, P.all.d === 1 ? 'draw' : 'draws') : ''}${P.rating ? num(P.rating, `${P.tc} rating`) : ''}</p></div>
-        <button class="btn small" data-pgo="setup">Read my newer games</button></div>
-      <div class="pgbody">${segHTML(segs, seg, 'gseg')}<div class="gbody">${body}</div></div></div>`;
-    view.querySelectorAll('[data-gseg]').forEach(b => b.onclick = () => { S.gseg = b.dataset.gseg; this.games(); });
-    this.wire(); if (seg === 'recap') Recap.wire(view); if (seg === 'last') Review.wire(view);
-    Recap.auto(); Review.auto();
   },
   wire(){
     view.querySelectorAll('[data-acct]').forEach(b => b.onclick = () => Acct.open(b.dataset.acct));
@@ -1185,12 +1162,13 @@ const Coach = {
       course: 'The big button is always your next step.',
       learn: 'Tap a lesson to step through it.',
       drill: ['Five lines a day keep your streak', 'Miss twice and the arrow shows it'],
-      games: 'Your record in each opening. Tap one to open it.',
+      games: ['Every game you have played, in numbers', 'My read is on top'],
       study: ['Step through with the arrows', 'Move a piece to try something else'],
       explore: ['Move for either side', 'The engine answers'],
       shop: Shop.isOpen() ? 'New pieces every midnight.' : 'Every line you play brings it closer.'};
     if (S.view === 'drill' && S.drill && S.drill.guided) return 'Play the green arrow\'s move.';
-    if (S.view === 'games' && S.gseg === 'last') return 'Your newest games, and where each left your book.';
+    if (S.view === 'games' && S.gseg === 'games') return 'Your newest games, and where each left your book.';
+    if (S.view === 'games' && S.gseg === 'open') return 'Your record in each opening. Tap one to open it.';
     if (S.view === 'games' && S.gseg === 'recap') return 'Your month, set beside the one before.';
     if (S.view === 'drill' && S.drill && S.drill.unit) return 'Once from memory without a slip and it counts.';
     return T[S.view] || T[tabOf(S.view, S.studyFrom)] || 'Keep going.';
@@ -1206,7 +1184,7 @@ const Coach = {
   },
   // called after every full render: at most one thing to say
   onView(){
-    const v = S.view, e = this.el(), at = v === 'games' ? 'games:' + (S.gseg || 'open') : v;   // a part of Your games is a place of its own
+    const v = S.view, e = this.el(), at = v === 'games' ? 'games:' + (S.gseg || 'over') : v;   // a part of Your games is a place of its own
     if (typeof Tour !== 'undefined' && Tour.on){ this.lastView = at; return this.hush(); }   // the tour does the talking
     if (S.drill && S.drill.state === 'play'){ this.lastView = at; return this.hush(); } // never while a drill, a practice game or a checkpoint is being played
     if (v === 'grad' || libOn()){ this.lastView = at; return this.hush(); }            // the coach is part of those pages
@@ -1222,11 +1200,12 @@ const Coach = {
       return this.hush();
     }
     if (this.holdNote()) return;                                                       // a streak on hold: today's five win it back
-    if (Recap.announce()) return;                                                      // a finished month's recap that hasn't been opened yet
-    if (!(v === 'games' && S.gseg === 'last') && Review.announce()) return;            // a game that left the book: the line to drill
+    // (not on Your games: the dots on its Recap and Games parts say both, and a bubble there would cover the numbers)
+    if (v !== 'games' && Recap.announce()) return;                                     // a finished month's recap that hasn't been opened yet
+    if (v !== 'games' && Review.announce()) return;                                    // a game that left the book: the line to drill
     const tab = ['course', 'learn', 'drill', 'games', 'sandbox', 'endings', 'shop', 'study', 'explore'].includes(v) ? v : null;
     // a part of Your games has its own first word
-    const part = v === 'games' && (S.gseg === 'last' || S.gseg === 'recap') ? 'games-' + S.gseg : tab;
+    const part = v === 'games' && S.gseg === 'games' ? 'games-last' : v === 'games' && (S.gseg === 'recap' || S.gseg === 'open') ? 'games-' + S.gseg : tab;
     if (part && this.once('tab-' + part, this.tip())) return;
     const n = tab && this.news(tab); if (n && this.today('news-' + tab, n)) return;
     this.hush();
@@ -1304,7 +1283,7 @@ const Recap = {
   name(k, yr){ const [y, m] = k.split('-').map(Number); return new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString(undefined, Object.assign({month: 'long', timeZone: 'UTC'}, yr ? {year: 'numeric'} : {})); },
   // a month of this account, with every field in place (a copy written by an older page may lack some)
   month(k){ const M = this.st().m[k]; if (!M || M.a !== this.aid()) return null; const T = () => [0, 0, 0, 0];
-    return Object.assign({all: T(), col: {w: T(), b: T()}, tc: '', r0: 0, rs: [], inb: 0, bp: 0, me: 0, them: 0, ch: {}, lk: null, best: null, deep: null, early: 0, clock: 0}, M); },
+    return Object.assign({all: T(), col: {w: T(), b: T()}, tc: '', r0: 0, rs: [], inb: 0, bp: 0, me: 0, them: 0, ch: {}, ls: {}, bk: {}, lks: [], lk: null, best: null, deep: null, early: 0, clock: 0}, M); },
   months(){ return Object.keys(this.st().m).filter(k => this.month(k)).sort().reverse(); },
   last(){ return Math.max(this.st().chk || 0, this.tried); },
   nextAt(){ return this.last() + RECAP_EVERY; },
@@ -1342,7 +1321,13 @@ const Recap = {
       if (g.r === 0){ if (g.ot) clock++; else if (g.pl < 50) early++; }
     }
     const rs = Object.entries(rd).map(([d, e]) => [+d, e]).sort((x, y) => x[0] - y[0]), L = P.leaks[0];
-    return {a: this.aid(), at: Date.now(), fin: Date.now() > this.end(k) + 36e5, all, col, tc, r0: (G.find(g => g.tc === tc && g.e) || {}).e || 0, rs, inb, bp, me, them, ch,
+    // for the dashboard (app/dash.js): each lesson met, each kind of game, and the places the book was left most. A
+    // place is kept by the moves that reach it, not by its number in the book, which a new build can change.
+    const ls = {}, bk = {}, arr = t => [t.n, t.w, t.l, t.d];
+    for (const g of G){ const les = g.ch ? Dash.lessonAt(g.me, g.nd) : ''; if (les) add(ls[g.me + ':' + les] || (ls[g.me + ':' + les] = T()), g.r); }
+    for (const f of DASH_FACETS) if (P.buckets[f]){ bk[f] = {}; for (const key in P.buckets[f]) bk[f][key] = arr(P.buckets[f][key]); }
+    const lks = P.leaks.slice(0, 5).map(x => [x.side, Dash.pathOf(x.side, x.node), x.uci, x.n, x.w, x.l, x.d]);
+    return {v: 2, a: this.aid(), at: Date.now(), fin: Date.now() > this.end(k) + 36e5, all, col, tc, r0: (G.find(g => g.tc === tc && g.e) || {}).e || 0, rs, inb, bp, me, them, ch, ls, bk, lks,
       lk: L && L.n >= 2 ? {side: L.side, node: L.node, uci: L.uci, ch: L.ch, n: L.n, w: L.w, l: L.l, d: L.d} : null, best, deep, early, clock};
   },
   // read the current month, the month before until it is final, and on the first check the two before that too, so
@@ -1485,7 +1470,8 @@ const Recap = {
   },
   // redraw the part when it is on screen; while reading, only the status line
   paint(soft){
-    if (S.view !== 'games' || S.gseg !== 'recap') return;
+    if (S.view !== 'games') return;
+    if (S.gseg !== 'recap') return Dash.paint(soft);                 // the dashboard's other parts show the check too
     if (soft){ const w = document.getElementById('rcWhen'); if (w) w.textContent = `Reading your games: ${plural(this.got, 'game')} so far…`; return; }
     renderGames();
   }
@@ -1604,7 +1590,7 @@ const Review = {
     }
     return 0;
   },
-  visible(){ return S.view === 'games' && S.gseg === 'last' && !document.hidden; },
+  visible(){ return S.view === 'games' && S.gseg === 'games' && !document.hidden; },
   async work(){
     if (this.working || !this.visible()) return;
     this.working = true;
@@ -1810,7 +1796,7 @@ const Review = {
     const a = document.getElementById('rvAgain'); if (a) a.onclick = () => this.drill(D.rid, D.part);
     const b = document.getElementById('rvBack'); if (b) b.onclick = () => this.back();
   },
-  back(){ S.drill = S.drillState = null; S.gseg = 'last'; go('games'); },
+  back(){ S.drill = S.drillState = null; S.gseg = 'games'; go('games'); },
   // on the Drill page: the spots the last games left to drill, when there are any
   drillCard(){
     if (!this.on()) return '';
@@ -1833,8 +1819,7 @@ render = function(){
   if (PVIEWS.includes(S.view)){ setTab(S.view); renderChrome(); S.drill = null; EngineUI.detach(); document.getElementById('drillDot').hidden = true; Product.render(); return Coach.onView(); }
   render0(); Coach.onView();
 };
-const renderGames0 = renderGames;
-renderGames = function(){ if (PERSONA === 'ready' && Product.me().P) return Product.games(); renderGames0(); };
+// (Your games is drawn by app/dash.js, for the house playbook and a personal one alike)
 const record0 = Prog.record.bind(Prog);
 Prog.record = function(id, clean, slips){
   const before = Daily.count(), nb = Badges.n, r0 = Prog.rec(id), prev = r0 ? JSON.parse(JSON.stringify(r0)) : null;

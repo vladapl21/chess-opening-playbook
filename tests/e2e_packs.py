@@ -22,7 +22,9 @@ LONDON_UNITS = {'w-london', 'w-lindian', 'w-lrare'}
 WVARS = [('whiteSic', 'open', 'sic', 'sico', 'w-sicopen', ('w-sicilian',), 'so-najdorf', 'Against the Sicilian'),
          ('whiteCaro', 'advance', 'caro', 'caroadv', 'w-caroadv', ('w-caro',), 'ca-main', 'Against the Caro-Kann'),
          ('whiteItalian', 'slow', 'italian', 'italians', 'w-italslow', ('w-italian', 'w-2knights'), 'sl-main', 'Your bishop on move three'),
-         ('whiteItalian', 'ruy', 'italian', 'ruy', 'w-ruy', ('w-italian', 'w-2knights'), 'rl-main', 'Your bishop on move three')]
+         ('whiteItalian', 'ruy', 'italian', 'ruy', 'w-ruy', ('w-italian', 'w-2knights'), 'rl-main', 'Your bishop on move three'),
+         # the French shares its unit with the Scandinavian and the Pirc, so no unit goes: that unit gives the French up (below)
+         ('whiteFrench', 'exchange', 'french', 'frenchx', 'w-frenchx', (), 'fx-main', 'Against the French')]
 
 
 def hook(pg):
@@ -283,6 +285,24 @@ with sync_playwright() as p:
         pg.evaluate("go('course')"); switch(pg, f"{slot}:{pg.evaluate(f'BOOKS.w.packs.{slot}.default')}")
         e = wshape(pg); assert e['chapters'] == base_w['chapters'] and e['lines'] == base_w['lines'] and e['units'] == base_w['units'], (slot, 'back to the house book')
         assert pg.evaluate(f"Prog.rec('{main}').clean") == 1
+    # The French's unit holds two other openings. With the Exchange in play it keeps its id and its place, gives the
+    # French's lessons, picture and questions up, and the Exchange's own unit comes straight after it. A checkpoint
+    # takes only the move of the variation in play, in both units.
+    unit = "(() => { const U = UNIT['w-defences'], X = DEEPOF['x-w-defences']; return {t: U.title, les: U.lessons.concat(U.deeper), lines: U.lines, spar: U.spar.filter(l => !LINES[l]).length, quiz: U.quiz.map(q => q.ok.join()), idea: U.idea.length, parts: X.units.map(P => P.title), xt: X.title, order: COURSE.map(U => U.id), fx: (UNIT['w-frenchx'] || {quiz: []}).quiz.map(q => q.ok.join()), dive: !!DEEPOF['x-w-frenchx']}; })()"
+    h = pg.evaluate("useSide('w'), " + unit)
+    assert h['t'] == 'Scandinavian, Pirc & French' and any(l.startswith('fr-') for l in h['les']) and h['idea'] == 4 and len(h['parts']) == 3 and 'e4e5' in h['quiz'] and not h['fx'] and not h['dive'], h
+    pg.evaluate("go('course')"); switch(pg, 'whiteFrench:exchange')
+    x = pg.evaluate("useSide('w'), " + unit); print('the French unit with the Exchange in play:', x['t'], x['parts'], x['order'][x['order'].index('w-defences'):][:2])
+    assert x['t'] == 'Scandinavian & Pirc' and x['xt'] == 'Scandinavian & Pirc' and not any(l.startswith('fr-') for l in x['les'] + x['lines']) and len(x['les']) == len(h['les']) - 4, x
+    assert x['spar'] == 0 and len(x['quiz']) == 6 and 'e4e5' not in x['quiz'] and x['idea'] == 3 and x['parts'] == h['parts'][:2], x
+    assert x['order'][x['order'].index('w-defences') + 1] == 'w-frenchx' and x['fx'][0] == 'e4d5' and len(x['fx']) == 6 and x['dive'], x
+    pg.evaluate("useSide('w'); openUnit('w-defences')"); pg.wait_for_timeout(500); t = pg.inner_text('#view')
+    assert 'Scandinavian & Pirc' in t and 'French' not in t.split('Checkpoint')[0], 'the unit page names the two openings it still has'
+    pg.evaluate("openUnit('w-frenchx')"); pg.wait_for_timeout(500); pg.screenshot(path=out + 'p_frenchx_unit.png'); assert 'The French: trade and open' in pg.inner_text('#view')
+    pg.evaluate("go('course')"); switch(pg, 'whiteFrench:advance')
+    assert pg.evaluate("useSide('w'), " + unit) == h, 'back on the push past, the unit is whole again'
+    print('the unit that holds the French gives it up to the Exchange and takes it back')
+
     # a card for a second step inside the e-pawn repertoire comes only when the player's own games go the other way
     cs = pg.evaluate("""[makeChoices({slots: {white: {n: 40, opts: {e4: {n: 40, w: 20, l: 18, d: 2}}}, whiteSic: {n: 3, opts: {open: {n: 3, w: 1, l: 2, d: 0}}}}}).map(c => c.id),
         makeChoices({slots: {white: {n: 40, opts: {e4: {n: 40, w: 20, l: 18, d: 2}}}, whiteSic: {n: 8, opts: {open: {n: 6, w: 3, l: 3, d: 0}, alapin: {n: 2, w: 1, l: 1, d: 0}}}}}).filter(c => c.id === 'whiteSic').map(c => [c.within, c.opts.map(o => o.id)])]""")

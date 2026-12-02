@@ -34,9 +34,11 @@ with sync_playwright() as p:
     # ---- to Black's book: there is no switch. Your games lists both colours, and a Black opening opens in Black's book
     assert pg.locator('.top .sidesw, #brandKick').count() == 0, 'no White/Black switch'
     pg.click('.tabs button[data-view="games"]'); pg.wait_for_timeout(400)
-    cols = pg.evaluate("[...document.querySelectorAll('.gside')].map(g => [g.dataset.bk, g.querySelector('.mcol').innerText.trim().toLowerCase(), g.querySelectorAll('.otile').length])")
+    assert pg.evaluate('S.gseg') == 'over', 'Your games opens on the overview'
+    pg.click('[data-gseg="open"]'); pg.wait_for_timeout(300)
+    cols = pg.evaluate("[...document.querySelectorAll('.gside')].map(g => [g.dataset.bk, g.querySelector('.mcol').firstChild.nextSibling.textContent.trim().toLowerCase(), g.querySelectorAll('button.dop').length])")
     print('Your games:', cols); assert cols == [['w', 'white', pg.evaluate('BOOKS.w.chapters.length')], ['b', 'black', 9]], cols
-    pg.click('.gside[data-bk="b"] .otile'); pg.wait_for_timeout(600)
+    pg.click('.gside[data-bk="b"] .dop'); pg.wait_for_timeout(600)
     assert pg.evaluate('[SIDE, FLIP, S.view]') == ['b', True, 'learn'], pg.evaluate('[SIDE, FLIP, S.view]')
     print('hash in Black\'s book', pg.evaluate('location.hash'))
     print('openings', pg.locator('.chnav [data-ch]').count())
@@ -101,24 +103,26 @@ with sync_playwright() as p:
     pg.click('.tabs button[data-view="games"]'); pg.wait_for_timeout(400)
     pg.click('[data-gseg="open"]'); pg.wait_for_timeout(300)
     BK = '.gside[data-bk="b"] '
-    print('openings', pg.locator(BK + '.otile').count(), '| switch', pg.locator('[data-gseg]').all_inner_texts())
-    assert pg.locator(BK + '.otile').count() == pg.evaluate('BOOKS.b.chapters.length') == 9
+    print('openings', pg.locator(BK + 'button.dop').count(), '| switch', pg.locator('[data-gseg]').all_inner_texts())
+    assert pg.locator(BK + 'button.dop').count() == pg.evaluate('BOOKS.b.chapters.length') == 9
     pg.screenshot(path=out + 'b_games.png', full_page=True)
-    pg.click('[data-gseg="shots"]'); pg.wait_for_timeout(300); assert pg.locator(BK + '.mshot').count() == 4
+    # the shots and the reviewed games are in Games, a fold each (a fold opened stays open for the visit)
+    pg.click('[data-gseg="games"]'); pg.wait_for_timeout(300); assert pg.locator('.mshot:visible, .grev:visible').count() == 0
+    pg.click('[data-gfold="shots"] > summary'); pg.wait_for_timeout(300); assert pg.locator(BK + '.mshot:visible').count() == 4
     pg.evaluate("useSide('w')")                                 # from White's book: a Black shot loads Black's
     puz = pg.locator(BK + '.mshot[data-puz]'); assert puz.count() >= 1
     puz.first.click(); pg.wait_for_timeout(400)
     print('shot ->', pg.evaluate('[S.view, S.drill && S.drill.kind, SIDE]')); assert pg.evaluate('[S.view, S.drill.kind, SIDE, S.drill.side]') == ['drill', 'puz', 'b', 'b']
-    pg.evaluate("useSide('w')"); pg.click('.tabs button[data-view="games"]'); pg.wait_for_timeout(300); pg.click('[data-gseg="shots"]'); pg.wait_for_timeout(300)
+    pg.evaluate("useSide('w')"); pg.click('.tabs button[data-view="games"]'); pg.wait_for_timeout(300); assert pg.evaluate("S.gseg") == 'games' and pg.locator(BK + '.mshot:visible').count() == 4, 'back on Games with the fold open'
     pg.locator(BK + '.mshot').nth(3).click(); pg.wait_for_timeout(400)
     print('last shot ->', pg.evaluate('[S.view, S.drill && S.drill.kind, SIDE]')); assert pg.evaluate('SIDE') == 'b'
     pg.click('.tabs button[data-view="games"]'); pg.wait_for_timeout(300)
-    pg.click('[data-gseg="games"]'); pg.wait_for_timeout(300); assert pg.locator(BK + '.grev').count() == 11
+    pg.click('[data-gfold="reviews"] > summary'); pg.wait_for_timeout(300); assert pg.locator(BK + '.grev:visible').count() == 11
     for k in range(11):
         pg.locator(BK + '.grev').nth(k).click(); pg.wait_for_timeout(250)
         assert pg.evaluate("[S.view, SIDE]") == ['study', 'b']
         pg.click('[data-go="games"]'); pg.wait_for_timeout(200)
-    pg.click('[data-gseg="open"]'); pg.wait_for_timeout(200); pg.click(BK + '.otile[data-ch="slav"]'); pg.wait_for_timeout(300)
+    pg.click('[data-gseg="open"]'); pg.wait_for_timeout(200); pg.click(BK + '.dop[data-ch="slav"]'); pg.wait_for_timeout(300)
     pg.click('[data-lview="glance"]'); pg.wait_for_timeout(300)
     print('slav at a glance', pg.locator('.ccard').count(), '| first:', pg.locator('.ccard .if').first.inner_text())
     assert pg.locator('.ccard').count() == pg.evaluate('glanceCards(CHAPTERS.slav).length') >= 10
@@ -128,11 +132,11 @@ with sync_playwright() as p:
     pg.evaluate("S.lview = 'lessons'")
     # ---- back to White's book by one of its openings; Black's page is where it was left
     pg.click('.tabs button[data-view="games"]'); pg.wait_for_timeout(300)
-    pg.click('.gside[data-bk="w"] .otile[data-ch="italian"]'); pg.wait_for_timeout(500)
+    pg.click('.gside[data-bk="w"] .dop[data-ch="italian"]'); pg.wait_for_timeout(500)
     print('back to white:', pg.evaluate('[SIDE, S.view, S.chapter, location.hash]'))
     assert pg.evaluate('[SIDE, FLIP, S.view, S.chapter]') == ['w', False, 'learn', 'italian'] and pg.query_selector('#heroReplay') is not None
     pg.click('.tabs button[data-view="games"]'); pg.wait_for_timeout(300)
-    pg.click(BK + '.otile[data-ch="slav"]'); pg.wait_for_timeout(400)
+    pg.click(BK + '.dop[data-ch="slav"]'); pg.wait_for_timeout(400)
     print('black again:', pg.evaluate('[SIDE, S.view, S.chapter]')); assert pg.evaluate('[SIDE, FLIP, S.view, S.chapter]') == ['b', True, 'learn', 'slav']
     # ---- deep links
     for h in ['#b.learn.london', '#b.line.bs-classical', '#b.games', '#learn.sic', '#line.setup']:

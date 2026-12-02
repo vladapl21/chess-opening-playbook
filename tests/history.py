@@ -1,0 +1,109 @@
+"""A made-up history for the house account, for the dashboard's test and the README's pictures: the account's own
+games (data/games/aqua_alpaca.pgn), re-dated over the months, and games played down the book's own lines with the
+results chosen, so an opening can be made to score well or badly. chess.com is stubbed with it (`route`): the list of
+months and each month's games."""
+import json, re, random, datetime
+from pathlib import Path
+import chess
+ROOT = Path(__file__).resolve().parents[1]
+USER = 'aqua_alpaca'
+_BOOK = {}
+
+
+def book(side):
+    if side not in _BOOK: _BOOK[side] = json.load(open(ROOT / 'data' / 'build' / f"data_{'white' if side == 'w' else 'black'}.json"))
+    return _BOOK[side]
+
+
+def months(n, today=None):
+    """[(year, month)] for this month and the n - 1 before it, the newest first (UTC, as chess.com files games)."""
+    t = today or datetime.datetime.now(datetime.timezone.utc)
+    return [((t.year * 12 + t.month - 1 - k) // 12, (t.year * 12 + t.month - 1 - k) % 12 + 1) for k in range(n)]
+
+
+def redate(g, y, m, d, elo):
+    g = re.sub(r'\[Date "[^"]*"\]', f'[Date "{y}.{m:02d}.{d:02d}"]', g)
+    side = 'White' if f'[White "{USER}"]' in g else 'Black'
+    return re.sub(rf'\[{side}Elo "\d+"\]', f'[{side}Elo "{elo}"]', g)
+
+
+def own(): return ['[Event ' + g for g in (ROOT / 'data/games' / f'{USER}.pgn').read_text().split('[Event ')[1:]]
+
+
+def reresult(g, res):
+    """The same game with another result for the account (1, 0 or 0.5): the tag and the last word of the moves."""
+    white = f'[White "{USER}"]' in g; wr = res if white else 1 - res
+    r = '1-0' if wr == 1 else '0-1' if wr == 0 else '1/2-1/2'
+    g = re.sub(r'\[Result "[^"]*"\]', f'[Result "{r}"]', g)
+    return re.sub(r'(1-0|0-1|1/2-1/2)\s*$', r + '\n', g)
+
+
+def line_game(side, line_id, res, rng, y, m, d, elo, cut=None, tail=24):
+    """A game down one of the book's lines: `res` is 1, 0 or 0.5 for the account. cut: leave the book that many of the
+    line's plies in, with a legal move that is not the book's; then `tail` plies of any legal moves."""
+    D = book(side); N = D['nodes']; L = next(l for l in D['lines'] if l['id'] == line_id)
+    b = chess.Board(); sans = []
+    def push(mv): sans.append(b.san(mv)); b.push(mv)
+    for k, i in enumerate(L['n'][1:]):
+        mv = chess.Move.from_uci(N[i]['u'])
+        if cut is not None and k >= cut and b.turn == (side == 'w'):
+            other = [x for x in b.legal_moves if x != mv and not b.is_capture(x)]
+            if other: push(rng.choice(other)); break
+        push(mv)
+    for _ in range(tail):
+        ms = list(b.legal_moves)
+        if not ms or b.is_game_over(): break
+        push(rng.choice(ms))
+    white_res = res if side == 'w' else 1 - res
+    r = '1-0' if white_res == 1 else '0-1' if white_res == 0 else '1/2-1/2'
+    opp = f'opp{rng.randint(100, 999)}'; oe = elo + rng.randint(-60, 60)
+    w, bl, we, be = (USER, opp, elo, oe) if side == 'w' else (opp, USER, oe, elo)
+    text = ' '.join((f'{k // 2 + 1}. ' if k % 2 == 0 else '') + s for k, s in enumerate(sans))
+    return (f'[Event "Live Chess"]\n[Site "Chess.com"]\n[Date "{y}.{m:02d}.{d:02d}"]\n[Round "-"]\n[White "{w}"]\n[Black "{bl}"]\n[Result "{r}"]\n'
+            f'[WhiteElo "{we}"]\n[BlackElo "{be}"]\n[TimeControl "600"]\n[EndTime "12:00:00 GMT+0000"]\n[Termination "{w if white_res == 1 else bl} won by resignation"]\n\n{text} {r}\n')
+
+
+# openings met down the book's lines, beside the account's own games: (side, lines, share of the month's games, score)
+PLAN = [('w', ['fr-qb6', 'fr-other5', 'fr-early', 'fr-qb6-bd7', 'fr-other5-cxd4'], 0.10, 0.30),      # the French: far under the rest
+        ('w', ['ck-march', 'ck-nf6', 'ck-h5'], 0.07, 0.44), ('w', ['sd-qa5', 'sd-qd8', 'sd-qe6'], 0.07, 0.72)]
+
+
+def make(n=20, seed=7, today=None, vary=0):
+    """{(y, m): [pgn]} for n months, the newest first in `months(n)`: more games in some months than others, the rating
+    climbing, the French losing more than it wins. vary: the share of the account's own games given a result of their
+    own (the fixture is fifty games, so over a long history each comes many times with the one result it had: a line
+    met in a single lost game would stand at nought from twenty games; the pictures want something likelier)."""
+    rng = random.Random(seed); G = own(); KS = months(n, today); t = today or datetime.datetime.now(datetime.timezone.utc); out = {}
+    W = book('w'); ok = {l['id'] for l in W['lines']}; met = [0] * len(PLAN)
+    for k, ym in enumerate(KS):
+        cnt = rng.randint(18, 56); base = 1180 - k * 14; days = max(1, t.day - 1) if k == 0 else 28; gs = []
+        for i in range(cnt):
+            d = 1 + i % days; elo = base + i // 3 + rng.randint(-9, 9); x = rng.random(); acc = 0; made = None
+            for j, (side, lines, share, score) in enumerate(PLAN):
+                acc += share
+                if lines and x < acc:
+                    # the score is kept exactly, a run of ten at a time, so a short history shows it as well as a long one
+                    lid = rng.choice([l for l in lines if l in ok]); res = 1 if (met[j] * 7) % 10 < round(score * 10) else 0; met[j] += 1
+                    made = line_game(side, lid, res, rng, *ym, d, elo, cut=rng.choice([None, None, 6, 8, 10]), tail=rng.choice([14, 30, 60])); break
+            if not made:
+                made = redate(rng.choice(G), *ym, d, elo)
+                if vary and rng.random() < vary: x = rng.random(); made = reresult(made, 1 if x < .56 else 0.5 if x < .6 else 0)
+            gs.append(made)
+        out[ym] = gs
+    return out
+
+
+def route(ctx, M, hits=None, fail=None):
+    """Stub chess.com for a browser context: the list of months and each month's games (blitz and slower count)."""
+    def handle(r):
+        u = r.request.url
+        if hits is not None: hits.append(u)
+        head = {'Access-Control-Allow-Origin': '*'}
+        if fail and fail.get('on'): return r.fulfill(status=503, headers=head, body='busy')
+        if u.endswith('/games/archives'):
+            return r.fulfill(status=200, content_type='application/json', headers=head, body=json.dumps({'archives': [f'https://api.chess.com/pub/player/{USER}/games/{y}/{m:02d}' for y, m in sorted(M)]}))
+        m = re.search(r'/player/([^/]+)/games/(\d{4})/(\d\d)$', u)
+        if m and m.group(1) == USER and (int(m.group(2)), int(m.group(3))) in M:
+            return r.fulfill(status=200, content_type='application/json', headers=head, body=json.dumps({'games': [{'rules': 'chess', 'time_class': 'rapid', 'pgn': g} for g in M[(int(m.group(2)), int(m.group(3)))]]}))
+        r.fulfill(status=404, content_type='application/json', headers=head, body='{}')
+    ctx.route('https://api.chess.com/**', handle)

@@ -95,7 +95,7 @@ with sync_playwright() as p:
     assert bubble() is None, ('the course page right after the tour: its last step just said it', bubble())
     tips = {}
     lid = pg.evaluate("LIDX.w[UNIT['w-italian'].lessons[0]].lines[0]")
-    for name, js in [('sandbox', "go('sandbox')"), ('drill', "go('drill')"), ('games', "go('games')"), ('shop', "go('shop')"), ('learn', "useSide('w'); go('learn')"), ('last games', "S.gseg = 'last'; go('games')"),
+    for name, js in [('sandbox', "go('sandbox')"), ('drill', "go('drill')"), ('games', "go('games')"), ('shop', "go('shop')"), ('learn', "useSide('w'); go('learn')"), ('openings', "S.gseg = 'open'; go('games')"), ('last games', "S.gseg = 'games'; go('games')"),
                      ('study', f"openLine('{lid}', 2, 'games')"), ('explore', f"exploreNode(LINES['{lid}'].n[3], {{title: 'x'}})")]:
         pg.evaluate("Coach.hush()"); pg.evaluate(js); pg.wait_for_timeout(450); tips[name] = bubble()
     for k, t in tips.items(): print(f'  first visit, {k}:', t)

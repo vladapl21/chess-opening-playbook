@@ -13,8 +13,9 @@ errors = []
 ART = (ROOT / 'data' / 'build' / 'playbook.html').as_uri()
 
 
-# the last three games read the same month from the same address: hold them back so every read here is the recap's
-QUIET = "Review.tried = Date.now() + 864e5"
+# the last three games read the same month from the same address, and the dashboard reads the months before these once
+# (tests/e2e_dash.py): hold both back so every read here is the recap's
+QUIET = "Review.tried = Date.now() + 864e5; Dash.held = true"
 
 
 def hook(pg):
@@ -71,7 +72,7 @@ with sync_playwright() as p:
     assert st[key(KEYS[0])][:2] == [30, False] and st[key(KEYS[1])][:2] == [45, True] and st[key(KEYS[2])][:2] == [30, True], 'bullet and other variants are left out; past months are final'
     # a month's rating is a point a day: on the first two days of a month this month's games are all on one day
     assert all(v[2] == 'blitz' and v[4] and v[5] and (v[3] or (k == key(KEYS[0]) and days_now == 1)) for k, v in st.items()), st
-    size = pg.evaluate('JSON.stringify(Prog.d.recap).length'); print('stored:', size, 'characters'); assert size < 6000, 'a month is a small summary'
+    size = pg.evaluate('JSON.stringify(Prog.d.recap).length'); print('stored:', size, 'characters'); assert size < 7500, 'a month is a small summary'   # (about 2 KB: the recap's own numbers, and each lesson and kind of game for the dashboard)
     txt = pg.inner_text('#view'); print('status:', pg.inner_text('.rcstat').replace('\n', ' | '))
     assert 'chess.com · aqua_alpaca' in txt and 'Checked just now' in txt and 'Next check after' in txt
     # first the month that has just ended (opening it marks it seen), then this month so far, then the one before
@@ -109,8 +110,8 @@ with sync_playwright() as p:
     pg.evaluate("Coach.say('x', {cta: ['recap', 'See the recap']})"); pg.click('#coach [data-cgo="recap"]'); pg.wait_for_timeout(400)
     assert pg.evaluate('[S.view, S.gseg]') == ['games', 'recap'] and key(KEYS[1]) in pg.evaluate("Recap.cur()") and pg.evaluate('Prog.d.recap.seen') == key(KEYS[1])
     assert pg.locator('.gseg .sgdot').count() == 0 and 'So far' not in pg.inner_text('.rcnav h3'), 'the way in opens the finished month'
-    # no dates and no account names in the rest of Your games
-    for seg in ('open', 'shots', 'games'):
+    # no dates and no account names in the openings and the games (the overview draws the months)
+    for seg in ('open', 'games'):
         pg.evaluate(f"S.gseg = '{seg}'; renderGames()"); pg.wait_for_timeout(150); t = pg.inner_text('#view')
         assert 'both accounts' not in t and 'vladapl' not in t and not re.search(r'\b(January|February|March|April|May|June|July|August|September|October|November|December|Jul|Oct|Nov) \d', t), seg
 

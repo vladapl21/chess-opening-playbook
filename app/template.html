@@ -494,14 +494,6 @@ g.fx,.fx-ghost{pointer-events:none} .fx-ring{fill:none;stroke:var(--accent);stro
 .gseg .gi{display:grid;place-items:center;margin-right:-1px} .gseg .gi svg{width:17px;height:17px}
 @media (max-width:640px){ .gseg .gi{display:none} }      /* a phone's switch is a full row of short names: no room for pictures */
 .chapter > .gseg{margin:30px 0 26px}
-.otiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
-.otile{display:grid;grid-template-rows:auto 1fr;gap:10px;padding:10px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);cursor:pointer;min-width:0;font:inherit;color:inherit;transition:border-color .15s,transform .15s}
-@media (hover:hover){ .otile:hover{border-color:var(--accent);transform:translateY(-1px)} }
-.otx{display:flex;flex-direction:column;gap:5px;min-width:0}
-.otx b{font-family:var(--f-display);font-size:23px;font-weight:700;line-height:1.05}
-.omove{font-size:12.5px;color:var(--muted);line-height:1.35}
-.orec{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);margin-top:auto;padding-top:4px}
-.orec .good{color:var(--accent);font-weight:650} .orec .bad{color:var(--rosso);font-weight:650}
 .oknow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12px;color:var(--muted)}
 .obar{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}
 .obar i{display:block;height:100%;background:var(--accent);border-radius:3px}
@@ -908,7 +900,6 @@ footer.foot .fcopy{margin-left:auto}
   .navtxt{display:none}
   .lcard.wide{grid-template-columns:96px minmax(0,1fr)}
   .gseg{display:flex;flex-wrap:nowrap} .gseg button{flex:1 1 0;min-width:0;justify-content:center;padding:8px 6px;font-size:13px} .gseg button span,.gseg .lg{display:none} .gseg .sm{display:inline}
-  .otiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .otile{padding:8px;gap:8px} .otx b{font-size:19px} .omove{display:none} .orec{font-size:12px}
   .mshot{grid-template-columns:96px minmax(0,1fr);gap:12px;padding:12px} .mbig{font-size:32px} .mtx b{font-size:15.5px}
   .grevs{grid-template-columns:minmax(0,1fr)} .grev{grid-template-columns:56px minmax(0,1fr) auto;gap:10px;padding:8px 10px 8px 8px} .gtx b{font-size:14.5px}
   .cgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .ccard{padding:8px} .ccard .then{font-size:13.5px}
@@ -933,6 +924,7 @@ footer.foot .fcopy{margin-left:auto}
 }
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 /*__PRODUCT_CSS__*/
+/*__DASH_CSS__*/
 /*__ENDINGS_CSS__*/
 /*__DESK_CSS__*/
 /*__PHONE_CSS__*/
@@ -1745,7 +1737,7 @@ const SITE = /*__SITE__*/null;
 const canon = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((a, x) => (a[x] = v[x], a), {}) : v);
 const newer = (x, y) => !x ? y : !y ? x : (y.v || 1) !== (x.v || 1) ? ((y.v || 1) > (x.v || 1) ? y : x) : (y.last || 0) > (x.last || 0) ? y : x;
 // two copies of the progress object -> one: newest record per line and puzzle, best of everything else
-const KNOWN = new Set(['lines', 'puz', 'sb', 'course', 'days', 'updated', 'packs', 'set', 'prefs', 'mail', 'badges', 'tz', 'me', 'owner', 'shop', 'lvl', 'recap', 'tour', 'rg', 'reset', 'end']);
+const KNOWN = new Set(['lines', 'puz', 'sb', 'course', 'days', 'updated', 'packs', 'set', 'prefs', 'mail', 'badges', 'tz', 'me', 'owner', 'shop', 'lvl', 'recap', 'tour', 'rg', 'reset', 'end', 'sw']);
 function mergeProg(a, b){
   // an account that was reset (Settings, Advanced settings): the copy with the later reset stands whole, and what an
   // older copy still holds from before it is gone
@@ -1786,7 +1778,9 @@ function mergeProg(a, b){
   if (o.recap || r.recap){ const x = o.recap || {}, y = r.recap || {}, m = Object.assign({}, x.m);   // monthly recaps (app/product.js): each month, the newest copy
     for (const k in (y.m || {})) if (!m[k] || (y.m[k].at || 0) > (m[k].at || 0)) m[k] = y.m[k];
     o.recap = {m}; const chk = Math.max(x.chk || 0, y.chk || 0); if (chk) o.recap.chk = chk;
-    const seen = [x.seen, y.seen].filter(Boolean).sort().pop(); if (seen) o.recap.seen = seen; }
+    const seen = [x.seen, y.seen].filter(Boolean).sort().pop(); if (seen) o.recap.seen = seen;
+    for (const f of ['full', 'old']){ const v = [x[f], y[f]].filter(Boolean).sort((p, q) => (q.at || 0) - (p.at || 0))[0]; if (v) o.recap[f] = JSON.parse(JSON.stringify(v)); } }   // the whole history read, and its older months as one summary (app/dash.js): the newest copy of each
+  if (o.sw || r.sw){ const w = Object.assign({}, o.sw); for (const k in (r.sw || {})) w[k] = Math.max(w[k] || 0, r.sw[k] || 0); o.sw = w; }   // when each slot's system was last switched
   if (r.tz && !o.tz) o.tz = r.tz;
   if (o.rg || r.rg){ const x = o.rg || {}, y = r.rg || {}, by = {};   // the last three games' reviews (app/product.js): per game, what each copy has
     for (const R of (x.g || []).concat(y.g || [])){ const c = by[R.id]; if (!c){ by[R.id] = JSON.parse(JSON.stringify(R)); continue; }
@@ -2372,7 +2366,7 @@ function lessonCard(L, variant){
   if (L.tags.includes('game') && (typeof PERSONA === 'undefined' || PERSONA === 'house')) chips.push('<span class="chip game">In your games</span>');
   const nl = L.lines.length;
   return `<button class="lcard ${variant || ''}" data-lesson="${L.id}">${thumb(idx, o)}<div><div class="chips">${chips.join('')}</div><h4>${esc(L.title)}</h4>
-    <div class="meta"><span class="pips" title="Drill progress" aria-label="Drill progress ${lvl} of 5">${[1,2,3,4,5].map(k => `<i class="${k <= lvl ? 'on' : ''}"></i>`).join('')}</span><span>${nl} ${nl === 1 ? 'line' : 'lines'}</span></div></div></button>`;
+    <div class="meta"><span class="pips" title="Drill progress" aria-label="Drill progress ${lvl} of 5">${[1,2,3,4,5].map(k => `<i class="${k <= lvl ? 'on' : ''}"></i>`).join('')}</span><span>${nl} ${nl === 1 ? 'line' : 'lines'}</span>${typeof Dash !== 'undefined' ? Dash.lessonRec(SIDE, L.id) : ''}</div></div></button>`;
 }
 function partsHTML(C){
   let html = '';
@@ -2392,7 +2386,7 @@ function chapterHero(C){
     <div class="hero-board"><div class="board">${boardSVG(N[C.hero].f, {coords: true, last: N[C.hero].u ? [N[C.hero].u.slice(0,2), N[C.hero].u.slice(2,4)] : null, arrows: C.arrows, circles: C.circles, aria: C.cap})}</div>
       </div>
     <div><h2>${C.headline}</h2>
-      <div class="cta"><button class="btn primary" data-lesson="${C.first}">Start with the main line</button><button class="btn" data-sbch="${C.id}">Spar in the Sandbox</button><button class="btn ghost" data-drillch="${C.id}">Drill this opening${dueN ? '' : ''}</button></div>
+      <div class="cta"><button class="btn primary" data-lesson="${C.first}">Start with the main line</button><button class="btn" data-sbch="${C.id}">Spar in the Sandbox</button><button class="btn ghost" data-drillch="${C.id}">Drill this opening${dueN ? '' : ''}</button></div>${typeof Dash !== 'undefined' ? Dash.heroHTML(SIDE, C) : ''}
     </div></section>`;
 }
 // an opening's notes from the house player's games are left out of its page: the lessons tagged In your games say it,
@@ -2425,7 +2419,7 @@ function renderLearn(){
     <div class="hero-board"><div class="board" id="heroBoard">${boardSVG(N[heroIdx].f, {coords: true, last: ['f1','c4'], arrows: ['c4f7r', 'f3g5g'], circles: ['f7r'], aria: 'The Italian setup: your bishop aims at f7'})}</div>
       <div class="hero-cap"><button class="btn small" id="heroReplay" aria-label="Replay the first moves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Replay</button></div></div>
     <div><h2>Aim everything at <em>f7</em>.</h2>
-      <div class="cta"><button class="btn primary" data-lesson="setup">Start with the setup</button><button class="btn" data-sbch="italian">Spar in the Sandbox</button><button class="btn ghost" data-drillch="italian">Drill this opening</button></div>
+      <div class="cta"><button class="btn primary" data-lesson="setup">Start with the setup</button><button class="btn" data-sbch="italian">Spar in the Sandbox</button><button class="btn ghost" data-drillch="italian">Drill this opening</button></div>${typeof Dash !== 'undefined' ? Dash.heroHTML(SIDE, C) : ''}
     </div></section>`;
   html += learnBody(C, chapterNotes(C)) + '</div>';
   view.innerHTML = html;
@@ -3176,7 +3170,7 @@ function renderDrill(){
   const rc = document.getElementById('rvCrumb'); if (rc) rc.onclick = () => Review.back();
   const dh = document.getElementById('dHome'); if (dh) dh.onclick = () => { S.drill = S.drillState = null; renderDrill(); pageTo(0); };
   const dg = document.getElementById('dailyGo'); if (dg) dg.onclick = dailyGo;
-  const rl = document.getElementById('rvLast'); if (rl) rl.onclick = () => { S.gseg = 'last'; go('games'); };
+  const rl = document.getElementById('rvLast'); if (rl) rl.onclick = () => { S.gseg = 'games'; go('games'); };
   const rdb = document.getElementById('rvDrillB'); if (rdb) rdb.onclick = () => Review.drillBook(rdb.dataset.id);
   const dm = view.querySelector('.dmore'); if (dm) dm.ontoggle = () => { S.dmore = dm.open; };
   // an opening's lines are drawn when it is opened
@@ -3738,14 +3732,6 @@ function chTileBoard(s, C){
   if (ans) o.arrows = [ans.u.slice(0, 4) + 'g'];
   return `<div class="thumb">${boardSVG(pn.f, o)}</div>`;
 }
-function openTile(s, C, st, attr){
-  const ls = chLines(s, C), known = ls.filter(lineClean).length, met = st && st.n;
-  const pct = met ? Math.round((st.w + (st.d || 0) / 2) / st.n * 100) : 0;
-  const rec = met ? `${st.w}–${st.l}${st.d ? '–' + st.d : ''}` : '';
-  return `<button class="otile" type="button" ${attr}>${chTileBoard(s, C)}<span class="otx"><b>${esc(C.name)}</b>
-    ${met ? `<span class="orec"><span class="tnum ${pct >= 60 ? 'good' : pct < 50 ? 'bad' : ''}" title="Your record: ${st.n} ${st.n === 1 ? 'game' : 'games'}">${rec}</span></span>` : ''}
-    <span class="oknow" title="Lines you have played from memory without a slip"><span class="obar" aria-hidden="true"><i style="width:${ls.length ? Math.round(known / ls.length * 100) : 0}%"></i></span><span class="tnum">${known} of ${ls.length} lines</span></span></span></button>`;
-}
 function shotTile(I){
   let idx, attr; const o = {coords: false};
   if (I.puz !== undefined){ const P = DATA.puzzles[I.puz]; if (!P) return ''; idx = P.node; o.arrows = [P.ok[0] + 'g']; attr = `data-puz="${I.puz}"`; }
@@ -3767,28 +3753,8 @@ function gameRow(G){
 // run something against a book that isn't the one on the page (its tiles, its rows), then put the page's book back
 function withBook(s, fn){ if (s === SIDE) return fn(); const back = SIDE; loadBook(s); try { return fn(); } finally { loadBook(back); } }
 const colHead = s => `<p class="mcol"><i class="sw ${s}" aria-hidden="true"></i>${sideName(s)}</p>`;
-// Both colours on one page: each part lists White's and then Black's, and a tile, a shot or a review opens in its own book.
-function renderGames(){
-  const SD = ['w', 'b'];
-  const shots = Object.fromEntries(SD.map(s => [s, withBook(s, () => (DATA.insights || []).filter(I => I.puz === undefined ? LINES[I.game] : DATA.puzzles[I.puz]).map(shotTile))]));
-  const nShots = shots.w.length + shots.b.length, nGames = BOOKS.w.games.length + BOOKS.b.games.length;
-  const segs = [['open', 'Your openings', BOOKS.w.chapters.length + BOOKS.b.chapters.length, 'Openings'], ['shots', 'Missed shots', nShots, 'Shots'], ['games', 'Game reviews', nGames, 'Reviews']].filter(x => x[0] === 'open' || x[2]);
-  const rv = typeof Review !== 'undefined' && Review.on(); if (rv) segs.splice(1, 0, ['last', 'Last 3 games', undefined, 'Last 3']);
-  const rc = typeof Recap !== 'undefined' && Recap.on(); if (rc) segs.push(['recap', 'Monthly recap', undefined, 'Recap']);
-  const seg = segs.some(x => x[0] === S.gseg) ? S.gseg : 'open';
-  if (rv) segs[1][4] = seg !== 'last' && Review.fresh();
-  const part = (s, inner) => inner ? `<section class="gside" data-bk="${s}">${colHead(s)}${inner}</section>` : '';
-  const body = seg === 'last' ? Review.html() : seg === 'recap' ? Recap.html()
-    : seg === 'shots' ? SD.map(s => part(s, shots[s].length ? `<div class="mshots">${shots[s].join('')}</div>` : '')).join('')
-    : seg === 'games' ? SD.map(s => part(s, BOOKS[s].games.length ? `<div class="grevs">${withBook(s, () => DATA.games.map(gameRow).join(''))}</div>` : '')).join('')
-    : `${SD.map(s => part(s, `<div class="otiles">${BOOKS[s].chapters.map(C => openTile(s, C, C.stats, `data-ch="${C.id}"`)).join('')}</div>`)).join('')}`;
-  if (rc) segs[segs.length - 1][4] = Recap.fresh();      // after the body: opening a finished month marks it seen
-  view.innerHTML = `${segHTML(segs, seg, 'gseg')}<div class="gbody">${body}</div>`;
-  view.querySelectorAll('[data-gseg]').forEach(b => b.onclick = () => { S.gseg = b.dataset.gseg; renderGames(); });
-  view.querySelectorAll('[data-puz]').forEach(b => b.onclick = () => { const sd = b.closest('[data-bk]').dataset.bk; if (sd !== SIDE) useSide(sd); startPuzzle(+b.dataset.puz); });
-  if (rc){ if (seg === 'recap') Recap.wire(view); Recap.auto(); }
-  if (rv){ if (seg === 'last') Review.wire(view); Review.auto(); }
-}
+// Your games is a dashboard, drawn by app/dash.js (inlined after the product shell): this is the name render() calls
+function renderGames(){ Dash.render(); }
 
 /* ------------------------------------------------------------------ AT A GLANCE */
 // Every decision in an opening, one card each: their move highlighted, your answer as the green arrow and the rule in a
@@ -3813,6 +3779,9 @@ function glanceHTML(C){
 // Passing a unit's checkpoint opens the next one. Progress lives in Prog.d.course and syncs with everything else.
 const LIDX = {};
 for (const s of ['w', 'b']){ LIDX[s] = {}; BOOKS[s].lessons.forEach(l => LIDX[s][l.id] = l); BOOKS[s].drillSet = new Set(BOOKS[s].drillable); }
+// a unit that holds an opening with a second variation gives that opening's lessons up while the other variation is in
+// play, and keeps its id and the rest (U.opt, from the course build: `les` the lessons that go, `to` the unit without them)
+for (const U of DATA_C.units) if (U.opt && U.lessons && !U.opt.les.every(l => LIDX[U.side][l])) Object.assign(U, U.opt.to);
 // a unit is in the course when its lessons are in the packs in play
 const COURSE = DATA_C.units.filter(U => !U.lessons || U.lessons.concat(U.deeper || []).every(l => LIDX[U.side][l])), UNIT = {};
 COURSE.forEach((U, k) => { U.k = k; UNIT[U.id] = U; });
@@ -3820,8 +3789,10 @@ COURSE.forEach((U, k) => { U.k = k; UNIT[U.id] = U; });
 // first course is finished (Prog.d.course.grad); the coach then suggests three of them (app/product.js, deepRank).
 const DEEP = [], DEEPOF = {};
 for (const X of (DATA_C.deep || [])){
-  const us = X.parts.map(id => (DATA_C.deepUnits || []).find(u => u.id === id));
-  if (!UNIT[X.base] || us.some(U => !U || !U.lessons.every(l => LIDX[U.side][l]))) continue;
+  const all = X.parts.map(id => (DATA_C.deepUnits || []).find(u => u.id === id)), us = all.filter(U => U && U.lessons.every(l => LIDX[U.side][l]));
+  // every part has to be in play, but for a dive with an optional part (X.opt: what it is called without it)
+  if (!UNIT[X.base] || !us.length || (us.length < all.length && !X.opt)) continue;
+  if (us.length < all.length) Object.assign(X, X.opt);
   X.units = us; us.forEach((U, k) => { U.k = k; UNIT[U.id] = U; });
   DEEP.push(X); DEEPOF[X.id] = X;
 }
@@ -3852,7 +3823,7 @@ const PIC = {
   hanger: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.600V7.500a2 2 0 1 0-2-2"/><path d="M12 8.600 4.300 14.800a1.300 1.300 0 0 0 .8 2.300h13.800a1.300 1.300 0 0 0 .8-2.300z"/></svg>'};
 // a picture for each step of a unit and each part of a page with a switch, so a list of names reads at a glance
 const STEP_PIC = {idea: 'idea', learn: 'play', along: 'play', drill: 'target', spar: 'board', prac: 'crown', s1: 'stack', s2: 'stack', cp: 'flag'};
-const SEG_PIC = {open: 'book', last: 'clock', shots: 'bolt', games: 'list', recap: 'cal', leaks: 'exit', lessons: 'book', glance: 'grid', shop: 'bag', locker: 'hanger'};
+const SEG_PIC = {over: 'odds', open: 'book', games: 'list', recap: 'cal', lessons: 'book', glance: 'grid', shop: 'bag', locker: 'hanger'};
 const stepPic = key => PIC[STEP_PIC[key]] || '';
 const cprog = () => Prog.d.course || {u: {}, seen: {}};
 const up = id => (cprog().u || {})[id] || {};
@@ -4883,6 +4854,7 @@ function wireExInput(){
 }
 
 /*__PRODUCT_JS__*/
+/*__DASH_JS__*/
 
 /*__ENDINGS_JS__*/
 

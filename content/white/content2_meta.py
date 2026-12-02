@@ -5,13 +5,14 @@ from content import J
 # Systems. A slot is one decision in a repertoire ("what do I open with?") and a pack is one answer to it (see PACKS in
 # content/black/bmeta.py for the Black book). The White book's first system is the e-pawn; the London is the second and the English the third.
 PACKS = dict(
-  white=dict(default='e4', packs=dict(e4=['e5x', 'scandi', 'pirc', 'french', 'rare'],
+  white=dict(default='e4', packs=dict(e4=['e5x', 'scandi', 'pirc', 'rare'],
                                       d4=['london', 'lindian', 'lrare'],
                                       flank=['english', 'engsym', 'engrare'])),
   # second steps (see pipeline/packs.py): a variation inside the e-pawn repertoire, in play only while the e-pawn is
   whiteItalian=dict(default='center', within=['white', 'e4'], packs=dict(center=['italian'], slow=['italians'], ruy=['ruy'])),
   whiteCaro=dict(default='classical', within=['white', 'e4'], packs=dict(classical=['caro'], advance=['caroadv'])),
   whiteSic=dict(default='alapin', within=['white', 'e4'], packs=dict(alapin=['sic'], open=['sico'])),
+  whiteFrench=dict(default='advance', within=['white', 'e4'], packs=dict(advance=['french'], exchange=['frenchx'])),
 )
 
 CH_META = {
@@ -79,6 +80,15 @@ CH_META = {
            dict(big='2', text='different answers you tried to Black\'s d-pawn. The push gives you one plan.'),
            dict(big='1 in 2', text='club players bring the queen out against your pawn chain. One lesson covers it.')],
     notes=[dict(b='Against alejoamadeo:', t='you traded pawns in the center on move three and the game went flat. The push keeps the tension and the space.', lesson='fr-qb6')]),
+  'frenchx': dict(tile='e4 e6 d4 d5 exd5 exd5 c4', first='fx-main', roots=['e4 e6'],
+    hero='e4 e6 d4 d5 exd5 exd5 c4 Nf6 Nc3 Be7 Nf3 O-O Bd3', arrows=['e1g1g'], circles=['c3g', 'f3g', 'd3g'], cap='Two pawns traded, and every piece of yours has an open line.',
+    kicker='French Defense: Exchange Variation',
+    headline='Trade in the middle and <em>open the game</em>.',
+    lede='When Black\'s d-pawn comes to meet yours, take it. Then the c-pawn goes two squares at the one pawn Black has left in the middle. Both knights, the bishop, castle: the lines are open from move four, and the middle never locks.',
+    facts=[dict(big='3', text='moves, and the middle is open for the rest of the game'),
+           dict(big='4 in 10', text='bring the knight out on move four. Yours follow, then the bishop, then you castle.'),
+           dict(big='2 in 10', text='take your c-pawn. The bishop takes back and is developed in one move.')],
+    notes=[]),
   'rare': dict(tile='e4 b6', first='rr-owen', roots=['e4 b6', 'e4 Nc6', 'e4 Nf6', 'e4 a6'],
     hero='e4 b6 d4 Bb7 Bd3', arrows=['d3e4g', 'b7e4b'], circles=[], cap='Guard the e-pawn before anything else.',
     kicker='Odd first moves',
@@ -221,6 +231,13 @@ CHEAT2 = [
   ('e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 O-O Nc6', 'c3', 'C-pawn hits the chain: yours backs it', 'ca-main'),
   ('e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 O-O Nc6 c3 cxd4', 'Nxd4', 'Pawns traded: the knight takes back', 'ca-main'),
   ('e4 c6 d4 d5 e5 c5', 'Nf3', 'The c-pawn at once: the same knight move', 'ca-c5'),
+  ('e4 e6 d4 d5', 'exd5', 'The d-pawn meets yours: take it', 'fx-main'),
+  ('e4 e6 d4 d5 exd5 exd5', 'c4', 'C-pawn two squares, at the pawn that is left', 'fx-main'),
+  ('e4 e6 d4 d5 exd5 exd5 c4 Nf6', 'Nc3', 'Both knights, then the bishop, then castle', 'fx-main'),
+  ('e4 e6 d4 d5 exd5 exd5 c4 dxc4', 'Bxc4', 'Black takes: the bishop takes back', 'fx-takes'),
+  ('e4 e6 d4 d5 exd5 exd5 c4 Be6', 'cxd5', 'The bishop guards the pawn: trade there', 'fx-fourth'),
+  ('e4 e6 d4 d5 exd5 Qxd5', 'Nc3', 'The queen takes back: knight out at it', 'fx-queen'),
+  ('e4 e6 d4 c5', 'Nf3', 'The c-pawn instead: knight out', 'fx-c5'),
   ('e4 c5', 'Nf3', 'Knight out, then the d-pawn two squares', 'so-najdorf'),
   ('e4 c5 Nf3 d6 d4 cxd4', 'Nxd4', 'Take back with the knight', 'so-najdorf'),
   ('e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6', 'f3', 'F-pawn one square, then bishop and queen', 'so-najdorf'),

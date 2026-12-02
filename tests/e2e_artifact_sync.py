@@ -116,6 +116,11 @@ with sync_playwright() as p:
     assert a.evaluate("[Prog.d.recap.m['2026-10'].all[0], Prog.d.recap.seen]") == [40, '2026-09']
     a.evaluate("Prog.d.recap.m['2026-10'] = {a: 'chess.com:aqua_alpaca', at: 2, fin: true, all: [1, 0, 1, 0]}; Prog.d.recap.seen = '2026-10'; Prog.save()"); a.wait_for_timeout(1200)
     assert stored()['recap']['m']['2026-10']['all'][0] == 40 and stored()['recap']['seen'] == '2026-10' and bp.evaluate("Prog.d.recap.seen") == '2026-10'
+    # ---- the dashboard's keys: the whole history read (the newest copy) and when each slot's system was switched (the latest)
+    bp.evaluate("Prog.d.recap.full = {a: 'chess.com:aqua_alpaca', at: 20, v: 2}; Prog.d.sw = {whiteFrench: 100}; Prog.save()"); bp.wait_for_timeout(1200)
+    assert a.evaluate("[Prog.d.recap.full.at, Prog.d.sw.whiteFrench]") == [20, 100]
+    a.evaluate("Prog.d.recap.full = {a: 'chess.com:aqua_alpaca', at: 3, v: 2}; Prog.d.sw = {whiteFrench: 40, whiteCaro: 70}; Prog.save()"); a.wait_for_timeout(1200)
+    assert stored()['recap']['full']['at'] == 20 and stored()['sw'] == {'whiteFrench': 100, 'whiteCaro': 70} and bp.evaluate("Prog.d.sw.whiteCaro") == 70
     # ---- the tour, taken on one device, is taken on both (the earliest time wins)
     bp.evaluate("Prog.d.tour = {done: 1750000000000}; Prog.save()"); bp.wait_for_timeout(1200)
     assert a.evaluate("Prog.d.tour && Prog.d.tour.done") == 1750000000000

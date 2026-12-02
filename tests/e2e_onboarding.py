@@ -138,26 +138,33 @@ with sync_playwright() as p:
     assert pg.is_visible('#meBtn') and pg.is_visible('#drillDot'), 'the streak chip and the drill mark come with a playbook'
     pg.evaluate("go('learn')"); pg.wait_for_timeout(400)
     assert pg.locator('.chnav [data-ch]').count() >= 5 and pg.locator('.changes').count() == 0 and pg.evaluate('tabOf(S.view)') == 'games'
-    pg.click('.tabs [data-view="games"]'); pg.wait_for_timeout(500)
-    # Your games opens on the openings, every one in the playbook for both colours; the rest is one click away
-    n_open = pg.evaluate('BOOKS.w.chapters.length + BOOKS.b.chapters.length')
-    assert pg.locator('.otile').count() == n_open and pg.locator('.leak, .gtable').count() == 0 and pg.locator('[data-gseg]').count() == 5
-    assert pg.locator('[data-gseg]').nth(1).get_attribute('data-gseg') == 'last', 'the last three games come right after the openings'
+    # Your games is a dashboard. Its numbers are the games the playbook was made from (the history of the account is read
+    # on top of them later: held back here, so the page is the profile's); then the openings, every one in the playbook
+    # for both colours, with where the book is left; then the games; then the recap
+    pg.evaluate("Dash.held = true"); pg.click('.tabs [data-view="games"]'); pg.wait_for_timeout(500)
+    n_open = pg.evaluate('BOOKS.w.chapters.length + BOOKS.b.chapters.length'); P = pg.evaluate("({n: Product.me().P.n, w: Product.me().P.all.w})")
+    assert pg.evaluate("[S.gseg, Dash.fold().src, Dash.fold().n, Dash.fold().all[1]]") == ['over', 'profile', P['n'], P['w']]
+    assert [x.get_attribute('data-gseg') for x in pg.locator('[data-gseg]').all()] == ['over', 'open', 'games', 'recap']
+    assert pg.locator('.dtiles li').count() >= 3 and pg.locator('.dcoach .adv, .dcoach .rcnone').count() >= 1 and pg.locator('.dfac .facet').count() >= 2 and pg.locator('.drange').count() == 0, 'the tiles, the coach, the kinds of game; no range without the months'
+    assert pg.inner_text('.dtiles li >> nth=0').split()[1] == str(P['n'])
     assert pg.locator('[data-gseg="recap"]').count() == 1 and pg.evaluate('Recap.aid()') == 'chess.com:vladapl', 'the monthly recap reads the account the playbook was built from'
-    assert pg.locator('.otile:not(:has(.orec))').count() == n_open - pg.evaluate("Object.keys(Product.me().P.white.systems).filter(id => BOOKS.w.chapters.some(c => c.id === id)).length + Object.keys(Product.me().P.black.systems).filter(id => BOOKS.b.chapters.some(c => c.id === id)).length")
+    pg.screenshot(path=out + 'o_games_over.png', full_page=True)
+    pg.click('[data-gseg="open"]'); pg.wait_for_timeout(300)
+    assert pg.locator('button.dop').count() == n_open and pg.locator('.gtable').count() == 0
+    assert pg.locator('.dop.unmet').count() == n_open - pg.evaluate("Object.keys(Product.me().P.white.systems).filter(id => BOOKS.w.chapters.some(c => c.id === id)).length + Object.keys(Product.me().P.black.systems).filter(id => BOOKS.b.chapters.some(c => c.id === id)).length")
     pg.screenshot(path=out + 'o_games.png', full_page=True)
-    pg.click('[data-gseg="games"]'); pg.wait_for_timeout(300)
-    assert pg.locator('.gtable tbody tr').count() == 40 and pg.locator('.factl li').count() >= 1
-    pg.click('[data-gseg="leaks"]'); pg.wait_for_timeout(300)
-    assert pg.locator('.leaks .leak').count() >= 4
+    assert pg.locator('.dashb .leaks .leak').count() >= 2
     print('first leak:', pg.inner_text('.leaks .leak >> nth=0').replace('\n', ' | ')[:170])
-    pg.screenshot(path=out + 'o_games_leaks.png', full_page=True)
     pg.click('.leaks [data-leak] >> nth=0'); pg.wait_for_timeout(500)
     assert pg.evaluate('S.view') == 'study', 'a leak opens its lesson'
+    pg.click('.tabs [data-view="games"]'); pg.wait_for_timeout(300); pg.click('[data-gseg="games"]'); pg.wait_for_timeout(300)
+    assert pg.locator('#rvList').count() == 1 and pg.locator('.grow:visible').count() == 0
+    pg.click('[data-gfold="recent"] > summary'); pg.wait_for_timeout(300); assert pg.locator('.grow:visible').count() == 40
+    pg.screenshot(path=out + 'o_games_recent.png', full_page=True)
     # no text about the house player's games is left anywhere in either book
     left = pg.evaluate("['w','b'].flatMap(s => BOOKS[s].nodes.filter(n => n.t && PERS.test(n.t)).map(n => n.t).concat(BOOKS[s].lessons.filter(l => PERS.test(l.why || '')).map(l => l.why)))")
     print('personal sentences left:', len(left), left[:2]); assert not left
-    notation = pg.evaluate("(() => { let t = ''; for (const g of ['open', 'leaks', 'games']){ S.gseg = g; go('games'); t += document.getElementById('view').innerText; } return (t.match(/\\b[KQRBN]?x?[a-h][1-8]\\b/g) || []).filter(x => x !== 'f7' && x !== 'f2'); })()")
+    notation = pg.evaluate("(() => { let t = ''; for (const g of ['over', 'open', 'games']){ S.gseg = g; go('games'); t += document.getElementById('view').innerText; } return (t.match(/\\b[KQRBN]?x?[a-h][1-8]\\b/g) || []).filter(x => x !== 'f7' && x !== 'f2'); })()")
     print('notation on the games page:', notation); assert not notation
     pg.click('.tabs [data-view="drill"]'); pg.wait_for_timeout(300); assert pg.evaluate("S.dfilter.pri") == 'core'
 

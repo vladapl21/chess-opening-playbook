@@ -32,6 +32,7 @@ test: build
 	$(PY) tests/e2e_daily.py
 	$(PY) tests/e2e_shop.py
 	$(PY) tests/e2e_recap.py
+	$(PY) tests/e2e_dash.py
 	$(PY) tests/e2e_artifact_sync.py
 	$(PY) tests/e2e_library.py
 	$(PY) tests/e2e_tour.py
