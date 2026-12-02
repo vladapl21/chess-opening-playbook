@@ -14,6 +14,7 @@
   --sq-light:#E6ECE2; --sq-dark:#84A390; --hl:rgba(240,201,64,.55); --sel:rgba(13,106,78,.38); --hand:rgba(18,32,26,.2); --hand-sh:rgba(0,0,0,.3); --cage:rgba(72,104,214,.30); --cage-line:rgba(52,84,196,.55);
   --arr-g:#11843F; --arr-r:#D2302A; --arr-b:#2F63C9; --arr-y:#E3A90E; --arr-e:#7646D6;
   --mk-key:#3E86C7; --mk-slip:#E0A91B; --mk-mis:#E57A2E; --mk-blun:#D2382F; --mk-ink:#FFFFFF; --mk-ink2:#2B2206; --ord:#7B48A8;
+  --ph1:#8FADE0; --ph2:#5480CB; --ph3:#2D5DAA;      /* the three phases of a game, one hue from light to dark (Your games) */
   --shadow:0 0 0 1px var(--line),0 2px 0 rgba(18,32,26,.05);
   --flame:#D9541E; --flame-2:#F4A21F; --flame-ink:#FFFFFF; --flame-soft:#FBE4D7;
   --fl1:#D4A106; --fl1b:#FFE680; --fl2:#D8315B; --fl2b:#FFA3B8; --fl3:#7C4DDB; --fl3b:#CDB7FF; --fl4:#2176D9; --fl4b:#9CD0FF; --fl5:#0B9A86; --fl5b:#8CEBD8; --fl6:#1B2A3A; --fl6b:#FFD45E; --tour-shade:rgba(12,24,18,.6); --tour-ring:#FFFFFF;
@@ -35,6 +36,7 @@
   --sq-light:#CFD8CC; --sq-dark:#6F8D7B; --hl:rgba(240,201,64,.5); --sel:rgba(67,192,143,.42); --hand:rgba(18,32,26,.24); --hand-sh:rgba(0,0,0,.4); --cage:rgba(106,138,240,.34); --cage-line:rgba(150,176,255,.6);
   --arr-g:#1FA155; --arr-r:#E8463D; --arr-b:#4F82E6; --arr-y:#F0B92A; --arr-e:#A78BF5;
   --mk-key:#5BA3E6; --mk-slip:#F2C445; --mk-mis:#F2924D; --mk-blun:#F0574D; --mk-ink:#10201A; --mk-ink2:#10201A; --ord:#B890E4;
+  --ph1:#3D5F99; --ph2:#5C86D1; --ph3:#93B7F5;
   --flame:#FF8746; --flame-2:#FFC24A; --flame-ink:#2A1205; --flame-soft:#3B2216;
   --fl1:#F2C830; --fl1b:#FFF1A8; --fl2:#FF5C84; --fl2b:#FFC0CF; --fl3:#A283FF; --fl3b:#E1D5FF; --fl4:#4FA3FF; --fl4b:#C4E3FF; --fl5:#2ED3BA; --fl5b:#C2F7EC; --fl6:#F4F7FA; --fl6b:#FFC83D; --tour-shade:rgba(0,0,0,.68); --tour-ring:#CFE9DA;
   --gear-ink:#1C2420; --gear-edge:rgba(230,240,234,.55);
@@ -51,6 +53,7 @@
   --sq-light:#CFD8CC; --sq-dark:#6F8D7B; --hl:rgba(240,201,64,.5); --sel:rgba(67,192,143,.42); --hand:rgba(18,32,26,.24); --hand-sh:rgba(0,0,0,.4); --cage:rgba(106,138,240,.34); --cage-line:rgba(150,176,255,.6);
   --arr-g:#1FA155; --arr-r:#E8463D; --arr-b:#4F82E6; --arr-y:#F0B92A; --arr-e:#A78BF5;
   --mk-key:#5BA3E6; --mk-slip:#F2C445; --mk-mis:#F2924D; --mk-blun:#F0574D; --mk-ink:#10201A; --mk-ink2:#10201A; --ord:#B890E4;
+  --ph1:#3D5F99; --ph2:#5C86D1; --ph3:#93B7F5;
   --flame:#FF8746; --flame-2:#FFC24A; --flame-ink:#2A1205; --flame-soft:#3B2216;
   --fl1:#F2C830; --fl1b:#FFF1A8; --fl2:#FF5C84; --fl2b:#FFC0CF; --fl3:#A283FF; --fl3b:#E1D5FF; --fl4:#4FA3FF; --fl4b:#C4E3FF; --fl5:#2ED3BA; --fl5b:#C2F7EC; --fl6:#F4F7FA; --fl6b:#FFC83D; --tour-shade:rgba(0,0,0,.68); --tour-ring:#CFE9DA;
   --gear-ink:#1C2420; --gear-edge:rgba(230,240,234,.55);
@@ -1533,12 +1536,41 @@ body:has(.wycard) .coach:not(:has(.cbub)){display:none}      /* the coach is spe
 .dcols{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:14px}
 .dcols li{display:grid;grid-template-columns:76px minmax(0,1fr) 52px;gap:4px 12px;align-items:center} .dcols .rcsub{grid-column:2 / -1}
 .dcn{display:flex;align-items:center;gap:7px;font-weight:650;font-size:14.5px} .dcols b{font:700 22px/1 var(--f-display);text-align:right}
-/* the kinds of game: a few words, a meter, the score, how many */
-.facets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:20px 36px;margin-top:10px}
-.facet ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:7px} .fch{margin:0;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
-.facet li{display:grid;grid-template-columns:minmax(0,1fr) 72px 42px 40px;gap:10px;align-items:center;font-size:14px}
-.fcm{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden} .fcm i{display:block;height:100%;border-radius:3px;background:var(--muted)} .fcm i.up{background:var(--accent)} .fcm i.dn{background:var(--rosso)}
-.facet b{text-align:right;font-weight:700} .facet b.up{color:var(--accent)} .facet b.dn{color:var(--rosso)} .fcn{text-align:right;font-size:12.5px;color:var(--muted)}
+/* the Overview's parts (Dash.deepHTML): a card each, two columns where there is room; every table's rows add up to the
+   games, with the games and their share, won · drawn · lost, and the score in the same four columns everywhere */
+.xsecs{columns:2 560px;column-gap:16px} .xsecs > .xsec{break-inside:avoid;margin:0 0 16px;display:block}
+.xsec{padding:0;min-width:0} .xsec > summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:16px 18px;cursor:pointer;list-style:none;min-height:48px}
+.xsec > summary::-webkit-details-marker{display:none}
+.xsec > summary b{font:700 22px/1.1 var(--f-display);letter-spacing:.005em} .xsec > summary .xhl{grid-column:1;font-size:14px;color:var(--muted);text-wrap:pretty}
+.xsec > summary::after{content:"";grid-column:2;grid-row:1 / span 2;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}
+.xsec[open] > summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.xbody{padding:0 18px 18px;display:grid;gap:18px;min-width:0}
+.xg{min-width:0} .xgh{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.xgh span{display:block;margin-top:2px;font-weight:500;letter-spacing:0;text-transform:none;font-size:12.5px}
+.xt{display:grid;min-width:0}
+.xr{display:grid;grid-template-columns:minmax(0,1.1fr) 98px minmax(0,1.7fr) 50px;gap:4px 12px;align-items:center;padding:7px 0;border-top:1px solid var(--line);min-width:0}
+.xt .xr:first-child{border-top:0}
+.xhd{padding:0 0 2px;white-space:nowrap;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)} .xhd span:last-child{text-align:right}
+.xtop{margin-bottom:-12px}
+.xl{font-size:14px;min-width:0;overflow-wrap:anywhere}
+.xn{display:flex;align-items:baseline;gap:6px;font-size:14px} .xn b{font-weight:700} .xn i{font-style:normal;font-size:12.5px;color:var(--muted)}
+.xw{display:grid;gap:3px;min-width:0} .xw small{font-size:12px;line-height:1.35;color:var(--muted)} .xw small span{white-space:nowrap}
+.xs{font:700 19px/1 var(--f-display);text-align:right;color:var(--ink)} .xs.up{color:var(--accent)} .xs.dn{color:var(--rosso)} .xs.few{color:var(--muted);font-weight:600}
+.xnote{margin:0;font-size:14px;color:var(--muted);text-wrap:pretty}
+.xgo{margin:0}
+.xkey{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 8px;font-size:12.5px;color:var(--muted)} .xkey span{display:inline-flex;align-items:center;gap:6px} .xkey i{width:10px;height:10px;border-radius:3px;display:block}
+.xp1{background:var(--ph1)} .xp2{background:var(--ph2)} .xp3{background:var(--ph3)} .xyou{background:var(--accent)} .xthem{background:var(--locked)}
+.xsplit{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 0}
+.xsl{font-size:13.5px} .xsb{display:flex;gap:2px;height:12px;border-radius:4px;overflow:hidden;min-width:0} .xsb i{display:block;min-width:2px} .xsn{font-size:12.5px;color:var(--muted)}
+.xpairs{display:grid;gap:8px}
+.xpair{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;align-items:center} .xpb{display:grid;gap:3px;min-width:0}
+.xpb > span{display:flex;align-items:center;gap:8px;min-width:0} .xpb i{display:block;height:8px;border-radius:0 4px 4px 0;min-width:2px;max-width:calc(100% - 64px)} .xpb b{font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.xtiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px}
+.xtiles li{display:grid;justify-items:center;gap:2px;padding:8px 4px;border:1px solid var(--line);border-radius:var(--r-2);background:var(--surface)}
+.xtiles span{font-size:12px;font-weight:650;color:var(--muted);white-space:nowrap} .xtiles b{font:700 20px/1 var(--f-display)} .xtiles b.up{color:var(--accent)} .xtiles b.dn{color:var(--rosso)} .xtiles b.few{color:var(--muted)} .xtiles small{font-size:11.5px;color:var(--muted)}
+.xbars{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.xbars li{display:grid;grid-template-columns:86px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:13.5px}
+.xbt{height:10px;min-width:0} .xbt i{display:block;height:100%;background:var(--accent);border-radius:0 4px 4px 0;min-width:2px} .xbars b{text-align:right;font-weight:650}
 /* a bar a month */
 .mbar{fill:var(--accent)} .mbars .rch{cursor:default} .mbars .rch[data-dmon]{cursor:pointer}
 @media (hover:hover){ .mbars .rch:hover{fill:var(--hand)} }
@@ -1553,6 +1585,9 @@ body:has(.wycard) .coach:not(:has(.cbub)){display:none}      /* the coach is spe
 .orc{display:grid;gap:4px;min-width:0} .orc .rcsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ogn{display:none} .ogo{color:var(--muted)} .ogo svg{width:18px;height:18px;display:block}
 .dop.unmet .onm b{color:var(--muted)}
+/* the columns' names, once over a colour's openings */
+.dophd{display:grid;grid-template-columns:52px minmax(0,1.5fr) minmax(0,1fr) 56px minmax(0,.9fr) 18px;gap:6px 14px;padding:0 13px 0 9px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)} .dophd span:nth-child(4){text-align:right}
+.osc small{display:block;margin-top:3px;font:700 10px/1 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .dop.off{cursor:default;border-style:dashed;background:none} .dop.off .thumb{aspect-ratio:1;background:var(--surface-2)} .dop.off .onm b{color:var(--muted)}
 .dsec{display:grid;gap:10px} .dsec .kicker{margin:10px 0 0}
 .dlns{display:grid;gap:8px}
@@ -1575,6 +1610,7 @@ body:has(.wycard) .coach:not(:has(.cbub)){display:none}      /* the coach is spe
   .dgrid{grid-template-columns:minmax(0,1fr)}
   .dop{grid-template-columns:52px minmax(0,1fr) 56px 18px} .dop .orc{grid-column:2 / 4;grid-row:2} .dop .osc{grid-column:3;grid-row:1} .dop .ogo{grid-column:4;grid-row:1} .dop .oknow{grid-column:2 / 4;grid-row:3} .dop .thumb{grid-row:1 / span 3;align-self:start}
   .dop.unmet .orc,.dop.unmet .osc{display:none} .dop.unmet .oknow{grid-row:2}
+  .dophd{display:none} .dop .osc::after{content:"score";display:block;margin-top:3px;font:700 10px/1 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
   .dln{grid-template-columns:minmax(0,1fr) 56px auto} .dln .orc{grid-column:1 / -1;grid-row:2}
 }
 
@@ -1858,12 +1894,21 @@ details.egg > .seg{padding:0 12px 12px}
   .dop .onm b{font-size:18px} .dop .onew{font-size:12px}
   .dop.unmet{grid-template-columns:44px minmax(0,1fr) 14px} .dop.unmet .osub{display:block} .dop.unmet .ogo{grid-column:3}
   .dln{grid-template-columns:minmax(0,1fr) auto auto;padding:10px 10px 10px 12px} .dln .orc{display:none} .dln .onm b{font-size:16.5px}
-  .dcols li{grid-template-columns:70px minmax(0,1fr) 48px} .facets{gap:16px} .facet li{grid-template-columns:minmax(0,1fr) 56px 40px 36px;gap:8px}
+  .dcols li{grid-template-columns:70px minmax(0,1fr) 48px}
   .adv h4{font-size:18px} .advgo .btn{flex:1 1 auto;justify-content:center}
   .gfold > summary{padding:12px 14px} .gfin{padding:0 12px 12px} .grow{grid-template-columns:52px minmax(0,1fr)} .grow .gch{grid-column:1 / -1}
   .hrec{grid-template-columns:auto minmax(0,1fr) auto;margin-top:14px}
   .rchist .linkish{min-height:40px;display:inline-flex;align-items:center}      /* a month in the recap's table is a target too */
   .rvh a{min-height:40px;display:inline-flex;align-items:center;padding-right:8px}   /* and the link to a reviewed game on chess.com or Lichess */
+  /* the Overview's parts fold, a heading and its one sentence each; a table's row is two lines: its words and the score,
+     then the bar with the games, their share and the record */
+  .xsecs{columns:1} .xsec > summary{padding:14px 16px} .xsec > summary b{font-size:20px} .xbody{padding:0 16px 16px}
+  .xhd,.xtop{display:none}
+  .xr{grid-template-columns:minmax(0,1fr) 58px;gap:3px 10px;padding:9px 0} .xl{grid-column:1;grid-row:1} .xs{grid-column:2;grid-row:1 / span 3;align-self:center}
+  .xw{grid-column:1;grid-row:2} .xn{grid-column:1;grid-row:3;gap:4px;font-size:12.5px;color:var(--muted)} .xn b{font-weight:600} .xn b::after{content:" games"} .xn i::before{content:"· "} .xn i::after{content:" of all"}
+  .xs:not(:empty)::after{content:"score";display:block;margin-top:3px;font:700 10px/1 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .xsplit,.xpair{grid-template-columns:78px minmax(0,1fr)} .xsplit .xsn{grid-column:2}
+  .xbars li{grid-template-columns:70px minmax(0,1fr) 40px}
 }
 /* a short phone screen (a small phone with the browser's bars showing): the rows round a board in play are thinner
    still, and the verdict on a wrong move is its heading and what it costs, so they fit under the board */
@@ -3673,6 +3718,283 @@ if (typeof define !== 'undefined')
     return Chess
   })
 
+/* app/insight.js: what kind of game each game was, read from its moves and its clock, and the player's record in each
+   kind. These are the numbers under Your games' Overview. Plain counting, no engine. app/analyze.js feeds it while it
+   replays a game (`game` → `push` each move → `done`); `sum` puts a set of games together (a month, a profile), `merge`
+   joins two sums in the order they were played, and `rows` reads one kind back as [games, won, lost, drawn] rows.
+   Runs in the page and under Node (tests/analyze_check.js).
+
+   Every kind of game (F) splits all the games: a game is in exactly one of its buckets, so its rows add up to the games
+   counted. A bucket is kept as [won, lost, drawn].
+   The phases are divided the way lichess divides them: the middlegame starts once either side's back rank holds fewer
+   than four of its own pieces, or ten or fewer queens, rooks, bishops and knights are left on the board; the endgame once
+   six or fewer are. Material counts 1, 3, 3, 5, 9. A change counts once the position is quiet (the next move takes
+   nothing), and a change undone within two moves (a check before the recapture) is no change. A drop is two points or
+   more. The clock is the [%clk] after each move; time trouble is a clock under a tenth of the starting time. */
+const Insight = (() => {
+  const VAL = {p: 1, n: 3, b: 3, r: 5, q: 9, k: 0}, PI = {p: 0, n: 1, b: 2, r: 3, q: 4, k: 5};
+  // the kinds of game and their buckets, in the order they are kept (a new bucket goes at the end of its list, a new
+  // kind anywhere: a sum keeps each kind's array by its name)
+  const F = {
+    col: ['w', 'b'],                                         // your colour
+    tc: ['blitz', 'rapid', 'classical', 'bullet', 'daily', 'other'],
+    opp: ['lo2', 'lo1', 'lv', 'hi1', 'hi2', 'un'],           // the opponent's rating against yours: 150+ under ... 150+ over, unrated
+    len: ['s', 'm', 'l', 'x'],                               // under 25 moves, 25 to 39, 40 to 59, 60 or more
+    end: ['m', 'r', 't', 'a', 'g', 'p', 's', 'i', 'f', 'o'],  // mate, resignation, time, abandoned; agreed, repetition, stalemate, no material, fifty moves, other
+    ph: ['o', 'm', 'e'],                                     // the phase the game ended in
+    eg: ['none', 'pawn', 'rook', 'minor', 'queen', 'rm', 'qx'], // the endgame the game spent longest in: ... rooks with minor pieces, queens with others
+    ctr: ['open', 'closed', 's'],                            // the middle at move 12: two or fewer d- and e-pawns left, more, over before
+    cs: ['k', 'q', 'n'],                                     // your castling
+    cb: ['same', 'opp', 'me', 'them', 'none'],               // both kings
+    cw: ['e', 'm', 'l', 'n'],                                // when you castled: by move 10, 11 to 20, later, never
+    qn: ['early', 'late', 'on'],                             // both queens off by move 20, later, never
+    tr: ['few', 'some', 'many', 's'],                        // queens, rooks, bishops and knights left at move 20: 11+, 7 to 10, 6 or fewer, over before
+    gam: ['down', 'up', 'even'],                             // a pawn or more down or up for three moves in the first fifteen
+    st: ['me', 'them', 'both', 'none'],                      // two pawn pushes or more at a king on its wing
+    bp: ['me', 'them', 'no'],                                // the bishop pair against none for six moves or more
+    mat: ['up', 'down', 'both', 'level'],                    // a piece's worth ahead at some point, behind, both, neither
+    fd: ['me', 'them', 'none'],                              // who dropped material first
+    tt: ['yes', 'no', 'nc'],                                 // your clock under a tenth of the start; no clock in the game
+    ck: ['ahead', 'level', 'behind', 's', 'nc'],             // the clocks after move 25 (a tenth of the start either way is level)
+    tod: ['n', 'm', 'a', 'e', 'u'],                          // night 0-6, morning 6-12, afternoon 12-18, evening 18-24, unknown
+    dow: ['1', '2', '3', '4', '5', '6', '0'],                // Monday first
+    ses: ['1', '2', '4'],                                    // the first game of a sitting, the second or third, the fourth or later
+    aft: ['f', 'w', 'd', 'l1', 'l2']                         // the game before in the sitting: none, a win, a draw, a loss, two losses or more
+  };
+  const GAP = 30 * 6e4;                                       // a sitting: the next game starts within half an hour of the last one's end
+  const z = n => new Array(n).fill(0), plus = (a, b) => { for (let i = 0; i < b.length; i++) a[i] = (a[i] || 0) + (b[i] || 0); return a; };
+  const sqOf = s => (s.charCodeAt(0) - 97) + 8 * (+s[1] - 1);   // a1 = 0 ... h8 = 63
+  function tcOf(s){ const m = /^(\d+)(?:\+(\d+))?$/.exec(String(s || '').trim()); return m ? {base: +m[1], inc: +(m[2] || 0)} : null; }
+  function classOf(h){
+    const k = String(h.TimeClass || '').toLowerCase(); if (F.tc.includes(k)) return k;
+    const e = /(ultrabullet|bullet|blitz|rapid|classical|correspondence)/i.exec(h.Event || ''); if (e) return {ultrabullet: 'bullet', correspondence: 'daily'}[e[1].toLowerCase()] || e[1].toLowerCase();
+    const tc = String(h.TimeControl || ''); if (tc.includes('/')) return 'daily'; const t = tcOf(tc); if (!t) return 'other';
+    const v = t.base + 40 * t.inc; return v < 180 ? 'bullet' : v < 600 ? 'blitz' : v < 1800 ? 'rapid' : 'classical';
+  }
+  // when the game was played: the start (a game with only an end time takes that: near enough for the hour), and whether the hour is known
+  function when(h){
+    const day = String(h.UTCDate || h.Date || '').replace(/\./g, '-'), at = /\d\d:\d\d:\d\d/.exec(h.UTCTime || h.StartTime || ''), end = /\d\d:\d\d:\d\d/.exec(h.EndTime || '');
+    const te = end ? Date.parse(`${String(h.EndDate || h.UTCDate || h.Date || '').replace(/\./g, '-')}T${end[0]}Z`) : NaN;
+    let t = Date.parse(`${day}T${at ? at[0] : '12:00:00'}Z`), known = !!at;
+    if (!at && !isNaN(te)){ t = te; known = true; }
+    return {t: isNaN(t) ? 0 : t, te: isNaN(te) ? 0 : te, known: known && !isNaN(t)};
+  }
+  function ending(h, last, r, fin){
+    const t = String(h.Termination || '').toLowerCase();
+    if (/checkmate/.test(t) || /#/.test(last || '')) return 'm';
+    if (/abandon/.test(t)) return 'a';
+    if (/insufficient/.test(t)) return 'i';                    // "drawn by timeout vs insufficient material" is a draw
+    if (/time/.test(t)) return r === 0.5 ? 'i' : 't';
+    if (/resign/.test(t)) return 'r';
+    if (/agree/.test(t)) return 'g';
+    if (/repetition/.test(t)) return 'p';
+    if (/stalemate/.test(t)) return 's';
+    if (/50|fifty/.test(t)) return 'f';
+    const plain = !t || /normal/.test(t);                      // lichess says "Normal": a win without mate is a resignation,
+    if (r !== 0.5) return plain ? 'r' : 'o';                   // and a draw is read off the last position, else agreed;
+    return fin || (plain ? 'g' : 'o');                         // anything else ("Double forfeit", "Rules infraction") is other
+  }
+
+  /* ---- one game, a move at a time */
+  function game(me, h, clocks){
+    const op = me === 'w' ? 'b' : 'w', B = new Array(64).fill(null), back = 'rnbqkbnr';
+    for (let f = 0; f < 8; f++){ B[f] = 'w' + back[f]; B[8 + f] = 'wp'; B[48 + f] = 'bp'; B[56 + f] = 'b' + back[f]; }
+    const cnt = {w: {p: 8, n: 2, b: 2, r: 2, q: 1}, b: {p: 8, n: 2, b: 2, r: 2, q: 1}}, br = {w: 8, b: 8}, king = {w: 4, b: 60};
+    const mat = c => cnt[c].p + 3 * (cnt[c].n + cnt[c].b) + 5 * cnt[c].r + 9 * cnt[c].q;
+    const big = () => cnt.w.n + cnt.w.b + cnt.w.r + cnt.w.q + cnt.b.n + cnt.b.b + cnt.b.r + cnt.b.q;
+    const G = {ply: 0, bal: [0], cap: [false], mph: [0], ph: 0, mg: 0, eg: 0, castle: {w: '', b: ''}, cmove: {w: 0, b: 0}, qOff: 0, ctr: '', tr: -1,
+      egt: {}, bpMe: 0, bpThem: 0, storm: {w: 0, b: 0}, pc: z(6), cc: z(4), last: '', lastP: '', lastC: ''};
+    return {
+      B, cnt,
+      push(m){
+        const c = m.color, o = c === 'w' ? 'b' : 'w', f = sqOf(m.from), t = sqOf(m.to), fl = m.flags || '', ph0 = G.ph, rank = s => s >> 3;
+        G.ply++; G.mph[G.ply] = ph0;
+        // the board
+        if (fl.includes('e')) B[t + (c === 'w' ? -8 : 8)] = null;
+        B[t] = m.promotion ? c + m.promotion : B[f]; B[f] = null;
+        if (fl.includes('k') || fl.includes('q')){ const r = c === 'w' ? 0 : 56, [a, b] = fl.includes('k') ? [7, 5] : [0, 3]; B[r + b] = B[r + a]; B[r + a] = null;
+          G.castle[c] = fl.includes('k') ? 'k' : 'q'; G.cmove[c] = Math.ceil(G.ply / 2); }
+        if (m.piece === 'k') king[c] = t;
+        if (m.captured) cnt[o][m.captured]--;
+        if (m.promotion){ cnt[c].p--; cnt[c][m.promotion]++; }
+        // each side's own back rank (castling moves the king and the rook along it: no change)
+        const own = c === 'w' ? 0 : 7, theirs = 7 - own;
+        if (rank(f) === own) br[c]--; if (rank(t) === own) br[c]++;
+        if (m.captured && !fl.includes('e') && rank(t) === theirs) br[o]--;
+        // the phase of the position now (it never goes back)
+        const n = big(); let ph = n <= 6 ? 2 : n <= 10 || br.w < 4 || br.b < 4 ? 1 : 0; ph = Math.max(ph, G.ph);
+        if (ph >= 1 && !G.mg) G.mg = G.ply; if (ph === 2 && !G.eg) G.eg = G.ply; G.ph = ph;
+        G.bal[G.ply] = mat(me) - mat(op); G.cap[G.ply] = !!m.captured;
+        if (!G.qOff && !cnt.w.q && !cnt.b.q) G.qOff = G.ply;
+        if (G.ply === 24){ let p = 0; for (const s of [3, 4]) for (let r = 0; r < 8; r++){ const x = B[r * 8 + s]; if (x && x[1] === 'p') p++; } G.ctr = p <= 2 ? 'open' : 'closed'; }
+        if (G.ply === 40) G.tr = n;
+        if (ph === 2){ const q = cnt.w.q + cnt.b.q, r = cnt.w.r + cnt.b.r, mi = cnt.w.n + cnt.w.b + cnt.b.n + cnt.b.b;
+          const k = !q && !r && !mi ? 'pawn' : !q && !mi ? 'rook' : !q && !r ? 'minor' : !r && !mi ? 'queen' : !q ? 'rm' : 'qx'; G.egt[k] = (G.egt[k] || 0) + 1; }
+        if (cnt[me].b >= 2 && cnt[op].b < 2) G.bpMe++; else if (cnt[op].b >= 2 && cnt[me].b < 2) G.bpThem++;
+        // a pawn pushed at a king that has gone to a wing, into the other half of the board, in the first thirty moves
+        if (m.piece === 'p' && G.ply <= 60){ const kf = king[o] & 7, tf = t & 7;
+          if ((kf <= 2 || kf >= 5) && Math.abs(tf - kf) <= 1 && (c === 'w' ? rank(t) >= 4 : rank(t) <= 3)) G.storm[c]++; }
+        const san = m.san || '';
+        if (c === me){ G.pc[PI[m.piece] !== undefined ? PI[m.piece] : 0]++; if (/[+#]/.test(san)) G.cc[0]++; if (m.captured) G.cc[1]++; }
+        else { if (/[+#]/.test(san)) G.cc[2]++; if (m.captured) G.cc[3]++; }
+        G.last = san; G.lastP = m.piece; G.lastC = c;
+      },
+      /* the game as a few codes and numbers. o: {r: 1 | 0.5 | 0, h: headers, fin: 's' | 'i' | 'p' | '' for the last
+         position (stalemate, no material, repetition), e and oe: the ratings} */
+      done(o){
+        const n = G.ply, h = o.h || {}, r = o.r, x = {r, col: me, n};
+        const w = when(h); x.t = w.t; x.known = w.known;
+        x.tc = classOf(h);
+        const d = o.e && o.oe ? o.oe - o.e : null;
+        x.opp = d === null ? 'un' : d <= -150 ? 'lo2' : d <= -50 ? 'lo1' : d < 50 ? 'lv' : d < 150 ? 'hi1' : 'hi2';
+        const mv = Math.ceil(n / 2); x.len = mv < 25 ? 's' : mv < 40 ? 'm' : mv < 60 ? 'l' : 'x';
+        x.end = ending(h, G.last, r, o.fin);
+        if (x.end === 'm' && r !== 0.5){ x.mate = [G.lastC === me ? 1 : 0, PI[G.lastP] || 0]; }
+        x.ph = 'ome'[G.ph];
+        const eg = Object.entries(G.egt).sort((a, b) => b[1] - a[1])[0]; x.eg = eg ? eg[0] : 'none';    // (a tie: the one reached first)
+        x.ctr = G.ctr || 's';
+        x.cs = G.castle[me] || 'n';
+        x.cb = G.castle[me] && G.castle[op] ? (G.castle[me] === G.castle[op] ? 'same' : 'opp') : G.castle[me] ? 'me' : G.castle[op] ? 'them' : 'none';
+        x.cw = !G.castle[me] ? 'n' : G.cmove[me] <= 10 ? 'e' : G.cmove[me] <= 20 ? 'm' : 'l'; x.cm = G.cmove[me];
+        x.qn = !G.qOff ? 'on' : G.qOff <= 40 ? 'early' : 'late';
+        x.tr = G.tr < 0 ? 's' : G.tr >= 11 ? 'few' : G.tr >= 7 ? 'some' : 'many';
+        const sm = G.storm[me] >= 2, sa = G.storm[op] >= 2; x.st = sm && sa ? 'both' : sm ? 'me' : sa ? 'them' : 'none';
+        x.bp = G.bpMe >= 12 && G.bpMe > G.bpThem ? 'me' : G.bpThem >= 12 && G.bpThem > G.bpMe ? 'them' : 'no';
+        x.mg = G.mg; x.eg0 = G.eg;
+        // material: the balance where the position is quiet, then the changes, a change undone within four plies taken out
+        const L = [0]; for (let i = 1; i <= n; i++) L[i] = i === n || !G.cap[i + 1] ? G.bal[i] : L[i - 1];
+        let steps = []; for (let i = 1; i <= n; i++) if (L[i] !== L[i - 1]) steps.push({i, d: L[i] - L[i - 1]});
+        const kept = []; for (let k = 0; k < steps.length; k++){ const s = steps[k], u = steps[k + 1];
+          if (u && u.i - s.i <= 4 && Math.abs(s.d) >= 2 && Math.abs(s.d + u.d) <= 1){ if (s.d + u.d) kept.push({i: u.i, d: s.d + u.d}); k++; continue; }
+          kept.push(s); }
+        steps = kept;
+        let lv = 0, hi = 0, lo = 0, first = ''; const drops = z(6), lvAt = z(n + 1); let si = 0;
+        for (let i = 1; i <= n; i++){
+          while (si < steps.length && steps[si].i === i){ const s = steps[si++]; lv += s.d; const p = G.mph[i];
+            if (s.d <= -2){ drops[p]++; if (!first) first = 'me'; } else if (s.d >= 2){ drops[3 + p]++; if (!first) first = 'them'; } }
+          lvAt[i] = lv; hi = Math.max(hi, lv); lo = Math.min(lo, lv);
+        }
+        x.mat = hi >= 3 && lo <= -3 ? 'both' : hi >= 3 ? 'up' : lo <= -3 ? 'down' : 'level'; x.fd = first || 'none'; x.dr = drops;
+        // a pawn or more down (or up) for three moves running inside the first fifteen: a gambit, or a pawn taken
+        let run = 0, sign = 0; x.gam = 'even';
+        for (let i = 1; i <= Math.min(n, 30); i++){ const s = Math.sign(lvAt[i]); run = s && s === sign ? run + 1 : s ? 1 : 0; sign = s; if (run >= 6){ x.gam = s < 0 ? 'down' : 'up'; break; } }
+        x.pc = G.pc.slice(); x.cc = G.cc.slice();
+        // the clock
+        const tc = tcOf(h.TimeControl), C = clocks || [], have = C.filter(v => v !== null && v !== undefined).length;
+        x.clk = !!tc && tc.base > 0 && n >= 2 && have >= n * 0.9;
+        let dur = 0;
+        if (x.clk){
+          const base = tc.base, inc = tc.inc, thr = base / 10, prev = {w: base, b: base}, T = z(12), tm = [];
+          let tt = 0, ttm = 0, ttn = 0, ott = 0, long = 0;
+          for (let i = 1; i <= n; i++){
+            const c = i % 2 ? 'w' : 'b', v = C[i - 1], mine = c === me, p = G.mph[i];
+            if (v === null || v === undefined){ prev[c] = null; if (mine) tm.push(-1); continue; }
+            const u = prev[c] === null ? null : Math.max(0, prev[c] - v + inc);
+            if (u !== null){ dur += u; if (mine){ T[p] += u; T[3 + p]++; if (u >= thr) long++; } else { T[6 + p] += u; T[9 + p]++; } }
+            if (mine){ tm.push(u === null ? -1 : Math.round(u * 10) / 10); if (prev[c] !== null && prev[c] < thr){ ttn++; if (!tt){ tt = 1; ttm = Math.ceil(i / 2); } } }
+            else if (prev[c] !== null && prev[c] < thr) ott = 1;
+            prev[c] = v;
+          }
+          x.T = T.map(v => Math.round(v)); x.tm = tm; x.tt = tt ? 'yes' : 'no'; x.ttm = ttm; x.ttn = ttn; x.ott = ott; x.long = long;
+          const lastOf = c => { for (let i = n; i >= 1; i--) if ((i % 2 ? 'w' : 'b') === c && C[i - 1] !== null && C[i - 1] !== undefined) return C[i - 1]; return base; };
+          x.left = [Math.round(1000 * Math.min(1, lastOf(me) / base)), Math.round(1000 * Math.min(1, lastOf(op) / base))];
+          if (n < 50 || C[48] === null || C[48] === undefined || C[49] === null || C[49] === undefined) x.ck = 's';
+          else { const a = me === 'w' ? C[48] : C[49], b = me === 'w' ? C[49] : C[48]; x.ck = Math.abs(a - b) < base / 10 ? 'level' : a > b ? 'ahead' : 'behind'; }
+        } else { x.tt = 'nc'; x.ck = 'nc'; }
+        x.te = w.te || (x.t ? x.t + (dur ? dur * 1000 : 6e5) : 0);
+        const hr = x.known ? new Date(x.t).getHours() : -1; x.tod = hr < 0 ? 'u' : hr < 6 ? 'n' : hr < 12 ? 'm' : hr < 18 ? 'a' : 'e';
+        x.dow = String(x.t ? new Date(x.t).getDay() : 1);
+        const acc = me === 'w' ? [h.WhiteAccuracy, h.BlackAccuracy] : [h.BlackAccuracy, h.WhiteAccuracy];
+        x.ac = acc.map(v => { const f = parseFloat(v); return isFinite(f) && f > 0 && f <= 100 ? Math.round(f * 10) : 0; });
+        return x;
+      }
+    };
+  }
+
+  /* ---- a set of games together */
+  function blank(){
+    const f = {}; for (const k in F) f[k] = z(F[k].length * 3);
+    // t: your seconds in the opening, middlegame, endgame; your moves in each; the same two for the opponent
+    // tb: games with a clock, your clock left at the end (per mille of the start, summed), theirs
+    // tt: the move your time trouble began (summed), your moves made in it, games where theirs did, your long thinks (a tenth of the clock or more)
+    // bk: your seconds and moves while in your book (the first move left out), on the first move out of it, and after
+    // dr: material dropped (two points or more, not won back) by you in each phase, by them
+    // pc: your moves by piece (pawn, knight, bishop, rook, queen, king); cc: your checks, your captures, theirs
+    // mt, md: checkmates you gave and got, by the piece that gave them; cm: your castling move (summed), games castled
+    // pl: plies in wins, losses, draws; ac: chess.com's accuracy x10 (yours summed, games, theirs, games); phs: the
+    // middlegame's first ply (summed), games, the endgame's, games; sk: the runs (streaks)
+    return {v: 1, n: 0, f, t: z(12), tb: z(3), tt: z(4), bk: z(6), dr: z(6), pc: z(6), cc: z(4), mt: z(6), md: z(6), cm: z(2), pl: z(3), ac: z(4), phs: z(4), sk: null};
+  }
+  function put(S, k, b, r){ const i = F[k].indexOf(b); if (i < 0) return; S.f[k][i * 3 + (r === 1 ? 0 : r === 0 ? 1 : 2)]++; }
+  function add(S, x){
+    S.n++;
+    for (const k in F) put(S, k, x[k], x.r);
+    if (x.T){ plus(S.t, x.T); S.tb[0]++; S.tb[1] += x.left[0]; S.tb[2] += x.left[1]; if (x.tt === 'yes') S.tt[0] += x.ttm; S.tt[1] += x.ttn; S.tt[2] += x.ott; S.tt[3] += x.long; }
+    if (x.T && x.bkp >= 4 && x.tm){
+      // your moves are every second ply from yours: the k-th at ply 2k+1 with White, 2k+2 with Black (counted from 1)
+      let out = false;
+      x.tm.forEach((u, k) => { const ply = x.col === 'w' ? 2 * k + 1 : 2 * k + 2; if (u < 0 || k === 0) return;
+        if (ply <= x.bkp){ S.bk[0] += u; S.bk[1]++; } else if (!out){ out = true; S.bk[2] += u; S.bk[3]++; } else { S.bk[4] += u; S.bk[5]++; } });
+    }
+    plus(S.dr, x.dr); plus(S.pc, x.pc); plus(S.cc, x.cc);
+    if (x.mate) (x.mate[0] ? S.mt : S.md)[x.mate[1]]++;
+    if (x.cm){ S.cm[0] += x.cm; S.cm[1]++; }
+    S.pl[x.r === 1 ? 0 : x.r === 0 ? 1 : 2] += x.n;
+    if (x.ac[0]){ S.ac[0] += x.ac[0]; S.ac[1]++; } if (x.ac[1]){ S.ac[2] += x.ac[1]; S.ac[3]++; }
+    if (x.mg){ S.phs[0] += x.mg; S.phs[1]++; } if (x.eg0){ S.phs[2] += x.eg0; S.phs[3]++; }
+  }
+  // the runs of a set of results in the order played: the first and the last run, the longest of wins and of losses
+  function runs(rs){
+    if (!rs.length) return null;
+    const out = {n: rs.length, w: 0, l: 0, a: null, z: null, one: true}; let cur = null;
+    for (const r of rs){ if (cur && cur[0] === r) cur[1]++; else { if (cur){ if (!out.a) out.a = cur.slice(); out.one = false; } cur = [r, 1]; }
+      if (r === 1) out.w = Math.max(out.w, cur[1]); if (r === 0) out.l = Math.max(out.l, cur[1]); }
+    out.z = cur.slice(); if (!out.a) out.a = cur.slice(); return out;
+  }
+  function joinRuns(A, B){
+    if (!A) return B ? JSON.parse(JSON.stringify(B)) : null; if (!B) return JSON.parse(JSON.stringify(A));
+    const out = {n: A.n + B.n, w: Math.max(A.w, B.w), l: Math.max(A.l, B.l), a: A.a.slice(), z: B.z.slice(), one: false};
+    if (A.z[0] === B.a[0]){ const len = A.z[1] + B.a[1];
+      if (A.z[0] === 1) out.w = Math.max(out.w, len); if (A.z[0] === 0) out.l = Math.max(out.l, len);
+      if (A.one) out.a = [A.a[0], len]; if (B.one) out.z = [B.z[0], len]; out.one = A.one && B.one; }
+    return out;
+  }
+  // games: what `done` gave, with `r`, `t`, `te`, and `bkp` (the ply where the game left the book, 0 when it never was in it)
+  function sum(xs){
+    const S = blank(), gs = xs.slice().sort((a, b) => a.t - b.t); let prev = null, lr = 0, k = 0;
+    for (const x of gs){
+      const same = !!prev && !!x.t && !!prev.te && x.t >= prev.t && x.t - prev.te <= GAP;
+      if (!same){ k = 0; lr = 0; }
+      k++; x.ses = k === 1 ? '1' : k <= 3 ? '2' : '4';
+      x.aft = !same ? 'f' : prev.r === 1 ? 'w' : prev.r === 0.5 ? 'd' : lr >= 2 ? 'l2' : 'l1';
+      lr = x.r === 0 ? lr + 1 : 0;
+      add(S, x); prev = x;
+    }
+    S.sk = runs(gs.map(x => x.r));
+    return S;
+  }
+  // two sums, A played before B
+  function merge(A, B){
+    if (!A) return B ? merge(blank(), B) : null; if (!B) return merge(A, blank());
+    const S = blank(); S.n = (A.n || 0) + (B.n || 0);
+    for (const k in F){ plus(S.f[k], (A.f || {})[k] || []); plus(S.f[k], (B.f || {})[k] || []); }
+    for (const k of ['t', 'tb', 'tt', 'bk', 'dr', 'pc', 'cc', 'mt', 'md', 'cm', 'pl', 'ac', 'phs']){ plus(S[k], A[k] || []); plus(S[k], B[k] || []); }
+    S.sk = joinRuns(A.sk, B.sk);
+    return S;
+  }
+  // a sum as it is kept: each array without the zeros at its end (a missing number reads as 0 everywhere)
+  function pack(S){
+    if (!S) return null; const trim = a => { let n = a.length; while (n && !a[n - 1]) n--; return a.slice(0, n); }, out = {v: S.v, n: S.n, f: {}};
+    for (const k in S.f){ const a = trim(S.f[k]); if (a.length) out.f[k] = a; }
+    for (const k of ['t', 'tb', 'tt', 'bk', 'dr', 'pc', 'cc', 'mt', 'md', 'cm', 'pl', 'ac', 'phs']){ const a = trim(S[k] || []); if (a.length) out[k] = a; }
+    out.sk = S.sk; return out;
+  }
+  // one kind's rows: [[games, won, lost, drawn], ...] in the order of its buckets
+  function rows(S, k){ const a = (S && S.f && S.f[k]) || []; return F[k].map((b, i) => { const w = a[i * 3] || 0, l = a[i * 3 + 1] || 0, d = a[i * 3 + 2] || 0; return [w + l + d, w, l, d]; }); }
+  return {F, VAL, game, sum, merge, blank, pack, rows, runs, joinRuns, tcOf, classOf, when, ending};
+})();
+
+
 /* Game analysis for a personal playbook. Plain rules and counting, no model and no engine.
    In:  PGN text (or parsed games), the player's name, both books.
    Out: a profile (ratings, what they play, where they score, where they leave the book) and a compact game list.
@@ -3683,10 +4005,11 @@ const Analyze = (() => {
   const add = (t, r) => { t.n++; if (r === 1) t.w++; else if (r === 0) t.l++; else t.d++; return t; };
   const score = t => t.n ? (t.w + t.d / 2) / t.n : 0;
 
-  /* ---- PGN: headers and the main line's moves; comments, clocks, side lines and annotations are dropped */
+  /* ---- PGN: headers, the main line's moves and the clock after each ([%clk], null where there is none); other comments,
+     side lines and annotations are dropped */
   function parsePGN(text){
     const games = []; let h = null, body = [];
-    const flush = () => { if (h && (body.length || h.Result)){ games.push({h, moves: movesOf(body.join(' '))}); } h = null; body = []; };
+    const flush = () => { if (h && (body.length || h.Result)){ const mv = movesOf(body.join(' ')); games.push({h, moves: mv.moves, clocks: mv.clocks}); } h = null; body = []; };
     for (const raw of String(text || '').replace(/\r/g, '').split('\n')){
       const line = raw.trim(), m = line.match(/^\[(\w+)\s+"(.*)"\]$/);
       if (m){ if (body.length) flush(); (h = h || {})[m[1]] = m[2].replace(/\\"/g, '"'); }
@@ -3695,10 +4018,16 @@ const Analyze = (() => {
     flush(); return games;
   }
   function movesOf(s){
-    s = s.replace(/\{[^}]*\}/g, ' ').replace(/;[^\n]*/g, ' ');
+    // a clock stays as a token of its own (§ and tenths of a second: no dot, which the move numbers' rule would eat)
+    s = s.replace(/\{[^}]*\}/g, c => { const m = /%clk\s+(\d+):(\d\d):(\d\d(?:\.\d+)?)/.exec(c); return m ? ` §${Math.round((+m[1] * 3600 + +m[2] * 60 + +m[3]) * 10)} ` : ' '; }).replace(/;[^\n]*/g, ' ');
     for (let k = 0; k < 6 && /\([^()]*\)/.test(s); k++) s = s.replace(/\([^()]*\)/g, ' ');
-    return s.replace(/\$\d+/g, ' ').replace(/\d+\.(\.\.)?/g, ' ').split(/\s+/)
-      .filter(t => t && !/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t)).map(t => t.replace(/[!?]+$/, ''));
+    const moves = [], clocks = [];
+    for (const t of s.replace(/\$\d+/g, ' ').replace(/\d+\.(\.\.)?/g, ' ').split(/\s+/)){
+      if (!t || /^(1-0|0-1|1\/2-1\/2|\*)$/.test(t)) continue;
+      if (t[0] === '§'){ if (moves.length) clocks[moves.length - 1] = +t.slice(1) / 10; continue; }
+      moves.push(t.replace(/[!?]+$/, '')); clocks.push(null);
+    }
+    return {moves, clocks: clocks.some(v => v !== null) ? clocks : null};
   }
   // the name that appears in the most games is the player
   function guessUser(games){
@@ -3865,9 +4194,10 @@ const Analyze = (() => {
     if (h.SetUp === '1' || h.FEN) return null;
     const res = h.Result === '1-0' ? (me === 'w' ? 1 : 0) : h.Result === '0-1' ? (me === 'b' ? 1 : 0) : h.Result === '1/2-1/2' ? 0.5 : null;
     if (res === null || g.moves.length < 6) return null;
-    const c = new Chess(), ucis = [], sans = []; let castle = {w: null, b: null}, qGone = 0, qOffPly = null, open = null;
+    const c = new Chess(), ucis = [], sans = [], X = Insight.game(me, h, g.clocks); let castle = {w: null, b: null}, qGone = 0, qOffPly = null, open = null;
     for (const san of g.moves){
       const m = sanMove(c, san) || c.move(san, {sloppy: true}); if (!m) break;
+      X.push(m);
       ucis.push(m.from + m.to + (m.promotion || '')); sans.push(m.san.replace(/[+#]/g, ''));
       if (m.flags.includes('k')) castle[m.color] = 'K'; else if (m.flags.includes('q')) castle[m.color] = 'Q';
       if (m.captured === 'q' && ++qGone === 2 && qOffPly === null) qOffPly = ucis.length;
@@ -3875,7 +4205,11 @@ const Analyze = (() => {
     }
     if (ucis.length < 6) return null;
     const term = (h.Termination || '').toLowerCase();
-    return {me, res, ucis, sans, plies: ucis.length, t: stamp(h), tc: timeClass(h.TimeControl),
+    // what kind of game it was (app/insight.js); a draw the PGN doesn't explain is read off the last position
+    const fin = res !== 0.5 ? '' : c.in_stalemate() ? 's' : c.insufficient_material() ? 'i' : c.in_threefold_repetition() ? 'p' : '';
+    const elo = +(me === 'w' ? h.WhiteElo : h.BlackElo) || 0, oe = +(me === 'w' ? h.BlackElo : h.WhiteElo) || 0;
+    const x = X.done({r: res, h, fin, e: elo, oe});
+    return {me, res, ucis, sans, plies: ucis.length, t: stamp(h), tc: timeClass(h.TimeControl), x,
       opp: me === 'w' ? h.Black : h.White, elo: +(me === 'w' ? h.WhiteElo : h.BlackElo) || 0, oppElo: +(me === 'w' ? h.BlackElo : h.WhiteElo) || 0,
       url: h.Link || (/^https?:/.test(h.Site || '') ? h.Site : ''), castle: castle[me], oppCastle: castle[me === 'w' ? 'b' : 'w'],
       qOff: qOffPly !== null && qOffPly <= 40, open, onTime: /time/.test(term) && res !== 0.5};
@@ -3899,7 +4233,7 @@ const Analyze = (() => {
   const again = (P, books, picks) => P && P._games ? keep(profile(P._games, P.user, books, picks), P._games) : P;
 
   function profile(games, user, books, picks){
-    const P = {v: 1, user, n: games.length, made: Date.now(), all: tally(), white: {all: tally(), first: {}, systems: {}, off: 0}, black: {all: tally(), vs: {}, systems: {}, off: 0},
+    const P = {v: 2, user, n: games.length, made: Date.now(), all: tally(), white: {all: tally(), first: {}, systems: {}, off: 0}, black: {all: tally(), vs: {}, systems: {}, off: 0},
       slots: {}, buckets: {}, leaks: [], warned: [], games: []};
     // rating: the time control played most, its latest and best rating
     const byTc = {}; for (const g of games) (byTc[g.tc] = byTc[g.tc] || []).push(g);
@@ -3932,6 +4266,7 @@ const Analyze = (() => {
       for (const [k, key, name] of subsOf(g)) slot(k, key, name, r);
       // where it sits in the books
       const w = walk(D, g.ucis, g.me, okOf[g.me]), inBook = !!w.ch;
+      if (g.x) g.x.bkp = inBook ? w.ply : 0;
       // systems: how often each chapter's setup was faced. off: games where the player's own first move was not the playbook's
       if (inBook) add(side.systems[w.ch] = side.systems[w.ch] || Object.assign(tally(), {depth: 0}), r), side.systems[w.ch].depth += w.ply;
       if (!inBook || (w.by === 'me' && w.ply <= 1)) side.off++;
@@ -3953,6 +4288,8 @@ const Analyze = (() => {
     for (const s of [P.white, P.black]) for (const k in s.systems){ const t = s.systems[k]; t.depth = Math.round(t.depth / t.n * 10) / 10; }
     const rank = o => Object.values(o).sort((a, b) => b.n - a.n || b.l - a.l);
     P.leaks = rank(leak).slice(0, 24); P.warned = rank(warn).slice(0, 12);
+    // every kind of game and the record in each, the clock, the material, the habits (app/insight.js)
+    P.ins = Insight.pack(Insight.sum(games.filter(g => g.x).map(g => g.x)));
     P.facts = facts(P);
     return P;
   }
@@ -8888,6 +9225,9 @@ function applyProfile(me){
 }
 
 /* ---- bringing games in */
+// a chess.com game as PGN, with what its JSON knows and its PGN doesn't put in as tags: the time class chess.com files it
+// under, and the accuracy its review gave each side (only for a game the player had reviewed)
+const tagged = g => `[TimeClass "${g.time_class || ''}"]\n` + (g.accuracies && g.accuracies.white && g.accuracies.black ? `[WhiteAccuracy "${g.accuracies.white}"]\n[BlackAccuracy "${g.accuracies.black}"]\n` : '') + g.pgn;
 const Importer = {
   async json(url){ const r = await fetch(url); if (r.status === 404) throw Object.assign(new Error('missing'), {missing: true}); if (!r.ok) throw new Error('http ' + r.status); return r.json(); },
   async chesscom(user, want, tick){
@@ -8895,12 +9235,12 @@ const Importer = {
     const months = ((await this.json(base + '/games/archives')).archives || []).reverse().slice(0, 120), out = [];
     for (const m of months){
       const gs = ((await this.json(m)).games || []).filter(g => g.rules === 'chess' && g.pgn && g.time_class !== 'daily' && g.time_class !== 'bullet').reverse();
-      for (const g of gs) out.push(g.pgn); tick(out.length); if (out.length >= want) break;
+      for (const g of gs) out.push(tagged(g)); tick(out.length); if (out.length >= want) break;
     }
     return out.slice(0, want).join('\n\n');
   },
   async lichess(user, want, tick){
-    const r = await fetch(`https://lichess.org/api/games/user/${encodeURIComponent(user.trim())}?max=${want}&perfType=blitz,rapid,classical&clocks=false&evals=false&opening=false`, {headers: {Accept: 'application/x-chess-pgn'}});
+    const r = await fetch(`https://lichess.org/api/games/user/${encodeURIComponent(user.trim())}?max=${want}&perfType=blitz,rapid,classical&clocks=true&evals=false&opening=false`, {headers: {Accept: 'application/x-chess-pgn'}});
     if (r.status === 404) throw Object.assign(new Error('missing'), {missing: true}); if (!r.ok) throw new Error('http ' + r.status);
     const t = await r.text(); tick((t.match(/^\[Event /gm) || []).length); return t;
   }
@@ -9772,7 +10112,7 @@ const Recap = {
   name(k, yr){ const [y, m] = k.split('-').map(Number); return new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString(undefined, Object.assign({month: 'long', timeZone: 'UTC'}, yr ? {year: 'numeric'} : {})); },
   // a month of this account, with every field in place (a copy written by an older page may lack some)
   month(k){ const M = this.st().m[k]; if (!M || M.a !== this.aid()) return null; const T = () => [0, 0, 0, 0];
-    return Object.assign({all: T(), col: {w: T(), b: T()}, tc: '', r0: 0, rs: [], inb: 0, bp: 0, me: 0, them: 0, ch: {}, ls: {}, bk: {}, lks: [], lk: null, best: null, deep: null, early: 0, clock: 0}, M); },
+    return Object.assign({all: T(), col: {w: T(), b: T()}, tc: '', r0: 0, rs: [], inb: 0, bp: 0, me: 0, them: 0, ch: {}, ls: {}, bk: {}, lks: [], lk: null, best: null, deep: null, early: 0, clock: 0, x: null}, M); },
   months(){ return Object.keys(this.st().m).filter(k => this.month(k)).sort().reverse(); },
   last(){ return Math.max(this.st().chk || 0, this.tried); },
   nextAt(){ return this.last() + RECAP_EVERY; },
@@ -9784,12 +10124,12 @@ const Recap = {
   async read(a, k){
     const [y, m] = k.split('-');
     if (a.site === 'lichess'){
-      const r = await fetch(`https://lichess.org/api/games/user/${encodeURIComponent(a.user.trim())}?since=${Date.UTC(+y, m - 1, 1)}&until=${this.end(k)}&perfType=blitz,rapid,classical&clocks=false&evals=false&opening=false`, {headers: {Accept: 'application/x-chess-pgn'}});
+      const r = await fetch(`https://lichess.org/api/games/user/${encodeURIComponent(a.user.trim())}?since=${Date.UTC(+y, m - 1, 1)}&until=${this.end(k)}&perfType=blitz,rapid,classical&clocks=true&evals=false&opening=false`, {headers: {Accept: 'application/x-chess-pgn'}});
       if (r.status === 404) throw Object.assign(new Error('missing'), {missing: true}); if (!r.ok) throw new Error('http ' + r.status); return r.text();
     }
     const r = await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(a.user.trim().toLowerCase())}/games/${y}/${m}`);
     if (r.status === 404) return ''; if (!r.ok) throw new Error('http ' + r.status);
-    return ((await r.json()).games || []).filter(g => g.rules === 'chess' && g.pgn && g.time_class !== 'daily' && g.time_class !== 'bullet').map(g => g.pgn).join('\n\n');
+    return ((await r.json()).games || []).filter(g => g.rules === 'chess' && g.pgn && g.time_class !== 'daily' && g.time_class !== 'bullet').map(tagged).join('\n\n');
   },
   // a month in a few numbers: the record (and by colour), the rating through the month in the time control played
   // most, how long the games stayed in the book and who left it first, each opening met, the place the player left
@@ -9816,8 +10156,9 @@ const Recap = {
     for (const g of G){ const les = g.ch ? Dash.lessonAt(g.me, g.nd) : ''; if (les) add(ls[g.me + ':' + les] || (ls[g.me + ':' + les] = T()), g.r); }
     for (const f of DASH_FACETS) if (P.buckets[f]){ bk[f] = {}; for (const key in P.buckets[f]) bk[f][key] = arr(P.buckets[f][key]); }
     const lks = P.leaks.slice(0, 5).map(x => [x.side, Dash.pathOf(x.side, x.node), x.uci, x.n, x.w, x.l, x.d]);
-    return {v: 2, a: this.aid(), at: Date.now(), fin: Date.now() > this.end(k) + 36e5, all, col, tc, r0: (G.find(g => g.tc === tc && g.e) || {}).e || 0, rs, inb, bp, me, them, ch, ls, bk, lks,
-      lk: L && L.n >= 2 ? {side: L.side, node: L.node, uci: L.uci, ch: L.ch, n: L.n, w: L.w, l: L.l, d: L.d} : null, best, deep, early, clock};
+    // and every kind of game, the clock, the material and the habits of the month (app/insight.js)
+    return {v: DASH_V, a: this.aid(), at: Date.now(), fin: Date.now() > this.end(k) + 36e5, all, col, tc, r0: (G.find(g => g.tc === tc && g.e) || {}).e || 0, rs, inb, bp, me, them, ch, ls, bk, lks,
+      lk: L && L.n >= 2 ? {side: L.side, node: L.node, uci: L.uci, ch: L.ch, n: L.n, w: L.w, l: L.l, d: L.d} : null, best, deep, early, clock, x: P.ins || null};
   },
   // read the current month, the month before until it is final, and on the first check the two before that too, so
   // there is something to set this month beside
@@ -10631,6 +10972,43 @@ const Tour = {
    back from another device is never counted twice. */
 const DASH_FACETS = ['centre', 'castle', 'queens', 'length', 'opponent'];
 const DASH_MIN = 8, DASH_LINE = 5, DASH_GAP = 8, DASH_FAR = 12, DASH_KEEP = 24;
+// the shape a month is kept in: 3 added the kinds of game, the clock and the material (`x`, app/insight.js), so a month
+// kept in an older shape is read again once
+const DASH_V = 3;
+// the kinds of game on the Overview (app/insight.js): a table's title, and each row's words and the clause the sentence
+// over a part uses ("You score 61% when the kings castle on opposite sides"); no clause, no sentence about that row
+const XMIN = 10;      // a score on fewer games than this is shown, but greyed and never picked out
+const XK = {
+  col: ['Your colour', {w: ['White', 'you have White'], b: ['Black', 'you have Black']}],
+  tc: ['Time control', {blitz: ['Blitz', 'you play blitz'], rapid: ['Rapid', 'you play rapid'], classical: ['Classical', 'you play classical'], bullet: ['Bullet', 'you play bullet'], daily: ['Daily', 'you play daily chess'], other: ['Other', '']}],
+  opp: ["Your opponent's rating", {lo2: ['150 or more under yours', 'they are rated 150 or more under you'], lo1: ['50 to 149 under', 'they are rated 50 to 149 under you'], lv: ['Within 50 of yours', 'your ratings are within 50'],
+    hi1: ['50 to 149 over', 'they are rated 50 to 149 over you'], hi2: ['150 or more over yours', 'they are rated 150 or more over you'], un: ['No rating', '']}],
+  len: ['How long the game went', {s: ['Under 25 moves', 'the game is over inside 25 moves'], m: ['25 to 39 moves', 'the game lasts 25 to 39 moves'], l: ['40 to 59 moves', 'the game lasts 40 to 59 moves'], x: ['60 moves or more', 'the game goes past move 60']}],
+  ph: ['Where the game ended', {o: ['In the opening', 'the game ends in the opening'], m: ['In the middlegame', 'the game ends in the middlegame'], e: ['In the endgame', 'the game reaches the endgame']}],
+  eg: ['The endgame it came to', {none: ['No endgame', 'the game never reaches an endgame'], pawn: ['Kings and pawns', 'it comes down to kings and pawns'], rook: ['Rooks', 'it comes down to rooks'], minor: ['Bishops and knights', 'it comes down to bishops and knights'],
+    queen: ['Queens', 'it comes down to queens'], rm: ['Rooks with bishops or knights', 'rooks and minor pieces are left'], qx: ['Queens with other pieces', 'queens are left with other pieces']}],
+  ctr: ['The middle at move 12', {open: ['Open (two middle pawns or fewer)', 'the middle opens up'], closed: ['Closed (three or four)', 'the middle stays shut'], s: ['Over before move 12', '']}],
+  cs: ['Your castling', {k: ['Kingside', 'you castle kingside'], q: ['Queenside', 'you castle queenside'], n: ["You didn't castle", "you don't castle"]}],
+  cb: ['Both kings', {same: ['Same side', 'both kings castle on the same side'], opp: ['Opposite sides', 'the kings castle on opposite sides'], me: ['Only you castled', 'only you castle'], them: ['Only they castled', 'only they castle'], none: ['Neither castled', 'neither king castles']}],
+  cw: ['When you castled', {e: ['By move 10', 'you castle by move 10'], m: ['Moves 11 to 20', 'you castle on moves 11 to 20'], l: ['After move 20', 'you castle after move 20'], n: ['Never', "you don't castle"]}],
+  qn: ['The queens', {early: ['Off by move 20', 'the queens come off by move 20'], late: ['Off later', 'the queens come off after move 20'], on: ['Stayed on', 'the queens stay on']}],
+  tr: ['Pieces left at move 20', {few: ['11 or more: few trades', 'the pieces stay on'], some: ['7 to 10', 'some pieces come off'], many: ['6 or fewer: many trades', 'most pieces come off by move 20'], s: ['Over before move 20', '']}],
+  gam: ['Material in the first 15 moves', {down: ['A pawn or more down: a gambit', 'you give a pawn early'], up: ['A pawn or more up', 'you win a pawn early'], even: ['Level', 'the material stays level early']}],
+  st: ['Pawns storming a king', {me: ['You stormed theirs', 'you storm their king'], them: ['They stormed yours', 'they storm your king'], both: ['Both', 'both sides storm the kings'], none: ['Neither', 'nobody storms a king']}],
+  bp: ['The bishop pair', {me: ['Yours alone', 'you keep the bishop pair'], them: ['Theirs alone', 'they keep the bishop pair'], no: ['Neither, or both', '']}],
+  mat: ['The material', {up: ['You got a piece ahead', 'you get a piece ahead'], down: ['You fell a piece behind', 'you fall a piece behind'], both: ['Both, at different times', 'the material swings both ways'], level: ['Never a piece apart', 'the material stays close']}],
+  fd: ['First to drop material', {me: ['You', 'you drop material first'], them: ['They', 'they drop material first'], none: ['Nobody', 'nobody drops material']}],
+  tt: ['Short of time', {yes: ['You were', 'you run short of time'], no: ["You weren't", "you don't run short of time"], nc: ['No clock in the game', '']}],
+  ck: ['The clocks after move 25', {ahead: ['You had more time', 'you have more time after move 25'], level: ['About level', 'the clocks are level after move 25'], behind: ['You had less', 'you have less time after move 25'], s: ['Over before move 25', ''], nc: ['No clock in the game', '']}],
+  tod: ['Time of day', {n: ['Night', 'you play at night'], m: ['Morning', 'you play in the morning'], a: ['Afternoon', 'you play in the afternoon'], e: ['Evening', 'you play in the evening'], u: ['Unknown', '']}],
+  dow: ['Day of the week', {'1': ['Mon', 'you play on a Monday'], '2': ['Tue', 'you play on a Tuesday'], '3': ['Wed', 'you play on a Wednesday'], '4': ['Thu', 'you play on a Thursday'], '5': ['Fri', 'you play on a Friday'], '6': ['Sat', 'you play on a Saturday'], '0': ['Sun', 'you play on a Sunday']}],
+  ses: ['Game of the session', {'1': ['The first', "it's your first game of a session"], '2': ['The second or third', "it's your second or third game in a row"], '4': ['The fourth or later', "you've already played three in a row"]}],
+  aft: ['The game before', {f: ['None: a new session', ''], w: ['A win', "you've just won"], d: ['A draw', "you've just drawn"], l1: ['A loss', "you've just lost"], l2: ['Two losses or more in a row', "you've just lost twice in a row"]}]
+};
+// a line under a table's title where its rows need it
+const XSUB = {ctr: 'The d- and e-pawns left on the board', tr: 'Queens, rooks, bishops and knights on the board', gam: 'For three moves running', st: 'Two pawn pushes or more at a king that has gone to a wing',
+  bp: 'Two bishops against fewer, for six moves or more', mat: 'A piece is 3 points, counted when the position is quiet', fd: 'Two points or more, not won back at once', tt: 'Under a tenth of your starting time',
+  ck: 'A tenth of the starting time either way is about level', tod: 'In your own time: the score, then the games', dow: 'The score, then the games', ses: 'A session: games less than half an hour apart', eg: 'The one it spent longest in', ph: 'The middlegame starts once the pieces are out, the endgame at six or fewer'};
 const DASH_LAB = {centre: ['The middle', {open: 'Opens up', closed: 'Stays shut'}], castle: ['The kings', {'same side': 'Same side', 'opposite sides': 'Opposite sides', 'only me': 'Only you castle', none: 'You never castle'}],
   queens: ['The queens', {on: 'Stay on', 'off early': 'Come off early'}], length: ['The game', {short: 'Under 25 moves', middle: '25 to 45 moves', long: 'Past move 45'}],
   opponent: ['The opponent', {'higher rated': 'Rated above you', 'about level': 'About level', 'lower rated': 'Rated below you'}]};
@@ -10667,8 +11045,8 @@ const Dash = {
 
   /* ---- the months before the newest DASH_KEEP, as one summary */
   cut(){ return Recap.shift(Recap.key(Date.now()), -DASH_KEEP); },
-  old(){ const o = Recap.on() && Recap.st().old; return o && o.a === Recap.aid() && o.v === 2 ? o : null; },
-  newOld(aid){ const T = () => [0, 0, 0, 0]; return {v: 2, a: aid, at: 0, from: '', to: '', all: T(), col: {w: T(), b: T()}, ch: {}, ls: {}, bk: {}, lks: [], per: [], inb: 0, bp: 0, me: 0, them: 0, early: 0, clock: 0}; },
+  old(){ const o = Recap.on() && Recap.st().old; return o && o.a === Recap.aid() && o.v === DASH_V ? o : null; },
+  newOld(aid){ const T = () => [0, 0, 0, 0]; return {v: DASH_V, a: aid, at: 0, from: '', to: '', all: T(), col: {w: T(), b: T()}, ch: {}, ls: {}, bk: {}, lks: [], per: [], inb: 0, bp: 0, me: 0, them: 0, early: 0, clock: 0, x: null}; },
   // one month into it: every sum, and a line for the charts [month, games, won, lost, drawn, rating at its end, time control, best rating]
   into(O, k, M){
     this.plus(O.all, M.all); this.plus(O.col.w, M.col.w); this.plus(O.col.b, M.col.b);
@@ -10678,6 +11056,8 @@ const Dash = {
     for (const f in (M.bk || {})) for (const b in M.bk[f]) this.plus((O.bk[f] = O.bk[f] || {})[b] || (O.bk[f][b] = [0, 0, 0, 0]), M.bk[f][b]);
     for (const x of (M.lks || [])){ const e = O.lks.find(y => y[0] === x[0] && y[1] === x[1] && y[2] === x[2]); if (e) for (let i = 3; i < 7; i++) e[i] += x[i]; else O.lks.push(x.slice()); }
     const rs = M.rs || []; if (M.all[0]) O.per.push([k, M.all[0], M.all[1], M.all[2], M.all[3], rs.length ? rs[rs.length - 1][1] : 0, M.tc || '', rs.length ? Math.max(...rs.map(r => r[1])) : 0]);
+    // the kinds of game, in the order played (the streaks run across months): a month older than all of it goes first
+    if (M.x) O.x = Insight.pack(O.from && k < O.from ? Insight.merge(M.x, O.x) : Insight.merge(O.x, M.x));
     if (!O.from || k < O.from) O.from = k; if (!O.to || k > O.to) O.to = k;
   },
   seal(O){ O.at = Date.now(); O.lks = O.lks.sort((a, b) => b[3] - a[3]).slice(0, 16); O.per.sort((a, b) => a[0] < b[0] ? -1 : 1); return O; },
@@ -10692,7 +11072,7 @@ const Dash = {
 
   /* ---- the numbers */
   range(){ return ['12', '3'].includes(S.grange) ? S.grange : 'all'; },
-  blank(src){ const T = () => [0, 0, 0, 0]; return {src, all: T(), col: {w: T(), b: T()}, ch: {}, own: {}, ls: {}, bk: {}, leaks: [], inb: 0, bp: 0, me: 0, them: 0, early: 0, clock: 0, per: [], tc: '', now: 0, peak: 0, pts: []}; },
+  blank(src){ const T = () => [0, 0, 0, 0]; return {src, all: T(), col: {w: T(), b: T()}, ch: {}, own: {}, ls: {}, bk: {}, leaks: [], inb: 0, bp: 0, me: 0, them: 0, early: 0, clock: 0, per: [], tc: '', now: 0, peak: 0, pts: [], x: null, xn: 0}; },
   plus(a, b){ for (let i = 0; i < b.length; i++) a[i] = (a[i] || 0) + (b[i] || 0); return a; },
   // the months, once they hold the whole history or more games than what there was before them (the profile the
   // playbook was made from, or the games the house book was built on): numbers never go down while the history is read
@@ -10708,6 +11088,8 @@ const Dash = {
     if (this._memo && this._memo.key === key && Date.now() - this._memo.t < 900) return this._memo.T;
     const T = src === 'months' ? this.fromMonths(range) : src === 'profile' ? this.fromProfile(Product.me().P) : src === 'book' ? this.fromBook() : this.blank('none');
     T.n = T.all[0]; T.range = src === 'months' ? range : 'all';
+    // the deeper numbers stand only when they hold the same games as the rest (while the history is read again they don't)
+    T.xn = T.x ? T.x.n : 0; if (T.xn !== T.n) T.x = null;
     T.leaks.sort((a, b) => b.n - a.n || b.l - a.l);
     this._memo = {key, t: Date.now(), T}; return T;
   },
@@ -10727,6 +11109,7 @@ const Dash = {
       for (const [key, c] of Object.entries(was.ls)){ const [s, id] = key.split(':'); if (LIDX[s] && LIDX[s][id]) this.plus(T.ls[key] || (T.ls[key] = [0, 0, 0, 0]), c); }
       for (const f in was.bk) for (const b in was.bk[f]) this.plus((T.bk[f] = T.bk[f] || {})[b] || (T.bk[f][b] = [0, 0, 0, 0]), was.bk[f][b]);
       for (const [s, path, uci, n, w, l, d] of was.lks) lk[s + '|' + path + '|' + uci] = {side: s, path, uci, n, w, l, d};
+      T.x = was.x ? Insight.merge(was.x, null) : null; T.xgap = !was.x;
       for (const p of was.per){ T.per.push({k: p[0], all: p.slice(1, 5)}); if (p[6] === T.tc && p[5]){ T.pts.push([p[0], p[5]]); T.peak = Math.max(T.peak, p[7] || p[5]); } }
     }
     for (const [k, M] of Ms){
@@ -10737,11 +11120,14 @@ const Dash = {
       for (const f in (M.bk || {})) for (const b in M.bk[f]) this.plus((T.bk[f] = T.bk[f] || {})[b] || (T.bk[f][b] = [0, 0, 0, 0]), M.bk[f][b]);
       for (const [s, path, uci, n, w, l, d] of (M.lks || [])){ const id = s + '|' + path + '|' + uci, e = lk[id] || (lk[id] = {side: s, path, uci, n: 0, w: 0, l: 0, d: 0}); e.n += n; e.w += w; e.l += l; e.d += d; }
       const mine = M.tc === T.tc && M.rs.length ? M.rs : null; if (mine){ T.pts.push([k, mine[mine.length - 1][1]]); T.peak = Math.max(T.peak, ...mine.map(r => r[1])); }
+      if (M.best && M.best.oe && (!T.best || M.best.oe > T.best.oe)) T.best = Object.assign({k}, M.best);
+      if (M.x && !T.xgap) T.x = Insight.merge(T.x, M.x); else T.xgap = true;
       T.per.push({k, all: M.all.slice()});
     }
     // the rating now is the newest there is, whatever the range
     const newest = Recap.months().map(k => Recap.month(k)).find(M => M.tc === T.tc && M.rs.length); T.now = newest ? newest.rs[newest.rs.length - 1][1] : T.pts.length ? T.pts[T.pts.length - 1][1] : 0;
     for (const e of Object.values(lk)){ const node = this.nodeAt(e.side, e.path); if (node < 0 || !Review.inBook(e.side).has(node)) continue; e.node = node; T.leaks.push(e); }
+    if (T.xgap) T.x = null;
     return T;
   },
   fromProfile(P){
@@ -10757,6 +11143,8 @@ const Dash = {
     T.per = Object.values(mon).sort((a, b) => a.k < b.k ? -1 : 1); T.pts = T.per.filter(m => m.r).map(m => [m.k, m.r]);
     for (const f of DASH_FACETS) if (P.buckets[f]){ T.bk[f] = {}; for (const b in P.buckets[f]) T.bk[f][b] = arr(P.buckets[f][b]); }
     T.leaks = (P.leaks || []).filter(L => BOOKS[L.side].nodes[L.node] && this.ch(L.side, L.ch)).map(L => ({side: L.side, node: L.node, uci: L.uci, n: L.n, w: L.w, l: L.l, d: L.d}));
+    T.x = P.ins ? Insight.merge(P.ins, null) : null;            // (whole arrays: a sum is kept without its trailing zeros)
+    for (const g of (P.games || [])) if (g.r === 1 && g.oe && (!T.best || g.oe > T.best.oe)) T.best = {opp: g.opp, oe: g.oe, k: g.t ? Recap.key(g.t) : ''};
     return T;
   },
   // the house playbook where its account can't be read: the games the book was built on
@@ -10780,7 +11168,7 @@ const Dash = {
     const r = await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(a.user.trim().toLowerCase())}/games/archives`); if (!r.ok) throw new Error('http ' + r.status);
     return ((await r.json()).archives || []).map(u => { const m = /(\d{4})\/(\d{2})$/.exec(u); return m ? m[1] + '-' + m[2] : ''; }).filter(Boolean).sort();
   },
-  full(){ const f = Recap.st().full; return !!f && f.a === Recap.aid() && f.v === 2; },
+  full(){ const f = Recap.st().full; return !!f && f.a === Recap.aid() && f.v === DASH_V; },
   async fill(){
     if (this.filling || this.held || !Recap.can() || Recap.busy || this.full() || this.ferr) return;
     const st = Recap.st(), a = Recap.acct(), aid = Recap.aid(), cur = Recap.key(Date.now()), cut = this.cut(); let O = this.old() || this.newOld(aid);
@@ -10788,7 +11176,7 @@ const Dash = {
     const keep = () => { if (O.from) st.old = this.seal(O); Prog.save(); };
     try {
       // what is not kept yet: a month of the newest DASH_KEEP that is not final in its newest form, an older one the summary doesn't hold
-      const todo = (await this.archive(a)).filter(k => k < cur && (k > cut ? !((Recap.month(k) || {}).v >= 2 && Recap.month(k).fin) : !(O.from && k >= O.from && k <= O.to))).reverse(); this.fp.n = todo.length;
+      const todo = (await this.archive(a)).filter(k => k < cur && (k > cut ? !((Recap.month(k) || {}).v >= DASH_V && Recap.month(k).fin) : !(O.from && k >= O.from && k <= O.to))).reverse(); this.fp.n = todo.length;
       for (const k of todo){
         this.fp.k = k; this.paint(true);
         const P = await Analyze.run(await Recap.read(a, k), a.user, {w: BOOKS.w.full, b: BOOKS.b.full}, null, packsNow());
@@ -10796,7 +11184,7 @@ const Dash = {
         const M = Recap.sum(P, k); if (k > cut) st.m[k] = M; else { this.into(O, k, M); delete st.m[k]; }
         this.fp.i++; if (this.fp.i % 6 === 0){ keep(); this.paint(); }
       }
-      st.full = {a: aid, at: Date.now(), v: 2}; keep();
+      st.full = {a: aid, at: Date.now(), v: DASH_V}; keep();
     } catch(e){ this.ferr = 'net'; if (this.fp.i) keep(); }
     this.filling = false; this.paint();
   },
@@ -10816,8 +11204,10 @@ const Dash = {
     const nm = r => `${r.C.name} with ${col(r.s)}`, known = r => { const ls = chLines(r.s, r.C); return ls.length ? ` You know ${ls.filter(lineClean).length} of ${plural(ls.length, 'line')}.` : ''; };
     // far under the rest, with another answer in the library: the switch, and the drill beside it
     const far = rows.find(r => r.alt && r.t[0] >= DASH_FAR && r.gap >= DASH_FAR && r.v <= 42);
-    if (far) out.push({tone: 'bad', id: 'far:' + far.s + ':' + far.C.id, h: `${nm(far)}: ${far.v}%`, p: `${games(far.t[0])}. Your other ${col(far.s)} openings score ${sc(T.col[far.s])}%. The library has another answer: ${lc(far.alt.name)}.`,
+    if (far) out.push({tone: 'bad', id: 'far:' + far.s + ':' + far.C.id, h: `${nm(far)}: you score ${far.v}%`, p: `${games(far.t[0])}. Your other ${col(far.s)} openings score ${sc(T.col[far.s])}%. The library has another answer: ${lc(far.alt.name)}.`,
       go: [[`switch:${far.alt.slot}:${far.alt.id}`, 'Try the other line', 1], [`drillch:${far.s}:${far.C.id}`, 'Drill this one']]});
+    // the biggest leak outside the openings (the clock, a kind of endgame, a piece up and not won, after two losses)
+    const deep = this.adviceDeep(T); if (deep[0]) out.push(deep[0]);
     // the kind of game that suits the player, when an opening in play goes the other way and the library has one that doesn't
     const O = (T.bk.centre || {}).open, K = (T.bk.centre || {}).closed, lean = O && K && O[0] >= 10 && K[0] >= 10 ? sc(O) - sc(K) : 0;
     if (!far && Math.abs(lean) >= 10){ const want = lean > 0 ? 'open' : 'closed', not = lean > 0 ? 'closed' : 'open';
@@ -10825,17 +11215,36 @@ const Dash = {
       if (hit) out.push({tone: 'warn', id: 'feel', h: lean > 0 ? 'Open games suit you' : 'Closed games suit you', p: `${sc(O)}% when the middle opens up, ${sc(K)}% when it stays shut. Your ${hit.C.name.split(':')[0]} ${want === 'open' ? 'locks the middle' : 'opens it'}; the library has a line that ${want === 'open' ? 'opens it' : 'keeps it shut'}.`,
         go: [[`switch:${hit.a.slot}:${hit.a.id}`, 'Try that line', 1]]}); }
     // lacking: the lines to drill
-    for (const r of rows){ if (out.length >= 2 || r === far || r.gap < DASH_GAP) continue;
-      out.push({tone: 'warn', id: 'low:' + r.s + ':' + r.C.id, h: `${nm(r)}: ${r.v}%`, p: `${games(r.t[0])}, ${r.gap} points under your ${col(r.s)} average.${known(r)}`, go: [[`drillch:${r.s}:${r.C.id}`, 'Drill these lines', 1], [`open:${r.s}:${r.C.id}`, 'Open it']]}); }
+    for (const r of rows){ if (out.length >= 3 || out.filter(o => o.id.startsWith('low:')).length >= 2 || r === far || r.gap < DASH_GAP) continue;
+      out.push({tone: 'warn', id: 'low:' + r.s + ':' + r.C.id, h: `${nm(r)}: you score ${r.v}%`, p: `${games(r.t[0])}, ${r.gap} points under your ${col(r.s)} average.${known(r)}`, go: [[`drillch:${r.s}:${r.C.id}`, 'Drill these lines', 1], [`open:${r.s}:${r.C.id}`, 'Open it']]}); }
     // one line that costs points
     const line = this.lines(T, -1)[0];
-    if (line && out.length < 3 && !out.some(o => o.id.endsWith(':' + line.s + ':' + line.ch))) out.push({tone: 'warn', id: 'line:' + line.id, h: `${line.title}: ${line.v}%`, p: `${line.chName} with ${col(line.s)}, ${games(line.t[0])}.`, go: [[`line:${line.s}:${line.main}`, 'Drill the line', 1]]});
+    if (line && out.length < 3 && !out.some(o => o.id.endsWith(':' + line.s + ':' + line.ch))) out.push({tone: 'warn', id: 'line:' + line.id, h: `${line.title}: you score ${line.v}%`, p: `${line.chName} with ${col(line.s)}, ${games(line.t[0])}.`, go: [[`line:${line.s}:${line.main}`, 'Drill the line', 1]]});
+    if (deep[1] && out.length < 3) out.push(deep[1]);
     // where the book is left most
     const L = T.leaks[0]; if (L && L.n >= 3 && out.length < 3) out.push({tone: 'info', id: 'leak', h: 'Where you leave your book most', leak: L});
     // and what goes well
-    const best = rows.slice().sort((a, b) => a.gap - b.gap)[0]; if (best && best.gap <= -DASH_GAP && out.length < 3) out.push({tone: 'good', id: 'best', h: `Your best: ${nm(best)}, ${best.v}%`, p: `${games(best.t[0])}, ${-best.gap} points over your ${col(best.s)} average.`, go: [[`open:${best.s}:${best.C.id}`, 'Open it']]});
+    const best = rows.slice().sort((a, b) => a.gap - b.gap)[0]; if (best && best.gap <= -DASH_GAP && out.length < 3) out.push({tone: 'good', id: 'best', h: `Your best: ${nm(best)}, where you score ${best.v}%`, p: `${games(best.t[0])}, ${-best.gap} points over your ${col(best.s)} average.`, go: [[`open:${best.s}:${best.C.id}`, 'Open it']]});
     if (!out.length) out.push({tone: 'good', id: 'even', h: 'Nothing stands out', p: 'No opening is far under the others. Keep the daily five going.', go: [['drill', 'Go to Drill']]});
-    return out;
+    return out.slice(0, 3);
+  },
+  // what the deeper numbers say needs work, the costliest first: each card's cost is the points it loses in a hundred games
+  adviceDeep(T){
+    const X = T.x; if (!X || X.n < 30) return [];
+    const out = [], N = X.n, avg = this.score(T.all), sc = t => this.score(t), at = (k, b) => this.at(X, k, b), games = n => plural(n, 'game');
+    const tY = at('tt', 'yes'), tN = at('tt', 'no'), C = X.tb[0];
+    if (C >= 20 && tY[0] >= 10 && tY[0] / C >= 0.15 && sc(tN) - sc(tY) >= 10)
+      out.push({cost: (sc(tN) - sc(tY)) * tY[0] / N, tone: 'warn', id: 'x:tt', h: `Short of time in ${this.pct(tY[0], C)}% of your games`, p: `You score ${sc(tY)}% when your clock falls under a tenth, ${sc(tN)}% when it doesn't. Moves you know cost no time: the drill makes your book quick.`, go: [['drill', 'Drill your book', 1]]});
+    const up = at('mat', 'up'); if (up[0] >= 10 && sc(up) <= 78)
+      out.push({cost: (90 - sc(up)) * up[0] / N, tone: 'warn', id: 'x:conv', h: `A piece up: you score ${sc(up)}%`, p: `${games(up[0])} where you got a piece ahead and never fell one behind: ${up[1]} won. Trade pieces, not pawns, and take it into an ending.`, go: [['endings', 'Practise endings', 1]]});
+    for (const [b, unit, name] of [['rook', 'eg-rook', 'Rook endings'], ['pawn', 'eg-kp', 'King and pawn endings'], ['rm', 'eg-rook', 'Rooks with minor pieces'], ['minor', '', 'Bishop and knight endings'], ['queen', '', 'Queen endings']]){
+      const t = at('eg', b); if (t[0] >= 8 && avg - sc(t) >= 10)
+        out.push({cost: (avg - sc(t)) * t[0] / N, tone: 'warn', id: 'x:eg:' + b, h: `${name}: you score ${sc(t)}%`, p: `${games(t[0])} came down to one; your average is ${avg}%.`, go: [[unit && EG.unit(unit) ? 'egunit:' + unit : 'endings', unit && EG.unit(unit) ? `Open ${EG.unit(unit).title}` : 'Practise endings', 1]]}); }
+    const l2 = at('aft', 'l2'); if (l2[0] >= 10 && avg - sc(l2) >= 10)
+      out.push({cost: (avg - sc(l2)) * l2[0] / N, tone: 'warn', id: 'x:tilt', h: `After two losses in a row: you score ${sc(l2)}%`, p: `${games(l2[0])}; your average is ${avg}%. Stop after the second loss, or do today's five instead.`, go: [['daily', "Today's five", 1]]});
+    for (const b of ['n', 'm', 'a', 'e']){ const t = at('tod', b); if (t[0] >= 15 && avg - sc(t) >= 10)
+      out.push({cost: (avg - sc(t)) * t[0] / N, tone: 'info', id: 'x:tod:' + b, h: `${XK.tod[1][b][0]} games: you score ${sc(t)}%`, p: `${games(t[0])}; your average is ${avg}%.`}); }
+    return out.filter(o => o.cost >= 1).sort((a, b) => b.cost - a.cost);
   },
   // the lessons with a record, the lowest scores first (dir -1) or the highest (1): the lines of the book in play only
   lines(T, dir){
@@ -10909,32 +11318,151 @@ const Dash = {
       <div class="dadv">${A.map(a => `<article class="adv ${a.tone}"><h4>${esc(a.h)}<\/h4>${a.leak ? `<div class="leaks rcleak">${Product.leakHTML(a.leak, true)}<\/div>` : `<p>${esc(a.p)}<\/p>`}
         ${a.go ? `<div class="advgo">${a.go.map(([act, label, main]) => `<button type="button" class="btn small${main ? ' primary' : ''}" data-dact="${act}">${esc(label)}<\/button>`).join('')}<\/div>` : ''}<\/article>`).join('')}<\/div><\/section>`;
   },
-  // a row of the kinds of game: its words, how many, the score as a meter
-  facetHTML(T, cols){
-    const avg = this.score(T.all), row = (lab, t) => { const v = this.score(t), d = v - avg; return `<li><span class="fcl">${esc(lab)}<\/span><span class="fcm" aria-hidden="true"><i class="${d >= DASH_GAP ? 'up' : d <= -DASH_GAP ? 'dn' : ''}" style="width:${v}%"><\/i><\/span><b class="tnum ${d >= DASH_GAP ? 'up' : d <= -DASH_GAP ? 'dn' : ''}">${v}%<\/b><span class="fcn tnum">${this.n(t[0])}<\/span><\/li>`; };
-    const groups = DASH_FACETS.map(f => { const B = T.bk[f]; if (!B) return ''; const [head, lab] = DASH_LAB[f], rows = Object.keys(lab).filter(k => B[k] && B[k][0] >= Math.max(5, T.n * 0.03)); if (rows.length < 2) return '';
-      return `<div class="facet"><p class="fch">${head}<\/p><ul>${rows.map(k => row(lab[k], B[k])).join('')}<\/ul><\/div>`; }).filter(Boolean);
-    const lost = T.all[2], how = lost >= 8 && T.src !== 'book' ? `<div class="facet"><p class="fch">Your losses<\/p><ul>${[['Before move 25', T.early], ['On the clock', T.clock], ['Later', lost - T.early - T.clock]].filter(x => x[1] > 0).map(([lab, n]) => `<li><span class="fcl">${lab}<\/span><span class="fcm" aria-hidden="true"><i style="width:${Math.round(n / lost * 100)}%"><\/i><\/span><b class="tnum">${Math.round(n / lost * 100)}%<\/b><span class="fcn tnum">${this.n(n)}<\/span><\/li>`).join('')}<\/ul><\/div>` : '';
-    if (!groups.length && !how) return '';
-    // each colour leads the list where the page has charts beside the coach's read (without them the colours have a card there)
-    const col = cols && T.col.w[0] && T.col.b[0] ? `<div class="facet"><p class="fch">Your colour<\/p><ul>${row('White', T.col.w)}${row('Black', T.col.b)}<\/ul><\/div>` : '';
-    return `<section class="pcard dfac"><p class="kicker">How your games go<\/p><div class="facets">${col}${groups.join('')}${how}<\/div><\/section>`;
+  /* ---- the Overview below the coach's read. Every table splits the games one way, so its rows add up to all of them:
+     how many games (and their share of all), won · drawn · lost, and the score (the share of the points: a win 1, a
+     draw a half), coloured only when it is far from the average on enough games. */
+  pct(a, b){ return b ? Math.round(a / b * 100) : 0; },
+  cls(v, avg, n){ return n < XMIN ? 'few' : v - avg >= DASH_GAP ? 'up' : avg - v >= DASH_GAP ? 'dn' : ''; },
+  wld3(t){ return `${this.n(t[1])} won${t[3] ? ` · ${this.n(t[3])} drawn` : ''} · ${this.n(t[2])} lost`; },
+  // a line of parts that wraps between them and never inside one: the numbers are never cut short
+  seps(s){ return s.split(' · ').map(p => `<span>${p}<\/span>`).join(' · '); },
+  xhead(){ return `<div class="xr xhd" aria-hidden="true"><span><\/span><span>Games · share<\/span><span>Won · drawn · lost<\/span><span>Score<\/span><\/div>`; },
+  xrow(lab, t, avg, N){
+    const v = this.score(t);
+    return `<div class="xr" role="row"><span class="xl" role="rowheader">${esc(lab)}<\/span><span class="xn tnum" role="cell"><b>${this.n(t[0])}<\/b><i>${this.pct(t[0], N)}%<\/i><\/span><span class="xw" role="cell">${this.bar(t)}<small class="tnum">${this.seps(this.wld3(t))}<\/small><\/span><b class="xs tnum ${this.cls(v, avg, t[0])}" role="cell">${v}%<\/b><\/div>`;
+  },
+  // one kind of game as a table (rows with no games add nothing and are left out); rows: [[label, t], ...] for the old shape
+  xtable(X, k, avg, rows){
+    const [title, lab] = XK[k], sub = XSUB[k], N = rows ? rows.reduce((a, r) => a + r[1][0], 0) : X.n;
+    if (!rows){ const rs = Insight.rows(X, k); rows = Insight.F[k].map((b, i) => [lab[b][0], rs[i]]); }
+    rows = rows.filter(r => r[1][0]); if (rows.length < 2) return '';
+    return `<div class="xg"><p class="xgh">${esc(title)}${sub ? `<span>${esc(sub)}<\/span>` : ''}<\/p><div class="xt" role="table" aria-label="${esc(title)}">${rows.map(([l, t]) => this.xrow(l, t, avg, N)).join('')}<\/div><\/div>`;
+  },
+  // the headings over the columns, once over a part's tables
+  xtables(parts){ parts = parts.filter(Boolean); return parts.length ? `<div class="xt xtop">${this.xhead()}<\/div>${parts.join('')}` : ''; },
+  xsec(id, title, line, body){
+    if (!body) return '';
+    const o = (S.xsec || {})[id], open = o === undefined ? !PHONE.matches : o;
+    return `<details class="pcard xsec" data-xsec="${id}" ${open ? 'open' : ''}><summary><b>${esc(title)}<\/b>${line ? `<span class="xhl">${esc(line)}<\/span>` : ''}<\/summary><div class="xbody">${body}<\/div><\/details>`;
+  },
+  at(X, k, b){ return Insight.rows(X, k)[Insight.F[k].indexOf(b)]; },
+  // the sentence over a part: of its tables, the one whose rows are furthest apart, its best row and its worst (two rows
+  // of one table: two kinds of game from different tables read as an odd pair)
+  contrast(X, ks, avg){
+    const min = Math.max(XMIN, Math.round(X.n * 0.05)); let top = null;
+    for (const k of ks){ const rs = Insight.rows(X, k), c = [];
+      Insight.F[k].forEach((b, i) => { const say = XK[k][1][b][1]; if (say && rs[i][0] >= min) c.push({v: this.score(rs[i]), say}); });
+      if (c.length < 2) continue; c.sort((a, b) => b.v - a.v); const d = c[0].v - c[c.length - 1].v;
+      if (!top || d > top.d) top = {d, hi: c[0], lo: c[c.length - 1]}; }
+    if (!top) return '';
+    return top.d < DASH_GAP ? 'Your score hardly moves with any of these.' : `You score ${top.hi.v}% when ${top.hi.say}, and ${top.lo.v}% when ${top.lo.say}.`;
+  },
+  // how the games ended: the decisive ones by how, the draws by why
+  endHTML(X){
+    const t = b => this.at(X, 'end', b), dec = [['m', 'Checkmate'], ['r', 'Resignation'], ['t', 'On time'], ['a', 'Abandoned']].map(([b, l]) => [l, t(b)]).filter(([, x]) => x[1] + x[2]);
+    const dr = [['g', 'agreed'], ['p', 'by repetition'], ['s', 'by stalemate'], ['i', 'with too little to mate'], ['f', 'by the fifty-move rule'], ['o', 'other']].map(([b, l]) => [l, t(b)[3]]).filter(([, n]) => n);
+    if (!dec.length) return '';
+    return `<div class="xg"><p class="xgh">How the games were won and lost<\/p><div class="xt xends" role="table" aria-label="How the games were won and lost">${dec.map(([l, x]) => `<div class="xr" role="row"><span class="xl" role="rowheader">${l}<\/span><span class="xn tnum" role="cell"><b>${this.n(x[1] + x[2])}<\/b><i>${this.pct(x[1] + x[2], X.n)}%<\/i><\/span><span class="xw" role="cell">${this.bar([x[1] + x[2], x[1], x[2], 0])}<small class="tnum">${this.seps(`you won ${this.n(x[1])} · you lost ${this.n(x[2])}`)}<\/small><\/span><b class="xs"><\/b><\/div>`).join('')}<\/div>
+      ${dr.length ? `<p class="xnote">Draws: ${dr.map(([l, n]) => `${this.n(n)} ${l}`).join(', ')}.<\/p>` : ''}<\/div>`;
+  },
+  // a share of a whole, in three parts (the phases): a bar each, the parts in a ramp of one colour, the numbers under it
+  splitHTML(title, bars){
+    bars = bars.filter(([, v]) => v.reduce((a, b) => a + b, 0) > 0); if (!bars.length) return '';
+    const PH = ['Opening', 'Middlegame', 'Endgame'];
+    return `<div class="xg"><p class="xgh">${esc(title)}<\/p><div class="xkey" aria-hidden="true">${PH.map((p, i) => `<span><i class="xp${i + 1}"><\/i>${p}<\/span>`).join('')}<\/div>
+      ${bars.map(([lab, v]) => { const tot = v.reduce((a, b) => a + b, 0), sh = v.map(x => this.pct(x, tot));
+        return `<div class="xsplit"><span class="xsl">${esc(lab)}<\/span><span class="xsb" role="img" aria-label="${esc(lab)}: ${PH.map((p, i) => `${p.toLowerCase()} ${sh[i]}%`).join(', ')}">${v.map((x, i) => x ? `<i class="xp${i + 1}" style="flex:${x}"><\/i>` : '').join('')}<\/span><span class="xsn tnum">${sh.join(' · ')}%<\/span><\/div>`; }).join('')}<\/div>`;
+  },
+  // two numbers side by side for each phase (you and them): a thin bar each, the value at its end
+  pairHTML(title, rows, unit, sub){
+    rows = rows.filter(r => r[1] !== null || r[2] !== null); if (!rows.length) return '';
+    const top = Math.max(...rows.flatMap(r => [r[1] || 0, r[2] || 0]), 0.0001), f = v => v === null ? '–' : v >= 10 || !unit ? (Math.round(v * 10) / 10).toString() : v.toFixed(1);
+    return `<div class="xg"><p class="xgh">${esc(title)}${sub ? `<span>${esc(sub)}<\/span>` : ''}<\/p><div class="xkey" aria-hidden="true"><span><i class="xyou"><\/i>You<\/span><span><i class="xthem"><\/i>Them<\/span><\/div><div class="xpairs">${rows.map(([lab, a, b]) =>
+      `<div class="xpair"><span class="xsl">${esc(lab)}<\/span><span class="xpb"><span><i class="xyou" style="width:${a === null ? 0 : Math.max(1, a / top * 100)}%"><\/i><b class="tnum">${f(a)}${unit}<\/b><\/span><span><i class="xthem" style="width:${b === null ? 0 : Math.max(1, b / top * 100)}%"><\/i><b class="tnum">${f(b)}${unit}<\/b><\/span><\/span><\/div>`).join('')}<\/div><\/div>`;
+  },
+  // small tiles: a time of day or a day of the week each, its score and its games
+  tilesHTML(X, k, avg, keep){
+    const rs = Insight.rows(X, k), lab = XK[k][1], ts = Insight.F[k].map((b, i) => [b, rs[i]]).filter(([b, t]) => t[0] && (!keep || keep.includes(b))); if (ts.length < 2) return '';
+    return `<div class="xg"><p class="xgh">${esc(XK[k][0])}${XSUB[k] ? `<span>${esc(XSUB[k])}<\/span>` : ''}<\/p><ul class="xtiles">${ts.map(([b, t]) => { const v = this.score(t);
+      return `<li aria-label="${esc(lab[b][0])}: score ${v}%, ${plural(t[0], 'game')}"><span>${esc(lab[b][0])}<\/span><b class="tnum ${this.cls(v, avg, t[0])}">${v}%<\/b><small class="tnum">${this.n(t[0])}<\/small><\/li>`; }).join('')}<\/ul><\/div>`;
+  },
+  // each section of the Overview, from the sums (app/insight.js)
+  deepHTML(T){
+    const X = T.x; if (!X || X.n < 10) return '';
+    const avg = this.score(T.all), N = X.n, sc = t => this.score(t), at = (k, b) => this.at(X, k, b), tab = k => this.xtable(X, k, avg), note = t => t ? `<p class="xnote">${t}<\/p>` : '';
+    const per = (a, n, d = 1) => n ? Math.round(a / n * Math.pow(10, d)) / Math.pow(10, d) : 0, mv = ply => Math.round(ply / 2);
+    const out = [];
+    // results
+    const bw = T.best && T.best.oe ? `Your best win: against ${esc(T.best.opp)}, rated ${T.best.oe}${T.best.k ? `, in ${Recap.name(T.best.k, true)}` : ''}.` : '';
+    out.push(this.xsec('results', 'Results', this.contrast(X, ['col', 'tc', 'opp', 'len'], avg), this.xtables(['col', 'tc', 'opp', 'len'].map(tab)) + this.endHTML(X) + note(bw)));
+    // style
+    const sty = ['ctr', 'cs', 'cb', 'cw', 'qn', 'tr', 'gam', 'st', 'bp'];
+    out.push(this.xsec('style', 'Your style', this.contrast(X, sty, avg), this.xtables(sty.map(tab))));
+    // the phases
+    const ph = Insight.rows(X, 'ph'), lost = ph.map(t => t[2]), L = lost.reduce((a, b) => a + b, 0), worst = lost.indexOf(Math.max(...lost));
+    const egN = N - at('eg', 'none')[0], starts = X.phs[1] ? `The middlegame starts around move ${mv(X.phs[0] / X.phs[1])}${X.phs[3] ? `, the endgame around move ${mv(X.phs[2] / X.phs[3])}` : ''}. ${egN ? `${this.pct(egN, N)}% of your games reach an endgame.` : ''}` : '';
+    out.push(this.xsec('phases', 'The phases', L >= 5 ? `${this.pct(lost[worst], L)}% of your losses end in the ${['opening', 'middlegame', 'endgame'][worst]}.` : '',
+      this.xtables([tab('ph'), tab('eg')]) + note(starts) + (egN >= 5 ? `<p class="xgo"><button type="button" class="btn small" data-dact="endings">Practise endings<\/button><\/p>` : '')));
+    // the clock
+    const C = X.tb[0];
+    if (C >= 10){
+      const t = X.t, tY = at('tt', 'yes'), tS = this.pct(tY[0], C), secs = (a, n) => n ? a / n : null;
+      const line = tY[0] >= 3 ? `You run short of time in ${tS}% of your games with a clock, and score ${sc(tY)}% in them.` : `You spend ${this.pct(t[0], t[0] + t[1] + t[2])}% of your time on the opening's ${this.pct(t[3], t[3] + t[4] + t[5])}% of your moves.`;
+      const s1 = (a, n) => (n ? a / n : 0).toFixed(1), bk = X.bk[1] >= 10 && X.bk[3] >= 5 ? `In your book you take ${s1(X.bk[0], X.bk[1])} seconds a move; on your first move out of it, ${s1(X.bk[2], X.bk[3])}; after that, ${s1(X.bk[4], X.bk[5])}.` : '';
+      const tail = [bk, tY[0] >= 3 ? `Your time trouble starts around move ${Math.round(X.tt[0] / tY[0])}. They run short in ${this.pct(X.tt[2], C)}% of games.` : '',
+        `At the end you have ${Math.round(X.tb[1] / C / 10)}% of your clock left on average; they have ${Math.round(X.tb[2] / C / 10)}%.`, X.tt[3] ? `A long think (a tenth of your clock or more on one move): ${per(X.tt[3], C)} a game.` : ''].filter(Boolean);
+      out.push(this.xsec('clock', 'The clock', line, this.splitHTML('Where your time goes', [['Your moves', [t[3], t[4], t[5]]], ['Your time', [t[0], t[1], t[2]]], ['Their time', [t[6], t[7], t[8]]]])
+        + this.pairHTML('Seconds a move', [['Opening', secs(t[0], t[3]), secs(t[6], t[9])], ['Middlegame', secs(t[1], t[4]), secs(t[7], t[10])], ['Endgame', secs(t[2], t[5]), secs(t[8], t[11])]], ' s')
+        + this.xtables([tab('tt'), tab('ck')]) + tail.map(note).join('')));
+    }
+    // the material
+    const mf = at('fd', 'me'), tf = at('fd', 'them');
+    out.push(this.xsec('material', 'Material', mf[0] >= 5 && tf[0] >= 5 ? `When you drop material first you score ${sc(mf)}%; when they do, ${sc(tf)}%.` : '',
+      this.xtables([tab('mat'), tab('fd')]) + this.pairHTML('Material dropped, per ten games', [['Opening', X.dr[0] / N * 10, X.dr[3] / N * 10], ['Middlegame', X.dr[1] / N * 10, X.dr[4] / N * 10], ['Endgame', X.dr[2] / N * 10, X.dr[5] / N * 10]], '', 'Two points or more, not won back at once')));
+    // when you play
+    const sk = X.sk, runs = sk ? `Your longest winning streak: ${plural(sk.w, 'game')}; your longest losing streak: ${plural(sk.l, 'game')}.${sk.z[0] !== 0.5 && sk.z[1] >= 2 ? ` Right now: ${plural(sk.z[1], sk.z[0] === 1 ? 'win' : 'loss')} in a row.`.replace('losss', 'losses') : ''}` : '';
+    out.push(this.xsec('habits', 'When you play', this.contrast(X, ['aft', 'ses', 'tod', 'dow'], avg), this.tilesHTML(X, 'tod', avg, ['n', 'm', 'a', 'e']) + this.tilesHTML(X, 'dow', avg) + this.xtables([tab('ses'), tab('aft')]) + note(runs)));
+    // your moves
+    const pc = X.pc, pm = pc.reduce((a, b) => a + b, 0), PN = ['Pawn', 'Knight', 'Bishop', 'Rook', 'Queen', 'King'], cc = X.cc;
+    const mates = (arr, who) => { const tot = arr.reduce((a, b) => a + b, 0); return tot ? `${who} ${tot}: ${PN.map((p, i) => [p.toLowerCase(), arr[i]]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).map(([p, n]) => `${n} with ${p === 'king' ? 'the king' : 'a ' + p}`).join(', ')}.` : ''; };
+    const len = [[X.pl[0], at('col', 'w')[1] + at('col', 'b')[1]], [X.pl[1], at('col', 'w')[2] + at('col', 'b')[2]]];
+    const facts = [mates(X.mt, 'Checkmates you gave'), mates(X.md, 'Checkmates you got'),
+      X.cm[1] ? `You castle on move ${per(X.cm[0], X.cm[1], 0)} on average.` : '', len[0][1] && len[1][1] ? `Your wins take ${mv(len[0][0] / len[0][1])} moves on average, your losses ${mv(len[1][0] / len[1][1])}.` : '',
+      X.ac[1] >= 5 ? `chess.com's accuracy, in the ${plural(X.ac[1], 'game')} you had it review: you ${per(X.ac[0], X.ac[1] * 10)}, them ${per(X.ac[2], Math.max(1, X.ac[3]) * 10)}.` : ''].filter(Boolean);
+    out.push(this.xsec('moves', 'Your moves', cc[0] + cc[2] ? `You give ${per(cc[0], N)} checks a game; they give ${per(cc[2], N)}.` : '',
+      (pm ? `<div class="xg"><p class="xgh">What you move<span>Your moves by piece<\/span><\/p><ul class="xbars">${PN.map((p, i) => `<li><span>${p}<\/span><span class="xbt"><i style="width:${this.pct(pc[i], Math.max(...pc))}%"><\/i><\/span><b class="tnum">${this.pct(pc[i], pm)}%<\/b><\/li>`).join('')}<\/ul><\/div>` : '')
+      + this.pairHTML('A game, on average', [['Checks', cc[0] / N, cc[2] / N], ['Captures', cc[1] / N, cc[3] / N]], '') + facts.map(note).join('')));
+    return `<div class="xsecs">${out.filter(Boolean).join('')}<\/div>`;
+  },
+  // the numbers an older record kept (before the history is read again): the same tables, the games none of them held
+  // put in a row of their own so each still adds up
+  xold(T){
+    const B = T.bk || {}, avg = this.score(T.all), rest = ts => { const r = T.all.slice(); for (const t of ts) for (let i = 0; i < 4; i++) r[i] -= t ? t[i] : 0; return r; };
+    const z = () => [0, 0, 0, 0], g = (f, k) => (B[f] || {})[k] || z();
+    const parts = [
+      B.centre && this.xtable(null, 'ctr', avg, [['Open (two centre pawns or fewer)', g('centre', 'open')], ['Closed (three or four)', g('centre', 'closed')], ['Over before move 12', rest([g('centre', 'open'), g('centre', 'closed')])]]),
+      B.castle && this.xtable(null, 'cb', avg, [['Same side', g('castle', 'same side')], ['Opposite sides', g('castle', 'opposite sides')], ['Only you castled', g('castle', 'only me')], ["You didn't castle", g('castle', 'none')]]),
+      B.queens && this.xtable(null, 'qn', avg, [['Off by move 20', g('queens', 'off early')], ['Stayed on, or came off later', g('queens', 'on')]]),
+      B.length && this.xtable(null, 'len', avg, [['Under 25 moves', g('length', 'short')], ['25 to 45 moves', g('length', 'middle')], ['Past move 45', g('length', 'long')]]),
+      B.opponent && this.xtable(null, 'opp', avg, [['Rated above you', g('opponent', 'higher rated')], ['About level', g('opponent', 'about level')], ['Rated below you', g('opponent', 'lower rated')], ['No rating', rest([g('opponent', 'higher rated'), g('opponent', 'about level'), g('opponent', 'lower rated')])]])];
+    if (!parts.some(Boolean)) return '';            // (the book's own games keep only the record by colour: the card beside the coach has it)
+    const body = this.xtables([T.col.w[0] && T.col.b[0] ? this.xtable(null, 'col', avg, [['White', T.col.w], ['Black', T.col.b]]) : '', ...parts]);
+    return body ? `<div class="xsecs">${this.xsec('results', 'How your games go', Recap.on() && SITE && (this.filling || !this.full()) ? 'The rest comes once your whole history is read.' : '', body)}<\/div>` : '';
   },
   overHTML(){
     const T = this.fold(), top = this.statusHTML(T) + this.rangeHTML(T);
     if (!T.n) return `${top}<section class="rcempty"><div class="cface">${knightSVG('think')}<\/div><div><h3>${Recap.busy || this.filling ? 'Reading your games…' : T.src === 'months' ? 'No games in this range' : 'No games yet'}<\/h3><\/div><\/section>`;
     const inb = T.inb ? Math.round(T.bp / T.inb / 2 * 10) / 10 : 0, first = T.me + T.them ? Math.round(T.me / (T.me + T.them) * 100) : 0;
     const tiles = `<ul class="rctiles dtiles">
-      ${this.tile('Games', this.n(T.n), `${this.bar(T.all)}<span class="rcsub">${this.wld(T.all)}<\/span>`)}
-      ${this.tile('Score', this.score(T.all) + '%', `<span class="rcsub">${T.col.w[0] && T.col.b[0] ? `White ${this.score(T.col.w)}% · Black ${this.score(T.col.b)}%` : 'of the points'}<\/span>`)}
+      ${this.tile('Games', this.n(T.n), `${this.bar(T.all)}<span class="rcsub">${this.wld3(T.all)}<\/span>`)}
+      ${this.tile('Score', this.score(T.all) + '%', `<span class="rcsub">of the points: a win counts 1, a draw ½<\/span>`)}
       ${T.now ? this.tile(`${T.tc ? T.tc[0].toUpperCase() + T.tc.slice(1) : ''} rating`, T.now, T.peak && T.peak > T.now ? `<span class="rcsub">best ${T.peak}<\/span>` : '<span class="rcsub">your best so far<\/span>') : ''}
-      ${T.inb ? this.tile('Moves in the book', inb, `<span class="rcsub">${T.me + T.them ? `you leave it first in ${first}%` : 'on average, per game'}<\/span>`) : ''}<\/ul>`;
-    const cols = `<section class="pcard dcol"><p class="kicker">By colour<\/p><ul class="dcols">${['w', 'b'].map(s => { const t = T.col[s]; return t[0] ? `<li><span class="dcn"><i class="sw ${s}" aria-hidden="true"><\/i>${s === 'w' ? 'White' : 'Black'}<\/span>${this.bar(t)}<b class="tnum">${this.score(t)}%<\/b><span class="rcsub">${this.n(t[0])} games · ${this.wld(t)}<\/span><\/li>` : ''; }).join('')}<\/ul><\/section>`;
+      ${T.inb ? this.tile('Moves in the book', inb, `<span class="rcsub">${T.me + T.them ? `you're first to leave it in ${first}% of games` : 'on average, per game'}<\/span>`) : ''}<\/ul>`;
+    const cols = `<section class="pcard dcol"><p class="kicker">By colour<\/p><ul class="dcols">${['w', 'b'].map(s => { const t = T.col[s]; return t[0] ? `<li><span class="dcn"><i class="sw ${s}" aria-hidden="true"><\/i>${s === 'w' ? 'White' : 'Black'}<\/span>${this.bar(t)}<b class="tnum">${this.score(t)}%<\/b><span class="rcsub">${this.n(t[0])} games · ${this.wld3(t)} · score ${this.score(t)}%<\/span><\/li>` : ''; }).join('')}<\/ul><\/section>`;
     const chart = T.pts.length ? `<section class="pcard"><p class="kicker">${T.tc ? T.tc[0].toUpperCase() + T.tc.slice(1) + ' rating' : 'Rating'}<\/p>${this.lineHTML(T)}<\/section>` : '';
-    const bars = this.barsHTML(T), right = chart + (bars ? `<section class="pcard"><p class="kicker">Games a month<\/p>${bars}<\/section>` : ''), fac = this.facetHTML(T, !!right);
-    // with nothing to draw over time (the book's own games) the colours stand beside the coach's read; with the charts
-    // there, they lead the list of how the games go
-    return `${top}${tiles}<div class="dgrid">${this.adviceHTML(T)}${right ? `<div class="dstack">${right}<\/div>` : cols}<\/div>${fac}`;
+    const bars = this.barsHTML(T), right = chart + (bars ? `<section class="pcard"><p class="kicker">Games a month<\/p>${bars}<\/section>` : '');
+    // with nothing to draw over time (the book's own games) the colours stand beside the coach's read
+    return `${top}${tiles}<div class="dgrid">${this.adviceHTML(T)}${right ? `<div class="dstack">${right}<\/div>` : cols}<\/div>${T.x ? this.deepHTML(T) : this.xold(T)}`;
   },
   // one opening: its board, its name, how many games, the bar, the score, and the lines known
   rowHTML(T, s, C){
@@ -10951,9 +11479,10 @@ const Dash = {
       // what is left over belongs to no opening of the book in play: another first move, a system switched away from
       const rest = t.slice(0, 4); for (const C of cs){ const c = T.ch[s + ':' + C.id]; if (c) for (let i = 0; i < 4; i++) rest[i] -= c[i]; }
       const out = rest[0] > 0 && rest.every(x => x >= 0) ? `<div class="dop off"><span class="thumb" aria-hidden="true"><\/span><span class="onm"><b>Outside your book<\/b><span class="osub">${plural(rest[0], 'game')}<\/span><\/span><span class="orc"><span class="ogn tnum">${plural(rest[0], 'game')}<\/span>${this.bar(rest)}<span class="rcsub">${this.wld(rest)}<\/span><\/span><b class="osc tnum">${this.score(rest)}%<\/b><span class="oknow"><\/span><span class="ogo"><\/span><\/div>` : '';
-      return `<section class="gside" data-bk="${s}"><p class="mcol"><i class="sw ${s}" aria-hidden="true"><\/i>${s === 'w' ? 'White' : 'Black'}${t[0] ? `<span class="mrec tnum">${this.n(t[0])} games · ${this.score(t)}%<\/span>` : ''}<\/p><div class="dops">${cs.map(C => this.rowHTML(T, s, C)).join('')}${out}<\/div><\/section>`; };
+      return `<section class="gside" data-bk="${s}"><p class="mcol"><i class="sw ${s}" aria-hidden="true"><\/i>${s === 'w' ? 'White' : 'Black'}${t[0] ? `<span class="mrec tnum">${this.n(t[0])} games · score ${this.score(t)}%<\/span>` : ''}<\/p>
+        <div class="dops"><div class="dophd" aria-hidden="true"><span><\/span><span>Opening<\/span><span>Won · drawn · lost<\/span><span>Score<\/span><span>Lines you know<\/span><span><\/span><\/div>${cs.map(C => this.rowHTML(T, s, C)).join('')}${out}<\/div><\/section>`; };
     const weak = this.lines(T, -1).slice(0, 5), col = s => s === 'w' ? 'White' : 'Black';
-    const work = weak.length ? `<section class="dsec"><p class="kicker">Lines to work on<\/p><div class="dlns">${weak.map(x => `<div class="dln"><span class="onm"><b>${esc(x.title)}<\/b><span class="osub">${esc(x.chName)} with ${col(x.s)} · ${plural(x.t[0], 'game')}<\/span><\/span><span class="orc">${this.bar(x.t)}<\/span><b class="osc tnum dn">${x.v}%<\/b><button type="button" class="btn small" data-dact="line:${x.s}:${x.main}">Drill<\/button><\/div>`).join('')}<\/div><\/section>` : '';
+    const work = weak.length ? `<section class="dsec"><p class="kicker">Lines to work on<\/p><div class="dlns">${weak.map(x => `<div class="dln"><span class="onm"><b>${esc(x.title)}<\/b><span class="osub">${esc(x.chName)} with ${col(x.s)} · ${plural(x.t[0], 'game')}<\/span><\/span><span class="orc">${this.bar(x.t)}<span class="rcsub">${this.wld3(x.t)}<\/span><\/span><b class="osc tnum dn">${x.v}%<small>score<\/small><\/b><button type="button" class="btn small" data-dact="line:${x.s}:${x.main}">Drill<\/button><\/div>`).join('')}<\/div><\/section>` : '';
     const lk = T.leaks.filter(L => L.n >= 2).slice(0, 4), leaks = lk.length ? `<section class="dsec"><p class="kicker">Where you leave your book<\/p><div class="leaks">${lk.map(L => Product.leakHTML(L, true)).join('')}<\/div><\/section>` : '';
     return `${this.rangeHTML(T)}${side('w')}${side('b')}${work}${leaks}`;
   },
@@ -10993,6 +11522,7 @@ const Dash = {
     view.querySelectorAll('[data-leak]').forEach(b => b.onclick = () => { const [s, line, kid] = b.dataset.leak.split(':'); useSide(s); openLine(line, Math.max(0, LINES[line].n.indexOf(+kid)), 'games'); });
     view.querySelectorAll('[data-puz]').forEach(b => b.onclick = () => { const sd = b.closest('[data-bk]').dataset.bk; if (sd !== SIDE) useSide(sd); startPuzzle(+b.dataset.puz); });
     view.querySelectorAll('[data-gfold]').forEach(d => d.addEventListener('toggle', () => { (S.gfold = S.gfold || {})[d.dataset.gfold] = d.open; }));
+    view.querySelectorAll('[data-xsec]').forEach(d => d.addEventListener('toggle', () => { (S.xsec = S.xsec || {})[d.dataset.xsec] = d.open; }));
     view.querySelectorAll('[data-pgo]').forEach(b => b.onclick = () => { Product.msg = null; go(b.dataset.pgo); });
     const g = view.querySelector('#dGo'); if (g) g.onclick = () => { this.ferr = ''; Recap.check(); };
     if (seg === 'recap') Recap.wire(view); else this.tips(view);
@@ -11008,6 +11538,9 @@ const Dash = {
     const [k, x, y] = a.split(':');
     if (k === 'switch') return this.offer(x, y);
     if (k === 'drill') return go('drill');
+    if (k === 'daily') return dailyGo();
+    if (k === 'endings') return go('endings');
+    if (k === 'egunit'){ if (EG.unit(x)) return EG.openUnit(x); return go('endings'); }
     if (k === 'open'){ useSide(x); return setChapter(y, true); }
     if (k === 'line'){ useSide(x); if (LINES[y]) startDrillLine(y); return; }
     if (k === 'drillch'){ useSide(x); S.dfilter.ch = x + ':' + y; S.dmore = true; const nx = nextSmart(); if (nx) return startSmart(nx); return go('drill'); }

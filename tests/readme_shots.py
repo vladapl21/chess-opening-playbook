@@ -312,7 +312,13 @@ with sync_playwright() as p:
     q.wait_for_function("Dash.full() && !Dash.filling && !Recap.busy", timeout=180000); q.wait_for_timeout(400)
     q.evaluate("document.querySelectorAll('#lvup').forEach(e => e.remove()); Coach.hush(); document.getElementById('coach').style.visibility = 'hidden'; renderGames(); window.scrollTo(0, 0)"); settle(q)
     full = q.screenshot(full_page=True); w, h = Image.open(io.BytesIO(full)).size
-    bottom = q.evaluate("document.querySelector('.dfac, .dgrid').getBoundingClientRect().bottom + scrollY + 24"); save(full, 'games.png', crop=(0, 0, w, min(h, round(bottom * 2))))
+    bottom = q.evaluate("document.querySelector('.dgrid').getBoundingClientRect().bottom + scrollY + 24"); save(full, 'games.png', crop=(0, 0, w, min(h, round(bottom * 2))))
+    # the parts under the coach's read, on a screen wide enough for two columns of them: Results and Your style down the left, The clock and Material down the right
+    q.set_viewport_size({'width': 1760, 'height': 860}); q.wait_for_timeout(300); settle(q)
+    full = q.screenshot(full_page=True); w, h = Image.open(io.BytesIO(full)).size
+    top, left, right = q.evaluate("(() => { const r = document.querySelector('.xsecs').getBoundingClientRect(); return [r.top + scrollY, r.left, r.right]; })()")
+    save(full, 'parts.png', crop=(round((left - 24) * 2), round((top - 12) * 2), min(w, round((right + 24) * 2)), min(h, round((top + 1330) * 2))))
+    q.set_viewport_size({'width': 1280, 'height': 860}); q.wait_for_timeout(300)
     q.evaluate("S.gseg = 'open'; renderGames(); document.querySelector('.gside[data-bk=\"b\"]').style.display = 'none'; window.scrollTo(0, 0)"); settle(q)
     full = q.screenshot(full_page=True); w, h = Image.open(io.BytesIO(full)).size
     bottom = q.evaluate("(document.querySelector('.dlns') || document.querySelector('.dops')).getBoundingClientRect().bottom + scrollY + 24"); save(full, 'openings.png', crop=(0, 0, w, min(h, round(bottom * 2))))

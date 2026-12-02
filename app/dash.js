@@ -18,6 +18,43 @@
    back from another device is never counted twice. */
 const DASH_FACETS = ['centre', 'castle', 'queens', 'length', 'opponent'];
 const DASH_MIN = 8, DASH_LINE = 5, DASH_GAP = 8, DASH_FAR = 12, DASH_KEEP = 24;
+// the shape a month is kept in: 3 added the kinds of game, the clock and the material (`x`, app/insight.js), so a month
+// kept in an older shape is read again once
+const DASH_V = 3;
+// the kinds of game on the Overview (app/insight.js): a table's title, and each row's words and the clause the sentence
+// over a part uses ("You score 61% when the kings castle on opposite sides"); no clause, no sentence about that row
+const XMIN = 10;      // a score on fewer games than this is shown, but greyed and never picked out
+const XK = {
+  col: ['Your colour', {w: ['White', 'you have White'], b: ['Black', 'you have Black']}],
+  tc: ['Time control', {blitz: ['Blitz', 'you play blitz'], rapid: ['Rapid', 'you play rapid'], classical: ['Classical', 'you play classical'], bullet: ['Bullet', 'you play bullet'], daily: ['Daily', 'you play daily chess'], other: ['Other', '']}],
+  opp: ["Your opponent's rating", {lo2: ['150 or more under yours', 'they are rated 150 or more under you'], lo1: ['50 to 149 under', 'they are rated 50 to 149 under you'], lv: ['Within 50 of yours', 'your ratings are within 50'],
+    hi1: ['50 to 149 over', 'they are rated 50 to 149 over you'], hi2: ['150 or more over yours', 'they are rated 150 or more over you'], un: ['No rating', '']}],
+  len: ['How long the game went', {s: ['Under 25 moves', 'the game is over inside 25 moves'], m: ['25 to 39 moves', 'the game lasts 25 to 39 moves'], l: ['40 to 59 moves', 'the game lasts 40 to 59 moves'], x: ['60 moves or more', 'the game goes past move 60']}],
+  ph: ['Where the game ended', {o: ['In the opening', 'the game ends in the opening'], m: ['In the middlegame', 'the game ends in the middlegame'], e: ['In the endgame', 'the game reaches the endgame']}],
+  eg: ['The endgame it came to', {none: ['No endgame', 'the game never reaches an endgame'], pawn: ['Kings and pawns', 'it comes down to kings and pawns'], rook: ['Rooks', 'it comes down to rooks'], minor: ['Bishops and knights', 'it comes down to bishops and knights'],
+    queen: ['Queens', 'it comes down to queens'], rm: ['Rooks with bishops or knights', 'rooks and minor pieces are left'], qx: ['Queens with other pieces', 'queens are left with other pieces']}],
+  ctr: ['The middle at move 12', {open: ['Open (two middle pawns or fewer)', 'the middle opens up'], closed: ['Closed (three or four)', 'the middle stays shut'], s: ['Over before move 12', '']}],
+  cs: ['Your castling', {k: ['Kingside', 'you castle kingside'], q: ['Queenside', 'you castle queenside'], n: ["You didn't castle", "you don't castle"]}],
+  cb: ['Both kings', {same: ['Same side', 'both kings castle on the same side'], opp: ['Opposite sides', 'the kings castle on opposite sides'], me: ['Only you castled', 'only you castle'], them: ['Only they castled', 'only they castle'], none: ['Neither castled', 'neither king castles']}],
+  cw: ['When you castled', {e: ['By move 10', 'you castle by move 10'], m: ['Moves 11 to 20', 'you castle on moves 11 to 20'], l: ['After move 20', 'you castle after move 20'], n: ['Never', "you don't castle"]}],
+  qn: ['The queens', {early: ['Off by move 20', 'the queens come off by move 20'], late: ['Off later', 'the queens come off after move 20'], on: ['Stayed on', 'the queens stay on']}],
+  tr: ['Pieces left at move 20', {few: ['11 or more: few trades', 'the pieces stay on'], some: ['7 to 10', 'some pieces come off'], many: ['6 or fewer: many trades', 'most pieces come off by move 20'], s: ['Over before move 20', '']}],
+  gam: ['Material in the first 15 moves', {down: ['A pawn or more down: a gambit', 'you give a pawn early'], up: ['A pawn or more up', 'you win a pawn early'], even: ['Level', 'the material stays level early']}],
+  st: ['Pawns storming a king', {me: ['You stormed theirs', 'you storm their king'], them: ['They stormed yours', 'they storm your king'], both: ['Both', 'both sides storm the kings'], none: ['Neither', 'nobody storms a king']}],
+  bp: ['The bishop pair', {me: ['Yours alone', 'you keep the bishop pair'], them: ['Theirs alone', 'they keep the bishop pair'], no: ['Neither, or both', '']}],
+  mat: ['The material', {up: ['You got a piece ahead', 'you get a piece ahead'], down: ['You fell a piece behind', 'you fall a piece behind'], both: ['Both, at different times', 'the material swings both ways'], level: ['Never a piece apart', 'the material stays close']}],
+  fd: ['First to drop material', {me: ['You', 'you drop material first'], them: ['They', 'they drop material first'], none: ['Nobody', 'nobody drops material']}],
+  tt: ['Short of time', {yes: ['You were', 'you run short of time'], no: ["You weren't", "you don't run short of time"], nc: ['No clock in the game', '']}],
+  ck: ['The clocks after move 25', {ahead: ['You had more time', 'you have more time after move 25'], level: ['About level', 'the clocks are level after move 25'], behind: ['You had less', 'you have less time after move 25'], s: ['Over before move 25', ''], nc: ['No clock in the game', '']}],
+  tod: ['Time of day', {n: ['Night', 'you play at night'], m: ['Morning', 'you play in the morning'], a: ['Afternoon', 'you play in the afternoon'], e: ['Evening', 'you play in the evening'], u: ['Unknown', '']}],
+  dow: ['Day of the week', {'1': ['Mon', 'you play on a Monday'], '2': ['Tue', 'you play on a Tuesday'], '3': ['Wed', 'you play on a Wednesday'], '4': ['Thu', 'you play on a Thursday'], '5': ['Fri', 'you play on a Friday'], '6': ['Sat', 'you play on a Saturday'], '0': ['Sun', 'you play on a Sunday']}],
+  ses: ['Game of the session', {'1': ['The first', "it's your first game of a session"], '2': ['The second or third', "it's your second or third game in a row"], '4': ['The fourth or later', "you've already played three in a row"]}],
+  aft: ['The game before', {f: ['None: a new session', ''], w: ['A win', "you've just won"], d: ['A draw', "you've just drawn"], l1: ['A loss', "you've just lost"], l2: ['Two losses or more in a row', "you've just lost twice in a row"]}]
+};
+// a line under a table's title where its rows need it
+const XSUB = {ctr: 'The d- and e-pawns left on the board', tr: 'Queens, rooks, bishops and knights on the board', gam: 'For three moves running', st: 'Two pawn pushes or more at a king that has gone to a wing',
+  bp: 'Two bishops against fewer, for six moves or more', mat: 'A piece is 3 points, counted when the position is quiet', fd: 'Two points or more, not won back at once', tt: 'Under a tenth of your starting time',
+  ck: 'A tenth of the starting time either way is about level', tod: 'In your own time: the score, then the games', dow: 'The score, then the games', ses: 'A session: games less than half an hour apart', eg: 'The one it spent longest in', ph: 'The middlegame starts once the pieces are out, the endgame at six or fewer'};
 const DASH_LAB = {centre: ['The middle', {open: 'Opens up', closed: 'Stays shut'}], castle: ['The kings', {'same side': 'Same side', 'opposite sides': 'Opposite sides', 'only me': 'Only you castle', none: 'You never castle'}],
   queens: ['The queens', {on: 'Stay on', 'off early': 'Come off early'}], length: ['The game', {short: 'Under 25 moves', middle: '25 to 45 moves', long: 'Past move 45'}],
   opponent: ['The opponent', {'higher rated': 'Rated above you', 'about level': 'About level', 'lower rated': 'Rated below you'}]};
@@ -54,8 +91,8 @@ const Dash = {
 
   /* ---- the months before the newest DASH_KEEP, as one summary */
   cut(){ return Recap.shift(Recap.key(Date.now()), -DASH_KEEP); },
-  old(){ const o = Recap.on() && Recap.st().old; return o && o.a === Recap.aid() && o.v === 2 ? o : null; },
-  newOld(aid){ const T = () => [0, 0, 0, 0]; return {v: 2, a: aid, at: 0, from: '', to: '', all: T(), col: {w: T(), b: T()}, ch: {}, ls: {}, bk: {}, lks: [], per: [], inb: 0, bp: 0, me: 0, them: 0, early: 0, clock: 0}; },
+  old(){ const o = Recap.on() && Recap.st().old; return o && o.a === Recap.aid() && o.v === DASH_V ? o : null; },
+  newOld(aid){ const T = () => [0, 0, 0, 0]; return {v: DASH_V, a: aid, at: 0, from: '', to: '', all: T(), col: {w: T(), b: T()}, ch: {}, ls: {}, bk: {}, lks: [], per: [], inb: 0, bp: 0, me: 0, them: 0, early: 0, clock: 0, x: null}; },
   // one month into it: every sum, and a line for the charts [month, games, won, lost, drawn, rating at its end, time control, best rating]
   into(O, k, M){
     this.plus(O.all, M.all); this.plus(O.col.w, M.col.w); this.plus(O.col.b, M.col.b);
@@ -65,6 +102,8 @@ const Dash = {
     for (const f in (M.bk || {})) for (const b in M.bk[f]) this.plus((O.bk[f] = O.bk[f] || {})[b] || (O.bk[f][b] = [0, 0, 0, 0]), M.bk[f][b]);
     for (const x of (M.lks || [])){ const e = O.lks.find(y => y[0] === x[0] && y[1] === x[1] && y[2] === x[2]); if (e) for (let i = 3; i < 7; i++) e[i] += x[i]; else O.lks.push(x.slice()); }
     const rs = M.rs || []; if (M.all[0]) O.per.push([k, M.all[0], M.all[1], M.all[2], M.all[3], rs.length ? rs[rs.length - 1][1] : 0, M.tc || '', rs.length ? Math.max(...rs.map(r => r[1])) : 0]);
+    // the kinds of game, in the order played (the streaks run across months): a month older than all of it goes first
+    if (M.x) O.x = Insight.pack(O.from && k < O.from ? Insight.merge(M.x, O.x) : Insight.merge(O.x, M.x));
     if (!O.from || k < O.from) O.from = k; if (!O.to || k > O.to) O.to = k;
   },
   seal(O){ O.at = Date.now(); O.lks = O.lks.sort((a, b) => b[3] - a[3]).slice(0, 16); O.per.sort((a, b) => a[0] < b[0] ? -1 : 1); return O; },
@@ -79,7 +118,7 @@ const Dash = {
 
   /* ---- the numbers */
   range(){ return ['12', '3'].includes(S.grange) ? S.grange : 'all'; },
-  blank(src){ const T = () => [0, 0, 0, 0]; return {src, all: T(), col: {w: T(), b: T()}, ch: {}, own: {}, ls: {}, bk: {}, leaks: [], inb: 0, bp: 0, me: 0, them: 0, early: 0, clock: 0, per: [], tc: '', now: 0, peak: 0, pts: []}; },
+  blank(src){ const T = () => [0, 0, 0, 0]; return {src, all: T(), col: {w: T(), b: T()}, ch: {}, own: {}, ls: {}, bk: {}, leaks: [], inb: 0, bp: 0, me: 0, them: 0, early: 0, clock: 0, per: [], tc: '', now: 0, peak: 0, pts: [], x: null, xn: 0}; },
   plus(a, b){ for (let i = 0; i < b.length; i++) a[i] = (a[i] || 0) + (b[i] || 0); return a; },
   // the months, once they hold the whole history or more games than what there was before them (the profile the
   // playbook was made from, or the games the house book was built on): numbers never go down while the history is read
@@ -95,6 +134,8 @@ const Dash = {
     if (this._memo && this._memo.key === key && Date.now() - this._memo.t < 900) return this._memo.T;
     const T = src === 'months' ? this.fromMonths(range) : src === 'profile' ? this.fromProfile(Product.me().P) : src === 'book' ? this.fromBook() : this.blank('none');
     T.n = T.all[0]; T.range = src === 'months' ? range : 'all';
+    // the deeper numbers stand only when they hold the same games as the rest (while the history is read again they don't)
+    T.xn = T.x ? T.x.n : 0; if (T.xn !== T.n) T.x = null;
     T.leaks.sort((a, b) => b.n - a.n || b.l - a.l);
     this._memo = {key, t: Date.now(), T}; return T;
   },
@@ -114,6 +155,7 @@ const Dash = {
       for (const [key, c] of Object.entries(was.ls)){ const [s, id] = key.split(':'); if (LIDX[s] && LIDX[s][id]) this.plus(T.ls[key] || (T.ls[key] = [0, 0, 0, 0]), c); }
       for (const f in was.bk) for (const b in was.bk[f]) this.plus((T.bk[f] = T.bk[f] || {})[b] || (T.bk[f][b] = [0, 0, 0, 0]), was.bk[f][b]);
       for (const [s, path, uci, n, w, l, d] of was.lks) lk[s + '|' + path + '|' + uci] = {side: s, path, uci, n, w, l, d};
+      T.x = was.x ? Insight.merge(was.x, null) : null; T.xgap = !was.x;
       for (const p of was.per){ T.per.push({k: p[0], all: p.slice(1, 5)}); if (p[6] === T.tc && p[5]){ T.pts.push([p[0], p[5]]); T.peak = Math.max(T.peak, p[7] || p[5]); } }
     }
     for (const [k, M] of Ms){
@@ -124,11 +166,14 @@ const Dash = {
       for (const f in (M.bk || {})) for (const b in M.bk[f]) this.plus((T.bk[f] = T.bk[f] || {})[b] || (T.bk[f][b] = [0, 0, 0, 0]), M.bk[f][b]);
       for (const [s, path, uci, n, w, l, d] of (M.lks || [])){ const id = s + '|' + path + '|' + uci, e = lk[id] || (lk[id] = {side: s, path, uci, n: 0, w: 0, l: 0, d: 0}); e.n += n; e.w += w; e.l += l; e.d += d; }
       const mine = M.tc === T.tc && M.rs.length ? M.rs : null; if (mine){ T.pts.push([k, mine[mine.length - 1][1]]); T.peak = Math.max(T.peak, ...mine.map(r => r[1])); }
+      if (M.best && M.best.oe && (!T.best || M.best.oe > T.best.oe)) T.best = Object.assign({k}, M.best);
+      if (M.x && !T.xgap) T.x = Insight.merge(T.x, M.x); else T.xgap = true;
       T.per.push({k, all: M.all.slice()});
     }
     // the rating now is the newest there is, whatever the range
     const newest = Recap.months().map(k => Recap.month(k)).find(M => M.tc === T.tc && M.rs.length); T.now = newest ? newest.rs[newest.rs.length - 1][1] : T.pts.length ? T.pts[T.pts.length - 1][1] : 0;
     for (const e of Object.values(lk)){ const node = this.nodeAt(e.side, e.path); if (node < 0 || !Review.inBook(e.side).has(node)) continue; e.node = node; T.leaks.push(e); }
+    if (T.xgap) T.x = null;
     return T;
   },
   fromProfile(P){
@@ -144,6 +189,8 @@ const Dash = {
     T.per = Object.values(mon).sort((a, b) => a.k < b.k ? -1 : 1); T.pts = T.per.filter(m => m.r).map(m => [m.k, m.r]);
     for (const f of DASH_FACETS) if (P.buckets[f]){ T.bk[f] = {}; for (const b in P.buckets[f]) T.bk[f][b] = arr(P.buckets[f][b]); }
     T.leaks = (P.leaks || []).filter(L => BOOKS[L.side].nodes[L.node] && this.ch(L.side, L.ch)).map(L => ({side: L.side, node: L.node, uci: L.uci, n: L.n, w: L.w, l: L.l, d: L.d}));
+    T.x = P.ins ? Insight.merge(P.ins, null) : null;            // (whole arrays: a sum is kept without its trailing zeros)
+    for (const g of (P.games || [])) if (g.r === 1 && g.oe && (!T.best || g.oe > T.best.oe)) T.best = {opp: g.opp, oe: g.oe, k: g.t ? Recap.key(g.t) : ''};
     return T;
   },
   // the house playbook where its account can't be read: the games the book was built on
@@ -167,7 +214,7 @@ const Dash = {
     const r = await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(a.user.trim().toLowerCase())}/games/archives`); if (!r.ok) throw new Error('http ' + r.status);
     return ((await r.json()).archives || []).map(u => { const m = /(\d{4})\/(\d{2})$/.exec(u); return m ? m[1] + '-' + m[2] : ''; }).filter(Boolean).sort();
   },
-  full(){ const f = Recap.st().full; return !!f && f.a === Recap.aid() && f.v === 2; },
+  full(){ const f = Recap.st().full; return !!f && f.a === Recap.aid() && f.v === DASH_V; },
   async fill(){
     if (this.filling || this.held || !Recap.can() || Recap.busy || this.full() || this.ferr) return;
     const st = Recap.st(), a = Recap.acct(), aid = Recap.aid(), cur = Recap.key(Date.now()), cut = this.cut(); let O = this.old() || this.newOld(aid);
@@ -175,7 +222,7 @@ const Dash = {
     const keep = () => { if (O.from) st.old = this.seal(O); Prog.save(); };
     try {
       // what is not kept yet: a month of the newest DASH_KEEP that is not final in its newest form, an older one the summary doesn't hold
-      const todo = (await this.archive(a)).filter(k => k < cur && (k > cut ? !((Recap.month(k) || {}).v >= 2 && Recap.month(k).fin) : !(O.from && k >= O.from && k <= O.to))).reverse(); this.fp.n = todo.length;
+      const todo = (await this.archive(a)).filter(k => k < cur && (k > cut ? !((Recap.month(k) || {}).v >= DASH_V && Recap.month(k).fin) : !(O.from && k >= O.from && k <= O.to))).reverse(); this.fp.n = todo.length;
       for (const k of todo){
         this.fp.k = k; this.paint(true);
         const P = await Analyze.run(await Recap.read(a, k), a.user, {w: BOOKS.w.full, b: BOOKS.b.full}, null, packsNow());
@@ -183,7 +230,7 @@ const Dash = {
         const M = Recap.sum(P, k); if (k > cut) st.m[k] = M; else { this.into(O, k, M); delete st.m[k]; }
         this.fp.i++; if (this.fp.i % 6 === 0){ keep(); this.paint(); }
       }
-      st.full = {a: aid, at: Date.now(), v: 2}; keep();
+      st.full = {a: aid, at: Date.now(), v: DASH_V}; keep();
     } catch(e){ this.ferr = 'net'; if (this.fp.i) keep(); }
     this.filling = false; this.paint();
   },
@@ -203,8 +250,10 @@ const Dash = {
     const nm = r => `${r.C.name} with ${col(r.s)}`, known = r => { const ls = chLines(r.s, r.C); return ls.length ? ` You know ${ls.filter(lineClean).length} of ${plural(ls.length, 'line')}.` : ''; };
     // far under the rest, with another answer in the library: the switch, and the drill beside it
     const far = rows.find(r => r.alt && r.t[0] >= DASH_FAR && r.gap >= DASH_FAR && r.v <= 42);
-    if (far) out.push({tone: 'bad', id: 'far:' + far.s + ':' + far.C.id, h: `${nm(far)}: ${far.v}%`, p: `${games(far.t[0])}. Your other ${col(far.s)} openings score ${sc(T.col[far.s])}%. The library has another answer: ${lc(far.alt.name)}.`,
+    if (far) out.push({tone: 'bad', id: 'far:' + far.s + ':' + far.C.id, h: `${nm(far)}: you score ${far.v}%`, p: `${games(far.t[0])}. Your other ${col(far.s)} openings score ${sc(T.col[far.s])}%. The library has another answer: ${lc(far.alt.name)}.`,
       go: [[`switch:${far.alt.slot}:${far.alt.id}`, 'Try the other line', 1], [`drillch:${far.s}:${far.C.id}`, 'Drill this one']]});
+    // the biggest leak outside the openings (the clock, a kind of endgame, a piece up and not won, after two losses)
+    const deep = this.adviceDeep(T); if (deep[0]) out.push(deep[0]);
     // the kind of game that suits the player, when an opening in play goes the other way and the library has one that doesn't
     const O = (T.bk.centre || {}).open, K = (T.bk.centre || {}).closed, lean = O && K && O[0] >= 10 && K[0] >= 10 ? sc(O) - sc(K) : 0;
     if (!far && Math.abs(lean) >= 10){ const want = lean > 0 ? 'open' : 'closed', not = lean > 0 ? 'closed' : 'open';
@@ -212,17 +261,36 @@ const Dash = {
       if (hit) out.push({tone: 'warn', id: 'feel', h: lean > 0 ? 'Open games suit you' : 'Closed games suit you', p: `${sc(O)}% when the middle opens up, ${sc(K)}% when it stays shut. Your ${hit.C.name.split(':')[0]} ${want === 'open' ? 'locks the middle' : 'opens it'}; the library has a line that ${want === 'open' ? 'opens it' : 'keeps it shut'}.`,
         go: [[`switch:${hit.a.slot}:${hit.a.id}`, 'Try that line', 1]]}); }
     // lacking: the lines to drill
-    for (const r of rows){ if (out.length >= 2 || r === far || r.gap < DASH_GAP) continue;
-      out.push({tone: 'warn', id: 'low:' + r.s + ':' + r.C.id, h: `${nm(r)}: ${r.v}%`, p: `${games(r.t[0])}, ${r.gap} points under your ${col(r.s)} average.${known(r)}`, go: [[`drillch:${r.s}:${r.C.id}`, 'Drill these lines', 1], [`open:${r.s}:${r.C.id}`, 'Open it']]}); }
+    for (const r of rows){ if (out.length >= 3 || out.filter(o => o.id.startsWith('low:')).length >= 2 || r === far || r.gap < DASH_GAP) continue;
+      out.push({tone: 'warn', id: 'low:' + r.s + ':' + r.C.id, h: `${nm(r)}: you score ${r.v}%`, p: `${games(r.t[0])}, ${r.gap} points under your ${col(r.s)} average.${known(r)}`, go: [[`drillch:${r.s}:${r.C.id}`, 'Drill these lines', 1], [`open:${r.s}:${r.C.id}`, 'Open it']]}); }
     // one line that costs points
     const line = this.lines(T, -1)[0];
-    if (line && out.length < 3 && !out.some(o => o.id.endsWith(':' + line.s + ':' + line.ch))) out.push({tone: 'warn', id: 'line:' + line.id, h: `${line.title}: ${line.v}%`, p: `${line.chName} with ${col(line.s)}, ${games(line.t[0])}.`, go: [[`line:${line.s}:${line.main}`, 'Drill the line', 1]]});
+    if (line && out.length < 3 && !out.some(o => o.id.endsWith(':' + line.s + ':' + line.ch))) out.push({tone: 'warn', id: 'line:' + line.id, h: `${line.title}: you score ${line.v}%`, p: `${line.chName} with ${col(line.s)}, ${games(line.t[0])}.`, go: [[`line:${line.s}:${line.main}`, 'Drill the line', 1]]});
+    if (deep[1] && out.length < 3) out.push(deep[1]);
     // where the book is left most
     const L = T.leaks[0]; if (L && L.n >= 3 && out.length < 3) out.push({tone: 'info', id: 'leak', h: 'Where you leave your book most', leak: L});
     // and what goes well
-    const best = rows.slice().sort((a, b) => a.gap - b.gap)[0]; if (best && best.gap <= -DASH_GAP && out.length < 3) out.push({tone: 'good', id: 'best', h: `Your best: ${nm(best)}, ${best.v}%`, p: `${games(best.t[0])}, ${-best.gap} points over your ${col(best.s)} average.`, go: [[`open:${best.s}:${best.C.id}`, 'Open it']]});
+    const best = rows.slice().sort((a, b) => a.gap - b.gap)[0]; if (best && best.gap <= -DASH_GAP && out.length < 3) out.push({tone: 'good', id: 'best', h: `Your best: ${nm(best)}, where you score ${best.v}%`, p: `${games(best.t[0])}, ${-best.gap} points over your ${col(best.s)} average.`, go: [[`open:${best.s}:${best.C.id}`, 'Open it']]});
     if (!out.length) out.push({tone: 'good', id: 'even', h: 'Nothing stands out', p: 'No opening is far under the others. Keep the daily five going.', go: [['drill', 'Go to Drill']]});
-    return out;
+    return out.slice(0, 3);
+  },
+  // what the deeper numbers say needs work, the costliest first: each card's cost is the points it loses in a hundred games
+  adviceDeep(T){
+    const X = T.x; if (!X || X.n < 30) return [];
+    const out = [], N = X.n, avg = this.score(T.all), sc = t => this.score(t), at = (k, b) => this.at(X, k, b), games = n => plural(n, 'game');
+    const tY = at('tt', 'yes'), tN = at('tt', 'no'), C = X.tb[0];
+    if (C >= 20 && tY[0] >= 10 && tY[0] / C >= 0.15 && sc(tN) - sc(tY) >= 10)
+      out.push({cost: (sc(tN) - sc(tY)) * tY[0] / N, tone: 'warn', id: 'x:tt', h: `Short of time in ${this.pct(tY[0], C)}% of your games`, p: `You score ${sc(tY)}% when your clock falls under a tenth, ${sc(tN)}% when it doesn't. Moves you know cost no time: the drill makes your book quick.`, go: [['drill', 'Drill your book', 1]]});
+    const up = at('mat', 'up'); if (up[0] >= 10 && sc(up) <= 78)
+      out.push({cost: (90 - sc(up)) * up[0] / N, tone: 'warn', id: 'x:conv', h: `A piece up: you score ${sc(up)}%`, p: `${games(up[0])} where you got a piece ahead and never fell one behind: ${up[1]} won. Trade pieces, not pawns, and take it into an ending.`, go: [['endings', 'Practise endings', 1]]});
+    for (const [b, unit, name] of [['rook', 'eg-rook', 'Rook endings'], ['pawn', 'eg-kp', 'King and pawn endings'], ['rm', 'eg-rook', 'Rooks with minor pieces'], ['minor', '', 'Bishop and knight endings'], ['queen', '', 'Queen endings']]){
+      const t = at('eg', b); if (t[0] >= 8 && avg - sc(t) >= 10)
+        out.push({cost: (avg - sc(t)) * t[0] / N, tone: 'warn', id: 'x:eg:' + b, h: `${name}: you score ${sc(t)}%`, p: `${games(t[0])} came down to one; your average is ${avg}%.`, go: [[unit && EG.unit(unit) ? 'egunit:' + unit : 'endings', unit && EG.unit(unit) ? `Open ${EG.unit(unit).title}` : 'Practise endings', 1]]}); }
+    const l2 = at('aft', 'l2'); if (l2[0] >= 10 && avg - sc(l2) >= 10)
+      out.push({cost: (avg - sc(l2)) * l2[0] / N, tone: 'warn', id: 'x:tilt', h: `After two losses in a row: you score ${sc(l2)}%`, p: `${games(l2[0])}; your average is ${avg}%. Stop after the second loss, or do today's five instead.`, go: [['daily', "Today's five", 1]]});
+    for (const b of ['n', 'm', 'a', 'e']){ const t = at('tod', b); if (t[0] >= 15 && avg - sc(t) >= 10)
+      out.push({cost: (avg - sc(t)) * t[0] / N, tone: 'info', id: 'x:tod:' + b, h: `${XK.tod[1][b][0]} games: you score ${sc(t)}%`, p: `${games(t[0])}; your average is ${avg}%.`}); }
+    return out.filter(o => o.cost >= 1).sort((a, b) => b.cost - a.cost);
   },
   // the lessons with a record, the lowest scores first (dir -1) or the highest (1): the lines of the book in play only
   lines(T, dir){
@@ -296,32 +364,151 @@ const Dash = {
       <div class="dadv">${A.map(a => `<article class="adv ${a.tone}"><h4>${esc(a.h)}</h4>${a.leak ? `<div class="leaks rcleak">${Product.leakHTML(a.leak, true)}</div>` : `<p>${esc(a.p)}</p>`}
         ${a.go ? `<div class="advgo">${a.go.map(([act, label, main]) => `<button type="button" class="btn small${main ? ' primary' : ''}" data-dact="${act}">${esc(label)}</button>`).join('')}</div>` : ''}</article>`).join('')}</div></section>`;
   },
-  // a row of the kinds of game: its words, how many, the score as a meter
-  facetHTML(T, cols){
-    const avg = this.score(T.all), row = (lab, t) => { const v = this.score(t), d = v - avg; return `<li><span class="fcl">${esc(lab)}</span><span class="fcm" aria-hidden="true"><i class="${d >= DASH_GAP ? 'up' : d <= -DASH_GAP ? 'dn' : ''}" style="width:${v}%"></i></span><b class="tnum ${d >= DASH_GAP ? 'up' : d <= -DASH_GAP ? 'dn' : ''}">${v}%</b><span class="fcn tnum">${this.n(t[0])}</span></li>`; };
-    const groups = DASH_FACETS.map(f => { const B = T.bk[f]; if (!B) return ''; const [head, lab] = DASH_LAB[f], rows = Object.keys(lab).filter(k => B[k] && B[k][0] >= Math.max(5, T.n * 0.03)); if (rows.length < 2) return '';
-      return `<div class="facet"><p class="fch">${head}</p><ul>${rows.map(k => row(lab[k], B[k])).join('')}</ul></div>`; }).filter(Boolean);
-    const lost = T.all[2], how = lost >= 8 && T.src !== 'book' ? `<div class="facet"><p class="fch">Your losses</p><ul>${[['Before move 25', T.early], ['On the clock', T.clock], ['Later', lost - T.early - T.clock]].filter(x => x[1] > 0).map(([lab, n]) => `<li><span class="fcl">${lab}</span><span class="fcm" aria-hidden="true"><i style="width:${Math.round(n / lost * 100)}%"></i></span><b class="tnum">${Math.round(n / lost * 100)}%</b><span class="fcn tnum">${this.n(n)}</span></li>`).join('')}</ul></div>` : '';
-    if (!groups.length && !how) return '';
-    // each colour leads the list where the page has charts beside the coach's read (without them the colours have a card there)
-    const col = cols && T.col.w[0] && T.col.b[0] ? `<div class="facet"><p class="fch">Your colour</p><ul>${row('White', T.col.w)}${row('Black', T.col.b)}</ul></div>` : '';
-    return `<section class="pcard dfac"><p class="kicker">How your games go</p><div class="facets">${col}${groups.join('')}${how}</div></section>`;
+  /* ---- the Overview below the coach's read. Every table splits the games one way, so its rows add up to all of them:
+     how many games (and their share of all), won · drawn · lost, and the score (the share of the points: a win 1, a
+     draw a half), coloured only when it is far from the average on enough games. */
+  pct(a, b){ return b ? Math.round(a / b * 100) : 0; },
+  cls(v, avg, n){ return n < XMIN ? 'few' : v - avg >= DASH_GAP ? 'up' : avg - v >= DASH_GAP ? 'dn' : ''; },
+  wld3(t){ return `${this.n(t[1])} won${t[3] ? ` · ${this.n(t[3])} drawn` : ''} · ${this.n(t[2])} lost`; },
+  // a line of parts that wraps between them and never inside one: the numbers are never cut short
+  seps(s){ return s.split(' · ').map(p => `<span>${p}</span>`).join(' · '); },
+  xhead(){ return `<div class="xr xhd" aria-hidden="true"><span></span><span>Games · share</span><span>Won · drawn · lost</span><span>Score</span></div>`; },
+  xrow(lab, t, avg, N){
+    const v = this.score(t);
+    return `<div class="xr" role="row"><span class="xl" role="rowheader">${esc(lab)}</span><span class="xn tnum" role="cell"><b>${this.n(t[0])}</b><i>${this.pct(t[0], N)}%</i></span><span class="xw" role="cell">${this.bar(t)}<small class="tnum">${this.seps(this.wld3(t))}</small></span><b class="xs tnum ${this.cls(v, avg, t[0])}" role="cell">${v}%</b></div>`;
+  },
+  // one kind of game as a table (rows with no games add nothing and are left out); rows: [[label, t], ...] for the old shape
+  xtable(X, k, avg, rows){
+    const [title, lab] = XK[k], sub = XSUB[k], N = rows ? rows.reduce((a, r) => a + r[1][0], 0) : X.n;
+    if (!rows){ const rs = Insight.rows(X, k); rows = Insight.F[k].map((b, i) => [lab[b][0], rs[i]]); }
+    rows = rows.filter(r => r[1][0]); if (rows.length < 2) return '';
+    return `<div class="xg"><p class="xgh">${esc(title)}${sub ? `<span>${esc(sub)}</span>` : ''}</p><div class="xt" role="table" aria-label="${esc(title)}">${rows.map(([l, t]) => this.xrow(l, t, avg, N)).join('')}</div></div>`;
+  },
+  // the headings over the columns, once over a part's tables
+  xtables(parts){ parts = parts.filter(Boolean); return parts.length ? `<div class="xt xtop">${this.xhead()}</div>${parts.join('')}` : ''; },
+  xsec(id, title, line, body){
+    if (!body) return '';
+    const o = (S.xsec || {})[id], open = o === undefined ? !PHONE.matches : o;
+    return `<details class="pcard xsec" data-xsec="${id}" ${open ? 'open' : ''}><summary><b>${esc(title)}</b>${line ? `<span class="xhl">${esc(line)}</span>` : ''}</summary><div class="xbody">${body}</div></details>`;
+  },
+  at(X, k, b){ return Insight.rows(X, k)[Insight.F[k].indexOf(b)]; },
+  // the sentence over a part: of its tables, the one whose rows are furthest apart, its best row and its worst (two rows
+  // of one table: two kinds of game from different tables read as an odd pair)
+  contrast(X, ks, avg){
+    const min = Math.max(XMIN, Math.round(X.n * 0.05)); let top = null;
+    for (const k of ks){ const rs = Insight.rows(X, k), c = [];
+      Insight.F[k].forEach((b, i) => { const say = XK[k][1][b][1]; if (say && rs[i][0] >= min) c.push({v: this.score(rs[i]), say}); });
+      if (c.length < 2) continue; c.sort((a, b) => b.v - a.v); const d = c[0].v - c[c.length - 1].v;
+      if (!top || d > top.d) top = {d, hi: c[0], lo: c[c.length - 1]}; }
+    if (!top) return '';
+    return top.d < DASH_GAP ? 'Your score hardly moves with any of these.' : `You score ${top.hi.v}% when ${top.hi.say}, and ${top.lo.v}% when ${top.lo.say}.`;
+  },
+  // how the games ended: the decisive ones by how, the draws by why
+  endHTML(X){
+    const t = b => this.at(X, 'end', b), dec = [['m', 'Checkmate'], ['r', 'Resignation'], ['t', 'On time'], ['a', 'Abandoned']].map(([b, l]) => [l, t(b)]).filter(([, x]) => x[1] + x[2]);
+    const dr = [['g', 'agreed'], ['p', 'by repetition'], ['s', 'by stalemate'], ['i', 'with too little to mate'], ['f', 'by the fifty-move rule'], ['o', 'other']].map(([b, l]) => [l, t(b)[3]]).filter(([, n]) => n);
+    if (!dec.length) return '';
+    return `<div class="xg"><p class="xgh">How the games were won and lost</p><div class="xt xends" role="table" aria-label="How the games were won and lost">${dec.map(([l, x]) => `<div class="xr" role="row"><span class="xl" role="rowheader">${l}</span><span class="xn tnum" role="cell"><b>${this.n(x[1] + x[2])}</b><i>${this.pct(x[1] + x[2], X.n)}%</i></span><span class="xw" role="cell">${this.bar([x[1] + x[2], x[1], x[2], 0])}<small class="tnum">${this.seps(`you won ${this.n(x[1])} · you lost ${this.n(x[2])}`)}</small></span><b class="xs"></b></div>`).join('')}</div>
+      ${dr.length ? `<p class="xnote">Draws: ${dr.map(([l, n]) => `${this.n(n)} ${l}`).join(', ')}.</p>` : ''}</div>`;
+  },
+  // a share of a whole, in three parts (the phases): a bar each, the parts in a ramp of one colour, the numbers under it
+  splitHTML(title, bars){
+    bars = bars.filter(([, v]) => v.reduce((a, b) => a + b, 0) > 0); if (!bars.length) return '';
+    const PH = ['Opening', 'Middlegame', 'Endgame'];
+    return `<div class="xg"><p class="xgh">${esc(title)}</p><div class="xkey" aria-hidden="true">${PH.map((p, i) => `<span><i class="xp${i + 1}"></i>${p}</span>`).join('')}</div>
+      ${bars.map(([lab, v]) => { const tot = v.reduce((a, b) => a + b, 0), sh = v.map(x => this.pct(x, tot));
+        return `<div class="xsplit"><span class="xsl">${esc(lab)}</span><span class="xsb" role="img" aria-label="${esc(lab)}: ${PH.map((p, i) => `${p.toLowerCase()} ${sh[i]}%`).join(', ')}">${v.map((x, i) => x ? `<i class="xp${i + 1}" style="flex:${x}"></i>` : '').join('')}</span><span class="xsn tnum">${sh.join(' · ')}%</span></div>`; }).join('')}</div>`;
+  },
+  // two numbers side by side for each phase (you and them): a thin bar each, the value at its end
+  pairHTML(title, rows, unit, sub){
+    rows = rows.filter(r => r[1] !== null || r[2] !== null); if (!rows.length) return '';
+    const top = Math.max(...rows.flatMap(r => [r[1] || 0, r[2] || 0]), 0.0001), f = v => v === null ? '–' : v >= 10 || !unit ? (Math.round(v * 10) / 10).toString() : v.toFixed(1);
+    return `<div class="xg"><p class="xgh">${esc(title)}${sub ? `<span>${esc(sub)}</span>` : ''}</p><div class="xkey" aria-hidden="true"><span><i class="xyou"></i>You</span><span><i class="xthem"></i>Them</span></div><div class="xpairs">${rows.map(([lab, a, b]) =>
+      `<div class="xpair"><span class="xsl">${esc(lab)}</span><span class="xpb"><span><i class="xyou" style="width:${a === null ? 0 : Math.max(1, a / top * 100)}%"></i><b class="tnum">${f(a)}${unit}</b></span><span><i class="xthem" style="width:${b === null ? 0 : Math.max(1, b / top * 100)}%"></i><b class="tnum">${f(b)}${unit}</b></span></span></div>`).join('')}</div></div>`;
+  },
+  // small tiles: a time of day or a day of the week each, its score and its games
+  tilesHTML(X, k, avg, keep){
+    const rs = Insight.rows(X, k), lab = XK[k][1], ts = Insight.F[k].map((b, i) => [b, rs[i]]).filter(([b, t]) => t[0] && (!keep || keep.includes(b))); if (ts.length < 2) return '';
+    return `<div class="xg"><p class="xgh">${esc(XK[k][0])}${XSUB[k] ? `<span>${esc(XSUB[k])}</span>` : ''}</p><ul class="xtiles">${ts.map(([b, t]) => { const v = this.score(t);
+      return `<li aria-label="${esc(lab[b][0])}: score ${v}%, ${plural(t[0], 'game')}"><span>${esc(lab[b][0])}</span><b class="tnum ${this.cls(v, avg, t[0])}">${v}%</b><small class="tnum">${this.n(t[0])}</small></li>`; }).join('')}</ul></div>`;
+  },
+  // each section of the Overview, from the sums (app/insight.js)
+  deepHTML(T){
+    const X = T.x; if (!X || X.n < 10) return '';
+    const avg = this.score(T.all), N = X.n, sc = t => this.score(t), at = (k, b) => this.at(X, k, b), tab = k => this.xtable(X, k, avg), note = t => t ? `<p class="xnote">${t}</p>` : '';
+    const per = (a, n, d = 1) => n ? Math.round(a / n * Math.pow(10, d)) / Math.pow(10, d) : 0, mv = ply => Math.round(ply / 2);
+    const out = [];
+    // results
+    const bw = T.best && T.best.oe ? `Your best win: against ${esc(T.best.opp)}, rated ${T.best.oe}${T.best.k ? `, in ${Recap.name(T.best.k, true)}` : ''}.` : '';
+    out.push(this.xsec('results', 'Results', this.contrast(X, ['col', 'tc', 'opp', 'len'], avg), this.xtables(['col', 'tc', 'opp', 'len'].map(tab)) + this.endHTML(X) + note(bw)));
+    // style
+    const sty = ['ctr', 'cs', 'cb', 'cw', 'qn', 'tr', 'gam', 'st', 'bp'];
+    out.push(this.xsec('style', 'Your style', this.contrast(X, sty, avg), this.xtables(sty.map(tab))));
+    // the phases
+    const ph = Insight.rows(X, 'ph'), lost = ph.map(t => t[2]), L = lost.reduce((a, b) => a + b, 0), worst = lost.indexOf(Math.max(...lost));
+    const egN = N - at('eg', 'none')[0], starts = X.phs[1] ? `The middlegame starts around move ${mv(X.phs[0] / X.phs[1])}${X.phs[3] ? `, the endgame around move ${mv(X.phs[2] / X.phs[3])}` : ''}. ${egN ? `${this.pct(egN, N)}% of your games reach an endgame.` : ''}` : '';
+    out.push(this.xsec('phases', 'The phases', L >= 5 ? `${this.pct(lost[worst], L)}% of your losses end in the ${['opening', 'middlegame', 'endgame'][worst]}.` : '',
+      this.xtables([tab('ph'), tab('eg')]) + note(starts) + (egN >= 5 ? `<p class="xgo"><button type="button" class="btn small" data-dact="endings">Practise endings</button></p>` : '')));
+    // the clock
+    const C = X.tb[0];
+    if (C >= 10){
+      const t = X.t, tY = at('tt', 'yes'), tS = this.pct(tY[0], C), secs = (a, n) => n ? a / n : null;
+      const line = tY[0] >= 3 ? `You run short of time in ${tS}% of your games with a clock, and score ${sc(tY)}% in them.` : `You spend ${this.pct(t[0], t[0] + t[1] + t[2])}% of your time on the opening's ${this.pct(t[3], t[3] + t[4] + t[5])}% of your moves.`;
+      const s1 = (a, n) => (n ? a / n : 0).toFixed(1), bk = X.bk[1] >= 10 && X.bk[3] >= 5 ? `In your book you take ${s1(X.bk[0], X.bk[1])} seconds a move; on your first move out of it, ${s1(X.bk[2], X.bk[3])}; after that, ${s1(X.bk[4], X.bk[5])}.` : '';
+      const tail = [bk, tY[0] >= 3 ? `Your time trouble starts around move ${Math.round(X.tt[0] / tY[0])}. They run short in ${this.pct(X.tt[2], C)}% of games.` : '',
+        `At the end you have ${Math.round(X.tb[1] / C / 10)}% of your clock left on average; they have ${Math.round(X.tb[2] / C / 10)}%.`, X.tt[3] ? `A long think (a tenth of your clock or more on one move): ${per(X.tt[3], C)} a game.` : ''].filter(Boolean);
+      out.push(this.xsec('clock', 'The clock', line, this.splitHTML('Where your time goes', [['Your moves', [t[3], t[4], t[5]]], ['Your time', [t[0], t[1], t[2]]], ['Their time', [t[6], t[7], t[8]]]])
+        + this.pairHTML('Seconds a move', [['Opening', secs(t[0], t[3]), secs(t[6], t[9])], ['Middlegame', secs(t[1], t[4]), secs(t[7], t[10])], ['Endgame', secs(t[2], t[5]), secs(t[8], t[11])]], ' s')
+        + this.xtables([tab('tt'), tab('ck')]) + tail.map(note).join('')));
+    }
+    // the material
+    const mf = at('fd', 'me'), tf = at('fd', 'them');
+    out.push(this.xsec('material', 'Material', mf[0] >= 5 && tf[0] >= 5 ? `When you drop material first you score ${sc(mf)}%; when they do, ${sc(tf)}%.` : '',
+      this.xtables([tab('mat'), tab('fd')]) + this.pairHTML('Material dropped, per ten games', [['Opening', X.dr[0] / N * 10, X.dr[3] / N * 10], ['Middlegame', X.dr[1] / N * 10, X.dr[4] / N * 10], ['Endgame', X.dr[2] / N * 10, X.dr[5] / N * 10]], '', 'Two points or more, not won back at once')));
+    // when you play
+    const sk = X.sk, runs = sk ? `Your longest winning streak: ${plural(sk.w, 'game')}; your longest losing streak: ${plural(sk.l, 'game')}.${sk.z[0] !== 0.5 && sk.z[1] >= 2 ? ` Right now: ${plural(sk.z[1], sk.z[0] === 1 ? 'win' : 'loss')} in a row.`.replace('losss', 'losses') : ''}` : '';
+    out.push(this.xsec('habits', 'When you play', this.contrast(X, ['aft', 'ses', 'tod', 'dow'], avg), this.tilesHTML(X, 'tod', avg, ['n', 'm', 'a', 'e']) + this.tilesHTML(X, 'dow', avg) + this.xtables([tab('ses'), tab('aft')]) + note(runs)));
+    // your moves
+    const pc = X.pc, pm = pc.reduce((a, b) => a + b, 0), PN = ['Pawn', 'Knight', 'Bishop', 'Rook', 'Queen', 'King'], cc = X.cc;
+    const mates = (arr, who) => { const tot = arr.reduce((a, b) => a + b, 0); return tot ? `${who} ${tot}: ${PN.map((p, i) => [p.toLowerCase(), arr[i]]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).map(([p, n]) => `${n} with ${p === 'king' ? 'the king' : 'a ' + p}`).join(', ')}.` : ''; };
+    const len = [[X.pl[0], at('col', 'w')[1] + at('col', 'b')[1]], [X.pl[1], at('col', 'w')[2] + at('col', 'b')[2]]];
+    const facts = [mates(X.mt, 'Checkmates you gave'), mates(X.md, 'Checkmates you got'),
+      X.cm[1] ? `You castle on move ${per(X.cm[0], X.cm[1], 0)} on average.` : '', len[0][1] && len[1][1] ? `Your wins take ${mv(len[0][0] / len[0][1])} moves on average, your losses ${mv(len[1][0] / len[1][1])}.` : '',
+      X.ac[1] >= 5 ? `chess.com's accuracy, in the ${plural(X.ac[1], 'game')} you had it review: you ${per(X.ac[0], X.ac[1] * 10)}, them ${per(X.ac[2], Math.max(1, X.ac[3]) * 10)}.` : ''].filter(Boolean);
+    out.push(this.xsec('moves', 'Your moves', cc[0] + cc[2] ? `You give ${per(cc[0], N)} checks a game; they give ${per(cc[2], N)}.` : '',
+      (pm ? `<div class="xg"><p class="xgh">What you move<span>Your moves by piece</span></p><ul class="xbars">${PN.map((p, i) => `<li><span>${p}</span><span class="xbt"><i style="width:${this.pct(pc[i], Math.max(...pc))}%"></i></span><b class="tnum">${this.pct(pc[i], pm)}%</b></li>`).join('')}</ul></div>` : '')
+      + this.pairHTML('A game, on average', [['Checks', cc[0] / N, cc[2] / N], ['Captures', cc[1] / N, cc[3] / N]], '') + facts.map(note).join('')));
+    return `<div class="xsecs">${out.filter(Boolean).join('')}</div>`;
+  },
+  // the numbers an older record kept (before the history is read again): the same tables, the games none of them held
+  // put in a row of their own so each still adds up
+  xold(T){
+    const B = T.bk || {}, avg = this.score(T.all), rest = ts => { const r = T.all.slice(); for (const t of ts) for (let i = 0; i < 4; i++) r[i] -= t ? t[i] : 0; return r; };
+    const z = () => [0, 0, 0, 0], g = (f, k) => (B[f] || {})[k] || z();
+    const parts = [
+      B.centre && this.xtable(null, 'ctr', avg, [['Open (two centre pawns or fewer)', g('centre', 'open')], ['Closed (three or four)', g('centre', 'closed')], ['Over before move 12', rest([g('centre', 'open'), g('centre', 'closed')])]]),
+      B.castle && this.xtable(null, 'cb', avg, [['Same side', g('castle', 'same side')], ['Opposite sides', g('castle', 'opposite sides')], ['Only you castled', g('castle', 'only me')], ["You didn't castle", g('castle', 'none')]]),
+      B.queens && this.xtable(null, 'qn', avg, [['Off by move 20', g('queens', 'off early')], ['Stayed on, or came off later', g('queens', 'on')]]),
+      B.length && this.xtable(null, 'len', avg, [['Under 25 moves', g('length', 'short')], ['25 to 45 moves', g('length', 'middle')], ['Past move 45', g('length', 'long')]]),
+      B.opponent && this.xtable(null, 'opp', avg, [['Rated above you', g('opponent', 'higher rated')], ['About level', g('opponent', 'about level')], ['Rated below you', g('opponent', 'lower rated')], ['No rating', rest([g('opponent', 'higher rated'), g('opponent', 'about level'), g('opponent', 'lower rated')])]])];
+    if (!parts.some(Boolean)) return '';            // (the book's own games keep only the record by colour: the card beside the coach has it)
+    const body = this.xtables([T.col.w[0] && T.col.b[0] ? this.xtable(null, 'col', avg, [['White', T.col.w], ['Black', T.col.b]]) : '', ...parts]);
+    return body ? `<div class="xsecs">${this.xsec('results', 'How your games go', Recap.on() && SITE && (this.filling || !this.full()) ? 'The rest comes once your whole history is read.' : '', body)}</div>` : '';
   },
   overHTML(){
     const T = this.fold(), top = this.statusHTML(T) + this.rangeHTML(T);
     if (!T.n) return `${top}<section class="rcempty"><div class="cface">${knightSVG('think')}</div><div><h3>${Recap.busy || this.filling ? 'Reading your games…' : T.src === 'months' ? 'No games in this range' : 'No games yet'}</h3></div></section>`;
     const inb = T.inb ? Math.round(T.bp / T.inb / 2 * 10) / 10 : 0, first = T.me + T.them ? Math.round(T.me / (T.me + T.them) * 100) : 0;
     const tiles = `<ul class="rctiles dtiles">
-      ${this.tile('Games', this.n(T.n), `${this.bar(T.all)}<span class="rcsub">${this.wld(T.all)}</span>`)}
-      ${this.tile('Score', this.score(T.all) + '%', `<span class="rcsub">${T.col.w[0] && T.col.b[0] ? `White ${this.score(T.col.w)}% · Black ${this.score(T.col.b)}%` : 'of the points'}</span>`)}
+      ${this.tile('Games', this.n(T.n), `${this.bar(T.all)}<span class="rcsub">${this.wld3(T.all)}</span>`)}
+      ${this.tile('Score', this.score(T.all) + '%', `<span class="rcsub">of the points: a win counts 1, a draw ½</span>`)}
       ${T.now ? this.tile(`${T.tc ? T.tc[0].toUpperCase() + T.tc.slice(1) : ''} rating`, T.now, T.peak && T.peak > T.now ? `<span class="rcsub">best ${T.peak}</span>` : '<span class="rcsub">your best so far</span>') : ''}
-      ${T.inb ? this.tile('Moves in the book', inb, `<span class="rcsub">${T.me + T.them ? `you leave it first in ${first}%` : 'on average, per game'}</span>`) : ''}</ul>`;
-    const cols = `<section class="pcard dcol"><p class="kicker">By colour</p><ul class="dcols">${['w', 'b'].map(s => { const t = T.col[s]; return t[0] ? `<li><span class="dcn"><i class="sw ${s}" aria-hidden="true"></i>${s === 'w' ? 'White' : 'Black'}</span>${this.bar(t)}<b class="tnum">${this.score(t)}%</b><span class="rcsub">${this.n(t[0])} games · ${this.wld(t)}</span></li>` : ''; }).join('')}</ul></section>`;
+      ${T.inb ? this.tile('Moves in the book', inb, `<span class="rcsub">${T.me + T.them ? `you're first to leave it in ${first}% of games` : 'on average, per game'}</span>`) : ''}</ul>`;
+    const cols = `<section class="pcard dcol"><p class="kicker">By colour</p><ul class="dcols">${['w', 'b'].map(s => { const t = T.col[s]; return t[0] ? `<li><span class="dcn"><i class="sw ${s}" aria-hidden="true"></i>${s === 'w' ? 'White' : 'Black'}</span>${this.bar(t)}<b class="tnum">${this.score(t)}%</b><span class="rcsub">${this.n(t[0])} games · ${this.wld3(t)} · score ${this.score(t)}%</span></li>` : ''; }).join('')}</ul></section>`;
     const chart = T.pts.length ? `<section class="pcard"><p class="kicker">${T.tc ? T.tc[0].toUpperCase() + T.tc.slice(1) + ' rating' : 'Rating'}</p>${this.lineHTML(T)}</section>` : '';
-    const bars = this.barsHTML(T), right = chart + (bars ? `<section class="pcard"><p class="kicker">Games a month</p>${bars}</section>` : ''), fac = this.facetHTML(T, !!right);
-    // with nothing to draw over time (the book's own games) the colours stand beside the coach's read; with the charts
-    // there, they lead the list of how the games go
-    return `${top}${tiles}<div class="dgrid">${this.adviceHTML(T)}${right ? `<div class="dstack">${right}</div>` : cols}</div>${fac}`;
+    const bars = this.barsHTML(T), right = chart + (bars ? `<section class="pcard"><p class="kicker">Games a month</p>${bars}</section>` : '');
+    // with nothing to draw over time (the book's own games) the colours stand beside the coach's read
+    return `${top}${tiles}<div class="dgrid">${this.adviceHTML(T)}${right ? `<div class="dstack">${right}</div>` : cols}</div>${T.x ? this.deepHTML(T) : this.xold(T)}`;
   },
   // one opening: its board, its name, how many games, the bar, the score, and the lines known
   rowHTML(T, s, C){
@@ -338,9 +525,10 @@ const Dash = {
       // what is left over belongs to no opening of the book in play: another first move, a system switched away from
       const rest = t.slice(0, 4); for (const C of cs){ const c = T.ch[s + ':' + C.id]; if (c) for (let i = 0; i < 4; i++) rest[i] -= c[i]; }
       const out = rest[0] > 0 && rest.every(x => x >= 0) ? `<div class="dop off"><span class="thumb" aria-hidden="true"></span><span class="onm"><b>Outside your book</b><span class="osub">${plural(rest[0], 'game')}</span></span><span class="orc"><span class="ogn tnum">${plural(rest[0], 'game')}</span>${this.bar(rest)}<span class="rcsub">${this.wld(rest)}</span></span><b class="osc tnum">${this.score(rest)}%</b><span class="oknow"></span><span class="ogo"></span></div>` : '';
-      return `<section class="gside" data-bk="${s}"><p class="mcol"><i class="sw ${s}" aria-hidden="true"></i>${s === 'w' ? 'White' : 'Black'}${t[0] ? `<span class="mrec tnum">${this.n(t[0])} games · ${this.score(t)}%</span>` : ''}</p><div class="dops">${cs.map(C => this.rowHTML(T, s, C)).join('')}${out}</div></section>`; };
+      return `<section class="gside" data-bk="${s}"><p class="mcol"><i class="sw ${s}" aria-hidden="true"></i>${s === 'w' ? 'White' : 'Black'}${t[0] ? `<span class="mrec tnum">${this.n(t[0])} games · score ${this.score(t)}%</span>` : ''}</p>
+        <div class="dops"><div class="dophd" aria-hidden="true"><span></span><span>Opening</span><span>Won · drawn · lost</span><span>Score</span><span>Lines you know</span><span></span></div>${cs.map(C => this.rowHTML(T, s, C)).join('')}${out}</div></section>`; };
     const weak = this.lines(T, -1).slice(0, 5), col = s => s === 'w' ? 'White' : 'Black';
-    const work = weak.length ? `<section class="dsec"><p class="kicker">Lines to work on</p><div class="dlns">${weak.map(x => `<div class="dln"><span class="onm"><b>${esc(x.title)}</b><span class="osub">${esc(x.chName)} with ${col(x.s)} · ${plural(x.t[0], 'game')}</span></span><span class="orc">${this.bar(x.t)}</span><b class="osc tnum dn">${x.v}%</b><button type="button" class="btn small" data-dact="line:${x.s}:${x.main}">Drill</button></div>`).join('')}</div></section>` : '';
+    const work = weak.length ? `<section class="dsec"><p class="kicker">Lines to work on</p><div class="dlns">${weak.map(x => `<div class="dln"><span class="onm"><b>${esc(x.title)}</b><span class="osub">${esc(x.chName)} with ${col(x.s)} · ${plural(x.t[0], 'game')}</span></span><span class="orc">${this.bar(x.t)}<span class="rcsub">${this.wld3(x.t)}</span></span><b class="osc tnum dn">${x.v}%<small>score</small></b><button type="button" class="btn small" data-dact="line:${x.s}:${x.main}">Drill</button></div>`).join('')}</div></section>` : '';
     const lk = T.leaks.filter(L => L.n >= 2).slice(0, 4), leaks = lk.length ? `<section class="dsec"><p class="kicker">Where you leave your book</p><div class="leaks">${lk.map(L => Product.leakHTML(L, true)).join('')}</div></section>` : '';
     return `${this.rangeHTML(T)}${side('w')}${side('b')}${work}${leaks}`;
   },
@@ -380,6 +568,7 @@ const Dash = {
     view.querySelectorAll('[data-leak]').forEach(b => b.onclick = () => { const [s, line, kid] = b.dataset.leak.split(':'); useSide(s); openLine(line, Math.max(0, LINES[line].n.indexOf(+kid)), 'games'); });
     view.querySelectorAll('[data-puz]').forEach(b => b.onclick = () => { const sd = b.closest('[data-bk]').dataset.bk; if (sd !== SIDE) useSide(sd); startPuzzle(+b.dataset.puz); });
     view.querySelectorAll('[data-gfold]').forEach(d => d.addEventListener('toggle', () => { (S.gfold = S.gfold || {})[d.dataset.gfold] = d.open; }));
+    view.querySelectorAll('[data-xsec]').forEach(d => d.addEventListener('toggle', () => { (S.xsec = S.xsec || {})[d.dataset.xsec] = d.open; }));
     view.querySelectorAll('[data-pgo]').forEach(b => b.onclick = () => { Product.msg = null; go(b.dataset.pgo); });
     const g = view.querySelector('#dGo'); if (g) g.onclick = () => { this.ferr = ''; Recap.check(); };
     if (seg === 'recap') Recap.wire(view); else this.tips(view);
@@ -395,6 +584,9 @@ const Dash = {
     const [k, x, y] = a.split(':');
     if (k === 'switch') return this.offer(x, y);
     if (k === 'drill') return go('drill');
+    if (k === 'daily') return dailyGo();
+    if (k === 'endings') return go('endings');
+    if (k === 'egunit'){ if (EG.unit(x)) return EG.openUnit(x); return go('endings'); }
     if (k === 'open'){ useSide(x); return setChapter(y, true); }
     if (k === 'line'){ useSide(x); if (LINES[y]) startDrillLine(y); return; }
     if (k === 'drillch'){ useSide(x); S.dfilter.ch = x + ':' + y; S.dmore = true; const nx = nextSmart(); if (nx) return startSmart(nx); return go('drill'); }

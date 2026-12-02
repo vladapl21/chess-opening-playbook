@@ -5,6 +5,7 @@ const root = path.join(__dirname, '..');
 const ctx = {console, setTimeout, Date, exports: {}, module: {exports: {}}};
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(root, 'app/vendor/chess.js'), 'utf8') + '\n;globalThis.Chess = typeof Chess !== "undefined" ? Chess : exports.Chess;', ctx);
+vm.runInContext(fs.readFileSync(path.join(root, 'app/insight.js'), 'utf8') + '\n;globalThis.Insight = Insight;', ctx);
 vm.runInContext(fs.readFileSync(path.join(root, 'app/analyze.js'), 'utf8') + '\n;globalThis.Analyze = Analyze;', ctx);
 const books = {w: JSON.parse(fs.readFileSync(path.join(root, 'data/build/data_white.json'))), b: JSON.parse(fs.readFileSync(path.join(root, 'data/build/data_black.json')))};
 const A = ctx.Analyze, assert = (c, m) => { if (!c){ console.error('FAILED:', m); process.exitCode = 1; } };
