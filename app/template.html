@@ -11,7 +11,7 @@
   --accent:#0D6A4E; --accent-ink:#FFFFFF; --accent-soft:#D3EBE0;
   --kn-sh:rgba(8,24,18,.2); --kn-hi:rgba(255,255,255,.22); --kn-drop:rgba(8,24,18,.34);
   --rosso:#B93628; --rosso-soft:#F6DDD8; --oro:#9C6F0E; --oro-soft:#F4E8C9; --blu:#2D5DAA; --blu-soft:#DCE5F5; --viola:#674C9E; --viola-soft:#E8E1F4;
-  --sq-light:#E6ECE2; --sq-dark:#84A390; --hl:rgba(240,201,64,.55); --sel:rgba(13,106,78,.38); --cage:rgba(72,104,214,.30); --cage-line:rgba(52,84,196,.55);
+  --sq-light:#E6ECE2; --sq-dark:#84A390; --hl:rgba(240,201,64,.55); --sel:rgba(13,106,78,.38); --hand:rgba(18,32,26,.2); --hand-sh:rgba(0,0,0,.3); --cage:rgba(72,104,214,.30); --cage-line:rgba(52,84,196,.55);
   --arr-g:#11843F; --arr-r:#D2302A; --arr-b:#2F63C9; --arr-y:#E3A90E; --arr-e:#7646D6;
   --mk-key:#3E86C7; --mk-slip:#E0A91B; --mk-mis:#E57A2E; --mk-blun:#D2382F; --mk-ink:#FFFFFF; --mk-ink2:#2B2206; --ord:#7B48A8;
   --shadow:0 0 0 1px var(--line),0 2px 0 rgba(18,32,26,.05);
@@ -32,7 +32,7 @@
   --accent:#43C08F; --accent-ink:#06231A; --accent-soft:#173A2D;
   --kn-sh:rgba(0,0,0,.26); --kn-hi:rgba(255,255,255,.2); --kn-drop:rgba(0,0,0,.5);
   --rosso:#F2685B; --rosso-soft:#3D1C18; --oro:#E2B54C; --oro-soft:#3A2F14; --blu:#86AEF2; --blu-soft:#1B2A45; --viola:#B9A2EC; --viola-soft:#2C2342;
-  --sq-light:#CFD8CC; --sq-dark:#6F8D7B; --hl:rgba(240,201,64,.5); --sel:rgba(67,192,143,.42); --cage:rgba(106,138,240,.34); --cage-line:rgba(150,176,255,.6);
+  --sq-light:#CFD8CC; --sq-dark:#6F8D7B; --hl:rgba(240,201,64,.5); --sel:rgba(67,192,143,.42); --hand:rgba(18,32,26,.24); --hand-sh:rgba(0,0,0,.4); --cage:rgba(106,138,240,.34); --cage-line:rgba(150,176,255,.6);
   --arr-g:#1FA155; --arr-r:#E8463D; --arr-b:#4F82E6; --arr-y:#F0B92A; --arr-e:#A78BF5;
   --mk-key:#5BA3E6; --mk-slip:#F2C445; --mk-mis:#F2924D; --mk-blun:#F0574D; --mk-ink:#10201A; --mk-ink2:#10201A; --ord:#B890E4;
   --flame:#FF8746; --flame-2:#FFC24A; --flame-ink:#2A1205; --flame-soft:#3B2216;
@@ -48,7 +48,7 @@
   --accent:#43C08F; --accent-ink:#06231A; --accent-soft:#173A2D;
   --kn-sh:rgba(0,0,0,.26); --kn-hi:rgba(255,255,255,.2); --kn-drop:rgba(0,0,0,.5);
   --rosso:#F2685B; --rosso-soft:#3D1C18; --oro:#E2B54C; --oro-soft:#3A2F14; --blu:#86AEF2; --blu-soft:#1B2A45; --viola:#B9A2EC; --viola-soft:#2C2342;
-  --sq-light:#CFD8CC; --sq-dark:#6F8D7B; --hl:rgba(240,201,64,.5); --sel:rgba(67,192,143,.42); --cage:rgba(106,138,240,.34); --cage-line:rgba(150,176,255,.6);
+  --sq-light:#CFD8CC; --sq-dark:#6F8D7B; --hl:rgba(240,201,64,.5); --sel:rgba(67,192,143,.42); --hand:rgba(18,32,26,.24); --hand-sh:rgba(0,0,0,.4); --cage:rgba(106,138,240,.34); --cage-line:rgba(150,176,255,.6);
   --arr-g:#1FA155; --arr-r:#E8463D; --arr-b:#4F82E6; --arr-y:#F0B92A; --arr-e:#A78BF5;
   --mk-key:#5BA3E6; --mk-slip:#F2C445; --mk-mis:#F2924D; --mk-blun:#F0574D; --mk-ink:#10201A; --mk-ink2:#10201A; --ord:#B890E4;
   --flame:#FF8746; --flame-2:#FFC24A; --flame-ink:#2A1205; --flame-soft:#3B2216;
@@ -97,7 +97,7 @@ p{margin:0}
    every tab. --nav-h is the bar's height (0 where the tabs are in the header): what is fixed to the bottom of the
    screen sits that much higher, and the page ends that much sooner. */
 :root{--nav-h:0px}
-.top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand util" "tabs tabs";align-items:center;gap:14px 16px;border-bottom:1px solid var(--line);margin-bottom:22px}
+header.top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand util" "tabs tabs";align-items:center;gap:14px 16px;border-bottom:1px solid var(--line);margin-bottom:22px}
 .brandrow{grid-area:brand;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;min-width:0}
 .brand{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;cursor:pointer;text-align:left;flex:none}
 .brand .mark{width:44px;height:44px;display:block;flex:none;filter:drop-shadow(0 2px 3px var(--kn-sh))}
@@ -125,7 +125,7 @@ p{margin:0}
 @media (max-width:900px){ .lvw,.acct .acctx{display:none} .corner .acct.out{padding:6px 14px} .corner .lvbtn{padding:4px;gap:0} .corner .mebtn{padding:4px 11px 4px 8px} }      /* under .corner: the chips' own rules come later in this sheet, and without it these never applied (a ring with room kept for a hidden word) */
 /* tablets and phones: the tabs share the width */
 @media (max-width:760px){
-  .top{gap:10px 10px}
+  header.top{gap:10px 10px}
   .tabs button{flex:1 1 0;min-width:0;text-align:center}
 }
 @media (max-width:640px){
@@ -144,7 +144,7 @@ p{margin:0}
   html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   body{position:fixed;inset:0;width:100%}
   .app{height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-top:calc(14px + env(safe-area-inset-top,0px))}
-  .top{grid-template-areas:"brand util";gap:0 10px;border-bottom:0;margin-bottom:12px}
+  header.top{grid-template-areas:"brand util";gap:0 10px;border-bottom:0;margin-bottom:12px}
   .tabs{position:fixed;left:0;right:0;bottom:0;width:100%;box-sizing:border-box;z-index:45;margin:0;max-width:100vw;overflow:visible;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;
     contain:layout style;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
     background:var(--surface);border-top:1px solid var(--line);
@@ -163,7 +163,7 @@ p{margin:0}
   body:has(textarea:focus,input:is([type=text],[type=email],[type=password],[type=search],[type=url],[type=number],:not([type])):focus) .tabs{display:none}
   @media (prefers-reduced-motion:reduce){ .tabs button .ti{transition:none} .tabs button:active .ti{transform:none} }
 }
-.top.nameoff .wordmark{display:none}      /* the name gives way when it would meet the player's things (fitBrand measures: it depends on which of them are there) */
+header.top.nameoff .wordmark{display:none}      /* the name gives way when it would meet the player's things (fitBrand measures: it depends on which of them are there) */
 .sidesw{display:inline-flex;gap:2px;background:var(--surface-2);padding:3px;border-radius:12px}
 .sidesw button{display:inline-flex;align-items:center;gap:7px;border:0;background:none;padding:6px 12px;border-radius:9px;font-weight:650;font-size:13.5px;color:var(--muted);cursor:pointer;white-space:nowrap}
 @media (hover:hover){ .sidesw button:hover{color:var(--ink)} }
@@ -222,7 +222,8 @@ g.fx,.fx-ghost{pointer-events:none} .fx-ring{fill:none;stroke:var(--accent);stro
 .ring.g{stroke:var(--arr-g)} .ring.r{stroke:var(--arr-r)} .ring.b{stroke:var(--arr-b)} .ring.y{stroke:var(--arr-y)}
 .dot{fill:rgba(18,32,26,.28)} .capring{fill:none;stroke:rgba(18,32,26,.3);stroke-width:8}
 .board.input{touch-action:none;cursor:pointer}
-.board .ghost{pointer-events:none}
+.board .ghost,.board .hov{pointer-events:none} .board .hov{fill:var(--hand)} .board .ghost.up{filter:drop-shadow(0 5px 5px var(--hand-sh))}
+.board.lift,.board.lift svg{overflow:visible} .board.lift{z-index:40}      /* a piece held by a finger shows over the board's edge, and over the bar above it */
 .board-wrap{display:grid;grid-template-columns:12px minmax(0,1fr);gap:8px;align-items:stretch}
 .mat{display:flex;align-items:center;gap:1px;height:22px;margin:2px 0} .mat.in{padding-left:20px}
 .mat .mg{display:flex;align-items:center} .mat .mpc{height:19px;flex:none} .mat .mpc + .mpc{margin-left:-7px}
@@ -296,7 +297,22 @@ g.fx,.fx-ghost{pointer-events:none} .fx-ring{fill:none;stroke:var(--accent);stro
 .crumbs.stuck::after{opacity:1}
 .crumbs .where{color:var(--muted);font-size:13.5px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .crumbs .btn{flex:none}
-.crumbs > .btn:first-child{min-height:40px;padding:6px 15px 6px 12px;font-size:14px;border-radius:var(--r-2)}
+/* the button that goes back, one look wherever there is one: the arrow on its tile, then the name of where it leads */
+.btn.up{justify-content:flex-start;min-height:44px;max-width:100%;padding:5px 16px 5px 6px;gap:10px;border-radius:var(--r-3);font-size:14.5px;text-align:left}
+.upi{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:var(--r-2);background:var(--surface-2);color:var(--muted);transition:transform .15s ease,background-color .15s ease,color .15s ease}
+.upi::before{content:"";width:8px;height:8px;margin-left:4px;border-left:2.4px solid currentColor;border-bottom:2.4px solid currentColor;border-radius:1px;transform:rotate(45deg)}
+.btn.up b{font-weight:650;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upl{display:grid;gap:1px;min-width:0} .upl small{font-size:12.5px;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (hover:hover){ .btn.up:hover .upi{background:var(--accent-soft);color:var(--accent);transform:translateX(-2px)} }
+/* A board and its panel (the Sandbox's game, the board with the engine): the way back is a bar over the panel, as wide as
+   the panel, and it stays there while the panel scrolls. In one column it is the first thing on the page. */
+.upbar{position:sticky;top:0;z-index:20;margin:-8px 0 0;padding:8px 0;background:var(--bg)} .upbar:empty{display:none}
+.upbar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);opacity:0;transition:opacity .15s ease} .upbar.stuck::after{opacity:1}
+.upbar .btn.up{display:flex;width:100%;min-height:52px;padding:8px 18px 8px 8px;gap:12px;font-size:15.5px} .upbar .upi{width:36px;height:36px}
+.sgrid.hasup{row-gap:6px}
+@media (min-width:981px){
+  .sgrid.hasup{grid-template-rows:auto 1fr} .sgrid.hasup > .upbar{grid-column:2;grid-row:1} .sgrid.hasup > .bcol{grid-column:1;grid-row:1 / span 2} .sgrid.hasup > .ccol{grid-column:2;grid-row:2}
+}
 /* a new place fades in: quick enough to read as an answer to the tap */
 @keyframes vin{from{opacity:.35}to{opacity:1}} #view.vin{animation:vin .16s ease-out}
 .crumbs .spacer{display:none}
@@ -599,7 +615,7 @@ g.fx,.fx-ghost{pointer-events:none} .fx-ring{fill:none;stroke:var(--accent);stro
 .sbrest h4{font:700 27px/1.05 var(--f-display);letter-spacing:.005em} .sbrest p{margin-top:4px;font-size:13px;font-weight:600;color:var(--muted);line-height:1.3}
 .sbrun{position:relative;display:grid;justify-items:center;gap:2px;min-width:64px;padding:7px 12px 6px;border-radius:var(--r-2);background:var(--surface)}
 .sbrun b{font:700 26px/1 var(--f-display)} .sbrun span{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap}
-.sbrun.top{background:var(--accent);color:var(--accent-ink)} .sbrun.top span{color:inherit}
+.sbrun.best{background:var(--accent);color:var(--accent-ink)} .sbrun.best span{color:inherit}
 .sbdue{font-size:13.5px;font-weight:600;color:var(--muted)}
 .sbres.fresh{animation:sbpop .36s cubic-bezier(.2,1.5,.4,1)} .sbres.fresh .sbrun b{animation:sbtick .5s cubic-bezier(.2,1.6,.4,1) .12s backwards}
 @keyframes sbpop{0%{opacity:.4;transform:scale(.96)}100%{opacity:1;transform:scale(1)}} @keyframes sbtick{0%{transform:translateY(8px) scale(.6);opacity:0}100%{transform:none;opacity:1}}
@@ -725,11 +741,11 @@ g.fx,.fx-ghost{pointer-events:none} .fx-ring{fill:none;stroke:var(--accent);stro
 .mebtn,.lvbtn{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent;transition:transform .08s ease,border-color .12s ease}
 .mebtn{padding:4px 12px 4px 9px} .lvbtn{padding:4px 12px 4px 5px}
 .mebtn:active,.lvbtn:active,.gear:active,.acct:active{transform:scale(.96)}
-.mebtn b{font:700 18px/1 var(--f-display)}
+.mebtn b{font:700 15.5px/1 var(--f-body)} .cpic{display:contents} .cnum{display:none}      /* a number is a counter: the body face, in step (the sidebar gives each a tile and its name: desk.css) */
 .lvw,.mew{font:600 12.5px/1 var(--f-body);color:var(--muted)}
 @media (hover:hover){ .lvbtn:hover{border-color:var(--accent)} .mebtn:hover{border-color:var(--flame)} }
 /* the level: the number in ink inside a ring that fills with the points towards the next level */
-.lvc{--p:0;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:var(--ink);font:700 15px/1 var(--f-display);
+.lvc{--p:0;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:var(--ink);font:700 14px/1 var(--f-body);
   background:radial-gradient(closest-side,var(--surface) calc(100% - 3.5px),transparent calc(100% - 3px)),conic-gradient(var(--accent) calc(var(--p) * 1%),var(--line) 0)}
 .lvbar{display:block;width:54px;height:5px;border-radius:3px;background:var(--surface-2);overflow:hidden} .lvbar i{display:block;height:100%;width:0;border-radius:3px;background:var(--accent);transition:width .7s cubic-bezier(.2,.8,.3,1)}
 .mebtn .flame{width:21px;height:21px}
@@ -918,8 +934,8 @@ footer.foot .fcopy{margin-left:auto}
       </button>
     </div>
     <div class="corner">
-      <button class="lvbtn" id="lvBtn" type="button" aria-haspopup="dialog" hidden><span class="lvc tnum" id="lvN">1</span><span class="lvw">Level</span></button>
-      <button class="mebtn zero" id="meBtn" type="button" aria-haspopup="dialog" hidden><svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.2c.5 3-1 4.6-2.6 6.3C8.3 10.3 6.5 12.2 6.5 15.3 6.5 19 9 21.8 12 21.8s5.5-2.5 5.5-6.1c0-2.7-1.4-4.4-2.4-5.6-.2 1.4-.8 2.5-1.9 3 .6-3.6-.2-7.1-.6-10.9z"/><path class="fl-in" d="M12.2 13.2c-1.4 1.3-2.4 2.3-2.4 3.9 0 1.5 1 2.6 2.2 2.6s2.2-1.1 2.2-2.6c0-1.5-.9-2.4-2-3.9z"/></svg><b class="tnum" id="meN">0</b><span class="mew">days</span></button>
+      <button class="lvbtn" id="lvBtn" type="button" aria-haspopup="dialog" hidden><span class="cpic"><span class="lvc tnum" id="lvN">1</span></span><span class="lvw">Level</span><b class="cnum tnum" id="lvV" aria-hidden="true">1</b></button>
+      <button class="mebtn zero" id="meBtn" type="button" aria-haspopup="dialog" hidden><span class="cpic"><svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.2c.5 3-1 4.6-2.6 6.3C8.3 10.3 6.5 12.2 6.5 15.3 6.5 19 9 21.8 12 21.8s5.5-2.5 5.5-6.1c0-2.7-1.4-4.4-2.4-5.6-.2 1.4-.8 2.5-1.9 3 .6-3.6-.2-7.1-.6-10.9z"/><path class="fl-in" d="M12.2 13.2c-1.4 1.3-2.4 2.3-2.4 3.9 0 1.5 1 2.6 2.2 2.6s2.2-1.1 2.2-2.6c0-1.5-.9-2.4-2-3.9z"/></svg></span><span class="mew">Day streak</span><b class="tnum" id="meN">0</b></button>
       <button class="gear" id="setBtn" type="button" aria-haspopup="dialog" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.5 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5z"/></svg><span class="gearw">Settings</span></button>
       <button class="acct out" id="acctBtn" type="button" aria-haspopup="dialog" hidden>Sign in</button>
     </div>
@@ -1054,7 +1070,11 @@ const pageY = () => pager().scrollTop;
 function pageTo(top, behavior){ const e = pager(); if (e.scrollTo) e.scrollTo({top, behavior: behavior || 'auto'}); else e.scrollTop = top; }
 function pageBy(d, behavior){ pageTo(pageY() + d, behavior); }
 // the height of whatever is stuck to the top of the page (the way back), so nothing is scrolled under it
-function stickTop(){ const c = document.querySelector('#view > .crumbs'); return c ? Math.round(c.getBoundingClientRect().height) : 0; }
+function stickTop(){
+  const c = Nav.bar(); if (!c) return 0;
+  const r = c.getBoundingClientRect(), b = c.classList.contains('upbar') && document.querySelector('#view .bcol');
+  return b && r.left >= b.getBoundingClientRect().right ? 0 : Math.round(r.height);      // a bar over the panel alone covers nothing of the board's column
+}
 // After the page changes under the player (a game starts, a game ends): keep `top` (the board) on the screen and bring
 // `see` (the button that leads on) into view. The page moves only when it has to, and never past the top of `top`.
 function pageSettle(top, see){
@@ -1940,10 +1960,10 @@ function renderChrome(){
   const T = TXT[SIDE];
   const mb = document.getElementById('meBtn'), st = Daily.streak(), hold = Daily.hold(), np = typeof PERSONA !== 'undefined' && PERSONA === 'new';
   document.documentElement.dataset.flame = flameTier(hold ? 0 : st).k;                // a streak on hold burns grey until it is won back
-  if (mb){ mb.hidden = np; mb.classList.toggle('zero', !st); mb.classList.toggle('hold', !!hold); document.getElementById('meN').textContent = st; const mw = mb.querySelector('.mew'); if (mw) mw.textContent = st === 1 ? 'day' : 'days';
+  if (mb){ mb.hidden = np; mb.classList.toggle('zero', !st); mb.classList.toggle('hold', !!hold); document.getElementById('meN').textContent = st;
     mb.setAttribute('aria-label', `Your profile: ${st} ${st === 1 ? 'day' : 'days'} in a row${hold ? ', on hold' : ''}`); }
   const lb = document.getElementById('lvBtn'), L = Level.of();
-  if (lb){ lb.hidden = np; const c = document.getElementById('lvN'); c.textContent = L.n; c.style.setProperty('--p', Math.round(L.into / L.need * 100));
+  if (lb){ lb.hidden = np; const c = document.getElementById('lvN'); c.textContent = document.getElementById('lvV').textContent = L.n; c.style.setProperty('--p', Math.round(L.into / L.need * 100));
     lb.setAttribute('aria-label', `Level ${L.n}: ${L.into} of ${L.need} points to level ${L.n + 1}`); }
   const et = document.querySelector('.tabs [data-view="endings"]'); if (et) et.hidden = !egOn();
   document.getElementById('foot').innerHTML = `${FOOT ? `<span class="fmine">${esc(FOOT)}</span>` : ''}<span class="fcopy">© ${new Date().getFullYear()} mychessprep.com</span>`;
@@ -2137,7 +2157,8 @@ function setHash(){ Nav.go(placeToken()); }
 const Nav = {
   on: Route.paths, d: 0, base: 0, busy: 0, t: null, pos: {}, back: 0,
   sheet: () => !document.getElementById('acctSheet').hidden || !document.getElementById('setSheet').hidden,
-  crumb: () => document.querySelector('#view > .crumbs > button:first-child'),
+  bar: () => document.querySelector('#view > .crumbs, #view .upbar:not(:empty)'),
+  crumb: () => document.querySelector('#view > .crumbs > button:first-child, #view .upbar > button'),
   depth(){ return (this.crumb() ? 2 : S.view !== 'course' && VIEWS.includes(S.view) ? 1 : 0) + (this.sheet() ? 1 : 0); },
   st(){ return {pb: this.d, pbb: this.base}; },
   boot(){ if (!this.on) return; try { history.scrollRestoration = 'manual'; } catch(e){}      // where a page lands is ours to say (see go): the browser would put its own guess back after a step in the history
@@ -2180,7 +2201,7 @@ const Nav = {
     setHash();
   },
   // the bar with the way back draws its line once the page has scrolled under it
-  stuck(){ const c = document.querySelector('#view > .crumbs'); if (c) c.classList.toggle('stuck', pageY() > 6 && c.getBoundingClientRect().top > view.getBoundingClientRect().top + (parseFloat(getComputedStyle(c).marginTop) || 0) + .5); }      // lower than the place it has in the page
+  stuck(){ const c = this.bar(); if (c) c.classList.toggle('stuck', pageY() > 6 && c.getBoundingClientRect().top > view.getBoundingClientRect().top + (parseFloat(getComputedStyle(c).marginTop) || 0) + .5); }      // lower than the place it has in the page
 };
 Nav.boot();
 document.addEventListener('click', e => { const c = Nav.crumb(); if (c && e.target.closest && e.target.closest('button') === c) Nav.back = performance.now(); }, true);
@@ -2321,7 +2342,7 @@ function wireLearn(){ view.querySelectorAll('[data-lview]').forEach(b => b.oncli
 // an opening's page: its story, every lesson in it and the notes, and every decision at a glance. Reached from Your games.
 function renderLearn(){
   const st = DATA.stats, C = CHAPTERS[S.chapter] || DATA.chapters[0];
-  let html = `<div class="crumbs"><button class="btn small" data-go="games">← Your games</button><span class="where">${esc(C.name)}</span></div>
+  let html = `<div class="crumbs"><button class="btn up" data-go="games"><i class="upi" aria-hidden="true"></i><b>Your games</b></button><span class="where">${esc(C.name)}</span></div>
     <nav class="chnav" aria-label="Openings">${DATA.chapters.map(c => `<button class="chip ${c.id === C.id ? 'on' : ''}" data-ch="${c.id}" ${c.id === C.id ? 'aria-current="page"' : ''}>${esc(c.name)}</button>`).join('')}</nav><div id="chapter" class="chapter">`;
   if (SIDE !== 'w' || C.id !== 'italian' || PERSONA !== 'house'){ // the Italian's own page: the replayed hero board and the house player's record
     html += chapterHero(C) + learnBody(C, chapterNotes(C)) + '</div>';
@@ -2389,7 +2410,7 @@ function renderStudy(){
     if (k < order.length - 1) navNext = `<button class="btn small" data-lesson="${order[k+1]}" aria-label="Next lesson: ${esc(LESSONS[order[k+1]].title)}"><span class="navtxt">${esc(LESSONS[order[k+1]].title)} </span>›</button>`; }
   if (CU && les && CU.lessons.includes(les.id)){ const nx = CU.lessons[CU.lessons.indexOf(les.id) + 1];
     navNext = nx ? `<button class="btn small primary" id="topNext" data-lesson="${nx}" title="${esc(LESSONS[nx].title)}">Next lesson ›</button>` : `<button class="btn small primary" id="topNext" data-unit="${CU.id}">Done · back to the ${uword(CU)} ›</button>`; }
-  const back = CU ? `<button class="btn small" data-unit="${CU.id}">← ${esc(CU.title)}</button>` : S.studyFrom === 'games' ? '<button class="btn small" data-go="games">← Your games</button>' : S.studyFrom === 'sandbox' ? '<button class="btn small" data-go="sandbox">← Sandbox</button>' : `<button class="btn small" data-go="learn">← ${esc(((lessonOf(S.line) && chapterOf(lessonOf(S.line))) || {name: 'The opening'}).name)}</button>`;
+  const back = CU ? `<button class="btn up" data-unit="${CU.id}"><i class="upi" aria-hidden="true"></i><b>${esc(CU.title)}</b></button>` : S.studyFrom === 'games' ? '<button class="btn up" data-go="games"><i class="upi" aria-hidden="true"></i><b>Your games</b></button>' : S.studyFrom === 'sandbox' ? '<button class="btn up" data-go="sandbox"><i class="upi" aria-hidden="true"></i><b>Sandbox</b></button>' : `<button class="btn up" data-go="learn"><i class="upi" aria-hidden="true"></i><b>${esc(((lessonOf(S.line) && chapterOf(lessonOf(S.line))) || {name: 'The opening'}).name)}</b></button>`;
   // stepping through to the last move of a lesson's main line counts as studying it; jumping to the end doesn't
   const atEnd = !!les && !!line.main && S.i === line.n.length - 1;
   if (atEnd && S.stepped === S.line) markSeen(les.id);
@@ -2554,22 +2575,19 @@ function wireStudyInput(){
     if (mineAt(sq)){
       e.preventDefault(); stopPlay(); S.ssel = sq; studyBoard();
       const svg2 = el.querySelector('svg'), use = svg2.querySelector(`use[data-sq="${sq}"]`);
-      if (use){ const ghost = use.cloneNode(); ghost.classList.add('ghost'); ghost.removeAttribute('data-sq'); svg2.appendChild(ghost); use.style.opacity = '.35';
-        drag = {sq, ghost, use, svg: svg2, moved: false, x0: e.clientX, y0: e.clientY}; try { el.setPointerCapture(e.pointerId); } catch(_){} }
+      if (use) drag = handLift(el, svg2, use, sq, e);
     } else if (S.ssel){ S.ssel = null; studyBoard(); }
   });
   el.addEventListener('pointermove', e => {
-    if (!drag) return; const r = drag.svg.getBoundingClientRect(); if (!drag.svg.isConnected || !r.width) return;
-    if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 4) drag.moved = true;
-    drag.ghost.setAttribute('x', ((e.clientX - r.left) / r.width * 800 - 50).toFixed(1)); drag.ghost.setAttribute('y', ((e.clientY - r.top) / r.height * 800 - 50).toFixed(1));
+    if (drag) handMove(drag, e);
   });
   const end = e => {
     if (!drag) return; const d = drag; drag = null;
     const svg = d.svg.isConnected ? d.svg : el.querySelector('svg'), to = svg ? squareAt(svg, e) : null;
-    if (d.moved && to && to !== d.sq) studyTry(d.sq, to); else { d.ghost.remove(); d.use.style.opacity = ''; }
+    handDrop(d); if (d.moved && to && to !== d.sq) studyTry(d.sq, to);
   };
   el.addEventListener('pointerup', end);
-  el.addEventListener('pointercancel', () => { if (drag){ drag.ghost.remove(); drag.use.style.opacity = ''; drag = null; } });
+  el.addEventListener('pointercancel', () => { if (drag){ handDrop(drag); drag = null; } });
 }
 function step(d){
   const line = LINES[S.line], ni = Math.max(0, Math.min(line.n.length - 1, S.i + d));
@@ -3021,10 +3039,10 @@ function renderDrill(){
   const boardHTML = D ? '' : boardSVG(N[0].f, {coords: true});
   // a line played inside a unit (along with the arrows or from memory) keeps a way back to that unit above the board
   const UC = D && D.unit && UNIT[D.unit], RV = D && D.kind === 'rv';
-  const crumbs = UC ? `<div class="crumbs"><button class="btn small" data-unit="${UC.id}">← ${esc(unitNo(UC))}</button><span class="where">${esc(UC.title)}</span></div>`
-    : RV ? `<div class="crumbs"><button class="btn small" id="rvCrumb">← Your last games</button><span class="where">Your game against ${esc(D.opp)}</span></div>`
-    : D && D.rv ? `<div class="crumbs"><button class="btn small" id="rvCrumb">← Your last games</button></div>`
-    : D && !D.guided && !D.tour ? `<div class="crumbs"><button class="btn small" id="dHome">← Drill</button></div>` : '';
+  const crumbs = UC ? `<div class="crumbs"><button class="btn up" data-unit="${UC.id}"><i class="upi" aria-hidden="true"></i><b>${esc(unitNo(UC))}</b></button><span class="where">${esc(UC.title)}</span></div>`
+    : RV ? `<div class="crumbs"><button class="btn up" id="rvCrumb"><i class="upi" aria-hidden="true"></i><b>Your last games</b></button><span class="where">Your game against ${esc(D.opp)}</span></div>`
+    : D && D.rv ? `<div class="crumbs"><button class="btn up" id="rvCrumb"><i class="upi" aria-hidden="true"></i><b>Your last games</b></button></div>`
+    : D && !D.guided && !D.tour ? `<div class="crumbs"><button class="btn up" id="dHome"><i class="upi" aria-hidden="true"></i><b>Drill</b></button></div>` : '';
   view.innerHTML = `${crumbs}<div class="sgrid ${D ? '' : 'idle'}">
     <div class="bcol"><div class="mat top"></div><div class="board ${D && (D.state === 'play' || drillOver(D)) ? 'input' : ''} ${D && D.guided ? 'guided' : ''}" id="db">${boardHTML}</div><div class="mat bot"></div>
       <div class="sbtool"><div id="dctl"></div><p class="evaltext" id="deval" ${drillOver(D) ? '' : 'hidden'}>Engine: thinking…</p></div></div>
@@ -3058,6 +3076,30 @@ function renderDrill(){
   view.querySelectorAll('[data-drill]').forEach(b => b.onclick = () => { const sd = b.closest('[data-bk]').dataset.bk; if (sd !== SIDE) useSide(sd); startDrillLine(b.dataset.drill); });
   wireBoardInput();
 }
+/* A piece in the hand. Under a mouse it is carried at the pointer. A finger would cover it, so on a touch screen the
+   piece grows and rides above the finger, and a soft disc marks the square the finger is over: the square it will land
+   on (the way chess.com does it on a phone). The board lets it show over its own edge meanwhile (.lift). */
+const HAND = {size: 185, rise: 45, disc: 96};      // in board units: a square is 100
+function handPut(d, ax, ay){ const z = HAND.size, g = d.ghost; g.setAttribute('width', z); g.setAttribute('height', z); g.setAttribute('x', (ax - z / 2).toFixed(1)); g.setAttribute('y', (ay - z).toFixed(1)); }
+function handLift(el, svg, use, sq, e){
+  const ghost = use.cloneNode(); ghost.classList.add('ghost'); ghost.removeAttribute('data-sq'); svg.appendChild(ghost); use.style.opacity = '.35';
+  const d = {sq, ghost, use, svg, el, moved: false, x0: e.clientX, y0: e.clientY, touch: e.pointerType === 'touch', disc: null};
+  if (d.touch){ el.classList.add('lift'); ghost.classList.add('up'); handPut(d, +use.getAttribute('x') + 50, +use.getAttribute('y') + 100); }      // held: bigger, standing on its own square
+  try { el.setPointerCapture(e.pointerId); } catch(_){}
+  return d;
+}
+function handMove(d, e){
+  const r = d.svg.getBoundingClientRect(); if (!d.svg.isConnected || !r.width) return;      // the board was redrawn under the drag
+  if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 4) d.moved = true;
+  const px = (e.clientX - r.left) / r.width * 800, py = (e.clientY - r.top) / r.height * 800;
+  if (!d.touch){ d.ghost.setAttribute('x', (px - 50).toFixed(1)); d.ghost.setAttribute('y', (py - 50).toFixed(1)); return; }
+  if (!d.moved) return;
+  handPut(d, px, py - HAND.rise);
+  const on = px >= 0 && px < 800 && py >= 0 && py < 800;
+  if (on && !d.disc){ d.disc = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); d.disc.setAttribute('class', 'hov'); d.disc.setAttribute('r', HAND.disc); d.svg.insertBefore(d.disc, d.ghost); }
+  if (d.disc){ d.disc.style.display = on ? '' : 'none'; if (on){ d.disc.setAttribute('cx', Math.floor(px / 100) * 100 + 50); d.disc.setAttribute('cy', Math.floor(py / 100) * 100 + 50); } }
+}
+function handDrop(d){ d.ghost.remove(); if (d.disc) d.disc.remove(); d.use.style.opacity = ''; d.el.classList.remove('lift'); }
 function squareAt(svg, e){ const r = svg.getBoundingClientRect(); let c = Math.floor((e.clientX - r.left) / r.width * 8), rr = 7 - Math.floor((e.clientY - r.top) / r.height * 8); if (c < 0 || c > 7 || rr < 0 || rr > 7) return null; if (FLIP){ c = 7 - c; rr = 7 - rr; } return FILES[c] + (rr + 1); }
 function wireBoardInput(){
   const el = document.getElementById('db'); if (!el || el.dataset.wired) return; el.dataset.wired = '1';
@@ -3072,25 +3114,19 @@ function wireBoardInput(){
       e.preventDefault();
       D.sel = sq; renderDrillBoard();
       const svg2 = el.querySelector('svg'), use = svg2.querySelector(`use[data-sq="${sq}"]`);
-      if (use){ const ghost = use.cloneNode(); ghost.classList.add('ghost'); ghost.removeAttribute('data-sq'); svg2.appendChild(ghost); use.style.opacity = '.35';
-        drag = {sq, ghost, use, svg: svg2, moved: false, x0: e.clientX, y0: e.clientY}; try { el.setPointerCapture(e.pointerId); } catch(_){} }
+      if (use) drag = handLift(el, svg2, use, sq, e);
     } else if (D.sel){ D.sel = null; renderDrillBoard(); }
   });
   el.addEventListener('pointermove', e => {
-    if (!drag) return; const r = drag.svg.getBoundingClientRect();
-    if (!drag.svg.isConnected || !r.width) return; // the board was redrawn under the drag
-    if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 4) drag.moved = true;
-    const x = (e.clientX - r.left) / r.width * 800 - 50, y = (e.clientY - r.top) / r.height * 800 - 50;
-    drag.ghost.setAttribute('x', x.toFixed(1)); drag.ghost.setAttribute('y', y.toFixed(1));
+    if (drag) handMove(drag, e);
   });
   const end = e => {
     if (!drag) return; const d = drag; drag = null;
     const to = squareAt(d.svg.isConnected ? d.svg : el.querySelector('svg'), e);
-    if (d.moved && to && to !== d.sq){ tryMove(d.sq, to); }
-    else { d.ghost.remove(); d.use.style.opacity = ''; }
+    handDrop(d); if (d.moved && to && to !== d.sq) tryMove(d.sq, to);
   };
   el.addEventListener('pointerup', end);
-  el.addEventListener('pointercancel', () => { if (drag){ drag.ghost.remove(); drag.use.style.opacity = ''; drag = null; } });
+  el.addEventListener('pointercancel', () => { if (drag){ handDrop(drag); drag = null; } });
 }
 
 /* ------------------------------------------------------------------ SANDBOX */
@@ -3190,8 +3226,8 @@ function sbStart(scope, odds){
   const from = unit ? null : sbFrom();
   const D = {kind: 'sb', side: SIDE, cfg: unit ? '' : sbCfg(), node: from || 0, hist: from ? pathTo(from) : [0], from, slips: [], slipAt: new Set(), tries: 0, busy: false, tick: 0, state: 'play', hint: null, flash: null, sel: null, choices: [], msg: '', scope: from ? 'all' : scope || (SBS.scope === 'none' ? 'all' : SBS.scope), odds: odds || SBS.odds};
   S.sbState = S.drill = D; S.sbMenu = false; Why.warm();
-  if (S.view !== 'sandbox'){ S.view = 'sandbox'; setHash(); }
-  render(); sbIntro(D); pageSettle('db');
+  S.view = 'sandbox';
+  render(); setHash(); sbIntro(D); pageSettle('db');
   D.busy = true; const t = ++D.tick;
   // the White book opens with the first move of the system in play; the Black book waits for White's first move
   setTimeout(() => { if (S.drill === D && D.tick === t){ if (from || ME !== 1) sbContinue(); else sbGo(E4); } }, PACE.start);
@@ -3395,7 +3431,7 @@ function sbReport(){
   return `<div class="donebox sbres ${n ? 'bad' : ''} ${D.fresh ? 'fresh' : ''}">
       <div class="sbreshd"><span class="itile ${n ? 'warn' : 'ok'}">${n ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>' : ICON.check}</span>
         <div class="sbrest"><h4>${n ? `${n} ${n === 1 ? 'slip' : 'slips'}` : 'Clean game'}</h4><p>${where}</p></div>
-        ${D.tour || !run ? '' : `<div class="sbrun ${D.top ? 'top' : ''}" title="Clean games in a row"><b class="tnum">${run}</b><span>${D.top ? 'new best' : 'in a row'}</span></div>`}</div>
+        ${D.tour || !run ? '' : `<div class="sbrun ${D.top ? 'best' : ''}" title="Clean games in a row"><b class="tnum">${run}</b><span>${D.top ? 'new best' : 'in a row'}</span></div>`}</div>
       <div class="lesson-actions"><button class="btn ${CU && cs >= SPAR ? '' : 'primary'}" id="sbAgain">Next game</button>${CU ? `<button class="btn ${cs >= SPAR ? 'primary' : ''}" data-unit="${CU.id}">Back to the ${uword(CU)}</button>` : ''}${lid ? `<button class="btn" data-line="${lid}">Study this line</button><button class="btn ghost" id="sbDrill">Drill it</button>` : ''}</div>
       ${(t => t ? `<p class="sbdue">${t}</p>` : '')([!n && days ? `Back in ${days} ${days === 1 ? 'day' : 'days'}` : '', !n && !D.tour && best > run ? `Best run ${best}` : '', D.ended ? `A run of ${D.ended} ends here` : ''].filter(Boolean).join(' · '))}
       ${n ? `<div class="slips">${slipCards}</div>` : ''}${D.tour ? '' : '<div id="sbeng"></div>'}</div>
@@ -3417,6 +3453,18 @@ function sbIntro(D){
   el.innerHTML = `${pieceIcon('k', D.side === 'w')}<span>You play ${sideName(D.side)}</span>`;
   host.appendChild(el); setTimeout(() => el.remove(), 1700);
 }
+// The way out of a game, over its panel: to the menu, or to the unit a course's game belongs to
+function sbUpHTML(){
+  const D = S.drill; if (!D || D.kind !== 'sb' || D.tour) return '';
+  const CU = D.scope.startsWith('u:') ? UNIT[D.scope.slice(2)] : null;
+  return CU ? upBtn(`Back to the ${uword(CU)}`, `data-unit="${CU.id}"`) : upBtn(D.state === 'done' ? 'Back to the menu' : 'Leave the game', 'id="sbQuit"');
+}
+function sbUp(){
+  const el = document.getElementById('sbup'), g = document.getElementById('sbg'); if (!el) return;
+  const h = sbUpHTML(); if (el.dataset.h !== h){ el.dataset.h = h; el.innerHTML = h; }
+  if (g) g.classList.toggle('hasup', !!h);
+  const q = document.getElementById('sbQuit'); if (q) q.onclick = () => { S.drill = S.sbState = null; S.sbMenu = false; render(); setHash(); };
+}
 const sbMode = () => { const D = S.drill; return !D ? 'menu' : D.kind === 'sbset' ? 'set' : D.state === 'done' ? 'done' : 'play'; };
 function sbPanelHTML(){
   const D = S.drill;
@@ -3436,7 +3484,7 @@ function sbPanelHTML(){
   const CU = D.scope.startsWith('u:') ? UNIT[D.scope.slice(2)] : null, cs = CU ? Math.min(up(CU.id).spar || 0, SPAR) : 0;
   const strip = CU ? `<div class="sbcourse"><div><p class="kicker">${unitNo(CU)} · ${esc(CU.title)}</p>
       <p class="sbcl"><span class="pdots" aria-hidden="true">${Array.from({length: SPAR}, (_, k) => `<i class="${k < cs ? 'on' : ''}"></i>`).join('')}</span>${cs} of ${SPAR} clean</p></div>
-      <button class="btn small" data-unit="${CU.id}">Back to the ${uword(CU)}</button></div>` : '';
+      </div>` : '';
   // while a game is on: whose move it is, and the slips so far beside it; once it is over the report has the count
   const kick = D.state !== 'done' && D.slips.length ? `<span class="sbslip tnum">${D.slips.length} ${D.slips.length === 1 ? 'slip' : 'slips'}</span>` : '';
   const head = `<div class="dpanel sbgame">${strip}
@@ -3449,7 +3497,7 @@ function sbPanelHTML(){
 }
 function renderSbPanel(){
   const el = document.getElementById('sbpanel'); if (!el) return;
-  el.innerHTML = sbPanelHTML(); wireSbPanel();
+  el.innerHTML = sbPanelHTML(); wireSbPanel(); sbUp();
   const g = document.getElementById('sbg'); if (g){ const m = sbMode(); for (const k of ['menu', 'set', 'play', 'done']) g.classList.toggle(k, k === m); }
   const f = document.getElementById('sbfeed'); if (f) f.scrollTop = f.scrollHeight;
 }
@@ -3497,7 +3545,6 @@ function sbSideHTML(){
       ${f ? '' : `<div class="sbsec"><p class="kicker">Openings</p><div class="seg"><button data-sbf="scope:all" aria-pressed="${every}">Everything</button></div>${row('w')}${row('b')}</div>`}
       <div class="sbsec"><p class="kicker">The other side plays</p><div class="sbmodes">${mode('real')}${mode('even')}${mode('weak')}</div><p class="sbhint">${SB_ODDS[odds][1]}</p>${sbPendingHTML()}</div>
       <div class="sbsec"><p class="kicker">Start from</p><div id="sbwhere">${sbFromHTML()}</div></div>
-      ${D && D.kind === 'sb' && D.state === 'play' ? '<div class="sbsec"><button class="btn small ghost" id="sbQuit" type="button">End this game</button></div>' : ''}
     </div>`;
 }
 // the settings changed while a game is on: it goes on as it started, and the change waits for the next one
@@ -3514,13 +3561,13 @@ function wireSbSide(){
   const now = document.getElementById('sbNow'); if (now) now.onclick = () => { sbStart(); renderSbSide(); };
   const su = document.getElementById('sbSetUp'); if (su) su.onclick = sbSetupStart;
   const fc = document.getElementById('sbFromClear'); if (fc) fc.onclick = () => { sbSetFrom(null); if (S.drill && S.drill.kind === 'sbset') S.drill = S.sbState = null; render(); };
-  const qt = document.getElementById('sbQuit'); if (qt) qt.onclick = () => { S.drill = S.sbState = null; S.sbMenu = false; render(); pageTo(0); };
 }
 function renderSandbox(){
   const D = S.drill, unit = D && D.kind === 'sb' && D.scope.startsWith('u:'), f = D ? null : sbFrom();
   // with nothing on the board it shows where the next game starts
   const idle = () => { const o = {coords: true}; if (f && N[f].u) o.last = [N[f].u.slice(0, 2), N[f].u.slice(2, 4)]; return boardSVG(N[f || 0].f, o); };
   view.innerHTML = `  <div class="sgrid sbg ${sbMode()}${unit ? ' unit' : ''}" id="sbg">
+    <div class="upbar" id="sbup"></div>
     <div class="bcol"><div class="plyr top">${sbPlyrHTML('top')}</div>
       <div class="sbboard"><div class="board ${D && (D.state === 'play' || sbOver(D)) ? 'input' : ''}" id="db">${D ? '' : idle()}</div></div>
       <div class="plyr bot">${sbPlyrHTML('bot')}</div>
@@ -3529,7 +3576,7 @@ function renderSandbox(){
     <div class="ccol"><div id="sbpanel">${sbPanelHTML()}</div><div id="sbside">${sbSideHTML()}</div></div>
   </div>`;
   if (D) renderDrillBoard();
-  wireSbPanel(); wireSbSide(); wireBoardInput();
+  wireSbPanel(); wireSbSide(); wireBoardInput(); sbUp();
   // leave a course practice game: the Sandbox goes back to its own state, where you choose the openings
   const fr = document.getElementById('sbFree'); if (fr) fr.onclick = () => { S.sbState = S.drill = null; S.sbSession = null; render(); };
   const fd = document.getElementById('sbfeed'); if (fd) fd.scrollTop = fd.scrollHeight;
@@ -3814,7 +3861,7 @@ function renderCourse(){
         <ol class="ministeps" aria-label="Steps in this unit">${steps.map(s => `<li class="${s.done ? 'done' : s === nx ? 'next' : ''}">${s.done ? ICON.check : stepPic(s.key)}${esc(s.title)}</li>`).join('')}</ol>
         <div class="cta"><button class="btn primary" id="cGo">${esc(nn ? nn.cta : stepCta(cur, nx))}</button></div></div></section>`;
   } else hero = `<section class="chero done"><div><h3>Every unit passed</h3><div class="cta"><button class="btn primary" data-go="drill">Keep it fresh in Drill</button></div></div></section>`;
-  const lib = gradAt() ? `<div class="crumbs"><button class="btn small" data-lib>← Library</button><span class="where">Your first course · finished ${new Date(gradAt()).toLocaleDateString(undefined, {month: 'short', day: 'numeric', year: 'numeric'})}</span></div>` : '';
+  const lib = gradAt() ? `<div class="crumbs"><button class="btn up" data-lib><i class="upi" aria-hidden="true"></i><b>Library</b></button><span class="where">Your first course · finished ${new Date(gradAt()).toLocaleDateString(undefined, {month: 'short', day: 'numeric', year: 'numeric'})}</span></div>` : '';
   view.innerHTML = `${lib}<div class="nudge" id="nudge" hidden></div>${changedNote()}<div class="chead solo"><div class="cmeter"><div class="bar" aria-hidden="true">${bar}</div><span>${passedN} of ${open.length} units passed</span></div><h3 class="colh">Openings</h3></div>
     ${hero}<ol class="path" aria-label="Course units">${COURSE.map(U => unitRow(U, cur)).join('')}</ol>`;
   const g = document.getElementById('cGo'); if (g) g.onclick = () => { const nx = unitSteps(cur).find(s => !s.done); if (!nx) return openUnit(cur.id); const m = nx.key !== 'idea' && unitNext(cur); if (m) m.go(); else doStep(cur, nx.key); };
@@ -3882,7 +3929,7 @@ function renderUnit(){
   const s = slideOf(U, U.idea[S.slide]), seenIdea = !!up(U.id).idea, nextU = nextUnitAfter(U), nn = nx && nx.key !== 'idea' ? unitNext(U) : null;
   const prevOpen = L.slice(0, U.k).reverse().find(V => !V.soon);
   // back to where the unit lives: the deep dive's page, the finished course's path, or the course
-  const back = X ? `<button class="btn small" data-deep="${X.id}">← ${esc(X.title)}</button>` : gradAt() ? '<button class="btn small" data-cpath>← Your course</button>' : '<button class="btn small" data-go="course">← Home</button>';
+  const back = X ? `<button class="btn up" data-deep="${X.id}"><i class="upi" aria-hidden="true"></i><b>${esc(X.title)}</b></button>` : gradAt() ? '<button class="btn up" data-cpath><i class="upi" aria-hidden="true"></i><b>Your course</b></button>' : '<button class="btn up" data-go="course"><i class="upi" aria-hidden="true"></i><b>Home</b></button>';
   const crumbs = `<div class="crumbs">${back}<span class="where">${X ? 'Deep dive · ' : ''}${unitNo(U)} of ${L.length} · ${U.kind === 'skill' ? 'Skill' : U.side === 'w' ? 'White' : 'Black'}</span><span class="spacer"></span>
     ${prevOpen ? `<button class="btn small unav" data-unit="${prevOpen.id}" aria-label="Previous ${uword(U)}">‹<span class="navtxt"> ${unitNo(prevOpen)}</span></button>` : ''}${nextU && unitOpen(nextU) ? `<button class="btn small unav" data-unit="${nextU.id}" aria-label="Next ${uword(U)}"><span class="navtxt">${unitNo(nextU)} </span>›</button>` : ''}</div>`;
   const idea = `<div class="idea"><div class="board" id="ideaBoard">${slideSVG(U, s)}</div>
@@ -4106,7 +4153,7 @@ function wireQuizPanel(){
 function renderQuiz(){
   const Q = S.quizState; if (!Q || !UNIT[Q.unit]){ go('course'); return; }
   const U = UNIT[Q.unit], it = Q.items[Q.k];
-  view.innerHTML = `<div class="crumbs"><button class="btn small" data-unit="${U.id}">← ${esc(U.title)}</button><span class="where">${unitNo(U)} · ${quizName(Q.set)}</span></div>
+  view.innerHTML = `<div class="crumbs"><button class="btn up" data-unit="${U.id}"><i class="upi" aria-hidden="true"></i><b>${esc(U.title)}</b></button><span class="where">${unitNo(U)} · ${quizName(Q.set)}</span></div>
   <div class="sgrid"><div class="bcol"><div class="board ${Q.state !== 'done' ? 'input' : ''}" id="db"></div>
     ${it.fen ? `<div class="legend" style="margin-top:10px"><span><i style="background:var(--arr-r)"></i>${skillOf(U).legend[0]}</span><span><i style="background:var(--arr-g)"></i>${skillOf(U).legend[1]}</span></div>` : ''}</div>
     <div class="ccol"><div id="qpanel">${quizPanelHTML()}</div></div></div>`;
@@ -4530,6 +4577,8 @@ function planCardHTML(p, kick){
 
 /* ------------------------------------------------------------------ EXPLORE: any position, moves for both sides, the engine alongside */
 const EXK = 'playbook-explore';
+// a way back with its name on it (and, in a bar over a panel, a line under the name)
+function upBtn(label, attrs, sub){ return `<button class="btn up" type="button" ${attrs || ''}><i class="upi" aria-hidden="true"></i>${sub ? `<span class="upl"><b>${label}</b><small>${sub}</small></span>` : `<b>${label}</b>`}</button>`; }
 function backHere(){ return {view: S.view, line: S.line, i: S.i, studyFrom: S.studyFrom, unit: S.unit, side: SIDE}; }
 // o: {moves, i, title, plan, flip, side, auto}
 // o.pre: the moves from the start of the game to `fen`. With them the board can step back to move 1, and the list
@@ -4547,6 +4596,8 @@ function exLoad(){ try { const v = JSON.parse(sessionStorage.getItem(EXK) || 'nu
 function exChess(upto){ const X = S.ex, ch = new Chess(X.start); for (const u of X.moves.slice(0, upto === undefined ? X.i : upto)) if (!ch.move(uciObj(u))) break; return ch; }
 const _exw = {key: '', words: []};
 function exWords(){ const X = S.ex, key = X.start + '|' + X.moves.join(' '); if (_exw.key !== key){ _exw.key = key; _exw.words = lineWords(X.start, X.moves, 400); } return _exw.words; }
+// where the board with the engine was opened from, as its way back says it
+const EX_BACK = {sandbox: 'your game', study: 'the lesson', unit: 'the unit', quiz: 'the checkpoint', drill: 'the drill', endings: 'the ending', egunit: 'the unit', games: 'your games', learn: 'the opening'};
 function exBack(){
   const X = S.ex, b = X && X.back; exStopAuto(); EngineUI.detach();
   if (!b || !b.view || b.view === 'explore'){ go('course'); return; }
@@ -4625,8 +4676,9 @@ function renderExplore(){
   const plan = !X.plan ? null : X.plan.line ? planRef(X.plan.side, X.plan.line)
     : (L => L && L.plan ? {plan: L.plan, title: L.title} : null)(BOOKS[X.plan.side] && BOOKS[X.plan.side].lessons.find(l => l.id === X.plan.lesson));
   const B = X.base || 0, rows = words.map((w, k) => `<li><button class="trow ${w.white === (ME === 1) ? 'you' : 'blk'} ${k === X.i - 1 ? 'cur' : ''} ${k < B - 1 ? 'pre' : ''}" data-xi="${k + 1}"><span class="n">${w.no}${w.white ? '' : '…'}</span>${pieceIcon(w.pc, w.white)}<span class="lbl">${esc(w.label)}</span><span class="tg">${k === B - 1 ? '<span class="chip came">You came in here</span>' : ''}</span></button></li>`).join('');
-  view.innerHTML = `<div class="crumbs"><button class="btn small" id="exBack">← Back</button><span class="where">${esc(X.title || 'Explore')}</span></div>
-  <div class="sgrid">
+  const bw = X.back && EX_BACK[X.back.view], sub = (X.title || '').replace(/^Practice game · /, '');
+  view.innerHTML = `<div class="sgrid hasup">
+    <div class="upbar">${upBtn(bw ? `Back to ${bw}` : 'Back', 'id="exBack"', esc(sub))}</div>
     <div class="bcol">
       <div class="mat top in"></div><div class="board-wrap"><div class="evalbar ${X.flip ? 'flip' : ''}" id="xbar" aria-hidden="true"><div class="fill" style="height:50%"></div><div class="mid"></div></div><div class="board ${X.busy || X.auto ? '' : 'input'}" id="xb"></div></div><div class="mat bot in"></div>
       <div class="controls">
@@ -4684,25 +4736,19 @@ function wireExInput(){
     if (mine){
       e.preventDefault(); X.sel = sq; exBoard();
       const svg2 = el.querySelector('svg'), use = svg2.querySelector(`use[data-sq="${sq}"]`);
-      if (use){ const ghost = use.cloneNode(); ghost.classList.add('ghost'); ghost.removeAttribute('data-sq'); svg2.appendChild(ghost); use.style.opacity = '.35';
-        drag = {sq, ghost, use, svg: svg2, moved: false, x0: e.clientX, y0: e.clientY}; try { el.setPointerCapture(e.pointerId); } catch(_){} }
+      if (use) drag = handLift(el, svg2, use, sq, e);
     } else if (X.sel){ X.sel = null; exBoard(); }
   });
   el.addEventListener('pointermove', e => {
-    if (!drag) return; const r = drag.svg.getBoundingClientRect();
-    if (!drag.svg.isConnected || !r.width) return;
-    if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 4) drag.moved = true;
-    const x = (e.clientX - r.left) / r.width * 800 - 50, y = (e.clientY - r.top) / r.height * 800 - 50;
-    drag.ghost.setAttribute('x', x.toFixed(1)); drag.ghost.setAttribute('y', y.toFixed(1));
+    if (drag) handMove(drag, e);
   });
   const end = e => {
     if (!drag) return; const d = drag; drag = null;
     const svg = d.svg.isConnected ? d.svg : el.querySelector('svg'), to = svg ? sqAt(svg, e) : null;
-    if (d.moved && to && to !== d.sq) exTry(d.sq, to);
-    else { d.ghost.remove(); d.use.style.opacity = ''; }
+    handDrop(d); if (d.moved && to && to !== d.sq) exTry(d.sq, to);
   };
   el.addEventListener('pointerup', end);
-  el.addEventListener('pointercancel', () => { if (drag){ drag.ghost.remove(); drag.use.style.opacity = ''; drag = null; } });
+  el.addEventListener('pointercancel', () => { if (drag){ handDrop(drag); drag = null; } });
 }
 
 /*__PRODUCT_JS__*/

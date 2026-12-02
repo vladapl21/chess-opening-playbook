@@ -32,7 +32,9 @@ def engine():
     global _eng
     if _eng is None:
         _eng = chess.engine.SimpleEngine.popen_uci(paths.STOCKFISH)
-        _eng.configure({'Threads': 2, 'Hash': 256})
+        for opt in ({'Threads': 2}, {'Hash': 256}):
+            try: _eng.configure(opt)
+            except chess.engine.EngineError: pass      # a build with one thread (Stockfish.js under Node) has no such setting
     return _eng
 
 
@@ -832,9 +834,11 @@ def best_table(b):
     return best[1]
 
 
-def judge(fen, ask, hold=False, only=None):
+def judge(fen, ask, hold=False, only=None, keep=False):
     """The moves that answer the question, and what every other legal move runs into. only: the answers narrowed by
-    hand to the move the question is about (the others that still win count as 'less')."""
+    hand to the move the question is about (the others that still win count as 'less'). keep: by Stockfish any move
+    that keeps the win answers (within 2 of the best, or +5 at least: good_move's rule), for a question whose answer is
+    given by hand."""
     b = chess.Board(fen); me = b.turn; ok = []; vals = {}
     mn = re.search(r'mate in (two|three|four)', ask)
     mateN = {'two': 2, 'three': 3, 'four': 4}[mn.group(1)] if mn else None
@@ -856,6 +860,7 @@ def judge(fen, ask, hold=False, only=None):
     elif first: ok = [m for m, v in vals.items() if v >= top > MATE - 5000]
     elif hold: ok = [m for m, v in vals.items() if v >= -DRAWN]
     elif r0 is not None: ok = [m for m, v in vals.items() if v > 0]
+    elif keep: ok = [m for m, v in vals.items() if v >= WIN and (v >= top - 200 or v >= 500)]
     else: ok = [m for m, v in vals.items() if v >= WIN and v >= top - (150 if top < MATE - 10000 else 10 ** 9)]
     if only: ok = [m for m in ok if m.uci() in only]
     assert ok, ('no answer', fen)
@@ -988,7 +993,10 @@ def unit_checks(U, made=()):
         elif 'gen' in c: items += gen_items(c, sum(map(ord, c['gen'])))
         else:
             hold = 'holds the draw' in c['ask']
-            items.append(judge(c['fen'], c['ask'], hold=hold, only=c.get('ok')))
+            items.append(judge(c['fen'], c['ask'], hold=hold, only=c.get('ok'), keep=bool(c.get('ok'))))
+            if hold and c.get('ok'):      # an answer narrowed by hand: the other moves that hold are not wrong, they are not the move asked for
+                for r in items[-1]['bad'].values():
+                    if r[1] == 'draw': r[1] = 'less'
             if c.get('why'): items[-1]['why'] = c['why']
     for k, it in enumerate(items):
         it['id'] = f"{U['id']}-c{k + 1}"
@@ -1027,37 +1035,75 @@ def walk_try(fen, ask, ok, why=None):
     return out
 
 
+WHOLE = {'mate': 'The whole mate', 'win': 'The whole win', 'hold': 'The whole draw'}
+
+
+def walk_keeps(b, m, goal):
+    """Does this move of yours keep what the line is about? A mate: by the exact tables, with no piece left to be taken.
+    A win or a draw: by the king and pawn table (a pawn that queens: by the queen's), or by Stockfish where no table
+    reaches."""
+    if goal == 'mate': return method.after(b, m) is not None and method.step(b, m)[0] != 'x'
+    if endtb.which(b):
+        r = endtb.after(b, m)
+        if r is None:      # the pawn queens
+            b.push(m); r2 = endtb.probe(b); st = b.is_stalemate(); b.pop()
+            return goal == 'win' and not st and r2 is not None and r2[0] == -1
+        return r[0] == (1 if goal == 'win' else 0)
+    return good_move(b, m)
+
+
+def walk_ends(b, me, goal):
+    """A line taught a step at a time ends where its name says: in mate, with the pawn queened or the position won, or
+    in a draw (stalemate, nothing left to win with, or level by Stockfish)."""
+    if goal == 'mate': return b.is_checkmate()
+    if goal == 'hold': return b.is_stalemate() or b.is_insufficient_material() or (not b.is_game_over() and not endtb.which(b) and abs(sf(b)[0][0]) <= DRAWN)
+    w = endtb.which(b)
+    return bool(w and w[0] in ('kqk', 'krk') and endtb.probe(b)[0] == -1) or (not w and not b.is_game_over() and pov(sf(b)[0][0], me) >= WIN)
+
+
+def step_try(t, goal):
+    """A step's own question where the line is a win or a draw: judged like a checkpoint's (the tables, or Stockfish).
+    The answer is the step's move; another move that does as well is not wrong, it is not this step's move (less)."""
+    j = judge(t['fen'], t['ask'], hold=goal == 'hold', only=None if t.get('ok') in (None, 'best') else t['ok'], keep=True)
+    if goal == 'hold':
+        for u, r in j['bad'].items():
+            if r[1] == 'draw': r[1] = 'less'
+    if t.get('why'): j['why'] = t['why']
+    return j
+
+
 def make_walk(U):
-    """A mate taught a step at a time (a unit's `walk`): the whole mate is one line written by hand, cut into its
-    steps. Every move of yours is checked against the exact tables (it keeps the mate, leaves no stalemate and no
-    piece to be taken), the line has to end in mate, and each move has its reason, written for it. Out come the lines
-    to play along, one for each step with the step's own questions after it, and then the whole mate with every move
-    under the name of its step. cg: the squares their king can reach, before the line and after each move of yours
-    (the page draws the same cage itself: tests/cage_check.mjs holds the two to each other)."""
+    """An ending taught a step at a time (a unit's `walk`): the whole of it is one line written by hand, cut into its
+    steps. goal: a mate (the default), a win or a draw to hold. Every move of yours is checked (walk_keeps), the line
+    has to end where its goal says (walk_ends), and each move has its reason, written for it. Out come the lines to
+    play along, one for each step with the step's own questions after it, and then the whole line with every move
+    under the name of its step. cg, for a mate: the squares their king can reach, before the line and after each move
+    of yours (the page draws the same cage itself: tests/cage_check.mjs holds the two to each other)."""
     W = U['walk']; b = chess.Board(W['fen']); assert b.is_valid(), W['fen']
+    goal = W.get('goal', 'mate')
     me = b.turn; side = 'w' if me == chess.WHITE else 'b'; out = []; n = len(W['steps'])
-    caged = W.get('cage', True)      # False where the cage says nothing (a knight shuts no lines: bishop and knight is taught by the knight's path)
-    allm = []; alls = []; at = []; allc = [len(method.cage(b, me)[0])]
+    caged = goal == 'mate' and W.get('cage', True)      # False where the cage says nothing (a knight shuts no lines: bishop and knight is taught by the knight's path)
+    allm = []; alls = []; at = []; allc = [len(method.cage(b, me)[0])] if caged else []
+    extra = {} if goal == 'mate' else {'goal': goal}
     for k, S in enumerate(W['steps']):
-        fen0 = b.fen(); moves = S['moves'].split(); cg = [len(method.cage(b, me)[0])]
+        fen0 = b.fen(); moves = S['moves'].split(); cg = [len(method.cage(b, me)[0])] if caged else []
         assert len(S['say']) == (len(moves) + 1) // 2, ('a reason for every move of yours', U['id'], S['h'])
         assert len(moves) % 2 == 0 or k == n - 1, ('a step ends on their move', U['id'], S['h'])
         for u in moves:
             m = chess.Move.from_uci(u); assert m in b.legal_moves, (U['id'], S['h'], u)
             if b.turn == me:
-                assert method.after(b, m) is not None, ('the move throws the mate away', U['id'], S['h'], u)
-                st, _, c1 = method.step(b, m); assert st != 'x', (U['id'], S['h'], u)
-                cg.append(c1)
+                assert walk_keeps(b, m, goal), ('the move throws it away', U['id'], S['h'], u)
+                if caged: cg.append(method.step(b, m)[2])
             b.push(m)
         tries = []
         for t in S.get('tries', []):
-            tries += gen_items(t, sum(map(ord, t['gen'])) + 7919 * (k + 1)) if 'gen' in t else [walk_try(t['fen'], t['ask'], t['ok'], t.get('why'))]
+            tries += gen_items(t, sum(map(ord, t['gen'])) + 7919 * (k + 1)) if 'gen' in t else [walk_try(t['fen'], t['ask'], t['ok'], t.get('why')) if goal == 'mate' else step_try(t, goal)]
         for j, t in enumerate(tries): t['id'] = f"{U['id']}-s{k + 1}-t{j + 1}"
-        out.append(dict(id=f"{U['id']}-s{k + 1}", name=S['h'], rule=S['rule'], step=[k + 1, n], fen=fen0, me=side, moves=moves, say=S['say'], tries=tries, **({'cg': cg} if caged else {})))
+        out.append(dict(id=f"{U['id']}-s{k + 1}", name=S['h'], rule=S['rule'], step=[k + 1, n], fen=fen0, me=side, moves=moves, say=S['say'], tries=tries, **extra, **({'cg': cg} if caged else {})))
         allm += moves; alls += S['say']; at += [k] * len(S['say']); allc += cg[1:]
-    assert b.is_checkmate(), ('the walk does not end in mate', U['id'])
-    out.append(dict(id=f"{U['id']}-all", name='The whole mate', fen=W['fen'], me=side, moves=allm, say=alls, at=at,
-                    steps=[S['h'] for S in W['steps']], rules=[S['rule'] for S in W['steps']], **({'cg': allc} if caged else {})))
+    assert walk_ends(b, me, goal), ('the line does not end where its goal says', U['id'], goal)
+    out.append(dict(id=f"{U['id']}-all", name=WHOLE[goal], fen=W['fen'], me=side, moves=allm, say=alls, at=at,
+                    steps=[S['h'] for S in W['steps']], rules=[S['rule'] for S in W['steps']], **extra, **({'cg': allc} if caged else {})))
     return out
 
 
@@ -1142,14 +1188,22 @@ def unit_slides(U, ideas=None):
 def main():
     items = kinds()
     ideas = {K['id']: [slide(x) for x in K.get('idea', [])] for K in E.KINDS}
-    units = [dict(id=U['id'], title=U['title'], why=U['why'], kinds=U['kinds'], need=U['need'], slides=unit_slides(U, ideas),
-                  along=unit_lines(U), check=unit_checks(U, items), **({'lib': True} if U in E.LIB else {})) for U in E.UNITS + E.LIB]
+    units = []
+    for U in E.UNITS + E.LIB:
+        M = U.get('mine') or {}
+        u = dict(id=U['id'], title=U['title'], why=U['why'], kinds=U['kinds'], need=U['need'], slides=unit_slides(U, ideas),
+                 along=unit_lines(U), check=unit_checks(U, items), **({'lib': True} if U in E.LIB else {}))
+        if M:      # the house player's own: a line under the title, pictures after the unit's, questions before its own
+            u['mine'] = dict(why=M.get('why', U['why']), slides=[slide(x) for x in M.get('slides', [])],
+                             check=unit_checks(dict(id=U['id'] + '-m', check=M.get('check', [])), items))
+        units.append(u)
+    assert not set(E.GONE) & {u['id'] for u in units}, 'a unit that was taken out keeps its id to itself'
     kinds_out = []
     for K in E.KINDS:
         k = {x: v for x, v in K.items() if x not in ('n', 'idea')}
         if ideas[K['id']]: k['idea'] = ideas[K['id']]
         kinds_out.append(k)
-    data = dict(kinds=kinds_out, items=items, units=units, why=E.WHY)
+    data = dict(kinds=kinds_out, items=items, units=units, why=E.WHY, gone=E.GONE)
     OUT.write_text(json.dumps(data, separators=(',', ':')))
     global FULL
     FULL = True

@@ -198,10 +198,10 @@ try:
 
         # ---- a unit's practice: positions near the level, none its checkpoints ask
         pool = pg.evaluate("EG.pool('eg-kp').map(i => [i.k, i.r, EG.asked().has(i.fen)])"); print('practice in the unit:', pool)
-        assert len(pool) >= 3 and all(k == 'pzz' and not a and 1260 <= r <= 1810 for k, r, a in pool), pool
+        assert len(pool) >= 3 and all(k in ('kp', 'opp', 'pzz') and not a for k, r, a in pool) and all(1260 <= r <= 1810 for k, r, a in pool if k == 'pzz') and any(k == 'pzz' for k, r, a in pool), pool
 
         # ---- a position from a real game: its solution played through, the game's own replies, solved
-        pid = pg.evaluate("EG.pool('eg-kp')[0].id")
+        pid = pg.evaluate("EG.pool('eg-kp').find(i => i.k === 'pzz').id")
         pg.evaluate(f"EG.start('{pid}', {{unit: 'eg-kp'}})"); pg.wait_for_timeout(500)
         assert 'Win it' in pg.inner_text('#dpanel') and pg.evaluate('S.drill.it.pz') == 1
         st = play(pg, 'S.drill.it.sol[S.drill.moves.length]', 12); print('a pawn ending from a real game:', st)
@@ -243,25 +243,27 @@ try:
             # back on the one Course page, at the endings (they are under the openings: no second page, no switch)
             assert pg.evaluate("[S.view, document.querySelectorAll('[data-cseg]').length]") == ['course', 0] and pg.locator('#egsec .path .urow').count() > 7, uid
             assert abs(pg.evaluate("document.getElementById('egsec').getBoundingClientRect().top")) < 60, (uid, 'the page opens at the endings')
-        pg.evaluate("EG.openUnit('eg-race')"); pg.wait_for_timeout(300)
-        pg.click('[aria-label="Next unit"]'); pg.wait_for_timeout(300); nxt = pg.evaluate('S.egUnit'); assert nxt != 'eg-race'
-        pg.click('[aria-label="Previous unit"]'); pg.wait_for_timeout(300); assert pg.evaluate('S.egUnit') == 'eg-race'
-        pg.evaluate("EG.start('race-1', {unit: 'eg-race'})"); pg.wait_for_timeout(400)
+        pg.evaluate("EG.openUnit('eg-rook')"); pg.wait_for_timeout(300)
+        pg.click('[aria-label="Next unit"]'); pg.wait_for_timeout(300); nxt = pg.evaluate('S.egUnit'); assert nxt == 'eg-phi'
+        pg.click('[aria-label="Previous unit"]'); pg.wait_for_timeout(300); assert pg.evaluate('S.egUnit') == 'eg-rook'
+        pg.evaluate("EG.start('luc-1', {unit: 'eg-rook'})"); pg.wait_for_timeout(400)
         pg.click('.crumbs [data-egunit]'); pg.wait_for_timeout(300)
-        assert pg.evaluate('[S.view, S.egUnit, S.drill]') == ['egunit', 'eg-race', None]
+        assert pg.evaluate('[S.view, S.egUnit, S.drill]') == ['egunit', 'eg-rook', None]
         pg.evaluate("EG.start('race-1')"); pg.wait_for_timeout(400)
         pg.click('#egHome'); pg.wait_for_timeout(300)
         assert pg.evaluate('[S.view, S.drill]') == ['endings', None]
 
-        # ---- a player with a playbook of their own: the basics at their level, none of the house player's own
+        # ---- a player with a playbook of their own: the same eight units at their level, with nothing of the house
+        # player's own games in them (the line under a title, a picture, a question)
         got = pg.evaluate("""(() => { const keep = [PERSONA, Prog.d.me]; PERSONA = 'ready'; Prog.d.me = {state: 'ready', P: {rating: 900, tc: 'blitz'}, src: {site: 'chess.com', user: 'someone'}};
           const r = [egOn(), EG.level(), EG.mineU().length, EG.kindsOn().some(k => k.id === 'mine'), EG.cur().lib === true];
           S.drill = S.egState = null; S.view = 'course'; render();
           r.push(document.querySelectorAll('#egsec .path .urow').length, !!document.querySelector('#egsec .egk'), !document.querySelector('.tabs [data-view="endings"]').hidden);
           EG.openUnit('eg-r'); r.push(S.view);
-          [PERSONA, Prog.d.me] = keep; return r; })()""")
+          const U = EG.unit('eg-r'); r.push(U.why.includes('You had'), U.slides.some(s => /Your game/.test(s.h)), U.check.some(c => /Your game/.test(c.ask || '')), document.querySelector('.uhead .egwhy').innerText === U.why);
+          [PERSONA, Prog.d.me] = keep; const H = EG.unit('eg-r'); r.push(H.why.includes('You had'), H.slides.filter(s => /Your game/.test(s.h)).length, H.check.filter(c => /Your game/.test(c.ask || '')).length, H.check.length - U.check.length); return r; })()""")
         print('another player:', got)
-        assert got == [True, 1250, 0, False, True, pg.evaluate('EG.libU().length'), False, True, 'course'], got
+        assert got == [True, 1250, 0, False, True, 8, False, True, 'egunit', False, False, False, True, True, 1, 1, 1], got
         pg.evaluate("S.view = 'endings'; render()"); pg.wait_for_timeout(300)
 
         # ---- the course: one page. The openings' path, and under it the endings: the units from the games, then the
@@ -271,22 +273,28 @@ try:
         nlib = pg.evaluate('EG.libU().length')
         order = pg.evaluate("(() => { const p = document.querySelector('#view > ol.path'), e = document.getElementById('egsec'); return !!(p && e && (p.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)); })()")
         assert order, 'the endings come after the openings'
-        assert pg.locator('#egsec .path').first.locator('.urow').count() == 7 and pg.locator('#egsec .path .urow').count() == 7 + nlib and pg.url.endswith('#home')
-        assert nlib >= 10 and 'the basics' in pg.inner_text('#egsec').lower() and pg.inner_text('#egsec .eglib h3').lower() == 'endings'
+        assert pg.locator('#egsec .path').count() == 1 and pg.locator('#egsec .path .urow').count() == nlib == 8 and pg.locator('#egsec .egk').count() == 0 and pg.url.endswith('#home')
+        assert pg.inner_text('#egsec .eglib h3').lower() == 'endings'
+        # eight endings, every one taught a step at a time: steps with a rule, a reason for every move of yours and
+        # questions of their own, then the whole line
+        walks = pg.evaluate("EG.units().map(U => [U.id, EG.walk(U), U.along.length, U.along.slice(0, -1).every(l => l.step && l.rule && l.tries.length && l.say.length === Math.ceil(l.moves.length / 2)), U.along[U.along.length - 1].name])")
+        print('the course:', walks)
+        assert [w[0] for w in walks] == ['eg-q', 'eg-r', 'eg-kp', 'eg-opp', 'eg-rook', 'eg-phi', 'eg-2b', 'eg-bnm'] and all(w[1] and w[2] >= 3 and w[3] for w in walks), walks
+        assert [w[4] for w in walks] == ['The whole mate', 'The whole mate', 'The whole win', 'The whole draw', 'The whole win', 'The whole draw', 'The whole mate', 'The whole mate']
         # after the course the tab is the library: the endings are under it too, and one or two of them are among the
         # picks, chosen by what got away (a unit from the games first; then where the tries slipped)
         lib = pg.evaluate("""(() => { const keep = JSON.stringify(Prog.d.course || null), keepEnd = JSON.stringify(Prog.d.end || null);
           Prog.d.course = Object.assign({u: {}, seen: {}}, Prog.d.course || {}, {grad: Date.now() - 864e5}); S.coursePath = false; S.deep = null; S.view = 'course'; render();
           const cards = [...document.querySelectorAll('.libpicks .dcard button')], eg = cards.filter(b => b.dataset.egunit).map(b => [b.dataset.egunit, b.querySelector('.dmeta').innerText.trim(), b.querySelector('.chip').innerText]);
           const r = {head: document.querySelector('.libpicks .kicker').innerText, deep: cards.filter(b => b.dataset.deep).length, eg, sec: !!document.getElementById('egsec'), seg: document.querySelectorAll('[data-cseg]').length, first: EG.picks(2).map(o => o.U.id)};
-          // slips in the knight mates: that unit moves up among the picks, with the reason
-          const d = Prog.d.end = Prog.d.end || {p: {}, u: {}, n: [0, 0]}; d.p = d.p || {}; for (const it of EGD.items.filter(x => EGD.units.find(U => U.id === 'eg-knm').kinds.includes(x.k)).slice(0, 4)) d.p[it.id] = [2, 0, Date.now(), 0];
+          // slips in the two bishops' mate: that unit moves up among the picks, with the reason
+          const d = Prog.d.end = Prog.d.end || {p: {}, u: {}, n: [0, 0]}; d.p = d.p || {}; for (const it of EGD.items.filter(x => EG.unit('eg-2b').kinds.includes(x.k)).slice(0, 4)) d.p[it.id] = [2, 0, Date.now(), 0];
           r.after = EG.picks(2).map(o => [o.U.id, o.why]);
           Prog.d.course = JSON.parse(keep); Prog.d.end = JSON.parse(keepEnd); if (!Prog.d.course) delete Prog.d.course; if (!Prog.d.end) delete Prog.d.end; S.coursePath = true; render(); return r; })()""")
         print('the library:', lib)
         assert lib['head'].lower() == 'also for you' and lib['sec'] and lib['seg'] == 0 and 1 <= len(lib['eg']) <= 2 and all(c[2] == 'Endings' for c in lib['eg']), lib
-        assert [c[0] for c in lib['eg']] == lib['first'] and all(not pg.evaluate(f"EG.unit('{u}').lib") for u in lib['first']), ('the house player: units from the games first', lib)
-        assert any(u == 'eg-knm' and 'had a slip' in why for u, why in lib['after']), ('a unit whose endings slipped is picked, and says so', lib['after'])
+        assert [c[0] for c in lib['eg']] == lib['first'] and all(pg.evaluate(f"!!EG.unit('{u}').mine") for u in lib['first']) and all(c[1] == 'From your games' for c in lib['eg']), ('the house player: the endings their own games came down to first', lib)
+        assert any(u == 'eg-2b' and 'had a slip' in why for u, why in lib['after']), ('a unit whose endings slipped is picked, and says so', lib['after'])
         pg.screenshot(path=out + 'eg_course.png', full_page=True); clean(pg, 'course')
         pg.click('[data-egunit="eg-r"]'); pg.wait_for_timeout(400)
         assert pg.evaluate('S.view') == 'egunit' and pg.evaluate("EG.steps(EG.unit('eg-r')).map(s => s.done)") == [False, False, False, False]
@@ -383,20 +391,39 @@ try:
         pg.click('[data-egunit="eg-r"]'); pg.wait_for_timeout(400)
         assert 'Passed' in pg.inner_text('.uhead')
 
-        # ---- the basics: a unit for everyone, its pictures from the kinds' ideas, its line and its checkpoint
-        pg.evaluate("EG.openUnit('eg-knm')"); pg.wait_for_timeout(400)
-        assert 'The basics · Unit 1 of' in pg.inner_text('.crumbs') and pg.evaluate("EG.unit('eg-knm').slides.length") >= 5
+        # ---- a draw to hold, a step at a time: you play the lone king; a step's line, its questions (a move that
+        # also holds is not wrong, it is not the step's move), the whole line to the stalemate, and the checkpoint
+        pg.evaluate("EG.openUnit('eg-opp')"); pg.wait_for_timeout(400)
+        assert 'Unit 4 of 8' in pg.inner_text('.crumbs') and 'The basics' not in pg.inner_text('.crumbs') and pg.evaluate("EG.unit('eg-opp').slides.length") >= 5
         pg.screenshot(path=out + 'eg_lib_unit.png', full_page=True); clean(pg, 'library unit')
-        pg.click('[data-egalong="0"]'); pg.wait_for_timeout(500)
-        st = play(pg, 'S.drill.hint', 10); print('Philidor\'s legacy, played along:', st)
-        assert st[1] == 'along'
-        pg.evaluate("EG.quiz('eg-knm')"); pg.wait_for_timeout(400)
+        pg.click('[data-egalong="2"]'); pg.wait_for_timeout(500)
+        assert pg.evaluate("[S.drill.me, S.drill.L.goal, S.drill.cage]") == ['b', 'hold', False] and 'STEP 3 OF 3' in pg.inner_text('#dpanel').upper() and pg.locator('#dpanel .gcage').count() == 0
+        st = play(pg, 'S.drill.hint', 10); print('the last row, played along:', st)
+        assert st[1] == 'along' and pg.evaluate("new Chess(EG.fen(S.drill)).in_stalemate()") and 'Now you' in pg.inner_text('#dpanel')
+        pg.click('#egTries'); pg.wait_for_timeout(400)
+        t = pg.evaluate("S.drill.items.map(i => [i.fen.split(' ')[1], i.ok.length, Object.values(i.bad).every(r => r[1] === 'lose')])"); assert t == [['b', 1, True], ['b', 1, True]], t
+        for k in range(2):
+            u = pg.evaluate('S.drill.items[S.drill.k].ok[0]')
+            pg.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); pg.wait_for_timeout(150); pg.click('#egQNext'); pg.wait_for_timeout(200)
+        assert pg.evaluate("!!EG.rd().u['eg-opp'].a['eg-opp-s3']")
+        # the Philidor position: a rook move that also holds is answered as that, and asked again
+        pg.evaluate("EG.tries('eg-phi', 1)"); pg.wait_for_timeout(400)
+        less = pg.evaluate("(() => { const it = S.drill.items[0], u = Object.keys(it.bad).find(m => it.bad[m][1] === 'less'); tryMove(u.slice(0, 2), u.slice(2, 4)); return [u, S.drill.msg, S.drill.answered, it.ok]; })()"); print('a move that also holds:', less)
+        assert less[1] == "That still holds, but it is not this step's move." and less[3] == ['h6h1']
+        pg.evaluate("EG.along('eg-kp', 4)"); pg.wait_for_timeout(500)
+        assert 'THE WHOLE WIN · STEP 1 OF 4' in pg.inner_text('#dpanel').upper()
+        st = play(pg, 'S.drill.hint', 20); print('king and pawn, the whole win:', st)
+        assert st[1] == 'along' and 'That is the whole win' in pg.inner_text('#dpanel') and pg.evaluate("/q/i.test(EG.fen(S.drill).split(' ')[0])")
+        pg.evaluate("EG.quiz('eg-opp')"); pg.wait_for_timeout(400)
         n = pg.evaluate('S.drill.items.length'); asks = pg.evaluate('S.drill.items.map(i => i.ask)'); print('checkpoint:', asks)
-        assert all('mate' in a for a in asks)
+        assert n == 5 and all('holds the draw' in a for a in asks)
         for k in range(n):
             u = pg.evaluate('S.drill.items[S.drill.k].ok[0]')
             pg.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); pg.wait_for_timeout(150); pg.click('#egQNext'); pg.wait_for_timeout(150)
-        assert pg.evaluate("EG.rd().u['eg-knm'].q[0]") == n
+        assert pg.evaluate("EG.rd().u['eg-opp'].q[0]") == n
+        # a checkpoint passed in a unit the course no longer has keeps its points
+        xp = pg.evaluate("(() => { const d = {end: {p: {}, u: {'eg-knm': {l: 1, a: {'eg-knm-a1': 1}, q: [5, 5, 9]}}}}, e = {end: {p: {}, u: {'eg-knm': {l: 1, a: {'eg-knm-a1': 1}, q: [1, 5, 9]}}}}; return [EG.xp(d) - EG.xp(e), XP.pass, !!EG.unit('eg-knm'), EGD.gone['eg-knm']]; })()")
+        assert xp[0] == xp[1] and not xp[2] and xp[3] == 5, xp
 
         # ---- the deep links come back to the same place
         for h, view in (('#egcourse', 'course'), ('#egunit.eg-kp', 'egunit'), ('#endings', 'endings')):
@@ -411,7 +438,7 @@ try:
 
         # ---- a phone, in the dark: nothing scrolls sideways
         ph = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, color_scheme='dark'); q = ph.new_page(); hook(q, 'phone')
-        for h, shot in (('#endings', 'eg_phone_home'), ('#egcourse', 'eg_phone_course'), ('#egunit.eg-race', 'eg_phone_unit')):
+        for h, shot in (('#endings', 'eg_phone_home'), ('#egcourse', 'eg_phone_course'), ('#egunit.eg-rook', 'eg_phone_unit')):
             q.goto(APP + h); q.reload(); q.wait_for_timeout(900)
             if h == '#endings':
                 q.click('details.egg[data-eggrp="Mating patterns"] summary'); q.wait_for_timeout(200)

@@ -108,9 +108,9 @@ with sync_playwright() as p:
 
     # ---- the path of the first course is one click away, and its units point to their deep dives
     pg.click('[data-cpath]'); pg.wait_for_timeout(300)
-    assert pg.evaluate('location.hash') == '#home.path' and pg.locator('#view > ol.path .urow').count() == pg.evaluate('COURSE.length') and '← Library' in pg.inner_text('.crumbs')
+    assert pg.evaluate('location.hash') == '#home.path' and pg.locator('#view > ol.path .urow').count() == pg.evaluate('COURSE.length') and pg.inner_text('.crumbs > .btn.up').strip() == 'Library'
     pg.evaluate("openUnit('w-italian')"); pg.wait_for_timeout(300)
-    assert '← Your course' in pg.inner_text('.crumbs') and pg.locator('[data-deep="x-w-italian"]').count() == 1
+    assert pg.inner_text('.crumbs > .btn.up').strip() == 'Your course' and pg.locator('[data-deep="x-w-italian"]').count() == 1
     pg.click('[data-deep="x-w-italian"]'); pg.wait_for_timeout(300)
     assert pg.evaluate('location.hash') == '#deep.x-w-italian'
 
@@ -121,7 +121,7 @@ with sync_playwright() as p:
     pg.click('#dGo'); pg.wait_for_timeout(300)
     assert pg.evaluate('S.view') == 'unit' and pg.evaluate('S.unit') == 'x-w-italian-1' and pg.evaluate("Prog.d.course.u['x-w-italian-1'].o > 0"), 'starting a step marks the deep dive as started'
     u = pg.inner_text('#view'); no_notation(u, 'part page')
-    assert 'Deep dive · Part 1 of 4' in u and '← The Italian' in u and 'to pass' in u, u[:800]
+    assert 'Deep dive · Part 1 of 4' in u and 'The Italian' in pg.inner_text('.crumbs > .btn.up') and 'to pass' in u, u[:800]
     cards = pg.evaluate("UNIT['x-w-italian-1'].idea.map(s => slideOf(UNIT['x-w-italian-1'], s))")
     assert cards[0]['h'] == 'Black steps off early' and all(a.endswith('b') for a in cards[0]['arrows']) and len(cards[0]['arrows']) >= 2
     assert all(c['t'].startswith('Green:') for c in cards[1:]) and len(cards) == 1 + len(pg.evaluate("UNIT['x-w-italian-1'].lessons"))
@@ -136,7 +136,7 @@ with sync_playwright() as p:
     # ---- practice games in a part: the opponent plays only the part's moves; the strip names the deep dive
     pg.evaluate("doStep(UNIT['x-w-italian-1'], 'spar')"); pg.wait_for_timeout(500)
     s = pg.inner_text('#sbpanel').lower()
-    assert 'part 1 · black steps off early' in s and 'back to the part' in s, s[:300]
+    assert 'part 1 · black steps off early' in s and pg.inner_text('#sbup button').strip() == 'Back to the part', s[:300]      # (the way back is the bar over the panel)
     r = spar_clean(pg); assert r == {'state': 'done', 'slips': 0}, r
     assert pg.evaluate("up('x-w-italian-1').spar") == 1 and pg.evaluate("UNIT['x-w-italian-1'].spar.includes(S.drill.line)")
     print('part: cards, practice game in the part\'s lines')

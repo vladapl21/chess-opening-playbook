@@ -242,15 +242,22 @@ with sync_playwright() as p:
     for k in (2, 3):
         pg.evaluate("document.activeElement && document.activeElement.blur()"); pg.keyboard.press('Enter'); pg.wait_for_timeout(300)   # Enter is Next game
         r = play_sandbox(pg, 0.0, f'run {k}'); assert r['state'] == 'done' and r['slips'] == 0, r
-    top = pg.evaluate("[S.drill.run, S.drill.top, Prog.d.sb.best, document.querySelector('.sbrun').className.includes('top'), document.querySelector('.sbrun').innerText.replace(/\\s+/g, ' ').trim()]")
+    top = pg.evaluate("[S.drill.run, S.drill.top, Prog.d.sb.best, document.querySelector('.sbrun').className.includes('best'), document.querySelector('.sbrun').innerText.replace(/\\s+/g, ' ').trim()]")
     print('a run that beats the best:', top); assert top == [3, True, 3, True, '3 new best'], top
     pg.click('#sbAgain'); pg.wait_for_timeout(300); random.seed(3); r = play_sandbox(pg, 0.4, 'a slip'); assert r['state'] == 'done' and r['slips'] > 0, r
     end = pg.evaluate("[Prog.d.sb.run[0], Prog.d.sb.best, S.drill.ended, document.querySelector('#sbpanel .sbres h4').innerText, document.querySelector('.sbrun') === null, document.querySelector('.sbdue').innerText, document.querySelectorAll('.sbres .slipc').length]")
     print('a slip ends it:', end); assert end[:3] == [0, 3, 3] and 'slip' in end[3] and end[4] and end[5] == 'A run of 3 ends here' and end[6] == r['slips'], end
     order = pg.evaluate("(() => { const R = e => e.getBoundingClientRect(); return R(document.getElementById('sbAgain')).bottom <= R(document.querySelector('.sbres .slips')).top; })()"); assert order, 'Next game stays straight under the headline, over the slips'
-    opts(pg); assert pg.locator('#sbside .sbmenu').count() == 1 and pg.locator('#sbQuit').count() == 0, 'the settings open under a finished game (End this game is for one under way)'
-    pg.click('#sbAgain'); pg.wait_for_timeout(500); opts(pg); pg.click('#sbQuit'); pg.wait_for_timeout(300)
-    assert pg.evaluate("[S.drill, document.getElementById('sbg').className.includes('menu'), !!document.getElementById('sbGo')]") == [None, True, True], 'End this game goes back to the menu'
+    # the way out of a game is a bar over its panel, as wide as the panel: Back to the menu once the game is over, Leave
+    # the game while one is on the board (it is not behind the settings any more)
+    up = pg.evaluate("""(() => { const R = e => e.getBoundingClientRect(), b = document.getElementById('sbQuit'), r = R(b), p = R(document.getElementById('sbpanel')), bd = R(document.getElementById('db'));
+      return [b.innerText.trim(), Math.round(r.height), Math.abs(r.left - p.left) < 2 && Math.abs(r.right - p.right) < 2, r.left > bd.right, r.bottom <= p.top + 1, !!b.closest('.upbar')]; })()""")
+    print('the way out:', up); assert up == ['Back to the menu', up[1], True, True, True, True] and up[1] >= 48, up
+    opts(pg); assert pg.locator('#sbside .sbmenu').count() == 1 and pg.locator('#sbside #sbQuit').count() == 0, 'the settings open under a finished game'
+    pg.click('#sbAgain'); pg.wait_for_timeout(500); assert pg.inner_text('#sbQuit').strip() == 'Leave the game' and pg.locator('#sbOpt').count() == 1
+    pg.click('#sbQuit'); pg.wait_for_timeout(300)
+    assert pg.evaluate("[S.drill, document.getElementById('sbg').className.includes('menu'), !!document.getElementById('sbGo')]") == [None, True, True], 'Leave the game goes back to the menu'
+    assert pg.locator('#sbup button').count() == 0 and not pg.evaluate("document.getElementById('sbg').classList.contains('hasup')"), 'the menu has no way back: it is the first page'
     print('errors', errors)
     assert not [e for e in errors if 'ERR_' not in e], 'page errors'
     b.close()
