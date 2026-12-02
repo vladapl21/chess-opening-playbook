@@ -3813,6 +3813,9 @@ function glanceHTML(C){
 // Passing a unit's checkpoint opens the next one. Progress lives in Prog.d.course and syncs with everything else.
 const LIDX = {};
 for (const s of ['w', 'b']){ LIDX[s] = {}; BOOKS[s].lessons.forEach(l => LIDX[s][l.id] = l); BOOKS[s].drillSet = new Set(BOOKS[s].drillable); }
+// a unit that holds an opening with a second variation gives that opening's lessons up while the other variation is in
+// play, and keeps its id and the rest (U.opt, from the course build: `les` the lessons that go, `to` the unit without them)
+for (const U of DATA_C.units) if (U.opt && U.lessons && !U.opt.les.every(l => LIDX[U.side][l])) Object.assign(U, U.opt.to);
 // a unit is in the course when its lessons are in the packs in play
 const COURSE = DATA_C.units.filter(U => !U.lessons || U.lessons.concat(U.deeper || []).every(l => LIDX[U.side][l])), UNIT = {};
 COURSE.forEach((U, k) => { U.k = k; UNIT[U.id] = U; });
@@ -3820,8 +3823,10 @@ COURSE.forEach((U, k) => { U.k = k; UNIT[U.id] = U; });
 // first course is finished (Prog.d.course.grad); the coach then suggests three of them (app/product.js, deepRank).
 const DEEP = [], DEEPOF = {};
 for (const X of (DATA_C.deep || [])){
-  const us = X.parts.map(id => (DATA_C.deepUnits || []).find(u => u.id === id));
-  if (!UNIT[X.base] || us.some(U => !U || !U.lessons.every(l => LIDX[U.side][l]))) continue;
+  const all = X.parts.map(id => (DATA_C.deepUnits || []).find(u => u.id === id)), us = all.filter(U => U && U.lessons.every(l => LIDX[U.side][l]));
+  // every part has to be in play, but for a dive with an optional part (X.opt: what it is called without it)
+  if (!UNIT[X.base] || !us.length || (us.length < all.length && !X.opt)) continue;
+  if (us.length < all.length) Object.assign(X, X.opt);
   X.units = us; us.forEach((U, k) => { U.k = k; UNIT[U.id] = U; });
   DEEP.push(X); DEEPOF[X.id] = X;
 }

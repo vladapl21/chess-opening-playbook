@@ -390,6 +390,8 @@ CHAPTERS = [
   dict(id='scandi', name='Scandinavian', move='Main Line, Valencian, Modern, the gambits', parts=['scandi-queen', 'scandi-other']),
   dict(id='pirc', name='Pirc & Modern', move='Pirc, Modern, Lion', parts=['pirc-150', 'pirc-other']),
   dict(id='french', name='French', move='Advance Variation', parts=['french-adv', 'french-other']),
+  # the Exchange: a second variation against the French (slot whiteFrench in content2_meta.py), lessons and notes in frenchx.py
+  dict(id='frenchx', name='French: the Exchange', move='Exchange Variation, Monte Carlo, Franco-Sicilian', parts=['fx-open', 'fx-other']),
   dict(id='rare', name='Rare first moves', move='Alekhine, Nimzowitsch, Owen, St. George', parts=['rare-all']),
   # the London System: a second pack for White (PACKS in content2_meta.py), lessons and notes in london.py
   dict(id='london', name='The London', move="Queen's Pawn Game, Accelerated London", parts=['ld-setup', 'ld-cpawn', 'ld-knight', 'ld-bishop', 'ld-side']),
@@ -411,5 +413,6 @@ import sicopen  # noqa: E402,F401  the Open Sicilian: the Sicilian's second vari
 import caroadv  # noqa: E402,F401  the Advance against the Caro-Kann (its own pack, beside the main line)
 import italslow  # noqa: E402,F401  the slow Italian (its own pack, beside the center attack)
 import ruylopez  # noqa: E402,F401  the Ruy Lopez (its own pack, a third way after both knights come out)
+import frenchx  # noqa: E402,F401  the Exchange against the French (its own pack, beside the Advance)
 import odd  # noqa: E402,F401  odd first, second and third moves, in the house chapters
 import wfill  # noqa: E402,F401  replies that came up often and had no line, and named gambits (side lines of the lessons above)

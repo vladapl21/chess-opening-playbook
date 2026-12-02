@@ -27762,6 +27762,1148 @@
 "gen": 1,
 "h": "Better for you: go after the king, then check with the queen"
 },
+"fx-c5": {
+"b": [
+[
+"king",
+"Castle short soon."
+],
+[
+"pieces",
+"Your light bishop is still at home. Bring it out soon."
+],
+[
+"pawns",
+"Push the c-pawn one square next."
+],
+[
+"them",
+"Black wants to check with the queen."
+]
+],
+"gen": 1,
+"h": "Better for you: push the c-pawn, then finish your setup"
+},
+"fx-c5-a6": {
+"b": [
+[
+"target",
+"Black's king is still in the middle, on the open d-file. Get a rook there before it castles."
+],
+[
+"pieces",
+"Your queen's knight is still at home. Bring it out soon."
+],
+[
+"pawns",
+"Trade pieces, not pawns: your extra pawn counts for more with every trade."
+],
+[
+"them",
+"Black wants to take your dark bishop."
+]
+],
+"gen": 1,
+"h": "A pawn up: take Black's rook with the queen"
+},
+"fx-c5-a6v2": {
+"b": [
+[
+"pieces",
+"Your light bishop is still at home. Bring it out next."
+],
+[
+"them",
+"Black wants to push the b-pawn at your knight and push the d-pawn to hit your e-pawn."
+]
+],
+"gen": 1,
+"h": "Take Black's dark bishop with the knight"
+},
+"fx-c5-bc5": {
+"b": [
+[
+"pieces",
+"Your light bishop is still at home. Bring it out next."
+],
+[
+"pawns",
+"Keep the pieces on: your active pieces make up for the material while they are on the board."
+],
+[
+"them",
+"Black wants to take your dark bishop with the bishop and take your knight with the queen."
+]
+],
+"gen": 1,
+"h": "A pawn down: hit Black's queen with the rook"
+},
+"fx-c5-nc6": {
+"b": [
+[
+"target",
+"Black's king is still in the middle, on the open e-file. Get a rook there before it castles."
+],
+[
+"pieces",
+"Your queen's knight and both bishops are still at home. Bring them out soon."
+],
+[
+"them",
+"Black wants to bring the king's knight out."
+]
+],
+"gen": 1,
+"h": "Better for you: check with the queen, then finish your setup"
+},
+"fx-c5-nf6": {
+"b": [
+[
+"pieces",
+"Bring the queen out next."
+],
+[
+"them",
+"Black wants to castle short."
+]
+],
+"gen": 1,
+"h": "Hit Black's rook with the dark bishop"
+},
+"fx-c5-nf6v2": {
+"b": [
+[
+"pieces",
+"Your light bishop is still at home. Bring it out next."
+],
+[
+"pawns",
+"Then push the f-pawn at Black's knight."
+],
+[
+"them",
+"Black wants to bring a rook to the b-file and pull the knight back."
+]
+],
+"gen": 1,
+"h": "Better for you: jump the knight to the center"
+},
+"fx-c6": {
+"b": [
+[
+"pieces",
+"Pull the light bishop back next."
+],
+[
+"pawns",
+"Then push the a-pawn at Black's dark bishop."
+],
+[
+"them",
+"Black wants to bring the queen's knight out."
+]
+],
+"gen": 1,
+"h": "Push the a-pawn"
+},
+"fx-c6-bb4": {
+"b": [
+[
+"pieces",
+"Hit Black's queen with the knight soon."
+],
+[
+"pawns",
+"Trade pieces, not pawns: your extra pawn counts for more with every trade."
+],
+[
+"them",
+"Black wants to bring the queen's knight out and pull the dark bishop back."
+]
+],
+"gen": 1,
+"h": "A pawn up: push the a-pawn"
+},
+"fx-c6-bb4bxc3": {
+"b": [
+[
+"target",
+"Black's king is still in the middle, on the open e-file. Get a rook there before it castles."
+],
+[
+"pieces",
+"Take Black's light bishop with the knight next."
+]
+],
+"gen": 1,
+"h": "Better for you: take Black's light bishop with the knight"
+},
+"fx-c6-be6": {
+"b": [
+[
+"target",
+"Black's king is still in the middle, on the open e-file. Get a rook there before it castles."
+],
+[
+"pieces",
+"Hit Black's queen with the dark bishop next."
+],
+[
+"them",
+"Black wants to hit your dark bishop with the knight and bring the dark bishop out."
+]
+],
+"gen": 1,
+"h": "Hit Black's queen with the dark bishop"
+},
+"fx-c6-be6bxd5": {
+"b": [
+[
+"pieces",
+"Your dark bishop is still at home. Bring it out next."
+],
+[
+"them",
+"Black wants to pull the dark bishop back and bring the queen's knight out."
+]
+],
+"gen": 1,
+"h": "Take the open file, then finish your setup"
+},
+"fx-c6-nf6": {
+"b": [
+[
+"pieces",
+"Hit Black's queen with the knight soon."
+],
+[
+"pawns",
+"Trade pieces, not pawns: your extra pawn counts for more with every trade."
+],
+[
+"them",
+"Black wants to bring the queen's knight out and pull the dark bishop back."
+]
+],
+"gen": 1,
+"h": "A pawn up: push the a-pawn"
+},
+"fx-d6": {
+"b": [
+[
+"king",
+"Castle short next."
+],
+[
+"pieces",
+"Then pull the dark bishop back."
+],
+[
+"them",
+"Black wants to take your light bishop with the queen and bring the light bishop out."
+]
+],
+"gen": 1,
+"h": "Better for you: castle"
+},
+"fx-d6-a6": {
+"b": [
+[
+"pawns",
+"Push the e-pawn at Black's knight soon."
+],
+[
+"them",
+"Black wants to bring the light bishop out."
+]
+],
+"gen": 1,
+"h": "Push the e-pawn"
+},
+"fx-d6-bd7": {
+"b": [
+[
+"pieces",
+"Pull the light bishop back next."
+],
+[
+"pawns",
+"Then push the a-pawn at Black's knight."
+],
+[
+"them",
+"Black wants to push the b-pawn at your light bishop and take your f-pawn with the knight."
+]
+],
+"gen": 1,
+"h": "Better for you: push the a-pawn"
+},
+"fx-d6-c6": {
+"b": [
+[
+"pieces",
+"Take Black's e-pawn with the knight soon."
+],
+[
+"pawns",
+"Push the h-pawn to hit Black's g-pawn next."
+],
+[
+"them",
+"Black wants to take your e-pawn and push the g-pawn at your knight."
+]
+],
+"gen": 1,
+"h": "Better for you: push the h-pawn"
+},
+"fx-d6-h6": {
+"b": [
+[
+"pieces",
+"Bring the queen out soon."
+],
+[
+"them",
+"Black wants to bring the dark bishop out and castle short."
+]
+],
+"gen": 1,
+"h": "Bring the knight forward"
+},
+"fx-d6-nd7": {
+"b": [
+[
+"pieces",
+"Take Black's dark bishop with the bishop next."
+],
+[
+"them",
+"Black wants to push the f-pawn one square."
+]
+],
+"gen": 1,
+"h": "Better for you: take Black's dark bishop with the bishop"
+},
+"fx-d6-nf6": {
+"b": [
+[
+"king",
+"Castle short next."
+],
+[
+"pieces",
+"Then pull the dark bishop back."
+],
+[
+"them",
+"Black wants to take your light bishop with the queen and bring the light bishop out."
+]
+],
+"gen": 1,
+"h": "Better for you: castle"
+},
+"fx-fourth": {
+"b": [
+[
+"pieces",
+"Your dark bishop is still at home. Bring it out next."
+],
+[
+"them",
+"Black wants to take your d-pawn with the knight."
+]
+],
+"gen": 1,
+"h": "Better for you: finish your setup, then take the open file"
+},
+"fx-fourth-bxd5": {
+"b": [
+[
+"pieces",
+"Your dark bishop is still at home. Bring it out next."
+],
+[
+"pawns",
+"Then push the a-pawn at Black's dark bishop."
+],
+[
+"them",
+"Black wants to push the c-pawn one square and push the a-pawn two squares."
+]
+],
+"gen": 1,
+"h": "Push the a-pawn, then finish your setup"
+},
+"fx-fourth-bxd5bb4": {
+"b": [
+[
+"pieces",
+"Your dark bishop is still at home. Bring it out next."
+],
+[
+"pawns",
+"Then push the a-pawn at Black's dark bishop."
+],
+[
+"them",
+"Black wants to push the c-pawn one square and push the a-pawn two squares."
+]
+],
+"gen": 1,
+"h": "Push the a-pawn, then finish your setup"
+},
+"fx-main": {
+"b": [
+[
+"pieces",
+"Bring a rook to the d-file soon."
+],
+[
+"pawns",
+"Push the a-pawn at Black's knight soon."
+],
+[
+"them",
+"Black wants to take your knight with the bishop and hit your light bishop with the knight."
+]
+],
+"gen": 1,
+"h": "Push the a-pawn, then bring a rook in"
+},
+"fx-main-be6": {
+"b": [
+[
+"pieces",
+"Your dark bishop is still at home. Bring it out next."
+],
+[
+"pawns",
+"Then push the a-pawn at Black's dark bishop."
+],
+[
+"them",
+"Black wants to push the c-pawn one square and push the a-pawn two squares."
+]
+],
+"gen": 1,
+"h": "Push the a-pawn, then finish your setup"
+},
+"fx-main-be6nxd5": {
+"b": [
+[
+"pieces",
+"Put a rook on the open e-file soon."
+],
+[
+"pawns",
+"Push the a-pawn at Black's dark bishop next."
+],
+[
+"them",
+"Black wants to pull the knight back and take your knight with the bishop."
+]
+],
+"gen": 1,
+"h": "Push the a-pawn, then take the open file"
+},
+"fx-main-be6nxd5nxc3": {
+"b": [
+[
+"pieces",
+"Your dark bishop is still at home. Bring it out soon."
+],
+[
+"them",
+"Black wants to push the h-pawn at your knight and hit your knight with the rook."
+]
+],
+"gen": 1,
+"h": "Better for you: take Black's light bishop with the knight"
+},
+"fx-main-c6": {
+"b": [
+[
+"pieces",
+"Hit Black's queen with the knight soon."
+],
+[
+"pawns",
+"Trade pieces, not pawns: your extra pawn counts for more with every trade."
+],
+[
+"them",
+"Black wants to bring the queen's knight out and pull the dark bishop back."
+]
+],
+"gen": 1,
+"h": "A pawn up: push the a-pawn"
+},
+"fx-main-c6bb4": {
+"b": [
+[
+"pieces",
+"Hit Black's queen with the knight soon."
+],
+[
+"pawns",
+"Trade pieces, not pawns: your extra pawn counts for more with every trade."
+],
+[
+"them",
+"Black wants to bring the queen's knight out and pull the dark bishop back."
+]
+],
+"gen": 1,
+"h": "A pawn up: push the a-pawn"
+},
+"fx-main-c6bd6": {
+"b": [
+[
+"pieces",
+"Bring the queen out soon."
+],
+[
+"pawns",
+"Trade pieces, not pawns: your extra pawn counts for more with every trade."
+],
+[
+"them",
+"Black wants to pull the light bishop back and bring the queen's knight out."
+]
+],
+"gen": 1,
+"h": "A pawn up: trade pieces"
+},
+"fx-main-c6be7": {
+"b": [
+[
+"pieces",
+"Jump the knight to the center soon."
+],
+[
+"pawns",
+"Push the g-pawn at Black's light bishop next."
+],
+[
+"them",
+"Black wants to pull the light bishop back and take your c-pawn."
+]
+],
+"gen": 1,
+"h": "Push the g-pawn, then jump the knight to the center"
+},
+"fx-main-dxc4": {
+"b": [
+[
+"pieces",
+"Jump the knight to the center soon."
+],
+[
+"pawns",
+"Push the g-pawn at Black's light bishop next."
+],
+[
+"them",
+"Black wants to pull the light bishop back."
+]
+],
+"gen": 1,
+"h": "Push the g-pawn, then jump the knight to the center"
+},
+"fx-main-dxc4nc6": {
+"b": [
+[
+"pieces",
+"Pull the knight back next."
+],
+[
+"pawns",
+"Trade pieces when you can: every trade makes your extra material count for more."
+],
+[
+"them",
+"Black wants to bring the dark bishop out and take your dark bishop with the bishop."
+]
+],
+"gen": 1,
+"h": "A piece for a pawn: push the g-pawn and trade pieces"
+},
+"fx-main-nc6": {
+"b": [
+[
+"pieces",
+"Check with the knight soon."
+],
+[
+"pawns",
+"Trade pieces, not pawns: your extra pawn counts for more with every trade."
+],
+[
+"them",
+"Black wants to take your knight with the bishop and put a rook on the open e-file."
+]
+],
+"gen": 1,
+"h": "A pawn up: push the c-pawn and check with the knight"
+},
+"fx-pin": {
+"b": [
+[
+"pieces",
+"Jump the knight to the center next."
+],
+[
+"them",
+"Black wants to bring the queen out and pull the light bishop back."
+]
+],
+"gen": 1,
+"h": "Jump the knight to the center"
+},
+"fx-pin-bg4": {
+"b": [
+[
+"target",
+"Black's f-pawn has no pawn beside it: only pieces can guard it."
+],
+[
+"pieces",
+"Put a rook on the open g-file next."
+],
+[
+"them",
+"Black wants to put a rook on the open g-file."
+]
+],
+"gen": 1,
+"h": "Better for you: take the open file"
+},
+"fx-pin-bg4v2": {
+"b": [
+[
+"target",
+"Black's f-pawn has no pawn beside it: only pieces can guard it."
+],
+[
+"pieces",
+"Put a rook on the open g-file next."
+],
+[
+"them",
+"Black wants to put a rook on the open g-file."
+]
+],
+"gen": 1,
+"h": "Better for you: take the open file"
+},
+"fx-pin-bxc3": {
+"b": [
+[
+"pieces",
+"Take Black's d-pawn next."
+],
+[
+"them",
+"Black wants to bring the queen's knight out."
+]
+],
+"gen": 1,
+"h": "Take Black's d-pawn"
+},
+"fx-pin-ne4": {
+"b": [
+[
+"king",
+"Castle short soon."
+],
+[
+"pieces",
+"Your light bishop is still at home. Bring it out next."
+],
+[
+"pawns",
+"Trade pieces, not pawns: your extra pawn counts for more with every trade."
+],
+[
+"them",
+"Black wants to push the c-pawn to hit your d-pawn and take your d-pawn."
+]
+],
+"gen": 1,
+"h": "A pawn up: jump the knight to the center"
+},
+"fx-queen": {
+"b": [
+[
+"pieces",
+"Your dark bishop is still at home. Bring it out next."
+],
+[
+"them",
+"Black wants to pull the dark bishop back."
+]
+],
+"gen": 1,
+"h": "Better for you: finish your setup"
+},
+"fx-queen-bb4": {
+"b": [
+[
+"pieces",
+"Bring the queen out next."
+],
+[
+"pawns",
+"Then push the h-pawn at Black's knight."
+],
+[
+"them",
+"Black wants to take your knight with the queen."
+]
+],
+"gen": 1,
+"h": "Better for you: hit Black's knight with the queen"
+},
+"fx-queen-bb4nf6": {
+"b": [
+[
+"pieces",
+"Bring the queen out next."
+],
+[
+"pawns",
+"Then push the h-pawn at Black's knight."
+],
+[
+"them",
+"Black wants to take your knight with the queen."
+]
+],
+"gen": 1,
+"h": "Better for you: hit Black's knight with the queen"
+},
+"fx-queen-nc6": {
+"b": [
+[
+"pieces",
+"Take Black's knight with the bishop next."
+],
+[
+"them",
+"Black wants to push the f-pawn at your light bishop."
+]
+],
+"gen": 1,
+"h": "Take Black's knight with the bishop, then bring a rook in"
+},
+"fx-queen-nf6": {
+"b": [
+[
+"pieces",
+"Jump the knight to the center next."
+],
+[
+"pawns",
+"Then push the c-pawn one square."
+],
+[
+"them",
+"Black wants to bring the queen's knight and the queen out."
+]
+],
+"gen": 1,
+"h": "Better for you: jump the knight to the center"
+},
+"fx-queen-qa5": {
+"b": [
+[
+"pieces",
+"Put a rook on the half-open e-file next."
+],
+[
+"pawns",
+"Keep the pieces on: your active pieces make up for the material while they are on the board."
+],
+[
+"them",
+"Black wants to bring the queen's knight out and castle short."
+]
+],
+"gen": 1,
+"h": "A pawn down: bring a rook in"
+},
+"fx-queen-qa5nf6": {
+"b": [
+[
+"pieces",
+"Your dark bishop is still at home. Bring it out next."
+],
+[
+"pawns",
+"Keep the pieces on: your active pieces make up for the material while they are on the board."
+],
+[
+"them",
+"Black wants to bring the queen's knight out."
+]
+],
+"gen": 1,
+"h": "A pawn down: finish your setup and bring a rook in"
+},
+"fx-second": {
+"b": [
+[
+"pieces",
+"Your queen's knight and both bishops are still at home. Bring them out before anything else."
+],
+[
+"them",
+"Black wants to take your c-pawn with the bishop and take your queen with the queen."
+]
+],
+"gen": 1,
+"h": "Better for you: finish your setup"
+},
+"fx-second-b6": {
+"b": [
+[
+"pieces",
+"Your dark bishop is still at home. Bring it out next."
+],
+[
+"pawns",
+"Keep the pieces on: your active pieces make up for the material while they are on the board."
+],
+[
+"them",
+"Black wants to push the b-pawn one square and push the b-pawn at your dark bishop."
+]
+],
+"gen": 1,
+"h": "A pawn for a piece: finish your setup"
+},
+"fx-second-b6bb4": {
+"b": [
+[
+"pieces",
+"Bring a rook to the h-file next."
+],
+[
+"pawns",
+"Keep the pieces on: your active pieces make up for the material while they are on the board."
+],
+[
+"them",
+"Black wants to push the f-pawn to hit your e-pawn and bring a rook to the f-file."
+]
+],
+"gen": 1,
+"h": "A pawn for a piece: bring a rook in and take Black's f-pawn"
+},
+"fx-second-b6nf6": {
+"b": [
+[
+"king",
+"Castle long next."
+],
+[
+"pieces",
+"Your dark bishop is still at home. Bring it out soon."
+],
+[
+"pawns",
+"Keep the pieces on: your active pieces make up for the material while they are on the board."
+],
+[
+"them",
+"Black wants to take your knight with the queen and push the f-pawn two squares."
+]
+],
+"gen": 1,
+"h": "A pawn for a piece: castle and bring a rook in"
+},
+"fx-second-c6": {
+"b": [
+[
+"pieces",
+"Your dark bishop is still at home. Bring it out next."
+],
+[
+"pawns",
+"Keep the pieces on: your active pieces make up for the material while they are on the board."
+],
+[
+"them",
+"Black wants to push the d-pawn to hit your e-pawn."
+]
+],
+"gen": 1,
+"h": "A pawn down: finish your setup and take Black's d-pawn"
+},
+"fx-second-c6b5": {
+"b": [
+[
+"pieces",
+"Take Black's f-pawn with the queen next."
+],
+[
+"them",
+"Black wants to step the king aside."
+]
+],
+"gen": 1,
+"h": "Two pawns for a piece: take Black's f-pawn with the queen"
+},
+"fx-second-c6d5": {
+"b": [
+[
+"target",
+"Black's pawns are doubled on the d-file."
+],
+[
+"pieces",
+"Your dark bishop is still at home. Bring it out next."
+],
+[
+"pawns",
+"Keep the pieces on: your active pieces make up for the material while they are on the board."
+],
+[
+"them",
+"Black wants to castle short."
+]
+],
+"gen": 1,
+"h": "A pawn down: finish your setup and keep the pieces on"
+},
+"fx-second-c6d5f6": {
+"b": [
+[
+"target",
+"Black's king can't castle any more. Bring your pieces at it."
+],
+[
+"pieces",
+"Both your bishops are still at home. Bring them out soon."
+],
+[
+"pawns",
+"Trade pieces when you can: every trade makes your extra material count for more."
+],
+[
+"them",
+"Black wants to take your knight with the knight and push the c-pawn one square."
+]
+],
+"gen": 1,
+"h": "A rook up: go after the king and check with the bishop"
+},
+"fx-second-c6nf6": {
+"b": [
+[
+"target",
+"f7: only the king guards it, and two of your pieces aim at it."
+],
+[
+"pieces",
+"Your dark bishop is still at home. Bring it out soon."
+],
+[
+"them",
+"Black wants to bring the queen out and push the c-pawn to hit your d-pawn."
+]
+],
+"gen": 1,
+"h": "Better for you: take Black's e-pawn with the knight"
+},
+"fx-second-ne4": {
+"b": [
+[
+"king",
+"Castle short next."
+],
+[
+"pieces",
+"Your queen's knight and dark bishop are still at home. Bring them out soon."
+],
+[
+"pawns",
+"Trade pieces when you can: every trade makes your extra material count for more."
+],
+[
+"them",
+"Black wants to bring the queen's knight out and take your e-pawn with the knight."
+]
+],
+"gen": 1,
+"h": "A piece for a pawn: castle"
+},
+"fx-second-ne7": {
+"b": [
+[
+"pieces",
+"Your dark bishop is still at home. Bring it out next."
+],
+[
+"them",
+"Black wants to pull the knight back and bring the queen's knight out."
+]
+],
+"gen": 1,
+"h": "Better for you: finish your setup"
+},
+"fx-second-qh4": {
+"b": [
+[
+"pieces",
+"Your dark bishop is still at home. Bring it out soon."
+],
+[
+"pawns",
+"Push the e-pawn at Black's knight next."
+],
+[
+"them",
+"Black wants to pull the knight back."
+]
+],
+"gen": 1,
+"h": "Better for you: push the e-pawn, then push the d-pawn"
+},
+"fx-second-qh4bxc3": {
+"b": [
+[
+"pieces",
+"Your dark bishop is still at home. Bring it out next."
+],
+[
+"pawns",
+"Keep the pieces on: your active pieces make up for the material while they are on the board."
+],
+[
+"them",
+"Black wants to push the d-pawn two squares."
+]
+],
+"gen": 1,
+"h": "A pawn down: push the f-pawn"
+},
+"fx-second-qh4nf6": {
+"b": [
+[
+"pieces",
+"Your dark bishop is still at home. Bring it out next."
+],
+[
+"pawns",
+"Keep the pieces on: your active pieces make up for the material while they are on the board."
+],
+[
+"them",
+"Black wants to push the d-pawn two squares."
+]
+],
+"gen": 1,
+"h": "A pawn down: push the f-pawn"
+},
+"fx-takes": {
+"b": [
+[
+"pieces",
+"Jump the knight to the center soon."
+],
+[
+"pawns",
+"Push the g-pawn at Black's light bishop next."
+],
+[
+"them",
+"Black wants to pull the light bishop back."
+]
+],
+"gen": 1,
+"h": "Push the g-pawn, then jump the knight to the center"
+},
+"fx-takes-be6": {
+"b": [
+[
+"king",
+"Castle short soon."
+],
+[
+"target",
+"Black's c-pawn has no pawn beside it: only pieces can guard it."
+],
+[
+"pieces",
+"Your dark bishop is still at home. Bring it out next."
+],
+[
+"them",
+"Black wants to bring the king's knight out at your queen and take your knight with the bishop."
+]
+],
+"gen": 1,
+"h": "A piece up: hit Black's dark bishop with the queen"
+},
+"fx-takes-nc6": {
+"b": [
+[
+"target",
+"Black's king is still in the middle, on the open e-file. Get a rook there before it castles."
+],
+[
+"pieces",
+"Your queen's knight and dark bishop are still at home. Bring them out soon."
+],
+[
+"pawns",
+"Trade pieces, not pawns: your extra pawns counts for more with every trade."
+],
+[
+"them",
+"Black wants to bring the dark bishop out and pull the knight back."
+]
+],
+"gen": 1,
+"h": "Three pawns up: check with the queen and finish your setup"
+},
+"fx-takes-nc6nf6": {
+"b": [
+[
+"pieces",
+"Jump the knight to the center soon."
+],
+[
+"pawns",
+"Push the g-pawn at Black's light bishop next."
+],
+[
+"them",
+"Black wants to pull the light bishop back."
+]
+],
+"gen": 1,
+"h": "Push the g-pawn, then jump the knight to the center"
+},
+"fx-takes-nf6": {
+"b": [
+[
+"pieces",
+"Jump the knight to the center soon."
+],
+[
+"pawns",
+"Push the g-pawn at Black's light bishop next."
+],
+[
+"them",
+"Black wants to pull the light bishop back."
+]
+],
+"gen": 1,
+"h": "Push the g-pawn, then jump the knight to the center"
+},
 "g-bacha-better": {
 "b": [
 [

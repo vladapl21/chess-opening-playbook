@@ -7,6 +7,7 @@ Every move path is resolved against the unit's book, so a path that leaves the r
 import json
 import paths
 import chess
+import packs
 from course import UNITS, QUIZ, SKILL_IDEAS, DEEP
 
 BOOK = {s: json.load(open(paths.BUILD / f'data_{n}.json')) for s, n in (('w', 'white'), ('b', 'black'))}
@@ -33,9 +34,32 @@ def drillable(side):
     return {l['id'] for l in D['lines'] if l['lesson'] in les and not any(warn(N, i) and N[i].get('w') == ME[side] for i in l['n'])}
 
 
-def my_kids(side, i):
+def chapters_of(side):
+    """node -> the chapters with a line through it; lesson -> its chapter; chapter -> what has to be picked to hold it."""
+    D = BOOK[side]; part_ch = {p['id']: p['ch'] for p in D['parts']}; les_ch = {l['id']: part_ch[l['part']] for l in D['lessons']}
+    at = {}
+    for l in D['lines']:
+        ch = les_ch.get(l['lesson'])
+        if ch:
+            for i in l['n']: at.setdefault(i, set()).add(ch)
+    P = D.get('packs') or {}
+    need = {c['id']: packs.need(P, c['slot'], c['pack']) if c.get('slot') else None for c in D['chapters']}
+    return at, les_ch, need
+
+
+CH = {s: chapters_of(s) for s in ('w', 'b')}
+
+
+def held(side, i, chs):
+    """Can a player who holds the chapters `chs` also hold a line through this node? (Two variations of one step
+    answer the same position with different moves: a checkpoint takes only the one in play with its unit.)"""
+    at, _, need = CH[side]
+    return any(all(packs.together(need[c], need[u]) for u in chs) for c in at.get(i, ()))
+
+
+def my_kids(side, i, chs=None):
     D = BOOK[side]; N = D['nodes']
-    return [c for c in N[i].get('k', []) if c < D['repCount'] and N[c].get('w') == ME[side] and not warn(N, c)]
+    return [c for c in N[i].get('k', []) if c < D['repCount'] and N[c].get('w') == ME[side] and not warn(N, c) and (chs is None or held(side, c, chs))]
 
 
 def slide(side, s):
@@ -45,9 +69,9 @@ def slide(side, s):
     return out
 
 
-def quiz_item(side, path, main_lines):
+def quiz_item(side, path, main_lines, chs=None):
     D = BOOK[side]; N = D['nodes']; i = node_at(side, path)
-    kids = my_kids(side, i)
+    kids = my_kids(side, i, chs)
     assert kids, f'{side}: no move of yours after "{path}"'
     assert str(i) in D['legal'], f'{side}: no legal moves stored after "{path}"'
     on_line = [c for c in kids if any(c in ln for ln in main_lines)]
@@ -103,9 +127,25 @@ for U in UNITS:
     u['spar'] = sorted(x for lid in U['lessons'] for x in L[lid]['lines'] if x in ok_lines)
     u['idea'] = [slide(side, s) for s in U['idea']]
     main_nodes = [set(LN[m]['n']) for m in mains]
-    u['quiz'] = [quiz_item(side, p, main_nodes) for p in QUIZ[U['id']]]
+    les_ch = CH[side][1]; chs = {les_ch[lid] for lid in U['lessons'] + U['deeper']}
+    u['quiz'] = [quiz_item(side, p, main_nodes, chs) for p in QUIZ[U['id']]]
     assert len(u['quiz']) == 6, U['id']
     u['pass'] = 5
+    # One opening of the unit has a second variation (a pack of its own, with a unit of its own): `opt` names its chapter
+    # and what the unit is called without it. The page swaps `to` in when that chapter is not in play, so the unit's
+    # other openings stay in the course under the same id.
+    if U.get('opt'):
+        O = U['opt']; gone = [lid for lid in U['lessons'] + U['deeper'] if les_ch[lid] == O['ch']]
+        assert gone and len(gone) < len(U['lessons'] + U['deeper']), U['id']
+        keep = [lid for lid in U['lessons'] if lid not in gone]; rest = chs - {O['ch']}
+        kmains = [L[lid]['lines'][0] for lid in keep]
+        to = dict(title=O['title'], why=O['why'], lessons=keep, deeper=[lid for lid in U['deeper'] if lid not in gone], lines=kmains,
+                  spar=sorted(x for lid in keep for x in L[lid]['lines'] if x in ok_lines),
+                  idea=[slide(side, s) for s in U['idea'] if s.get('only') != O['ch']],
+                  quiz=[quiz_item(side, p, [set(LN[m]['n']) for m in kmains], rest) for p in O['quiz']])
+        if O.get('kicker'): to['kicker'] = O['kicker']
+        assert len(to['quiz']) == 6 and to['idea'] and len(to['idea']) < len(u['idea']), U['id']
+        u['opt'] = dict(les=gone, to=to)
     units.append(u)
 
 # every lesson of both books shows up somewhere in the course, or is in a unit marked 'soon'
@@ -141,20 +181,20 @@ def deep_quiz(side, lids, br, want=6):
             n = LN[x]['n']; k = next((k for k in range(len(n)) if k >= len(n0) or n[k] != n0[k]), len(n))
             alts.append(decisions(side, n, max(k - 1, j0)))
         queues.append(main[:1] + [a[0] for a in alts if a] + main[1:] + [y for a in alts for y in a[1:]])
-    N = D['nodes']; out, seen, kinds = [], set(), set()
-    kind = lambda i: (N[i].get('l'), N[my_kids(side, i)[0]]['u'])        # the same reply met with the same answer counts once
+    N = D['nodes']; out, seen, kinds = [], set(), set(); chs = {CH[side][1][lid] for lid in lids}
+    kind = lambda i: (N[i].get('l'), N[my_kids(side, i, chs)[0]]['u'])        # the same reply met with the same answer counts once
     for strict in (True, False):                                     # first a different question each time, then repeats
         qs = [q[:] for q in queues]
         while len(out) < want and any(qs):
             for q in qs:
-                while q and (q[0] in seen or not my_kids(side, q[0]) or str(q[0]) not in D['legal'] or (strict and kind(q[0]) in kinds)): q.pop(0)
+                while q and (q[0] in seen or not my_kids(side, q[0], chs) or str(q[0]) not in D['legal'] or (strict and kind(q[0]) in kinds)): q.pop(0)
                 if q: i = q.pop(0); seen.add(i); kinds.add(kind(i)); out.append(i)
                 if len(out) >= want: break
     return out
 
 
-def quiz_at(side, i, prefer):
-    D = BOOK[side]; N = D['nodes']; kids = my_kids(side, i)
+def quiz_at(side, i, prefer, chs=None):
+    D = BOOK[side]; N = D['nodes']; kids = my_kids(side, i, chs)
     ans = ([c for c in kids if c in prefer] or kids)[0]
     cheat = next((c for c in D['cheat'] if c['node'] == i and c['mv'] == N[ans]['u']), None)
     return dict(node=i, ok=[N[c]['u'] for c in kids], ans=N[ans]['u'], label=N[ans]['l'],
@@ -198,7 +238,7 @@ for X in DEEP:
             n, j = br[lid]; mv = n[j + 1]
             arrows, card = [N[mv]['u'][:4] + ('r' if warn(N, mv) else 'g')], dict(node=n[j], lesson=lid, say=N[mv]['l'])
             if warn(N, mv):                     # a lesson about a move to drop: red for it, green for the move to play
-                good = my_kids(side, n[j]); card['avoid'] = N[mv]['l']; card['say'] = N[good[0]]['l'] if good else ''
+                good = my_kids(side, n[j], {CH[side][1][o] for o in P['lessons']}); card['avoid'] = N[mv]['l']; card['say'] = N[good[0]]['l'] if good else ''
                 if good: arrows.append(N[good[0]]['u'][:4] + 'g')
             idea.append(dict(card, arrows=arrows))
         q = deep_quiz(side, P['lessons'], br)
@@ -206,8 +246,9 @@ for X in DEEP:
         prefer = {i for x in spar for i in LN[x]['n']}
         deep_units.append(dict(id=pid, deep=X['id'], kind='lessons', side=side, title=P['title'], kicker=f'{word} · {P["sub"]}', why=P['why'],
                                lessons=P['lessons'], deeper=[], lines=mains, spar=spar, idea=idea,
-                               quiz=[quiz_at(side, i, prefer) for i in q], **{'pass': 5 if len(q) >= 6 else len(q) - 1}))
-    deep.append(dict(id=X['id'], base=X['base'], side=side, title=X['title'], name=X['name'], tag=X['tag'], why=X['why'], parts=pids))
+                               quiz=[quiz_at(side, i, prefer, {CH[side][1][lid] for lid in P['lessons']}) for i in q], **{'pass': 5 if len(q) >= 6 else len(q) - 1}))
+    deep.append(dict(id=X['id'], base=X['base'], side=side, title=X['title'], name=X['name'], tag=X['tag'], why=X['why'], parts=pids,
+                     **({'opt': {k: X['opt'][k] for k in ('title', 'name', 'tag', 'why')}} if X.get('opt') else {})))
 ids = [u['id'] for u in units] + [u['id'] for u in deep_units]
 assert len(ids) == len(set(ids)), 'unit ids collide'
 

@@ -200,6 +200,9 @@ const CATALOG = [
   {slot: 'whiteSic', within: ['white', 'e4'], label: 'Against the Sicilian', ask: 'Against the Sicilian, would you rather…', flip: false, opts: [
     {id: 'alapin', keys: ['alapin'], ready: false, name: 'Build a center first (Alapin)', line: 'e4 c5 c3 Nf6 e5 Nd5 d4', pitch: 'The small c-pawn move, then the d-pawn two squares. Little to learn, and Black\'s main lines never happen.'},
     {id: 'open', keys: ['open'], ready: false, name: 'Open the middle (Open Sicilian)', line: 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 f3 e6 Be3', pitch: 'One setup against every Sicilian, then castle long and send the pawns at Black\'s king. Sharper, with more to know.'}]},
+  {slot: 'whiteFrench', within: ['white', 'e4'], label: 'Against the French', ask: 'Against the French, would you rather…', flip: false, opts: [
+    {id: 'advance', keys: ['advance'], ready: false, name: 'Push past (Advance)', line: 'e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3', pitch: 'Lock the middle and keep the space. Your c-pawn holds the chain when Black hits it.'},
+    {id: 'exchange', keys: ['exchange'], ready: false, name: 'Trade and open the game (Exchange)', line: 'e4 e6 d4 d5 exd5 exd5 c4 Nf6 Nc3', pitch: 'Take the pawn, then the c-pawn two squares. The middle never locks, and every piece has an open line.'}]},
   {slot: 'blackE4', ask: 'Against the e-pawn, would you rather…', flip: true, chapters: ['italian', 'ruy', 'scotch', 'vienna', 'attacks'], opts: [
     {id: 'e5', keys: ['e5'], ready: true, name: 'Meet it head-on', line: 'e4 e5 Nf3 Nc6 Bc4 Bc5', pitch: 'Your own e-pawn, your bishop on the same diagonal as theirs, and an early castle. Classical and direct.'},
     {id: 'sicilian', keys: ['sicilian'], ready: false, name: 'Fight from the side (Sicilian)', line: 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6', pitch: 'Unbalanced from move one. More to learn and more winning chances.'},
