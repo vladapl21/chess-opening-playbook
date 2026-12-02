@@ -313,8 +313,9 @@ svg [data-g]{filter:drop-shadow(0 .5px .45px var(--kn-drop))} .g-halo{filter:dro
 /* levels: points float up from the chip, the chip pulses, a card drops from the corner */
 .xpf{position:absolute;right:10px;top:-4px;font:700 13px/1 var(--f-display);color:var(--accent);pointer-events:none;animation:xpf 1.4s ease-out forwards}
 @keyframes xpf{0%{opacity:0;transform:translateY(6px)}15%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
-.lvbtn.lvpop .lvc{animation:lvpop .9s cubic-bezier(.2,1.6,.4,1)} .lvbtn.lvpop{box-shadow:0 0 0 3px var(--accent-soft)}
+.lvbtn.lvpop .lvc{animation:lvpop .9s cubic-bezier(.2,1.6,.4,1)} .lvbtn.lvpop{animation:lvglow 2.6s ease-out}      /* a moment: the glow goes again (it used to stay round the level until the page was reloaded) */
 @keyframes lvpop{0%{transform:scale(1)}35%{transform:scale(1.45)}100%{transform:scale(1)}}
+@keyframes lvglow{0%,55%{box-shadow:0 0 0 3px var(--accent-soft)}100%{box-shadow:0 0 0 3px transparent}}
 .lvup{position:fixed;z-index:60;top:calc(58px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));width:min(340px,calc(100vw - 32px));display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:var(--r-3);padding:14px 34px 14px 14px;box-shadow:0 12px 40px rgba(0,0,0,.18);animation:lvin .45s cubic-bezier(.2,1.2,.4,1)}
 .lvup.out{opacity:0;transform:translateY(-8px);transition:opacity .35s,transform .35s}
 @keyframes lvin{from{opacity:0;transform:translateY(-14px) scale(.96)}to{opacity:1;transform:none}}
