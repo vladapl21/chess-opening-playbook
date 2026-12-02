@@ -192,7 +192,7 @@ with sync_playwright() as p:
     assert pg.locator('.ostrip, .otok').count() == 0, 'the strip of small pictures is gone'
     nums = pg.evaluate("[[...document.querySelectorAll('#sb g.onum text')].map(t => +t.textContent).sort((a, b) => a - b), orderNums(LINES[S.line], S.i).map(x => x[1]).sort((a, b) => a - b), document.getElementById('cNums').getAttribute('aria-pressed'), SET.nums]")
     print('numbers on the board, on from the start:', nums); assert nums[0] == nums[1] and len(nums[0]) >= 4 and max(nums[0]) == 5 and nums[2:] == ['true', True], nums
-    assert pg.locator('#sb g.onum.odd').count() == 0 and pg.locator('.onote').count() == 0, 'the main line is the order to know: nothing is purple'
+    assert pg.locator('#sb g.onum.odd').count() == 0 and pg.locator('.onote:visible').count() == 0, 'the main line is the order to know: nothing is purple'
     # the switch is a setting: it follows the player (kept with the settings), and a lesson reopened keeps it
     pg.click('#cNums'); pg.wait_for_timeout(300)
     assert pg.locator('#sb g.onum').count() == 0 and pg.evaluate("[SET.nums, Prog.d.set.nums, JSON.parse(localStorage.getItem(PKEY)).set.nums]") == [False, False, False]

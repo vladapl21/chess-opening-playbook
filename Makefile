@@ -40,6 +40,9 @@ test: build
 	$(PY) tests/e2e_marks.py
 	$(PY) tests/e2e_endings.py
 	$(PY) tests/e2e_nav.py
+	$(PY) tests/e2e_why.py
+	$(PY) tests/e2e_pwa.py
+	$(PY) tests/e2e_still.py
 	node tests/analyze_check.js
 	node tests/insight_check.js
 	node tests/nudge_check.mjs

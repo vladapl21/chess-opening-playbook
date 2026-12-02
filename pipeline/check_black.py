@@ -33,7 +33,8 @@ def score(b):
     ev[k] = v
     return v
 ROOT = {'e4': 44/73, 'd4': 24/73, 'Nf3': 2/73, 'c4': 1/73, 'g3': 1/73, 'e3': 1/73}
-import deepen, bmeta as BM
+import deepen, natural_fix, bmeta as BM
+natural_fix.apply(BC.LESSONS, BC.NOTES, 'b')                                  # the written moves put right first, as the build does
 deepen.apply(BC.LESSONS, 'b', BC.PARTS, BM.PACKS, quiet=True)                # the lines as the build plays them on
 lessons = [l for l in BC.LESSONS if not only or l['id'] in only or l['part'] in only]
 paths = []

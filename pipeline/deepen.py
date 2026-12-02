@@ -6,10 +6,10 @@ A line as written often ends when the pieces are out. From there it is continued
     1. a move fixed by hand for that exact path (`FIXED` in content/deepen_fixes.py),
     2. the move the book already plays from that position, in any line you can hold together with this one
        (one position, one move),
-    3. the engine's best move when it is a capture, a check, or clearly better than the next one (a check that takes
-       nothing gives way to a capture that is as good: checks that only mark time lead in circles),
-    4. castling, then a knight or a bishop coming off its home square, if the engine has it within TOL of its best,
-    5. the engine's best move.
+    3. the move a player would find (pipeline/natural.py): of the moves within a few points of win chance of the
+       engine's best, a capture that wins a piece or more, else taking back, else the move players pick most often.
+       The engine's own first choice is often a quiet move no one would play or remember, where an obvious move wins
+       as well (a pawn push that uncovers an attack on the queen, taking back before the in-between move).
 A line never comes back to a position it has had. It goes on until the line is MIN plies long and the next step is not a forced or only move (a capture to take back, or a
 position where the second-best move is ONLY centipawns worse), and never past MAX plies. Left alone: a line that
 already ends with a won game, a mate, or on the other side's move (a line that shows a mistake on purpose), and a stem,
@@ -28,10 +28,11 @@ import chess
 import paths
 import packs as PK
 import expand as X
+import natural as NAT
 
 CACHE = paths.CACHE / 'deepen_cache.json'
-MIN, MAX, TOL, WIN, ONLY, DEPTH, PV = 18, 26, 30, 350, 70, 15, 4
-RULES = f'{MIN}.{MAX}.{TOL}.{WIN}.{ONLY}'              # part of every cache key: other limits, other lines
+MIN, MAX, WIN, ONLY, DEPTH, PV = 18, 26, 350, 70, 15, 4
+RULES = f'{MIN}.{MAX}.{WIN}.{ONLY}.nat{NAT.DELTA:g}'   # part of every cache key: other limits or another way to pick, other lines
 _c = json.load(open(CACHE)) if CACHE.exists() else {}
 _dirty = False
 
@@ -60,21 +61,9 @@ def _fixed_at():
     return _fx
 
 
-def choose(b):
-    """Your move from a position the book has no move for yet (rules 3 to 5)."""
-    top = _best(b); s0, v0 = top[0]; m0 = b.parse_san(s0)
-    if b.gives_check(m0) and not b.is_capture(m0):            # a check that only marks time: a capture as good as it comes first
-        for s, v in top[1:]:
-            if v0 - v <= (15 if v0 < WIN else 60) and b.is_capture(b.parse_san(s)): return s    # won already: the numbers are loose
-    if len(top) == 1 or b.is_capture(m0) or b.gives_check(m0) or v0 - top[1][1] >= 40: return s0
-    ok = [s for s, v in top if v0 - v <= TOL]
-    for s in ok:
-        if s in ('O-O', 'O-O-O'): return s
-    home = 0 if b.turn == chess.WHITE else 7
-    for s in ok:
-        m = b.parse_san(s); p = b.piece_at(m.from_square)
-        if p.piece_type in (chess.KNIGHT, chess.BISHOP) and chess.square_rank(m.from_square) == home and not b.is_capture(m): return s
-    return s0
+def choose(b, path, exclude=()):
+    """Your move from a position the book has no move for yet (rule 3): what a player would find among the good moves."""
+    return NAT.pick(b, path, exclude=exclude)[0]
 
 
 class Seen:
@@ -135,11 +124,11 @@ def extension(path, me, ctx, seen):
         if n >= MIN and not forcing and not cap and known is None and not bar:
             top = _best(b)
             if len(top) < 2 or top[0][1] - top[1][1] < ONLY: b.pop(); break    # nothing forced comes next: the line can end here
-        san = known if known in legal else choose(b)
-        if san in bar or circles(san):                        # a check that only repeats: the best move that goes somewhere new
-            top = _best(b); fresh = [s for s, v in top if s not in bar and not circles(s) and top[0][1] - v <= 150]
-            if not fresh: b.pop(); break                      # repeating is all there is: the line ends before it
-            san = fresh[0]
+        san = known if known in legal else choose(b, nxt)
+        if san in bar or circles(san):                        # a move that only repeats: the natural one that goes somewhere new
+            top = NAT.candidates(b, nxt); bad = {s for s, _ in top if s in bar or circles(s)}
+            san = choose(b, nxt, bad); v = dict(top).get(san)
+            if san is None or v is None or top[0][1] - v > 150: b.pop(); break      # repeating is all there is: the line ends before it
         m = b.parse_san(san); forcing = b.is_capture(m) or b.gives_check(m)
         been.add(epd); seen.add(epd, ctx, san); made.append((epd, san)); b.push(m); been.add(b.epd()); out += [opp, san]
     return out
@@ -207,6 +196,9 @@ def apply(lessons, me, parts, packs, quiet=False):
         L = next(l for l in lessons if l['id'] == les)
         if k is None: L['path'] = full
         else: L['alts'][k] = (L['alts'][k][0], L['alts'][k][1], full)
+    for k in [k for k in _c if k.startswith(me + '|') and k.split('|')[1] != RULES]: del _c[k]; _dirty = True     # worked out by an older way of picking
+    used = {key_of(path) for _, _, path, _ in lines}
+    for k in [k for k in _c if k.startswith(f'{me}|{RULES}|') and k not in used]: del _c[k]; _dirty = True     # a line no lesson has any more
     save()
     if new:                                                   # the engine was started for the new lines: quit it here, not at exit
         import draft
@@ -218,10 +210,11 @@ def apply(lessons, me, parts, packs, quiet=False):
 def save():
     global _dirty
     if not _dirty: return
-    json.dump(_c, open(CACHE, 'w'), sort_keys=True, indent=0, separators=(',', ':'))
+    paths.dump(_c, CACHE, sort_keys=True, indent=0, separators=(',', ':'))
     try:
         import draft; draft.save()
     except Exception: pass
+    NAT.save()
     _dirty = False
 
 

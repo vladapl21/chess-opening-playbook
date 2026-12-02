@@ -181,7 +181,7 @@ def nn_uci(board, move):
     if board.turn == chess.BLACK:
         fr, to = chess.square_mirror(fr), chess.square_mirror(to)
     u = chess.square_name(fr) + chess.square_name(to)
-    if m.promotion and m.promotion != chess.QUEEN:
+    if m.promotion and m.promotion != chess.KNIGHT:      # lc0's index: a knight promotion is the plain move, the others carry q, r or b
         u += chess.piece_symbol(m.promotion)
     return u
 

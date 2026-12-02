@@ -44,6 +44,9 @@ def add_node(parent_idx, board_before, move, board_after, label, note):
 
 # ---------------- lines that stop while the opening is still going on are played on (pipeline/deepen.py)
 import deepen
+# the written lines' moves a player would not find, put right first (pipeline/natural_fix.py, content/natural_fixes.py)
+import natural_fix
+CUT, CUT_LES, CUT_AT = natural_fix.apply(content.LESSONS, content.NOTES, 'w')
 DEEPER = deepen.apply(content.LESSONS, 'w', content.PARTS, CM.PACKS)
 
 # ---------------- repertoire tree
@@ -53,6 +56,7 @@ for les in content.LESSONS:
     for aid, _, p in les['alts']:
         T.add_line(p.split(), aid)
 
+for p in natural_fix.orphans(content.NOTES, CUT_AT, T.get): del content.NOTES[p]      # the notes of moves the fixes took out
 missing = [p for p in content.NOTES if T.get(p.split()) is None]
 if missing:
     print("NOTES WITHOUT NODE:"); [print('   ', m) for m in missing]
@@ -94,14 +98,14 @@ for les in content.LESSONS:
     for p in [les['path']] + [a[2] for a in les['alts']]:
         t = p.split()
         for i in range(1, len(t) + 1): seen_prefixes.add(tuple(t[:i]))
-    lines.append(dict(id=lid, lesson=lid, title=les['title'], n=main_ids, main=1, **({'dp': DEEPER[lid]} if DEEPER.get(lid) else {})))   # dp: plies the build played on
+    lines.append(dict(id=lid, lesson=lid, title=les['title'], n=main_ids, main=1, **({'dp': DEEPER[lid]} if DEEPER.get(lid) else {}), **({'cut': 1} if lid in CUT else {})))   # dp: plies the build played on
     alt_ids = []
     for aid, atitle, p in les['alts']:
         ids = path_idx_list(p)
-        lines.append(dict(id=aid, lesson=lid, title=atitle, n=ids, main=0, **({'dp': DEEPER[aid]} if DEEPER.get(aid) else {})))
+        lines.append(dict(id=aid, lesson=lid, title=atitle, n=ids, main=0, **({'dp': DEEPER[aid]} if DEEPER.get(aid) else {}), **({'cut': 1} if aid in CUT else {})))
         alt_ids.append(aid)
     lesson_out.append(dict(id=lid, part=les['part'], title=les['title'], sub=les['sub'], pri=les['pri'], start=les['start'] or 0,
-                           why=les['why'], tags=les['tags'], outcome=les['outcome'], lines=[lid]+alt_ids))
+                           why=les['why'], tags=les['tags'], outcome=les['outcome'], **({'cut': 1} if lid in CUT_LES else {}), lines=[lid]+alt_ids))
 
 # white moves that are warnings (never drilled)
 def is_warn(idx): return 'warn' in nodes[idx].get('g', [])
@@ -301,6 +305,7 @@ json.dump(out, open(OUT, 'w'), separators=(',', ':'))
 print(f"nodes={len(nodes)} rep={REP_COUNT} lines={len(lines)} lessons={len(lesson_out)} games={len(games_out)} puzzles={len(puzzles)} cheat={len(cheat)} legal={len(legal)}")
 print('size', os.path.getsize(OUT))
 try:
+    import draft; draft.done()      # the engine the lines were played on with (pipeline/deepen.py)
     import eng; eng.done()
 except Exception:
     os._exit(0)

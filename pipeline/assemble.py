@@ -152,7 +152,7 @@ def main():
         # for (plan0, shown there in the lesson) and the line's end gets a plan read off the board
         played_on = {l['lesson'] for l in D['lines'] if l['main'] and l.get('dp')}
         for L in D['lessons']:
-            if L['id'] in P: L['plan0' if L['id'] in played_on else 'plan'] = P[L['id']]
+            if L['id'] in P and not L.get('cut'): L['plan0' if L['id'] in played_on else 'plan'] = P[L['id']]      # cut: written for an end that is gone
     # plans for the other lines (data/line_plans.json, written by pipeline/plan_lines.py): a line's own plan, or "ps", the
     # lesson whose main line ends on the same position
     LP = json.load(open(paths.DATA / 'line_plans.json'))

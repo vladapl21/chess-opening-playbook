@@ -144,9 +144,9 @@ L('bfr-second', 'bfr-second', 'Other second moves', 'The queen out early, the c-
   why='Without the d-pawn beside the e-pawn there is nothing to lock. D-pawn two squares, and develop.', outcome='Equal or better')
 
 # ============================================================== notes
-n('e4 e6', 'E-pawn one square', 'It backs the d-pawn up. On the next move that pawn goes two squares and hits White\'s e-pawn.', ['key'])
+n('e4 e6', 'E-pawn one square', 'It stands behind the d-pawn. On the next move that pawn goes two squares and hits White\'s e-pawn.', ['key'])
 n('e4 e6 d4 d5', 'D-pawn two squares', 'It hits the e-pawn. White has to push past, trade or guard it.', ['key'], arrows=['d5e4r'])
-n('e4 e6 d4 d5 e5 c5', 'C-pawn hits the chain', 'White\'s d-pawn holds the pushed pawn up. Hit the chain at its base.', ['key'], arrows=['c5d4r'])
+n('e4 e6 d4 d5 e5 c5', 'C-pawn hits the chain', 'White\'s d-pawn holds the pushed pawn in place. Hit the chain at its base.', ['key'], arrows=['c5d4r'])
 n('e4 e6 d4 d5 e5 c5 c3 Nc6', 'Knight out', 'A second piece on the d-pawn.', ['key'], arrows=['c6d4r', 'c5d4r'])
 n('e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6', 'Queen behind the c-pawn', 'A third piece on the d-pawn, and she looks at the b-pawn too: White\'s dark bishop can\'t leave home without losing it.', ['key'], arrows=['b6d4r', 'b6b2r'])
 n('e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 a3 c4', 'C-pawn steps past', 'The a-pawn was getting ready to push the b-pawn at your c-pawn. Step past first: that side is shut, and your knight has a square behind White\'s pawns to aim for.', ['key'], arrows=['c6a5g', 'a5b3g'])

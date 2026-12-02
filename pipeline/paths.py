@@ -27,3 +27,12 @@ for p in (PIPE, CONTENT, CONTENT_WHITE, CONTENT_BLACK, APP):
 STOCKFISH = os.environ.get('STOCKFISH', 'stockfish')
 MAIA_WEIGHTS = Path(os.environ.get('MAIA_WEIGHTS', ROOT / 'vendor' / 'maia'))
 LCZERO_TF = Path(os.environ.get('LCZERO_TRAINING', ROOT / 'vendor' / 'lczero-training')) / 'tf'
+
+
+def dump(obj, path, **kw):
+    """json.dump through a new file put in place at the end, so a run stopped while it writes never leaves a cache cut
+    short."""
+    import json
+    tmp = str(path) + '.part'
+    with open(tmp, 'w') as f: json.dump(obj, f, **kw)
+    os.replace(tmp, path)

@@ -14,7 +14,7 @@ def human(path):
     r = [(s, round(v, 4)) for s, v, _ in blended(b)[:12]]
     _c[path] = r
     return r
-def save(): json.dump(_c, open(CACHE, 'w'))
+def save(): paths.dump(_c, CACHE)
 def expand(root, policy, thr=0.1, max_ply=22, reach=1.0, min_reach=0.004, out=None, depth=0):
     out = out if out is not None else []
     b = chess.Board()
