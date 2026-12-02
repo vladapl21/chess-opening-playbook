@@ -189,13 +189,10 @@ with sync_playwright() as p:
     box = pg.evaluate("(() => { const c = document.getElementById('lvup').getBoundingClientRect(), b = document.getElementById('lvBtn').getBoundingClientRect(); return sideNav() ? [0, Math.min(c.top, b.top) - 150, c.right + 28, innerHeight] : [Math.min(c.left, b.left) - 24, 0, innerWidth, c.bottom + 24]; })()")
     save(pg.screenshot(), 'levels.png', crop=tuple(round(v * 2) for v in box))
     pg.evaluate("const el = document.getElementById('lvup'); if (el) el.remove()")
-    # Your games: some of every opening's lines known (a different share in each), the openings first
+    # some of every opening's lines known, a different share in each (Your games is drawn further down, with a history)
     pg.evaluate("""(() => { const now = Date.now(), share = [.6, .35, .5, .25, .45, .15, .3, .55];
       useSide('w'); DATA.chapters.forEach((C, k) => { const ls = chLines('w', C); ls.slice(0, Math.round(ls.length * share[k % share.length])).forEach(id => Prog.d.lines[id] = {box: 1, seen: 1, clean: 1, last: now, due: now + DAY, v: VER[id] || 1}); });
-      Prog.d.lvl = Level.n(); Prog.save(); Badges.queue = []; Coach.hush(); S.gseg = 'open'; go('games'); })()"""); pg.wait_for_timeout(500); pg.evaluate("Coach.hush()"); settle(pg)
-    bottom = pg.evaluate("document.querySelector('.otiles').getBoundingClientRect().bottom + scrollY + 24")
-    full = pg.screenshot(full_page=True); w, h = Image.open(io.BytesIO(full)).size
-    save(full, 'games.png', crop=(0, 0, w, min(h, round(bottom * 2)))); pg.evaluate("useSide('b')")
+      Prog.d.lvl = Level.n(); Prog.save(); Badges.queue = []; Coach.hush(); })()"""); pg.wait_for_timeout(300); pg.evaluate("useSide('b')")
     # Today's five, three lines in, on a four-day streak; then the profile with a few badges
     pg.evaluate("""(() => { const D = Prog.d.days = {}; for (let k = 1; k <= 3; k++) D[dayKey(-k)] = ['a','b','c','d','e']; D[dayKey(-5)] = ['a','b','c','d','e'];
       D[dayKey()] = ['setup', 'center', 'grab']; S.drill = S.drillState = null; Coach.hush(); Badges.queue = []; Prog.save(); Badges.queue = []; go('drill'); })()"""); pg.wait_for_timeout(500); settle(pg)
@@ -237,7 +234,7 @@ with sync_playwright() as p:
     save(pg.screenshot(), 'slip.png', crop=tuple(round(v * 2) for v in box))
     # the last three games: two reviews, with what the engine worked out already in them (e2e_review.py works it out for real)
     pg.evaluate(f"(() => {{ const now = Date.now(); Prog.d.rg = {{g: {json.dumps(review_seed())}.map((R, k) => Object.assign(R, {{t: now - (k + 1) * 36e5, added: now - k}})), chk: now, seen: now}}; Prog.saveLocal(); }})()")
-    pg.evaluate("useSide('w'); Coach.hush(); S.drill = S.drillState = null; S.gseg = 'last'; go('games')"); pg.wait_for_timeout(700)
+    pg.evaluate("useSide('w'); Coach.hush(); S.drill = S.drillState = null; S.gseg = 'games'; go('games')"); pg.wait_for_timeout(700)
     pg.evaluate("Coach.hush(); document.getElementById('coach').style.visibility = 'hidden'; window.scrollTo(0, document.querySelector('.rvcard').getBoundingClientRect().top + scrollY - 16)"); settle(pg)
     box = pg.evaluate("(() => { const a = document.querySelector('.rvcard').getBoundingClientRect(), z = document.querySelectorAll('.rvcard')[1].getBoundingClientRect(); return [a.left - 12, a.top - 12, a.right + 12, z.bottom + 12]; })()")
     save(pg.screenshot(), 'review.png', crop=tuple(round(v * 2) for v in box)); pg.evaluate("document.getElementById('coach').style.visibility = ''")
@@ -294,7 +291,7 @@ with sync_playwright() as p:
             for _ in range(12): q.keyboard.press('ArrowRight'); q.wait_for_timeout(90)
             q.evaluate("pageTo(0, 'auto'); Coach.hush()")      # a lesson on a phone has the screen to itself: the way back, its name, the board
         if hash_.endswith('games'):
-            q.evaluate("pageBy(document.querySelector('.gseg').getBoundingClientRect().top - 16); Coach.hush()")
+            q.evaluate("S.gseg = 'open'; renderGames(); pageBy(document.querySelector('.gseg').getBoundingClientRect().top - 16); Coach.hush()")
         q.wait_for_timeout(300); phones.append(Image.open(io.BytesIO(q.screenshot())).convert('RGB')); c.close()
     pw, ph = phones[0].size; pad, gap = 60, 56
     canvas = Image.new('RGB', (pad * 2 + pw * 3 + gap * 2, pad * 2 + ph), (206, 217, 208))
@@ -303,6 +300,27 @@ with sync_playwright() as p:
         mask = Image.new('L', s.size, 0); ImageDraw.Draw(mask).rounded_rectangle([0, 0, pw - 1, ph - 1], radius=56, fill=255)
         canvas.paste(Image.new('RGB', s.size, (178, 192, 181)), (x + 8, pad + 12), mask); canvas.paste(s, (x, pad), mask)
     buf = io.BytesIO(); canvas.save(buf, 'PNG'); save(buf.getvalue(), 'phones.png')
+
+    # Your games as a dashboard, with a history behind it (tests/history.py: eighteen months, the French far under the
+    # rest): the Overview, the openings with the lines to work on, and the Exchange's own page once it is switched to
+    import history
+    c = b.new_context(viewport={'width': 1280, 'height': 860}, device_scale_factor=2); local_fonts(c); history.route(c, history.make(18))
+    q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(URL + '#course'); q.wait_for_timeout(900)
+    q.evaluate("""(() => { const now = Date.now(), share = [.6, .35, .5, .25, .45, .15, .3, .55]; Review.tried = now + 864e5;
+      for (const s of ['w', 'b']) BOOKS[s].chapters.forEach((C, k) => { const ls = chLines(s, C); ls.slice(0, Math.round(ls.length * share[(k + (s === 'b' ? 3 : 0)) % share.length])).forEach(id => Prog.d.lines[id] = {box: 1, seen: 1, clean: 1, last: now, due: now + DAY, v: VER[id] || 1}); });
+      Prog.d.lvl = Level.n(); Prog.save(); Badges.queue = []; Coach.hush(); S.gseg = 'over'; go('games'); })()""")
+    q.wait_for_function("Dash.full() && !Dash.filling && !Recap.busy", timeout=180000); q.wait_for_timeout(400)
+    q.evaluate("document.querySelectorAll('#lvup').forEach(e => e.remove()); Coach.hush(); document.getElementById('coach').style.visibility = 'hidden'; renderGames(); window.scrollTo(0, 0)"); settle(q)
+    full = q.screenshot(full_page=True); w, h = Image.open(io.BytesIO(full)).size
+    bottom = q.evaluate("document.querySelector('.dfac, .dgrid').getBoundingClientRect().bottom + scrollY + 24"); save(full, 'games.png', crop=(0, 0, w, min(h, round(bottom * 2))))
+    q.evaluate("S.gseg = 'open'; renderGames(); document.querySelector('.gside[data-bk=\"b\"]').style.display = 'none'; window.scrollTo(0, 0)"); settle(q)
+    full = q.screenshot(full_page=True); w, h = Image.open(io.BytesIO(full)).size
+    bottom = q.evaluate("(document.querySelector('.dlns') || document.querySelector('.dops')).getBoundingClientRect().bottom + scrollY + 24"); save(full, 'openings.png', crop=(0, 0, w, min(h, round(bottom * 2))))
+    q.evaluate("window.__before = 1; setPack('whiteFrench', 'exchange')"); q.wait_for_function("typeof __before === 'undefined' && typeof COURSE !== 'undefined' && typeof PERSONA !== 'undefined'", timeout=30000); q.wait_for_timeout(900)
+    q.evaluate("Review.tried = Date.now() + 864e5; useSide('w'); setChapter('frenchx', true)"); q.wait_for_timeout(600)
+    q.evaluate("document.querySelectorAll('#lvup').forEach(e => e.remove()); Coach.hush(); document.getElementById('coach').style.visibility = 'hidden'; window.scrollTo(0, 0)"); settle(q)
+    full = q.screenshot(full_page=True); w, h = Image.open(io.BytesIO(full)).size
+    bottom = q.evaluate("document.querySelector('.part .cards').getBoundingClientRect().bottom + scrollY + 28"); save(full, 'frenchx.png', crop=(0, 0, w, min(h, round(bottom * 2)))); c.close()
 
     # Animated walk through one lesson
     c = b.new_context(viewport={'width': 1280, 'height': 760}); local_fonts(c)

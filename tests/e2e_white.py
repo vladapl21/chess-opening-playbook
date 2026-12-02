@@ -141,7 +141,7 @@ if __name__ == '__main__':
         assert pg.evaluate('S.gseg') == 'over' and pg.locator('.dtiles li').count() >= 2 and pg.locator('.dcoach').count() == 1 and pg.locator('.dop, .mshot, .grev').count() == 0
         pg.screenshot(path=out + 'v2_games_over.png', full_page=True)
         pg.click('[data-gseg="open"]'); pg.wait_for_timeout(300)
-        assert pg.locator(WK + '.dop').count() == pg.evaluate('BOOKS.w.chapters.length') and pg.locator('.dop').count() == pg.evaluate('BOOKS.w.chapters.length + BOOKS.b.chapters.length') and pg.locator('.mshot, .grev').count() == 0
+        assert pg.locator(WK + 'button.dop').count() == pg.evaluate('BOOKS.w.chapters.length') and pg.locator('button.dop').count() == pg.evaluate('BOOKS.w.chapters.length + BOOKS.b.chapters.length') and pg.locator('.mshot, .grev').count() == 0
         known, total = pg.evaluate("[chLines('w', CHAPTERS.sic).filter(lineClean).length, chLines('w', CHAPTERS.sic).length]"); print('sicilian lines known:', known, 'of', total)
         assert f'{known} of {total} lines' in pg.inner_text(WK + '.dop[data-ch="sic"]')
         pg.screenshot(path=out + 'v2_games.png', full_page=True)

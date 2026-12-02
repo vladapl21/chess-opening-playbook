@@ -1326,7 +1326,7 @@ const Recap = {
     const ls = {}, bk = {}, arr = t => [t.n, t.w, t.l, t.d];
     for (const g of G){ const les = g.ch ? Dash.lessonAt(g.me, g.nd) : ''; if (les) add(ls[g.me + ':' + les] || (ls[g.me + ':' + les] = T()), g.r); }
     for (const f of DASH_FACETS) if (P.buckets[f]){ bk[f] = {}; for (const key in P.buckets[f]) bk[f][key] = arr(P.buckets[f][key]); }
-    const lks = P.leaks.slice(0, 8).map(x => [x.side, Dash.pathOf(x.side, x.node), x.uci, x.n, x.w, x.l, x.d]);
+    const lks = P.leaks.slice(0, 5).map(x => [x.side, Dash.pathOf(x.side, x.node), x.uci, x.n, x.w, x.l, x.d]);
     return {v: 2, a: this.aid(), at: Date.now(), fin: Date.now() > this.end(k) + 36e5, all, col, tc, r0: (G.find(g => g.tc === tc && g.e) || {}).e || 0, rs, inb, bp, me, them, ch, ls, bk, lks,
       lk: L && L.n >= 2 ? {side: L.side, node: L.node, uci: L.uci, ch: L.ch, n: L.n, w: L.w, l: L.l, d: L.d} : null, best, deep, early, clock};
   },

@@ -150,7 +150,7 @@ with sync_playwright() as p:
     assert pg.locator('[data-gseg="recap"]').count() == 1 and pg.evaluate('Recap.aid()') == 'chess.com:vladapl', 'the monthly recap reads the account the playbook was built from'
     pg.screenshot(path=out + 'o_games_over.png', full_page=True)
     pg.click('[data-gseg="open"]'); pg.wait_for_timeout(300)
-    assert pg.locator('.dop').count() == n_open and pg.locator('.gtable').count() == 0
+    assert pg.locator('button.dop').count() == n_open and pg.locator('.gtable').count() == 0
     assert pg.locator('.dop.unmet').count() == n_open - pg.evaluate("Object.keys(Product.me().P.white.systems).filter(id => BOOKS.w.chapters.some(c => c.id === id)).length + Object.keys(Product.me().P.black.systems).filter(id => BOOKS.b.chapters.some(c => c.id === id)).length")
     pg.screenshot(path=out + 'o_games.png', full_page=True)
     assert pg.locator('.dashb .leaks .leak').count() >= 2

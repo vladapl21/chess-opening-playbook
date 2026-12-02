@@ -36,7 +36,7 @@ with sync_playwright() as p:
     pg.click('.tabs button[data-view="games"]'); pg.wait_for_timeout(400)
     assert pg.evaluate('S.gseg') == 'over', 'Your games opens on the overview'
     pg.click('[data-gseg="open"]'); pg.wait_for_timeout(300)
-    cols = pg.evaluate("[...document.querySelectorAll('.gside')].map(g => [g.dataset.bk, g.querySelector('.mcol').firstChild.nextSibling.textContent.trim().toLowerCase(), g.querySelectorAll('.dop').length])")
+    cols = pg.evaluate("[...document.querySelectorAll('.gside')].map(g => [g.dataset.bk, g.querySelector('.mcol').firstChild.nextSibling.textContent.trim().toLowerCase(), g.querySelectorAll('button.dop').length])")
     print('Your games:', cols); assert cols == [['w', 'white', pg.evaluate('BOOKS.w.chapters.length')], ['b', 'black', 9]], cols
     pg.click('.gside[data-bk="b"] .dop'); pg.wait_for_timeout(600)
     assert pg.evaluate('[SIDE, FLIP, S.view]') == ['b', True, 'learn'], pg.evaluate('[SIDE, FLIP, S.view]')
@@ -103,8 +103,8 @@ with sync_playwright() as p:
     pg.click('.tabs button[data-view="games"]'); pg.wait_for_timeout(400)
     pg.click('[data-gseg="open"]'); pg.wait_for_timeout(300)
     BK = '.gside[data-bk="b"] '
-    print('openings', pg.locator(BK + '.dop').count(), '| switch', pg.locator('[data-gseg]').all_inner_texts())
-    assert pg.locator(BK + '.dop').count() == pg.evaluate('BOOKS.b.chapters.length') == 9
+    print('openings', pg.locator(BK + 'button.dop').count(), '| switch', pg.locator('[data-gseg]').all_inner_texts())
+    assert pg.locator(BK + 'button.dop').count() == pg.evaluate('BOOKS.b.chapters.length') == 9
     pg.screenshot(path=out + 'b_games.png', full_page=True)
     # the shots and the reviewed games are in Games, a fold each (a fold opened stays open for the visit)
     pg.click('[data-gseg="games"]'); pg.wait_for_timeout(300); assert pg.locator('.mshot:visible, .grev:visible').count() == 0

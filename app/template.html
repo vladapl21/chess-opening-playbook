@@ -1779,7 +1779,7 @@ function mergeProg(a, b){
     for (const k in (y.m || {})) if (!m[k] || (y.m[k].at || 0) > (m[k].at || 0)) m[k] = y.m[k];
     o.recap = {m}; const chk = Math.max(x.chk || 0, y.chk || 0); if (chk) o.recap.chk = chk;
     const seen = [x.seen, y.seen].filter(Boolean).sort().pop(); if (seen) o.recap.seen = seen;
-    const full = [x.full, y.full].filter(Boolean).sort((p, q) => (q.at || 0) - (p.at || 0))[0]; if (full) o.recap.full = Object.assign({}, full); }   // the whole history read (app/dash.js)
+    for (const f of ['full', 'old']){ const v = [x[f], y[f]].filter(Boolean).sort((p, q) => (q.at || 0) - (p.at || 0))[0]; if (v) o.recap[f] = JSON.parse(JSON.stringify(v)); } }   // the whole history read, and its older months as one summary (app/dash.js): the newest copy of each
   if (o.sw || r.sw){ const w = Object.assign({}, o.sw); for (const k in (r.sw || {})) w[k] = Math.max(w[k] || 0, r.sw[k] || 0); o.sw = w; }   // when each slot's system was last switched
   if (r.tz && !o.tz) o.tz = r.tz;
   if (o.rg || r.rg){ const x = o.rg || {}, y = r.rg || {}, by = {};   // the last three games' reviews (app/product.js): per game, what each copy has

@@ -58,7 +58,7 @@ with sync_playwright() as p:
     tiles = [t.replace('\n', ' | ') for t in pg.locator('.dtiles li').all_inner_texts()]; print('tiles:', tiles)
     assert len(tiles) == 4 and tiles[0].split(' | ')[1] == f'{TOTAL:,}' and f"{T['all'][1]} won" in tiles[0] and tiles[1].split(' | ')[1].endswith('%') and 'RATING' in tiles[2] and 'MOVES IN THE BOOK' in tiles[3]
     assert pg.locator('.dtiles .wdl i').count() >= 2 and pg.get_attribute('.dtiles .wdl', 'aria-label').startswith(f"{T['all'][1]} won")
-    assert pg.locator('.dcols li').count() == 2 and pg.locator('.dfac .facet').count() >= 4
+    assert pg.locator('.dfac .facet').count() >= 5 and pg.evaluate("[...document.querySelectorAll('.dfac .facet:first-child .fch, .dfac .facet:first-child .fcl')].map(e => e.textContent)") == ['Your colour', 'White', 'Black'] and pg.locator('.dcols').count() == 0, 'each colour leads how the games go'
     pg.click('[data-drange="3"]'); pg.wait_for_timeout(300); n3 = sum(len(M[k]) for k in KS[:3])
     assert pg.evaluate(FOLD)['n'] == n3 and pg.inner_text('.dtiles li >> nth=0').split('\n')[1] == f'{n3:,}' and pg.get_attribute('[data-drange="3"]', 'aria-pressed') == 'true'
     pg.click('[data-drange="12"]'); pg.wait_for_timeout(300); assert pg.evaluate(FOLD)['n'] == TOTAL
@@ -84,7 +84,7 @@ with sync_playwright() as p:
 
     # ---- the openings: a row each, the lines to work on, where the book is left
     games(pg, 'open')
-    rows = pg.evaluate("[...document.querySelectorAll('.gside')].map(g => [g.dataset.bk, g.querySelectorAll('.dop').length, g.querySelectorAll('.dop.unmet').length])"); print('rows:', rows)
+    rows = pg.evaluate("[...document.querySelectorAll('.gside')].map(g => [g.dataset.bk, g.querySelectorAll('button.dop').length, g.querySelectorAll('.dop.unmet').length])"); print('rows:', rows)
     assert [r[:2] for r in rows] == [['w', pg.evaluate('BOOKS.w.chapters.length')], ['b', pg.evaluate('BOOKS.b.chapters.length')]]
     fr = pg.inner_text('.gside[data-bk="w"] .dop[data-ch="french"]').replace('\n', ' | '); print('  the French:', fr)
     assert f"{T['fr'][0]} games" in fr and 'osc tnum dn' in pg.inner_html('.dop[data-ch="french"]') and pg.locator('.dop[data-ch="french"] .wdl .l').count() == 1
@@ -130,6 +130,22 @@ with sync_playwright() as p:
     assert mg['recap']['full']['at'] == 9 and mg['sw'] == {'a': 4, 'b': 9} and mg['recap']['m']['k']['ls']['w:x'][0] == 1, mg
     ctx.close()
 
+    # ---- a long history stays small: the newest two years a month each, everything before them as one summary, and a
+    # month that comes back from another device is not counted twice
+    L = history.make(31, seed=3); LK = history.months(31); LT = sum(len(v) for v in L.values())
+    lc = b.new_context(viewport={'width': 1280, 'height': 900}); history.route(lc, L)
+    g = lc.new_page(); hook(g); g.goto(URL); g.evaluate(QUIET); g.wait_for_timeout(900); games(g)
+    g.wait_for_function("Dash.full() && !Dash.filling && !Recap.busy", timeout=240000); g.wait_for_timeout(400)
+    R = g.evaluate("(() => { const r = Prog.d.recap, T = Dash.fold('all'); return {m: Object.keys(r.m).length, old: r.old && [r.old.from, r.old.to, r.old.per.length, r.old.all[0]], n: T.n, per: T.per.length, pts: T.pts.length, size: JSON.stringify(r).length, n12: Dash.fold('12').n}; })()")
+    print('thirty-one months:', R, 'of', LT)
+    assert R['n'] == LT and R['per'] == 31 and R['pts'] == 31 and R['m'] == 24 and R['old'][:3] == [key(LK[30]), key(LK[24]), 7] and R['old'][3] == sum(len(L[k]) for k in LK[24:])
+    assert R['n12'] == sum(len(L[k]) for k in LK[:12]) and R['size'] < 24 * 3200 + 9000, 'the newest months a month each, the rest one summary'
+    assert g.locator('.mbar').count() == 24 and g.locator('.dashb .rcchart:not(.mbars) .rch').count() == 31, 'the bars are the last two years, the rating the whole history'
+    g.evaluate("(() => { const st = Prog.d.recap, k = st.old.to; st.m[k] = {v: 2, a: Recap.aid(), at: 1, fin: true, all: [50, 50, 0, 0], col: {w: [50, 50, 0, 0], b: [0, 0, 0, 0]}, ch: {}, rs: []}; Dash._memo = null; })()")
+    assert g.evaluate("Dash.fold('all').n") == LT, 'a month the summary holds is not counted again'
+    g.evaluate("Dash.compact()"); assert g.evaluate("[Object.keys(Prog.d.recap.m).length, Dash.fold('all').n]") == [24, LT], 'and it is dropped'
+    lc.close()
+
     # ---- a phone: nothing swipes sideways, a row is a target, the chips too
     ph = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, color_scheme='dark'); history.route(ph, M)
     q = ph.new_page(); hook(q); q.goto(URL); q.evaluate(QUIET); q.wait_for_timeout(900); games(q)
@@ -155,7 +171,8 @@ with sync_playwright() as p:
     a = ac.new_page(); hook(a); a.goto(ART); a.wait_for_timeout(900); games(a); a.wait_for_timeout(500)
     A = a.evaluate(FOLD); print('claude.ai copy:', A['src'], A['n'], '|', a.inner_text('.rcstat').replace('\n', ' | '))
     assert A['src'] == 'book' and A['n'] == a.evaluate("BOOKS.w.stats.total + BOOKS.b.stats.total") and 'website' in a.inner_text('.rcstat') and a.locator('.drange, #dGo').count() == 0 and not seen2
-    games(a, 'open'); assert a.locator('.dop').count() == a.evaluate('BOOKS.w.chapters.length + BOOKS.b.chapters.length') and a.locator('.dop:not(.unmet)').count() >= 10
+    assert a.locator('.dcols li').count() == 2 and a.locator('.dfac').count() == 0, 'no charts: the colours stand beside the coach'
+    games(a, 'open'); assert a.locator('button.dop').count() == a.evaluate('BOOKS.w.chapters.length + BOOKS.b.chapters.length') and a.locator('.dop:not(.unmet)').count() >= 10
     b.close()
 
 site.stop()

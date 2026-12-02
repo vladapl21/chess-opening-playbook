@@ -36,7 +36,7 @@ with sync_playwright() as p:
     assert pg.evaluate('[SIDE, FLIP, S.view, S.drill.id, S.drill.side]') == ['b', True, 'drill', lid, 'b'], 'a Black line loads its own book'
     # a drill under way is kept with its colour: leave for the other book's opening page, come back, and the board is Black's again
     pg.click('.tabs [data-view="games"]'); pg.wait_for_timeout(300); pg.click('[data-gseg="open"]'); pg.wait_for_timeout(300)
-    cols = pg.evaluate("[...document.querySelectorAll('.gside')].map(g => [g.dataset.bk, g.querySelectorAll('.dop').length])")
+    cols = pg.evaluate("[...document.querySelectorAll('.gside')].map(g => [g.dataset.bk, g.querySelectorAll('button.dop').length])")
     assert cols == [['w', pg.evaluate('BOOKS.w.chapters.length')], ['b', pg.evaluate('BOOKS.b.chapters.length')]], cols
     pg.click('.gside[data-bk="w"] .dop'); pg.wait_for_timeout(400)
     assert pg.evaluate('[SIDE, S.view]') == ['w', 'learn'] and tab(pg) == 'Your games'

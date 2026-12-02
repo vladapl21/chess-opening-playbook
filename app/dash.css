@@ -39,6 +39,7 @@
 .orc{display:grid;gap:4px;min-width:0} .orc .rcsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ogn{display:none} .ogo{color:var(--muted)} .ogo svg{width:18px;height:18px;display:block}
 .dop.unmet .onm b{color:var(--muted)}
+.dop.off{cursor:default;border-style:dashed;background:none} .dop.off .thumb{aspect-ratio:1;background:var(--surface-2)} .dop.off .onm b{color:var(--muted)}
 .dsec{display:grid;gap:10px} .dsec .kicker{margin:10px 0 0}
 .dlns{display:grid;gap:8px}
 .dln{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 56px auto;gap:6px 14px;align-items:center;padding:10px 12px 10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-3);min-width:0}

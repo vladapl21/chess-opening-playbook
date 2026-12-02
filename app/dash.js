@@ -11,9 +11,13 @@
      book     the house playbook where chess.com can't be reached: the record the book was built on.
    The coach's read (`advice`) says where an opening is lacking and offers the drill, or, when it is far under the rest
    and the library has another answer, the switch (Settings, Advanced settings: confirmed there as always). An opening
-   whose system was switched (d.sw) is judged on the months after the switch only. */
+   whose system was switched (d.sw) is judged on the months after the switch only.
+   The record stays small however long the history is: the newest DASH_KEEP months are kept a month each, and everything
+   before them is one summary (d.recap.old: the same sums, and a line a month for the charts). A month that grows old
+   is folded into it (`compact`); `old.from` and `old.to` say which months it holds, so a copy of one of them that comes
+   back from another device is never counted twice. */
 const DASH_FACETS = ['centre', 'castle', 'queens', 'length', 'opponent'];
-const DASH_MIN = 8, DASH_LINE = 5, DASH_GAP = 8, DASH_FAR = 12;
+const DASH_MIN = 8, DASH_LINE = 5, DASH_GAP = 8, DASH_FAR = 12, DASH_KEEP = 24;
 const DASH_LAB = {centre: ['The middle', {open: 'Opens up', closed: 'Stays shut'}], castle: ['The kings', {'same side': 'Same side', 'opposite sides': 'Opposite sides', 'only me': 'Only you castle', none: 'You never castle'}],
   queens: ['The queens', {on: 'Stay on', 'off early': 'Come off early'}], length: ['The game', {short: 'Under 25 moves', middle: '25 to 45 moves', long: 'Past move 45'}],
   opponent: ['The opponent', {'higher rated': 'Rated above you', 'about level': 'About level', 'lower rated': 'Rated below you'}]};
@@ -48,6 +52,31 @@ const Dash = {
   },
   feel(C){ const K = CATALOG.find(x => x.slot === C.slot), o = K && K.opts.find(x => x.id === C.pack); return (o && o.feel) || ''; },
 
+  /* ---- the months before the newest DASH_KEEP, as one summary */
+  cut(){ return Recap.shift(Recap.key(Date.now()), -DASH_KEEP); },
+  old(){ const o = Recap.on() && Recap.st().old; return o && o.a === Recap.aid() && o.v === 2 ? o : null; },
+  newOld(aid){ const T = () => [0, 0, 0, 0]; return {v: 2, a: aid, at: 0, from: '', to: '', all: T(), col: {w: T(), b: T()}, ch: {}, ls: {}, bk: {}, lks: [], per: [], inb: 0, bp: 0, me: 0, them: 0, early: 0, clock: 0}; },
+  // one month into it: every sum, and a line for the charts [month, games, won, lost, drawn, rating at its end, time control, best rating]
+  into(O, k, M){
+    this.plus(O.all, M.all); this.plus(O.col.w, M.col.w); this.plus(O.col.b, M.col.b);
+    for (const f of ['inb', 'bp', 'me', 'them', 'early', 'clock']) O[f] += M[f] || 0;
+    for (const [key, c] of Object.entries(M.ch || {})) this.plus(O.ch[key] || (O.ch[key] = [0, 0, 0, 0, 0]), c);
+    for (const [key, c] of Object.entries(M.ls || {})) this.plus(O.ls[key] || (O.ls[key] = [0, 0, 0, 0]), c);
+    for (const f in (M.bk || {})) for (const b in M.bk[f]) this.plus((O.bk[f] = O.bk[f] || {})[b] || (O.bk[f][b] = [0, 0, 0, 0]), M.bk[f][b]);
+    for (const x of (M.lks || [])){ const e = O.lks.find(y => y[0] === x[0] && y[1] === x[1] && y[2] === x[2]); if (e) for (let i = 3; i < 7; i++) e[i] += x[i]; else O.lks.push(x.slice()); }
+    const rs = M.rs || []; if (M.all[0]) O.per.push([k, M.all[0], M.all[1], M.all[2], M.all[3], rs.length ? rs[rs.length - 1][1] : 0, M.tc || '', rs.length ? Math.max(...rs.map(r => r[1])) : 0]);
+    if (!O.from || k < O.from) O.from = k; if (!O.to || k > O.to) O.to = k;
+  },
+  seal(O){ O.at = Date.now(); O.lks = O.lks.sort((a, b) => b[3] - a[3]).slice(0, 16); O.per.sort((a, b) => a[0] < b[0] ? -1 : 1); return O; },
+  // a month that has grown old goes into the summary (once the whole history has been read, so it has all it needs)
+  compact(){
+    if (!Recap.on() || !this.full() || this.filling) return;
+    const st = Recap.st(), cut = this.cut(), aid = Recap.aid(); let O = this.old(), did = false;
+    for (const k of Object.keys(st.m).sort()){ const M = st.m[k]; if (k > cut || M.a !== aid || !M.fin) continue;
+      if (!O) O = this.newOld(aid); if (!(O.from && k >= O.from && k <= O.to)) this.into(O, k, Recap.month(k)); delete st.m[k]; did = true; }
+    if (did){ st.old = this.seal(O); Prog.save(); }
+  },
+
   /* ---- the numbers */
   range(){ return ['12', '3'].includes(S.grange) ? S.grange : 'all'; },
   blank(src){ const T = () => [0, 0, 0, 0]; return {src, all: T(), col: {w: T(), b: T()}, ch: {}, own: {}, ls: {}, bk: {}, leaks: [], inb: 0, bp: 0, me: 0, them: 0, early: 0, clock: 0, per: [], tc: '', now: 0, peak: 0, pts: []}; },
@@ -55,25 +84,38 @@ const Dash = {
   // the months, once they hold the whole history or more games than what there was before them (the profile the
   // playbook was made from, or the games the house book was built on): numbers never go down while the history is read
   source(){
-    const back = PERSONA === 'ready' && (Product.me() || {}).P ? 'profile' : 'book', ks = Recap.on() ? Recap.months() : [], n = ks.reduce((s, k) => s + Recap.month(k).all[0], 0);
+    if (PERSONA === 'new') return 'none';                       // a visitor without games has no numbers (the house book's are the house player's)
+    const back = PERSONA === 'ready' ? ((Product.me() || {}).P ? 'profile' : 'none') : 'book', ks = Recap.on() ? Recap.months() : [], O = this.old(), n = ks.reduce((s, k) => s + (O && O.from && k >= O.from && k <= O.to ? 0 : Recap.month(k).all[0]), O ? O.all[0] : 0);
     if (!n) return back; if (this.full()) return 'months';
-    const st = s => BOOKS[s].stats || {}, had = back === 'profile' ? Product.me().P.n : (st('w').total || st('w').white || 0) + (st('b').total || 0);
+    const st = s => BOOKS[s].stats || {}, had = back === 'profile' ? Product.me().P.n : back === 'book' ? (st('w').total || st('w').white || 0) + (st('b').total || 0) : 0;
     return n >= had ? 'months' : back;
   },
   fold(range){
     range = range || this.range(); const src = this.source(), key = src + range + (Recap.on() ? Object.keys(Recap.st().m).length + ':' + (this.fp ? this.fp.i : 0) : '');
     if (this._memo && this._memo.key === key && Date.now() - this._memo.t < 900) return this._memo.T;
-    const T = src === 'months' ? this.fromMonths(range) : src === 'profile' ? this.fromProfile(Product.me().P) : this.fromBook();
+    const T = src === 'months' ? this.fromMonths(range) : src === 'profile' ? this.fromProfile(Product.me().P) : src === 'book' ? this.fromBook() : this.blank('none');
     T.n = T.all[0]; T.range = src === 'months' ? range : 'all';
     T.leaks.sort((a, b) => b.n - a.n || b.l - a.l);
     this._memo = {key, t: Date.now(), T}; return T;
   },
   fromMonths(range){
     const T = this.blank('months'), cur = Recap.key(Date.now()), tcs = {}, lk = {};
-    let ks = Recap.months().slice().reverse(); if (range !== 'all') ks = ks.filter(k => k > Recap.shift(cur, -(+range)));
-    const Ms = ks.map(k => [k, Recap.month(k)]).filter(([, M]) => M.all[0]);
+    const O = this.old(), held = k => !!O && !!O.from && k >= O.from && k <= O.to;
+    let ks = Recap.months().slice().reverse().filter(k => !held(k)); if (range !== 'all') ks = ks.filter(k => k > Recap.shift(cur, -(+range)));
+    const Ms = ks.map(k => [k, Recap.month(k)]).filter(([, M]) => M.all[0]), was = range === 'all' && O ? O : null;
     for (const [, M] of Ms) if (M.tc) tcs[M.tc] = (tcs[M.tc] || 0) + M.all[0];
+    if (was) for (const p of was.per) if (p[6]) tcs[p[6]] = (tcs[p[6]] || 0) + p[1];
     T.tc = Object.keys(tcs).sort((a, b) => tcs[b] - tcs[a])[0] || '';
+    if (was){
+      this.plus(T.all, was.all); this.plus(T.col.w, was.col.w); this.plus(T.col.b, was.col.b);
+      for (const f of ['inb', 'bp', 'me', 'them', 'early', 'clock']) T[f] += was[f] || 0;
+      // (a switched opening's own record starts after the switch: the old months are before it, or can't be told apart)
+      for (const [key, c] of Object.entries(was.ch)){ const to = this.chKey(key); if (!to) continue; this.plus(T.ch[to] || (T.ch[to] = [0, 0, 0, 0, 0]), c); if (to === key && !this.since(to)) this.plus(T.own[to] || (T.own[to] = [0, 0, 0, 0, 0]), c); }
+      for (const [key, c] of Object.entries(was.ls)){ const [s, id] = key.split(':'); if (LIDX[s] && LIDX[s][id]) this.plus(T.ls[key] || (T.ls[key] = [0, 0, 0, 0]), c); }
+      for (const f in was.bk) for (const b in was.bk[f]) this.plus((T.bk[f] = T.bk[f] || {})[b] || (T.bk[f][b] = [0, 0, 0, 0]), was.bk[f][b]);
+      for (const [s, path, uci, n, w, l, d] of was.lks) lk[s + '|' + path + '|' + uci] = {side: s, path, uci, n, w, l, d};
+      for (const p of was.per){ T.per.push({k: p[0], all: p.slice(1, 5)}); if (p[6] === T.tc && p[5]){ T.pts.push([p[0], p[5]]); T.peak = Math.max(T.peak, p[7] || p[5]); } }
+    }
     for (const [k, M] of Ms){
       this.plus(T.all, M.all); this.plus(T.col.w, M.col.w); this.plus(T.col.b, M.col.b);
       for (const f of ['inb', 'bp', 'me', 'them', 'early', 'clock']) T[f] += M[f] || 0;
@@ -85,7 +127,7 @@ const Dash = {
       T.per.push({k, all: M.all.slice()});
     }
     // the rating now is the newest there is, whatever the range
-    const newest = Recap.months().map(k => Recap.month(k)).find(M => M.tc === T.tc && M.rs.length); T.now = newest ? newest.rs[newest.rs.length - 1][1] : 0;
+    const newest = Recap.months().map(k => Recap.month(k)).find(M => M.tc === T.tc && M.rs.length); T.now = newest ? newest.rs[newest.rs.length - 1][1] : T.pts.length ? T.pts[T.pts.length - 1][1] : 0;
     for (const e of Object.values(lk)){ const node = this.nodeAt(e.side, e.path); if (node < 0 || !Review.inBook(e.side).has(node)) continue; e.node = node; T.leaks.push(e); }
     return T;
   },
@@ -128,21 +170,24 @@ const Dash = {
   full(){ const f = Recap.st().full; return !!f && f.a === Recap.aid() && f.v === 2; },
   async fill(){
     if (this.filling || this.held || !Recap.can() || Recap.busy || this.full() || this.ferr) return;
-    const st = Recap.st(), a = Recap.acct(), aid = Recap.aid(), cur = Recap.key(Date.now());
+    const st = Recap.st(), a = Recap.acct(), aid = Recap.aid(), cur = Recap.key(Date.now()), cut = this.cut(); let O = this.old() || this.newOld(aid);
     this.filling = true; this.fp = {i: 0, n: 0, k: ''}; this.paint(true);
+    const keep = () => { if (O.from) st.old = this.seal(O); Prog.save(); };
     try {
-      const todo = (await this.archive(a)).filter(k => k < cur && !((Recap.month(k) || {}).v >= 2 && Recap.month(k).fin)).reverse(); this.fp.n = todo.length;
+      // what is not kept yet: a month of the newest DASH_KEEP that is not final in its newest form, an older one the summary doesn't hold
+      const todo = (await this.archive(a)).filter(k => k < cur && (k > cut ? !((Recap.month(k) || {}).v >= 2 && Recap.month(k).fin) : !(O.from && k >= O.from && k <= O.to))).reverse(); this.fp.n = todo.length;
       for (const k of todo){
         this.fp.k = k; this.paint(true);
         const P = await Analyze.run(await Recap.read(a, k), a.user, {w: BOOKS.w.full, b: BOOKS.b.full}, null, packsNow());
         if (Recap.aid() !== aid) throw new Error('account changed');
-        st.m[k] = Recap.sum(P, k); this.fp.i++; if (this.fp.i % 6 === 0){ Prog.save(); this.paint(); }
+        const M = Recap.sum(P, k); if (k > cut) st.m[k] = M; else { this.into(O, k, M); delete st.m[k]; }
+        this.fp.i++; if (this.fp.i % 6 === 0){ keep(); this.paint(); }
       }
-      st.full = {a: aid, at: Date.now(), v: 2}; Prog.save();
-    } catch(e){ this.ferr = 'net'; if (this.fp.i) Prog.save(); }
+      st.full = {a: aid, at: Date.now(), v: 2}; keep();
+    } catch(e){ this.ferr = 'net'; if (this.fp.i) keep(); }
     this.filling = false; this.paint();
   },
-  auto(){ if (!Recap.can()) return; Recap.auto(); if (!Recap.busy && !Recap.err && Recap.st().chk) this.fill(); },
+  auto(){ this.compact(); if (!Recap.can()) return; Recap.auto(); if (!Recap.busy && !Recap.err && Recap.st().chk) this.fill(); },
   paint(soft){
     if (S.view !== 'games' || !['over', 'open'].includes(this.seg())) return;
     if (soft){ const w = document.getElementById('dWhen'); if (w) w.textContent = this.whenText(); return; }
@@ -252,13 +297,15 @@ const Dash = {
         ${a.go ? `<div class="advgo">${a.go.map(([act, label, main]) => `<button type="button" class="btn small${main ? ' primary' : ''}" data-dact="${act}">${esc(label)}</button>`).join('')}</div>` : ''}</article>`).join('')}</div></section>`;
   },
   // a row of the kinds of game: its words, how many, the score as a meter
-  facetHTML(T){
+  facetHTML(T, cols){
     const avg = this.score(T.all), row = (lab, t) => { const v = this.score(t), d = v - avg; return `<li><span class="fcl">${esc(lab)}</span><span class="fcm" aria-hidden="true"><i class="${d >= DASH_GAP ? 'up' : d <= -DASH_GAP ? 'dn' : ''}" style="width:${v}%"></i></span><b class="tnum ${d >= DASH_GAP ? 'up' : d <= -DASH_GAP ? 'dn' : ''}">${v}%</b><span class="fcn tnum">${this.n(t[0])}</span></li>`; };
     const groups = DASH_FACETS.map(f => { const B = T.bk[f]; if (!B) return ''; const [head, lab] = DASH_LAB[f], rows = Object.keys(lab).filter(k => B[k] && B[k][0] >= Math.max(5, T.n * 0.03)); if (rows.length < 2) return '';
       return `<div class="facet"><p class="fch">${head}</p><ul>${rows.map(k => row(lab[k], B[k])).join('')}</ul></div>`; }).filter(Boolean);
     const lost = T.all[2], how = lost >= 8 && T.src !== 'book' ? `<div class="facet"><p class="fch">Your losses</p><ul>${[['Before move 25', T.early], ['On the clock', T.clock], ['Later', lost - T.early - T.clock]].filter(x => x[1] > 0).map(([lab, n]) => `<li><span class="fcl">${lab}</span><span class="fcm" aria-hidden="true"><i style="width:${Math.round(n / lost * 100)}%"></i></span><b class="tnum">${Math.round(n / lost * 100)}%</b><span class="fcn tnum">${this.n(n)}</span></li>`).join('')}</ul></div>` : '';
     if (!groups.length && !how) return '';
-    return `<section class="pcard dfac"><p class="kicker">How your games go</p><div class="facets">${groups.join('')}${how}</div></section>`;
+    // each colour leads the list where the page has charts beside the coach's read (without them the colours have a card there)
+    const col = cols && T.col.w[0] && T.col.b[0] ? `<div class="facet"><p class="fch">Your colour</p><ul>${row('White', T.col.w)}${row('Black', T.col.b)}</ul></div>` : '';
+    return `<section class="pcard dfac"><p class="kicker">How your games go</p><div class="facets">${col}${groups.join('')}${how}</div></section>`;
   },
   overHTML(){
     const T = this.fold(), top = this.statusHTML(T) + this.rangeHTML(T);
@@ -271,10 +318,10 @@ const Dash = {
       ${T.inb ? this.tile('Moves in the book', inb, `<span class="rcsub">${T.me + T.them ? `you leave it first in ${first}%` : 'on average, per game'}</span>`) : ''}</ul>`;
     const cols = `<section class="pcard dcol"><p class="kicker">By colour</p><ul class="dcols">${['w', 'b'].map(s => { const t = T.col[s]; return t[0] ? `<li><span class="dcn"><i class="sw ${s}" aria-hidden="true"></i>${s === 'w' ? 'White' : 'Black'}</span>${this.bar(t)}<b class="tnum">${this.score(t)}%</b><span class="rcsub">${this.n(t[0])} games · ${this.wld(t)}</span></li>` : ''; }).join('')}</ul></section>`;
     const chart = T.pts.length ? `<section class="pcard"><p class="kicker">${T.tc ? T.tc[0].toUpperCase() + T.tc.slice(1) + ' rating' : 'Rating'}</p>${this.lineHTML(T)}</section>` : '';
-    const bars = this.barsHTML(T), fac = this.facetHTML(T);
-    const right = chart + (bars ? `<section class="pcard"><p class="kicker">Games a month</p>${bars}</section>` : '');
-    // with nothing to draw over time (the book's own games) the colours stand beside the coach's read
-    return `${top}${tiles}<div class="dgrid">${right ? `<div class="dstack">${this.adviceHTML(T)}${cols}</div><div class="dstack">${right}</div>` : this.adviceHTML(T) + cols}</div>${fac}`;
+    const bars = this.barsHTML(T), right = chart + (bars ? `<section class="pcard"><p class="kicker">Games a month</p>${bars}</section>` : ''), fac = this.facetHTML(T, !!right);
+    // with nothing to draw over time (the book's own games) the colours stand beside the coach's read; with the charts
+    // there, they lead the list of how the games go
+    return `${top}${tiles}<div class="dgrid">${this.adviceHTML(T)}${right ? `<div class="dstack">${right}</div>` : cols}</div>${fac}`;
   },
   // one opening: its board, its name, how many games, the bar, the score, and the lines known
   rowHTML(T, s, C){
@@ -288,7 +335,10 @@ const Dash = {
   openHTML(){
     const T = this.fold();
     const side = s => { const cs = BOOKS[s].chapters.slice().sort((a, b) => ((T.ch[s + ':' + b.id] || [0])[0]) - ((T.ch[s + ':' + a.id] || [0])[0])), t = T.col[s];
-      return `<section class="gside" data-bk="${s}"><p class="mcol"><i class="sw ${s}" aria-hidden="true"></i>${s === 'w' ? 'White' : 'Black'}${t[0] ? `<span class="mrec tnum">${this.n(t[0])} games · ${this.score(t)}%</span>` : ''}</p><div class="dops">${cs.map(C => this.rowHTML(T, s, C)).join('')}</div></section>`; };
+      // what is left over belongs to no opening of the book in play: another first move, a system switched away from
+      const rest = t.slice(0, 4); for (const C of cs){ const c = T.ch[s + ':' + C.id]; if (c) for (let i = 0; i < 4; i++) rest[i] -= c[i]; }
+      const out = rest[0] > 0 && rest.every(x => x >= 0) ? `<div class="dop off"><span class="thumb" aria-hidden="true"></span><span class="onm"><b>Outside your book</b><span class="osub">${plural(rest[0], 'game')}</span></span><span class="orc"><span class="ogn tnum">${plural(rest[0], 'game')}</span>${this.bar(rest)}<span class="rcsub">${this.wld(rest)}</span></span><b class="osc tnum">${this.score(rest)}%</b><span class="oknow"></span><span class="ogo"></span></div>` : '';
+      return `<section class="gside" data-bk="${s}"><p class="mcol"><i class="sw ${s}" aria-hidden="true"></i>${s === 'w' ? 'White' : 'Black'}${t[0] ? `<span class="mrec tnum">${this.n(t[0])} games · ${this.score(t)}%</span>` : ''}</p><div class="dops">${cs.map(C => this.rowHTML(T, s, C)).join('')}${out}</div></section>`; };
     const weak = this.lines(T, -1).slice(0, 5), col = s => s === 'w' ? 'White' : 'Black';
     const work = weak.length ? `<section class="dsec"><p class="kicker">Lines to work on</p><div class="dlns">${weak.map(x => `<div class="dln"><span class="onm"><b>${esc(x.title)}</b><span class="osub">${esc(x.chName)} with ${col(x.s)} · ${plural(x.t[0], 'game')}</span></span><span class="orc">${this.bar(x.t)}</span><b class="osc tnum dn">${x.v}%</b><button type="button" class="btn small" data-dact="line:${x.s}:${x.main}">Drill</button></div>`).join('')}</div></section>` : '';
     const lk = T.leaks.filter(L => L.n >= 2).slice(0, 4), leaks = lk.length ? `<section class="dsec"><p class="kicker">Where you leave your book</p><div class="leaks">${lk.map(L => Product.leakHTML(L, true)).join('')}</div></section>` : '';
