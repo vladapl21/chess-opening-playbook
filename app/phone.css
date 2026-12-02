@@ -141,6 +141,7 @@
   .gfold > summary{padding:12px 14px} .gfin{padding:0 12px 12px} .grow{grid-template-columns:52px minmax(0,1fr)} .grow .gch{grid-column:1 / -1}
   .hrec{grid-template-columns:auto minmax(0,1fr) auto;margin-top:14px}
   .rchist .linkish{min-height:40px;display:inline-flex;align-items:center}      /* a month in the recap's table is a target too */
+  .rvh a{min-height:40px;display:inline-flex;align-items:center;padding-right:8px}   /* and the link to a reviewed game on chess.com or Lichess */
 }
 /* a short phone screen (a small phone with the browser's bars showing): the rows round a board in play are thinner
    still, and the verdict on a wrong move is its heading and what it costs, so they fit under the board */

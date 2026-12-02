@@ -1522,7 +1522,7 @@ const Review = {
       const fresh = gs.filter(g => g.t > newest && !this.get(this.gid(g))).sort((x, y) => x.t - y.t), now = Date.now();
       fresh.forEach((g, k) => st.g.push(this.make(g, 'acct', now + k)));
       this.trim(); st.chk = Date.now(); Prog.save();
-      if (fresh.length) this.announce();
+      if (fresh.length && S.view !== 'games') this.announce();      // on Your games the dot on Games says it; the coach does once the player is somewhere else
     } catch(e){ this.err = e && e.missing ? 'missing' : 'net'; }
     this.busy = false; this.paint(); this.work();
   },

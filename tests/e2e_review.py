@@ -215,8 +215,20 @@ with sync_playwright() as p:
     q = ph.new_page(); hook(q); q.goto(URL + '#games'); q.wait_for_timeout(800)
     q.evaluate(f"Prog.d.rg = {json.dumps(pg.evaluate('Prog.d.rg'))}; Prog.d.rg.chk = Date.now(); S.gseg = 'games'; go('games')"); q.wait_for_timeout(700)
     assert q.evaluate('document.documentElement.scrollWidth') <= 390, 'no sideways scroll on a phone'
+    # a game read from the site carries its link: a target like every other thing tapped on a phone
+    small = q.evaluate("""(() => { Prog.d.rg.g.forEach(R => R.url = 'https://www.chess.com/game/live/1'); renderGames();
+      return [...document.querySelectorAll('#view button, #view a, #view summary')].map(e => [e.className || e.textContent.trim().slice(0, 20), e.getBoundingClientRect()]).filter(x => x[1].width && (x[1].height < 40 || x[1].width < 40)).map(x => [x[0], Math.round(x[1].width), Math.round(x[1].height)]); })()""")
+    assert q.locator('.rvh a').count() == 3 and not small, ('under 40 on a phone', small)
     q.screenshot(path=out + 'rv_phone.png', full_page=True)
     ph.close()
+
+    # ---- a check that ends on Your games says nothing there (the dot on Games does); the coach says it on the next page
+    c2 = b.new_context(viewport={'width': 1280, 'height': 900}); c2.route('https://api.chess.com/**', chesscom)
+    q = c2.new_page(); hook(q); q.goto(URL + '#games'); q.wait_for_function("(Prog.d.rg || {}).chk > 0", timeout=20000); q.wait_for_timeout(500)
+    assert q.evaluate("[S.view, Review.left().length > 0, !/left your book/i.test((document.querySelector('#coach .cbub') || {}).innerText || '')]") == ['games', True, True], 'the dashboard is not talked over'
+    q.evaluate("go('course')"); q.wait_for_timeout(600)
+    assert 'You left your book' in q.evaluate("(document.querySelector('#coach .cbub') || {}).innerText || ''"), 'said once the player is somewhere else'
+    c2.close()
     b.close()
 site.stop()
 print('ERRORS:', errors)
