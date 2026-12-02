@@ -31,9 +31,7 @@ const Why = {
     const later = [{u: nd.u, l: nd.l}].concat((X.later || []).map(i => ({u: N[i].u, l: N[i].l})));
     try { X.vs = Ideas.versus(X.fen, X.u, X.book, {me: X.me, prev: N[X.par].u || null, later}); } catch(e){ X.vs = {facts: [], lines: []}; }
     try { X.named = this.named(X); X.trans = this.road(X); X.habit = this.habit(X); } catch(e){}
-    this.cur = X; this.ask(X);
-    // on a phone the panel is under the board: the board goes to the top of the screen so the coach's word shows under it
-    if (PHONE.matches) setTimeout(() => { const b = document.getElementById('db'); if (b && this.cur === X && Math.abs(b.getBoundingClientRect().top - 6) > 24) pageBy(b.getBoundingClientRect().top - 6, reduced ? 'auto' : 'smooth'); }, 60);
+    this.cur = X; this.ask(X);      // (the page stays where it is: on a phone the card's head is under the board, and Cue says when the rest is below the screen)
     return X;
   },
   // the name the move played starts, when it is another opening than the book's move makes
@@ -145,7 +143,8 @@ const Why = {
   },
   // the card: the verdict, what to do now (the move went back: play the green arrow), then the two moves side by side
   // in words, each under the colour of its arrow on the board
-  html(X){
+  // past: the card for a move of a game or a line that is over, stepped back to (nothing to play, nothing to show again)
+  html(X, past){
     const P = this.parts(X), nd = N[X.ni], wait = X.eng === undefined;      // the engine answers in half a second: what is said is said once, checked
     const list = xs => xs.length ? `<ul class="wyl">${xs.map(x => `<li>${esc(String(x).replace(/\.$/, ''))}</li>`).join('')}</ul>` : '';
     const sign = P.mark && !wait ? markIcon(P.mark) : '';             // the sign sits on the coach's picture, or beside the label with no coach
@@ -155,11 +154,11 @@ const Why = {
     const showing = S.drill && S.drill.demo, cap1 = s => s ? s[0].toUpperCase() + s.slice(1) : '';
     const ord = P.order ? `<p class="wyord"><span class="wyk">The order</span>${P.order.map((l, i) => l ? [l, i === 1] : null).filter(Boolean).map(([l, now], k) => `<span class="wyst${now ? ' now' : ''}">${k ? '<i aria-hidden="true">→</i>' : ''}<b>${esc(l)}</b></span>`).join('')}</p>` : '';
     return `<div class="wycard" role="status" data-why="${wait ? 'wait' : P.mark || 'fine'}">
-      <div class="wyhd">${face}<div>${lab ? `<p class="wyk">${face ? '' : sign}${esc(lab)}</p>` : ''}<p class="wyt">${esc(wait ? 'Not your book\'s move' : P.title)}</p>${wait || !P.sub ? '' : `<p class="wysub">${esc(P.sub)}</p>`}</div></div>
-      <p class="wygo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 17.5 6.5M9 6h9v9"/></svg><span><b>Your turn again.</b> Your move went back: play the green arrow to carry on.</span></p>
+      <div class="wyhd">${face}<div>${lab ? `<p class="wyk">${face ? '' : sign}${esc(lab)}</p>` : ''}<p class="wyt">${esc(wait ? 'Not your book\'s move' : P.title)}</p>${wait || !P.sub ? '' : `<p class="wysub">${esc(P.sub)}</p>`}</div><button class="wywhy" type="button" data-cue aria-label="See why, further down">Why<i aria-hidden="true"></i></button></div>
+      ${past ? '' : '<p class="wygo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 17.5 6.5M9 6h9v9"/></svg><span><b>Your turn again.</b> <span class="wylong">Your move went back: play the green arrow to carry on.</span><span class="wyshort">Play the green arrow.</span></span></p>'}
       <div class="wyside you"><p class="wyk"><i></i>You played</p><p class="wymv">${esc(cap1(X.words))}</p>
         ${wait ? '<p class="wwait">Looking at it…</p>' : list(P.bad)}
-        ${!wait && P.demo && P.demo.length > 1 ? `<button class="wyshow" type="button" id="whyShow" ${showing ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>${showing ? 'Showing…' : 'Show me what happens'}</button>` : ''}</div>
+        ${!wait && !past && P.demo && P.demo.length > 1 ? `<button class="wyshow" type="button" id="whyShow" ${showing ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>${showing ? 'Showing…' : 'Show me what happens'}</button>` : ''}</div>
       <div class="wyside bk"><p class="wyk"><i></i>Your book plays</p><p class="wymv">${esc(nd.l)}${markOf(X.ni) === 'key' ? markIcon('key') : ''}</p>
         ${list(P.good)}${ord}</div></div>`;
   },
@@ -173,7 +172,7 @@ const Why = {
     for (const u of P.demo){ if (!ch.move(uciObj(u))) break; us.push(u); fens.push(ch.fen()); }
     if (us.length < 2) return;
     D.demo = {fens, us, k: 0}; D.sel = null; D.flash = null; const was = D.busy; D.busy = true; redraw();
-    if (PHONE.matches){ const b = document.getElementById('db'); if (b) pageBy(b.getBoundingClientRect().top - 6, reduced ? 'auto' : 'smooth'); }      // the board is where it happens
+    if (PHONE.matches){ const b = document.getElementById('db'); if (b && b.getBoundingClientRect().top < stickTop() - 4) pageSettle('db'); }      // asked for from down the page: the board is where it happens
     const step = () => {
       if (S.drill !== D || !D.demo) return;
       if (D.demo.k >= us.length){ D.demo = null; D.busy = was; renderDrillBoard(); redraw(); return; }

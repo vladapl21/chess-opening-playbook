@@ -281,8 +281,8 @@ with sync_playwright() as p:
         if scheme == 'light': q.locator('.brand .mark').screenshot(path=str(IMG / 'mark.png'))
         c.close()
 
-    # Three phones, the tabs along the bottom of each: Drill with a streak on hold and the coach saying so (light),
-    # a lesson (dark), the openings in Your games (light)
+    # Three phones: Drill with a streak on hold and the coach saying so (light, the tabs along the bottom), a lesson
+    # (dark: a board page has no header and no tabs on a phone), the openings in Your games (light)
     phones = []
     for scheme, hash_ in [('light', '#drill'), ('dark', '#b.line.bsl-slow'), ('light', '#b.games')]:
         c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, color_scheme=scheme, is_mobile=True, has_touch=True)
@@ -292,9 +292,9 @@ with sync_playwright() as p:
                 Prog.d.lvl = Level.of().n; Prog.save(); Coach.hush(); Coach.lastView = null; render(); })()"""); q.wait_for_timeout(1200)
         if '.line.' in hash_:
             for _ in range(12): q.keyboard.press('ArrowRight'); q.wait_for_timeout(90)
-            q.evaluate("pageBy(document.querySelector('.lhead').getBoundingClientRect().top - 14)")
+            q.evaluate("pageTo(0, 'auto'); Coach.hush()")      # a lesson on a phone has the screen to itself: the way back, its name, the board
         if hash_.endswith('games'):
-            q.evaluate("pageBy(document.querySelector('.gseg').getBoundingClientRect().top - 16)")
+            q.evaluate("pageBy(document.querySelector('.gseg').getBoundingClientRect().top - 16); Coach.hush()")
         q.wait_for_timeout(300); phones.append(Image.open(io.BytesIO(q.screenshot())).convert('RGB')); c.close()
     pw, ph = phones[0].size; pad, gap = 60, 56
     canvas = Image.new('RGB', (pad * 2 + pw * 3 + gap * 2, pad * 2 + ph), (206, 217, 208))
@@ -435,6 +435,72 @@ with sync_playwright() as p:
             mask = Image.new('L', im.size, 0); ImageDraw.Draw(mask).rounded_rectangle([0, 0, pw - 1, ph - 1], radius=56, fill=255)
             canvas.paste(Image.new('RGB', im.size, (178, 192, 181)), (x + 8, pad + 12), mask); canvas.paste(im, (x, pad), mask)
         buf = io.BytesIO(); canvas.save(buf, 'PNG'); save(buf.getvalue(), 'touch.png', width=1200)
+        c.close()
+
+        # A phone with a board in play: no header and no tabs, and the page never moves by itself. Three screens of one
+        # practice game: a wrong move (the verdict under the board with Why beside it), the end of the game (the steps,
+        # the result and Next game in the row under the board), and the slip stepped back to (both moves as arrows and
+        # the coach's word again). Then the Sandbox's menu on a phone: three rows, and the openings laid open.
+        def phones_png(shots, name, width):
+            pw, ph = shots[0].size; pad, gap = 60, 56
+            canvas = Image.new('RGB', (pad * 2 + pw * len(shots) + gap * (len(shots) - 1), pad * 2 + ph), (206, 217, 208))
+            for i, im in enumerate(shots):
+                x = pad + i * (pw + gap)
+                mask = Image.new('L', im.size, 0); ImageDraw.Draw(mask).rounded_rectangle([0, 0, pw - 1, ph - 1], radius=56, fill=255)
+                canvas.paste(Image.new('RGB', im.size, (178, 192, 181)), (x + 8, pad + 12), mask); canvas.paste(im, (x, pad), mask)
+            buf = io.BytesIO(); canvas.save(buf, 'PNG'); save(buf.getvalue(), name, width=width)
+        snap = lambda q: Image.open(io.BytesIO(q.screenshot())).convert('RGB')
+        c = b.new_context(viewport={'width': 390, 'height': 664}, device_scale_factor=2, is_mobile=True, has_touch=True); local_fonts(c)      # a phone's screen with the browser's bars showing
+        q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(app + '#sandbox'); q.wait_for_timeout(900); q.evaluate("Coach.hush()")
+        menu = [snap(q)]; q.tap('[data-sbsec="open"]'); q.wait_for_timeout(300); menu.append(snap(q)); q.tap('[data-sbsec="open"]'); q.wait_for_timeout(200)
+        phones_png(menu, 'phone-menu.png', 1200)
+        three = []
+        for game in range(12):
+            q.evaluate("S.drill = S.sbState = null; SB_STATE.w.scope = SB_STATE.b.scope = 'all'; SB_STATE.w.odds = SB_STATE.b.odds = 'real'; go('sandbox'); sbStart()"); q.wait_for_timeout(2400); q.evaluate("Coach.hush()")
+            slip = None
+            for _ in range(200):
+                st = q.evaluate("({state: S.drill.state, busy: S.drill.busy, mine: myTurnAt(S.drill.node), n: S.drill.hist.length, why: !!S.drill.why})")
+                if st['state'] == 'done': break
+                if st['busy'] or not st['mine']: q.wait_for_timeout(200); continue
+                exp = q.evaluate("sbMyKids(S.drill.node).map(c => N[c].u)")
+                if slip is None and st['n'] > 5:
+                    wrong = [m for m in q.evaluate("DATA.legal[String(S.drill.node)] || []") if m not in exp and len(m) == 4]
+                    if wrong:
+                        q.evaluate(f"tryMove('{wrong[0][:2]}', '{wrong[0][2:4]}')"); q.wait_for_function("S.drill.why && S.drill.why.eng !== undefined", timeout=20000); q.wait_for_timeout(500)
+                        slip = snap(q); continue
+                q.evaluate(f"tryMove('{exp[0][:2]}', '{exp[0][2:4]}')"); q.wait_for_timeout(300)
+            if slip is not None and q.evaluate("S.drill.hist.length") >= 11 and q.evaluate("pageY()") == 0: break
+        for _ in range(120):
+            if q.evaluate('!!(EngineUI.r && EngineUI.r.done)'): break
+            q.wait_for_timeout(250)
+        q.evaluate("Coach.hush(); document.querySelectorAll('#lvup,.lvfloat').forEach(e => e.remove())"); settle(q, 400); three = [slip, snap(q)]
+        q.evaluate("document.querySelector('.donebox [data-sbslip]').click()"); q.wait_for_timeout(900); q.evaluate("pageTo(0, 'auto')"); settle(q, 300); three.append(snap(q))
+        phones_png(three, 'phone-board.png', 1600)
+        c.close()
+
+        # The set-up board (Flip the board under it, the way back over the panel), and a finished game stepped back to the
+        # move that slipped: both moves on the board and the coach's word over the report
+        c = b.new_context(viewport={'width': 1440, 'height': 900}, device_scale_factor=2); local_fonts(c)
+        q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(app + '#sandbox'); q.wait_for_timeout(900); q.evaluate("Coach.hush(); useSide('w'); sbSetupStart()"); q.wait_for_timeout(400)
+        for u in ('e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4'):
+            q.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); q.wait_for_timeout(250)
+        q.evaluate("window.scrollTo(0, 0); Coach.hush()"); settle(q, 400)
+        box = q.evaluate("(() => { const a = document.querySelector('#sbg .bcol').getBoundingClientRect(), z = document.querySelector('#sbg .ccol').getBoundingClientRect(), u = document.querySelector('#sbg .upbar').getBoundingClientRect(); return [a.left - 24, Math.max(0, Math.min(a.top, u.top) - 20), z.right + 24, Math.min(innerHeight, Math.max(a.bottom, z.bottom) + 24)]; })()")
+        save(q.screenshot(), 'setup.png', width=1300, crop=tuple(round(v * 2) for v in box))
+        for game in range(12):
+            q.evaluate("S.drill = S.sbState = null; sbSetFrom(null); SB_STATE.w.scope = SB_STATE.b.scope = 'all'; go('sandbox'); sbStart()"); q.wait_for_timeout(900); slipped = False
+            for _ in range(200):
+                st = q.evaluate("({state: S.drill.state, busy: S.drill.busy, mine: myTurnAt(S.drill.node), n: S.drill.hist.length})")
+                if st['state'] == 'done': break
+                if st['busy'] or not st['mine']: q.wait_for_timeout(200); continue
+                exp = q.evaluate("sbMyKids(S.drill.node).map(c => N[c].u)")
+                if not slipped and st['n'] > 6:
+                    wrong = [m for m in q.evaluate("DATA.legal[String(S.drill.node)] || []") if m not in exp and len(m) == 4]
+                    if wrong: q.evaluate(f"tryMove('{wrong[0][:2]}', '{wrong[0][2:4]}')"); q.wait_for_function("S.drill.why && S.drill.why.eng !== undefined", timeout=20000); q.wait_for_timeout(300); slipped = True; continue
+                q.evaluate(f"tryMove('{exp[0][:2]}', '{exp[0][2:4]}')"); q.wait_for_timeout(300)
+            if slipped and q.evaluate("S.drill.hist.length") >= 11: break
+        q.evaluate("document.querySelector('.donebox [data-sbslip]').click()"); q.wait_for_timeout(900)
+        q.evaluate("window.scrollTo(0, 0); Coach.hush()"); settle(q, 500); save(q.screenshot(), 'slip-back.png')
         c.close()
 
         # The way back over the panel: the board with the engine, opened from a finished practice game

@@ -139,6 +139,13 @@ try:
         st = play(pg, 'S.drill.hint || EGTB.best(EG.fen(S.drill))')
         assert st[1] == 'won' and st[3] == 1 and st[4] == 2, st
         assert pg.evaluate("EG.rd().p['q-1']")[:2] == [1, 0], 'a slip: played, not clean'
+        # the ending is over: stepped back to the move that slipped, what was said about it is said again over the box,
+        # the move tried is a red arrow, and the engine's arrows step aside; a step on and it is gone
+        pg.wait_for_timeout(600); pg.keyboard.press('Home'); pg.wait_for_timeout(300)
+        back = pg.evaluate("[drillAt(S.drill).i, (document.querySelector('#pastwhy .pastsaid') || {}).innerText || '', document.querySelectorAll('#db .arr.r').length, document.querySelectorAll('#db svg g.eng > *').length]")
+        print('the slip, stepped back to:', back); assert back[0] == 0 and ' '.join(re.sub('<[^>]+>', '', msg).split())[:30] in ' '.join(back[1].split()) and back[2] == 1 and back[3] == 0, back
+        pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(300); assert pg.locator('#pastwhy .pastsaid').count() == 0 and pg.locator('#db .arr.r:not(.threat)').count() == 0
+        pg.keyboard.press('End'); pg.wait_for_timeout(200)
 
         # ---- hold a king and pawn draw against the table's trickiest tries
         pg.evaluate("EG.start('kpd-1')"); pg.wait_for_timeout(500)

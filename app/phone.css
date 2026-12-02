@@ -32,7 +32,50 @@
   .repdet > summary,.mch > summary,details.egg > summary,.dmore > summary{min-height:48px}
   .mrow{min-height:46px;font-size:14.5px} .lrow{min-height:56px} .trow,.timeline .collapsed{min-height:46px}
   .tickrow{min-height:44px;align-items:center} .tickrow input{width:20px;height:20px;margin-top:0}
-  .linkish{padding-block:8px}
+  .linkish{padding-block:8px} .linkbtn{min-height:40px}
+  /* A board in play (html.inplay: a game, a line, an ending, a checkpoint, the board with the engine). The screen is
+     the way back, the board and what is said about it: the header and the tabs step aside (the bar at the top is how a
+     player leaves), and everything round the board is a little tighter, so the word on a move fits under the board
+     without the page moving. The page never moves by itself here: what is further down has a cue (.wywhy, .cue). */
+  html.inplay header.top{display:none}
+  html.inplay{--nav-h:0px}
+  html.inplay .app{padding-top:calc(6px + env(safe-area-inset-top,0px))}
+  html.inplay .crumbs,html.inplay .upbar{top:-6px}
+  html.inplay .upbar .btn.up{min-height:44px;padding-block:4px} html.inplay .upbar .upi{width:32px;height:32px} html.inplay .sgrid.hasup{row-gap:6px}
+  html.inplay .crumbs{min-height:52px;margin-bottom:2px}
+  html.inplay .sgrid{gap:10px} html.inplay .plyr{height:30px} html.inplay .plyr.top{margin-bottom:4px} html.inplay .plyr.bot{margin-top:4px} html.inplay .plyr .pav{width:28px;height:28px} html.inplay .plyr .pav .pico{width:22px;height:22px}
+  html.inplay .dpanel{padding:12px 14px;gap:9px} html.inplay .dpanel .opn{margin:0} html.inplay .oname{font-size:21px} html.inplay .otrail{font-size:10.5px}
+  html.inplay .dline > .kicker,html.inplay .dline > .status{display:none}      /* a line from memory: the opening's name, how far along, and the word on the last moves */
+  html.inplay .dpanel > .gcoach{order:-1;margin:0}      /* playing along: the move to make and why come first, the lesson's name after */
+  html.inplay .sbopt{display:none}      /* the next game's settings are on the menu, one tap away at the top */
+  /* a finished game or line: the row under the board is the steps, the result and the button that leads on (doneBar),
+     on the screen with the board. The box under it keeps the rest: the panel is the box, its own heading and that
+     button step aside, and the opening's name comes after it. */
+  .sbtool:has(> .dbar){flex-wrap:wrap;gap:6px 10px}
+  .dbar{display:flex;flex:1 1 170px;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 10px;min-width:0}
+  .dbar b{flex:1 1 auto;min-width:0;font:700 20px/1.1 var(--f-display);letter-spacing:.005em;text-align:right}
+  .dbar .btn{flex:0 1 auto;min-height:44px;padding-inline:18px;justify-content:center}
+  .sbtool:has(> .dbar) .controls > .ctl:first-child,.sbtool:has(> .dbar) .controls > .ctl:last-child{display:none}      /* the two steps are enough beside it */
+  .sbtool:has(> .dbar) > .evaltext{flex-basis:100%;text-align:left}
+  .bcol:has(.dbar) ~ .ccol .donebox > h4,.bcol:has(.dbar) ~ .ccol .donebox .sbrest h4,.bcol:has(.dbar) ~ .ccol .donebox .lesson-actions > .btn.primary{display:none}
+  .bcol:has(.dbar) ~ .ccol .donebox .sbrest p{margin-top:0}
+  html.inplay .dpanel:has(> .donebox){padding:0;border:0;background:none}
+  html.inplay .dpanel:has(> .donebox) > .opn{order:2;padding:0 2px} html.inplay .dpanel:has(> .donebox) > .kicker,html.inplay .dpanel:has(> .donebox) > .progressbar,html.inplay .dpanel:has(> .donebox) > h3{display:none}
+  html.inplay .donebox{padding:12px}
+  html.inplay .sbg.set .plyr{height:22px} html.inplay .sbg.set .dpanel > .lesson-actions{order:-1}      /* the set-up board: Practise from here straight under the board */
+  /* a lesson: its name, the board, the steps, the word on the move. The tags over the name wait on wider screens. */
+  .lhead .chips{display:none} .lhead h2{font-size:22px;margin:0 0 2px} html.inplay .sgrid.study{gap:8px}
+  /* no bar beside a board: the engine's word under the board says how the position stands, and the board keeps the width */
+  .board-wrap{grid-template-columns:minmax(0,1fr)} .board-wrap > .evalbar{display:none} .mat.in{padding-left:0}
+  /* the coach's word on a wrong move: fewer words, and Why, beside the verdict, says the reasons are further down (it
+     goes once they are on the screen: Cue.sync) */
+  .wycard .wylong{display:none} .wycard .wyshort{display:inline}
+  .wycard .wygo{padding:8px 12px;gap:9px}
+  .wycard .wyhd{grid-template-columns:auto minmax(0,1fr) auto} .wycard .wyhd > div:first-child{grid-column:1 / 3}
+  .wycard .wywhy{display:inline-flex;align-items:center;gap:7px;flex:none;align-self:center;min-height:40px;padding:0 9px 0 15px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:650 14.5px/1 var(--f-body);cursor:pointer}
+  .wycard .wywhy.off{visibility:hidden}      /* (its room is kept: the heading does not wrap again as the page is scrolled) */
+  .wycard .wywhy i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,currentColor 18%,transparent);animation:cuebob 1.3s ease-in-out infinite}
+  .wycard .wywhy i::before{content:"";width:6px;height:6px;margin-top:-3px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
   /* the coach's word on a wrong move comes straight under the board: the panel's heading waits */
   .dpanel:has(.wycard) > .kicker,.dpanel:has(.wycard) > .opn,.dpanel:has(.wycard) > .progressbar,.dpanel:has(.wycard) > .status,.dpanel:has(.wycard) > h3{display:none}
   .dpanel:has(.wycard) .wycard{margin-top:0}
@@ -47,13 +90,11 @@
   .cta > .btn,.lesson-actions > .btn:not(.small){flex:1 1 auto;justify-content:center;text-align:center}
   /* the Drill page with nothing on the board: no empty board under the list. The Sandbox's menu is the page too. */
   .sgrid.idle .bcol,.sbg.menu .bcol{display:none}
-  /* the Sandbox. Its menu: an opening row is one line to swipe, the colour staying at its head; Play keeps to the
-     bottom of the screen. A game: the board's bars a little lower, and under a finished one the steps as a row of
+  /* the Sandbox. Its menu: three rows, each its name and what is picked, that fold open one at a time (a colour's
+     openings wrap under its name: a row to swipe sideways was sent back); Play keeps to the bottom of the screen. A game: the board's bars a little lower, and under a finished one the steps as a row of
      thumb-sized buttons with the engine's word beside them. */
-  .sbrow{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px;
-    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent 100%)}
-  .sbrow::-webkit-scrollbar{display:none} .sbrow button{flex:none;white-space:nowrap}
-  .sbg.menu .ccol > #sbpanel{position:sticky;bottom:calc(var(--nav-h) + 10px + env(safe-area-inset-bottom,0px));z-index:5}
+  .sbsec.fold .seg{flex-wrap:wrap} .sbsec.fold .sbrow{padding-top:4px} .sbsec.fold .sbrow .sbcol{flex-basis:100%;justify-content:flex-start}      /* a colour's openings wrap under its name: nothing to swipe sideways */
+  .sbg.menu .ccol > #sbpanel{position:sticky;bottom:0;z-index:5;padding-top:10px;margin-top:-10px;background:linear-gradient(transparent,var(--bg) 10px)}      /* (the page's own bottom padding already keeps it clear of the tabs) */
   .sbmode{min-height:76px} .sbmode b{font-size:13px}
   .plyr{height:34px} .plyr.top{margin-bottom:5px} .plyr.bot{margin-top:5px}
   .sbtool .ctl{width:44px;height:44px} .sbtool .controls{gap:5px} .sbtool .evaltext{font-size:12.5px}
@@ -68,11 +109,9 @@
   .upbar .btn.up{min-height:48px;padding-block:6px} .sgrid.hasup{row-gap:10px}
   .sgrid{gap:14px} .crumbs:has(+ .sgrid){margin-bottom:2px} .controls:has(> :nth-child(6)){gap:6px} .controls:has(> :nth-child(6)) .ctl{width:48px}
   /* a card inside a card inside a card: less padding at each step, so the engine's lines keep their width */
-  .donebox{padding:12px} .donebox .eng{padding:12px 11px} .erow{padding:7px 8px;gap:7px}
-  /* an opening's page: the other openings are one row to swipe, not three rows above the board */
-  .chnav{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px;
-    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent 100%)}
-  .chnav::-webkit-scrollbar{display:none} .chnav .chip{flex:none;white-space:nowrap}
+  .donebox{padding:12px} .donebox .eng{padding:12px 11px} .erow{padding:7px 8px;gap:7px;min-height:44px}
+  /* an opening's page: no row of the other openings (Your games lists them, one tap back): nothing swipes sideways */
+  .chnav{display:none}
   /* a unit: one way on. No arrows to the units beside it (Home lists them all), and only the step that is next is laid
      open: the others are their name and their count until one is tapped (wireSteps) */
   .crumbs .unav{display:none}
@@ -88,6 +127,14 @@
   .sheet .week{justify-content:space-between} .sheet .week i{width:26px;height:26px}
   /* Settings: every choice a full target */
   .setseg button{min-height:44px;font-size:14px}
+}
+/* a short phone screen (a small phone with the browser's bars showing): the rows round a board in play are thinner
+   still, and the verdict on a wrong move is its heading and what it costs, so they fit under the board */
+@media (max-width:640px) and (max-height:600px){
+  html.inplay .upbar .btn.up{min-height:40px;padding-block:3px} html.inplay .upbar .upi{width:30px;height:30px} html.inplay .crumbs{min-height:48px}
+  html.inplay .plyr{height:26px} html.inplay .plyr .pav{width:24px;height:24px} html.inplay .plyr .pav .pico{width:19px;height:19px} html.inplay .plyr.top{margin-bottom:3px} html.inplay .plyr.bot{margin-top:3px}
+  html.inplay .sgrid{gap:8px} html.inplay .dpanel{padding:9px 12px;gap:7px}
+  .wycard .wyhd .wyk{display:none} .wycard .wyt{font-size:20px;margin-top:0} .wycard .wysub{margin-top:1px}
 }
 /* under 390 the name beside the mark is a size smaller, so it still fits on a 375 phone (fitBrand hides it where it can't) */
 @media (max-width:389px){ .wordmark{font-size:15px} .brand{gap:6px} }

@@ -1774,7 +1774,7 @@ const Review = {
     D.tries++; D.flash = {sq: to, ok: false};
     const p = this.punish(fen, u, D.me), ew = this.words(fen, exp), ewhy = this.idea(fen, exp, D.me);
     D.msg = D.tries >= 2 ? `<span class="pwhy"><b>${esc(ew.charAt(0).toUpperCase() + ew.slice(1))}${ewhy ? ':' : ''}</b> ${esc(lc(ewhy))}</span>` : p ? punishHTML(p) : 'Not the move.';
-    if (D.tries >= 2) D.hint = exp;
+    if (D.tries >= 2) D.hint = exp; else if (p) keepSaid(D, fen, D.msg, u);      // kept for a step back to this move once the drill is over
     renderDrillBoard(); renderDrillPanel();
     setTimeout(() => { if (S.drill === D && D.flash && !D.flash.ok){ D.flash = null; renderDrillBoard(); } }, 650);
   },
@@ -1880,7 +1880,9 @@ const Lv = {
   float(n){
     const b = document.getElementById('lvBtn'); if (!b || b.hidden || reduced) return;
     const f = document.createElement('span'); f.className = 'xpf tnum'; f.textContent = '+' + n; f.setAttribute('aria-hidden', 'true');
-    b.appendChild(f); setTimeout(() => f.remove(), 1500);
+    // a phone with a board in play has no header: the points rise at the top of the screen instead
+    if (b.offsetParent === null){ f.classList.add('loose'); document.body.appendChild(f); } else b.appendChild(f);
+    setTimeout(() => f.remove(), 1500);
   },
   // the moment: the chip pulses and a card drops from it. Level 5 opens the shop, so that one waits to be closed.
   up(n){
@@ -1946,7 +1948,7 @@ document.addEventListener('keydown', e => {
   OwnerUI.keys = ''; if (Owner.on) Owner.leave(); else Owner.enter(); toast(Owner.on ? 'Admin mode on' : 'Admin mode off');
 });
 const render1 = render;
-render = function(){ render1(); OwnerUI.paint(); };
+render = function(){ render1(); OwnerUI.paint(); syncPlay(); };
 // a level reached while a line was being played waits for the line to end
 const record1 = Prog.record;
 Prog.record = function(id, clean, slips){ record1.call(Prog, id, clean, slips); if (Lv.pending && !(S.drill && S.drill.state === 'play')) Lv.up(Lv.pending); };

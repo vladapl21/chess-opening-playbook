@@ -312,6 +312,7 @@ svg [data-g]{filter:drop-shadow(0 .5px .45px var(--kn-drop))} .g-halo{filter:dro
   .libcoach{flex-direction:column} .chero.done.dfin{grid-template-columns:minmax(0,1fr)} .libmore li span:not(.chip):not(.disc){display:none} .libmore li .lm{display:inline;margin-left:auto} }
 /* levels: points float up from the chip, the chip pulses, a card drops from the corner */
 .xpf{position:absolute;right:10px;top:-4px;font:700 13px/1 var(--f-display);color:var(--accent);pointer-events:none;animation:xpf 1.4s ease-out forwards}
+.xpf.loose{position:fixed;right:max(22px,env(safe-area-inset-right,0px));top:calc(22px + env(safe-area-inset-top,0px));z-index:50;font-size:17px}
 @keyframes xpf{0%{opacity:0;transform:translateY(6px)}15%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
 .lvbtn.lvpop .lvc{animation:lvpop .9s cubic-bezier(.2,1.6,.4,1)} .lvbtn.lvpop{animation:lvglow 2.6s ease-out}      /* a moment: the glow goes again (it used to stay round the level until the page was reloaded) */
 @keyframes lvpop{0%{transform:scale(1)}35%{transform:scale(1.45)}100%{transform:scale(1)}}
@@ -408,8 +409,9 @@ button.rcrow{cursor:pointer} @media (hover:hover){ button.rcrow:hover{border-col
 .rcempty .cface{width:64px;flex:none} .rcempty h3{margin:0 0 4px} .rcempty p{margin:0;color:var(--muted);font-size:14px}
 @media (max-width:860px){ .rctiles{grid-template-columns:repeat(2,minmax(0,1fr))} .rcgrid{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:620px){ .rcrow{grid-template-columns:minmax(0,1fr) auto} .rcrow .rcnm{grid-column:1 / -1} .rcrow .rcv:last-child{grid-column:1 / -1} .rctiles b{font-size:27px} .rcnav h3{font-size:20px} }
-/* on a phone the coach steps aside while the board is in use: it can't speak then anyway, and it would cover the panel */
-@media (max-width:640px){ .coach.quiet:not(:has(.cbub)){display:none} }
+/* on a phone the coach is on the screen when it has something to say: its picture alone covered whatever was under it
+   (a button, a line of a lesson), and while a board is in use it can't speak anyway */
+@media (max-width:640px){ .coach:not(:has(.cbub)){display:none} }
 
 /* the tour (Tour in product.js): the page dimmed around the thing a step is about, and the coach's card beside it */
 .twalk{position:fixed;inset:0;z-index:1000;pointer-events:none}
@@ -550,12 +552,13 @@ button.rcrow{cursor:pointer} @media (hover:hover){ button.rcrow:hover{border-col
 .wycard p{margin:0}
 .wycard .wyk{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .wycard .wyhd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:13px;align-items:center}
-.wycard .wyhd > div:only-child{grid-column:1 / -1}
+.wycard .wyhd > div:first-child{grid-column:1 / -1}      /* no coach: the words take the width */
 .wycard .wyface{position:relative;display:block;width:50px;height:50px;border-radius:50%;background:var(--accent-soft);padding:4px 3px 0}
 .wycard .wyface > svg:first-child{display:block;width:100%;height:100%;border-radius:50%}
 .wycard .wyface .mki{position:absolute;right:-6px;bottom:-5px;width:24px;height:24px;vertical-align:0}
 .wycard .wyt{font-family:var(--f-display);font-weight:700;font-size:24px;line-height:1.08;margin-top:2px;text-wrap:balance}
 .wycard .wysub{margin-top:3px;color:var(--muted);font-size:14px}
+.wycard .wyshort,.wycard .wywhy{display:none}      /* a phone's: fewer words, and the button that says the reasons are further down (phone.css) */
 .wycard .wygo{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:var(--r);background:var(--surface-2);box-shadow:inset 3px 0 0 var(--arr-g);line-height:1.35}
 .wycard .wygo svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--arr-g);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .wycard .wygo b{font-weight:700}

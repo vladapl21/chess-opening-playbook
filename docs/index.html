@@ -164,10 +164,7 @@ header.top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-a
   @media (prefers-reduced-motion:reduce){ .tabs button .ti{transition:none} .tabs button:active .ti{transform:none} }
 }
 header.top.nameoff .wordmark{display:none}      /* the name gives way when it would meet the player's things (fitBrand measures: it depends on which of them are there) */
-.sidesw{display:inline-flex;gap:2px;background:var(--surface-2);padding:3px;border-radius:12px}
-.sidesw button{display:inline-flex;align-items:center;gap:7px;border:0;background:none;padding:6px 12px;border-radius:9px;font-weight:650;font-size:13.5px;color:var(--muted);cursor:pointer;white-space:nowrap}
-@media (hover:hover){ .sidesw button:hover{color:var(--ink)} }
-.sidesw button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:var(--shadow)}
+.flipbtn{gap:8px;white-space:nowrap} .flipbtn svg{width:17px;height:17px}      /* the set-up board: turn it round to the other colour's book (a White | Black switch was sent back) */
 .sw{width:11px;height:11px;border-radius:50%;border:1.5px solid currentColor;display:block;flex:none}
 .sw.w{background:#FFFFFF} .sw.b{background:#1B1F1D}
 .sbrow{margin-top:6px} .gside + .gside{margin-top:26px} .gside > .mcol{margin:0 0 10px} .mcol{display:flex;align-items:center;gap:7px;margin:14px 0 4px;font-size:12px;font-weight:750;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)} .mside:first-child .mcol{margin-top:0} .mcol.in{margin:0 4px 0 0;align-self:center} .sbsethd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap} .seg .sbcol{display:inline-flex;align-items:center;gap:7px;font-weight:750}
@@ -554,7 +551,7 @@ g.fx,.fx-ghost{pointer-events:none} .fx-ring{fill:none;stroke:var(--accent);stro
 .orow.pick{color:var(--ink);font-weight:650}
 .orow.pick .ob i{background:var(--accent)}
 .orow .op{font-family:var(--f-body);font-variant-numeric:tabular-nums;font-size:12px;text-align:right}
-.feed{list-style:none;margin:0;padding:0;display:grid;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;max-height:300px;overflow-y:auto}
+.feed{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;max-height:300px;overflow-y:auto}
 .feed li{display:grid;grid-template-columns:40px 24px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 12px;border-top:1px solid var(--line);font-size:14px}
 .feed li:first-child{border-top:0}
 .feed .n{font-family:var(--f-body);font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted)}
@@ -593,12 +590,17 @@ g.fx,.fx-ghost{pointer-events:none} .fx-ring{fill:none;stroke:var(--accent);stro
 .sbtool{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:6px}
 .sbtool .controls{margin:0;flex-wrap:nowrap;flex:none} .sbtool .evaltext{margin:0;text-align:right;font-size:13px;line-height:1.35;min-width:0}
 /* the menu: the score, then what the next game is made of, then Play */
-.sbg.menu .ccol > #sbpanel{order:2} #sbpanel,#sbside{display:grid;gap:12px;min-width:0} #sbpanel:empty,#sbside:empty{display:none}
+.sbg.menu .ccol > #sbpanel{order:2} #sbpanel,#sbside{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0} #sbpanel:empty,#sbside:empty{display:none}
 .sbname{font:700 24px/1 var(--f-display);letter-spacing:.005em}
 .sbintro.dpanel{border:0;background:none;padding:0} .sbintro .btn.big{width:100%}
 .sbscore.queue div{position:relative}
 .sbmeter{display:block;height:5px;margin:7px 6px 0;border-radius:3px;background:var(--surface-2);overflow:hidden} .sbmeter i{display:block;height:100%;border-radius:3px;background:var(--accent)}
 .sbmenu{gap:20px} .sbsec{display:grid;gap:9px;min-width:0} .sbsec > .kicker{margin:0} .sbsec .sbrow{margin:0}
+/* on a phone a part of the menu is a row: its name, what is picked, and a chevron; a tap lays it open */
+.sbsum{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sbsum .kicker{margin:0;flex:none} .sbsum b{margin-left:auto;min-width:0;font-weight:650;font-size:15px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sbsum i{flex:none;width:9px;height:9px;margin:-4px 4px 0 2px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s ease} .sbsec.open .sbsum i{margin-top:4px;transform:rotate(-135deg)}
+.sbsec.fold{gap:0} .sbsec.fold .sbbody{display:grid;gap:9px;padding:2px 0 14px} .sbmenu:has(.fold){gap:0;padding-block:4px} .sbsec.fold + .sbsec.fold{border-top:1px solid var(--line)}
 .seg .sbcol{background:var(--surface-2);border-color:transparent}
 .sbmodes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .sbmode{display:grid;justify-items:center;align-content:start;gap:7px;padding:12px 6px 11px;border:1px solid var(--line);border-radius:var(--r-2);background:var(--surface);color:var(--ink);font:inherit;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .08s ease,border-color .12s ease,background-color .12s ease}
@@ -620,9 +622,22 @@ g.fx,.fx-ghost{pointer-events:none} .fx-ring{fill:none;stroke:var(--accent);stro
 .sbres.fresh{animation:sbpop .36s cubic-bezier(.2,1.5,.4,1)} .sbres.fresh .sbrun b{animation:sbtick .5s cubic-bezier(.2,1.6,.4,1) .12s backwards}
 @keyframes sbpop{0%{opacity:.4;transform:scale(.96)}100%{opacity:1;transform:scale(1)}} @keyframes sbtick{0%{transform:translateY(8px) scale(.6);opacity:0}100%{transform:none;opacity:1}}
 .slips{display:grid;gap:10px}
-.slipc{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;background:var(--surface);border-radius:var(--r-2);padding:8px}
+.slipc{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;width:100%;border:0;background:var(--surface);border-radius:var(--r-2);padding:8px;font:inherit;color:inherit;text-align:left;cursor:pointer}      /* a tap puts the slip on the board, with the coach's word on it */
 .slipc b{display:block;font-size:14.5px}
-.slipc p{font-size:13px;color:var(--muted)}
+.slipc small{display:block;font-size:13px;color:var(--muted)} .slipc:active{transform:scale(.99)}
+.pastsaid{display:grid;gap:5px;padding:11px 13px;border-radius:var(--r-2);background:var(--rosso-soft)} .pastsaid .kicker,.pastsaid .feedback{margin:0}
+.slipgo{margin:6px 0 0} .linkbtn{border:0;background:none;padding:6px 0;font:650 14px var(--f-body);color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+/* A phone, on a board: the page never moves by itself. When there is something to read or to tap below the screen, this
+   pill over the tab bar says so, and a tap takes the player there (the coach's word on a move) or does it (the next game). */
+.cue{position:fixed;left:50%;bottom:calc(12px + var(--nav-h) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:45;display:inline-flex;align-items:center;gap:8px;min-height:46px;max-width:calc(100% - 32px);padding:8px 14px 8px 20px;border:0;border-radius:999px;
+  background:var(--ink);color:var(--bg);font:650 15px/1.15 var(--f-body);white-space:nowrap;box-shadow:0 0 0 2px var(--bg),0 8px 20px var(--hand-sh);cursor:pointer;animation:cuein .22s ease-out}
+.cue span{min-width:0;overflow:hidden;text-overflow:ellipsis} .cue i{flex:none}
+.cueback{position:fixed;left:0;right:0;bottom:0;height:calc(78px + var(--nav-h) + env(safe-area-inset-bottom,0px));z-index:44;pointer-events:none;background:linear-gradient(transparent,var(--bg) 52%)}
+.cue.tap{background:var(--accent);color:var(--accent-ink)} .cue:active{transform:translateX(-50%) scale(.97)}
+.cue i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,currentColor 18%,transparent);animation:cuebob 1.3s ease-in-out infinite}
+.cue i::before{content:"";width:7px;height:7px;margin-top:-3px;border-right:2.2px solid currentColor;border-bottom:2.2px solid currentColor;transform:rotate(45deg)} .cue.tap i::before{margin:0 0 0 -3px;transform:rotate(-45deg)} .cue.tap i{animation:none}
+@keyframes cuein{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}} @keyframes cuebob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+@media (prefers-reduced-motion:reduce){ .cue,.cue i{animation:none} }
 .chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .chain .chip .pico{width:16px;height:16px}
 .bigstat{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -1231,6 +1246,7 @@ svg [data-g]{filter:drop-shadow(0 .5px .45px var(--kn-drop))} .g-halo{filter:dro
   .libcoach{flex-direction:column} .chero.done.dfin{grid-template-columns:minmax(0,1fr)} .libmore li span:not(.chip):not(.disc){display:none} .libmore li .lm{display:inline;margin-left:auto} }
 /* levels: points float up from the chip, the chip pulses, a card drops from the corner */
 .xpf{position:absolute;right:10px;top:-4px;font:700 13px/1 var(--f-display);color:var(--accent);pointer-events:none;animation:xpf 1.4s ease-out forwards}
+.xpf.loose{position:fixed;right:max(22px,env(safe-area-inset-right,0px));top:calc(22px + env(safe-area-inset-top,0px));z-index:50;font-size:17px}
 @keyframes xpf{0%{opacity:0;transform:translateY(6px)}15%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
 .lvbtn.lvpop .lvc{animation:lvpop .9s cubic-bezier(.2,1.6,.4,1)} .lvbtn.lvpop{animation:lvglow 2.6s ease-out}      /* a moment: the glow goes again (it used to stay round the level until the page was reloaded) */
 @keyframes lvpop{0%{transform:scale(1)}35%{transform:scale(1.45)}100%{transform:scale(1)}}
@@ -1327,8 +1343,9 @@ button.rcrow{cursor:pointer} @media (hover:hover){ button.rcrow:hover{border-col
 .rcempty .cface{width:64px;flex:none} .rcempty h3{margin:0 0 4px} .rcempty p{margin:0;color:var(--muted);font-size:14px}
 @media (max-width:860px){ .rctiles{grid-template-columns:repeat(2,minmax(0,1fr))} .rcgrid{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:620px){ .rcrow{grid-template-columns:minmax(0,1fr) auto} .rcrow .rcnm{grid-column:1 / -1} .rcrow .rcv:last-child{grid-column:1 / -1} .rctiles b{font-size:27px} .rcnav h3{font-size:20px} }
-/* on a phone the coach steps aside while the board is in use: it can't speak then anyway, and it would cover the panel */
-@media (max-width:640px){ .coach.quiet:not(:has(.cbub)){display:none} }
+/* on a phone the coach is on the screen when it has something to say: its picture alone covered whatever was under it
+   (a button, a line of a lesson), and while a board is in use it can't speak anyway */
+@media (max-width:640px){ .coach:not(:has(.cbub)){display:none} }
 
 /* the tour (Tour in product.js): the page dimmed around the thing a step is about, and the coach's card beside it */
 .twalk{position:fixed;inset:0;z-index:1000;pointer-events:none}
@@ -1469,12 +1486,13 @@ button.rcrow{cursor:pointer} @media (hover:hover){ button.rcrow:hover{border-col
 .wycard p{margin:0}
 .wycard .wyk{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .wycard .wyhd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:13px;align-items:center}
-.wycard .wyhd > div:only-child{grid-column:1 / -1}
+.wycard .wyhd > div:first-child{grid-column:1 / -1}      /* no coach: the words take the width */
 .wycard .wyface{position:relative;display:block;width:50px;height:50px;border-radius:50%;background:var(--accent-soft);padding:4px 3px 0}
 .wycard .wyface > svg:first-child{display:block;width:100%;height:100%;border-radius:50%}
 .wycard .wyface .mki{position:absolute;right:-6px;bottom:-5px;width:24px;height:24px;vertical-align:0}
 .wycard .wyt{font-family:var(--f-display);font-weight:700;font-size:24px;line-height:1.08;margin-top:2px;text-wrap:balance}
 .wycard .wysub{margin-top:3px;color:var(--muted);font-size:14px}
+.wycard .wyshort,.wycard .wywhy{display:none}      /* a phone's: fewer words, and the button that says the reasons are further down (phone.css) */
 .wycard .wygo{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:var(--r);background:var(--surface-2);box-shadow:inset 3px 0 0 var(--arr-g);line-height:1.35}
 .wycard .wygo svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--arr-g);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .wycard .wygo b{font-weight:700}
@@ -1679,7 +1697,50 @@ details.egg > .seg{padding:0 12px 12px}
   .repdet > summary,.mch > summary,details.egg > summary,.dmore > summary{min-height:48px}
   .mrow{min-height:46px;font-size:14.5px} .lrow{min-height:56px} .trow,.timeline .collapsed{min-height:46px}
   .tickrow{min-height:44px;align-items:center} .tickrow input{width:20px;height:20px;margin-top:0}
-  .linkish{padding-block:8px}
+  .linkish{padding-block:8px} .linkbtn{min-height:40px}
+  /* A board in play (html.inplay: a game, a line, an ending, a checkpoint, the board with the engine). The screen is
+     the way back, the board and what is said about it: the header and the tabs step aside (the bar at the top is how a
+     player leaves), and everything round the board is a little tighter, so the word on a move fits under the board
+     without the page moving. The page never moves by itself here: what is further down has a cue (.wywhy, .cue). */
+  html.inplay header.top{display:none}
+  html.inplay{--nav-h:0px}
+  html.inplay .app{padding-top:calc(6px + env(safe-area-inset-top,0px))}
+  html.inplay .crumbs,html.inplay .upbar{top:-6px}
+  html.inplay .upbar .btn.up{min-height:44px;padding-block:4px} html.inplay .upbar .upi{width:32px;height:32px} html.inplay .sgrid.hasup{row-gap:6px}
+  html.inplay .crumbs{min-height:52px;margin-bottom:2px}
+  html.inplay .sgrid{gap:10px} html.inplay .plyr{height:30px} html.inplay .plyr.top{margin-bottom:4px} html.inplay .plyr.bot{margin-top:4px} html.inplay .plyr .pav{width:28px;height:28px} html.inplay .plyr .pav .pico{width:22px;height:22px}
+  html.inplay .dpanel{padding:12px 14px;gap:9px} html.inplay .dpanel .opn{margin:0} html.inplay .oname{font-size:21px} html.inplay .otrail{font-size:10.5px}
+  html.inplay .dline > .kicker,html.inplay .dline > .status{display:none}      /* a line from memory: the opening's name, how far along, and the word on the last moves */
+  html.inplay .dpanel > .gcoach{order:-1;margin:0}      /* playing along: the move to make and why come first, the lesson's name after */
+  html.inplay .sbopt{display:none}      /* the next game's settings are on the menu, one tap away at the top */
+  /* a finished game or line: the row under the board is the steps, the result and the button that leads on (doneBar),
+     on the screen with the board. The box under it keeps the rest: the panel is the box, its own heading and that
+     button step aside, and the opening's name comes after it. */
+  .sbtool:has(> .dbar){flex-wrap:wrap;gap:6px 10px}
+  .dbar{display:flex;flex:1 1 170px;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 10px;min-width:0}
+  .dbar b{flex:1 1 auto;min-width:0;font:700 20px/1.1 var(--f-display);letter-spacing:.005em;text-align:right}
+  .dbar .btn{flex:0 1 auto;min-height:44px;padding-inline:18px;justify-content:center}
+  .sbtool:has(> .dbar) .controls > .ctl:first-child,.sbtool:has(> .dbar) .controls > .ctl:last-child{display:none}      /* the two steps are enough beside it */
+  .sbtool:has(> .dbar) > .evaltext{flex-basis:100%;text-align:left}
+  .bcol:has(.dbar) ~ .ccol .donebox > h4,.bcol:has(.dbar) ~ .ccol .donebox .sbrest h4,.bcol:has(.dbar) ~ .ccol .donebox .lesson-actions > .btn.primary{display:none}
+  .bcol:has(.dbar) ~ .ccol .donebox .sbrest p{margin-top:0}
+  html.inplay .dpanel:has(> .donebox){padding:0;border:0;background:none}
+  html.inplay .dpanel:has(> .donebox) > .opn{order:2;padding:0 2px} html.inplay .dpanel:has(> .donebox) > .kicker,html.inplay .dpanel:has(> .donebox) > .progressbar,html.inplay .dpanel:has(> .donebox) > h3{display:none}
+  html.inplay .donebox{padding:12px}
+  html.inplay .sbg.set .plyr{height:22px} html.inplay .sbg.set .dpanel > .lesson-actions{order:-1}      /* the set-up board: Practise from here straight under the board */
+  /* a lesson: its name, the board, the steps, the word on the move. The tags over the name wait on wider screens. */
+  .lhead .chips{display:none} .lhead h2{font-size:22px;margin:0 0 2px} html.inplay .sgrid.study{gap:8px}
+  /* no bar beside a board: the engine's word under the board says how the position stands, and the board keeps the width */
+  .board-wrap{grid-template-columns:minmax(0,1fr)} .board-wrap > .evalbar{display:none} .mat.in{padding-left:0}
+  /* the coach's word on a wrong move: fewer words, and Why, beside the verdict, says the reasons are further down (it
+     goes once they are on the screen: Cue.sync) */
+  .wycard .wylong{display:none} .wycard .wyshort{display:inline}
+  .wycard .wygo{padding:8px 12px;gap:9px}
+  .wycard .wyhd{grid-template-columns:auto minmax(0,1fr) auto} .wycard .wyhd > div:first-child{grid-column:1 / 3}
+  .wycard .wywhy{display:inline-flex;align-items:center;gap:7px;flex:none;align-self:center;min-height:40px;padding:0 9px 0 15px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:650 14.5px/1 var(--f-body);cursor:pointer}
+  .wycard .wywhy.off{visibility:hidden}      /* (its room is kept: the heading does not wrap again as the page is scrolled) */
+  .wycard .wywhy i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,currentColor 18%,transparent);animation:cuebob 1.3s ease-in-out infinite}
+  .wycard .wywhy i::before{content:"";width:6px;height:6px;margin-top:-3px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
   /* the coach's word on a wrong move comes straight under the board: the panel's heading waits */
   .dpanel:has(.wycard) > .kicker,.dpanel:has(.wycard) > .opn,.dpanel:has(.wycard) > .progressbar,.dpanel:has(.wycard) > .status,.dpanel:has(.wycard) > h3{display:none}
   .dpanel:has(.wycard) .wycard{margin-top:0}
@@ -1694,13 +1755,11 @@ details.egg > .seg{padding:0 12px 12px}
   .cta > .btn,.lesson-actions > .btn:not(.small){flex:1 1 auto;justify-content:center;text-align:center}
   /* the Drill page with nothing on the board: no empty board under the list. The Sandbox's menu is the page too. */
   .sgrid.idle .bcol,.sbg.menu .bcol{display:none}
-  /* the Sandbox. Its menu: an opening row is one line to swipe, the colour staying at its head; Play keeps to the
-     bottom of the screen. A game: the board's bars a little lower, and under a finished one the steps as a row of
+  /* the Sandbox. Its menu: three rows, each its name and what is picked, that fold open one at a time (a colour's
+     openings wrap under its name: a row to swipe sideways was sent back); Play keeps to the bottom of the screen. A game: the board's bars a little lower, and under a finished one the steps as a row of
      thumb-sized buttons with the engine's word beside them. */
-  .sbrow{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px;
-    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent 100%)}
-  .sbrow::-webkit-scrollbar{display:none} .sbrow button{flex:none;white-space:nowrap}
-  .sbg.menu .ccol > #sbpanel{position:sticky;bottom:calc(var(--nav-h) + 10px + env(safe-area-inset-bottom,0px));z-index:5}
+  .sbsec.fold .seg{flex-wrap:wrap} .sbsec.fold .sbrow{padding-top:4px} .sbsec.fold .sbrow .sbcol{flex-basis:100%;justify-content:flex-start}      /* a colour's openings wrap under its name: nothing to swipe sideways */
+  .sbg.menu .ccol > #sbpanel{position:sticky;bottom:0;z-index:5;padding-top:10px;margin-top:-10px;background:linear-gradient(transparent,var(--bg) 10px)}      /* (the page's own bottom padding already keeps it clear of the tabs) */
   .sbmode{min-height:76px} .sbmode b{font-size:13px}
   .plyr{height:34px} .plyr.top{margin-bottom:5px} .plyr.bot{margin-top:5px}
   .sbtool .ctl{width:44px;height:44px} .sbtool .controls{gap:5px} .sbtool .evaltext{font-size:12.5px}
@@ -1715,11 +1774,9 @@ details.egg > .seg{padding:0 12px 12px}
   .upbar .btn.up{min-height:48px;padding-block:6px} .sgrid.hasup{row-gap:10px}
   .sgrid{gap:14px} .crumbs:has(+ .sgrid){margin-bottom:2px} .controls:has(> :nth-child(6)){gap:6px} .controls:has(> :nth-child(6)) .ctl{width:48px}
   /* a card inside a card inside a card: less padding at each step, so the engine's lines keep their width */
-  .donebox{padding:12px} .donebox .eng{padding:12px 11px} .erow{padding:7px 8px;gap:7px}
-  /* an opening's page: the other openings are one row to swipe, not three rows above the board */
-  .chnav{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px;
-    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent 100%)}
-  .chnav::-webkit-scrollbar{display:none} .chnav .chip{flex:none;white-space:nowrap}
+  .donebox{padding:12px} .donebox .eng{padding:12px 11px} .erow{padding:7px 8px;gap:7px;min-height:44px}
+  /* an opening's page: no row of the other openings (Your games lists them, one tap back): nothing swipes sideways */
+  .chnav{display:none}
   /* a unit: one way on. No arrows to the units beside it (Home lists them all), and only the step that is next is laid
      open: the others are their name and their count until one is tapped (wireSteps) */
   .crumbs .unav{display:none}
@@ -1735,6 +1792,14 @@ details.egg > .seg{padding:0 12px 12px}
   .sheet .week{justify-content:space-between} .sheet .week i{width:26px;height:26px}
   /* Settings: every choice a full target */
   .setseg button{min-height:44px;font-size:14px}
+}
+/* a short phone screen (a small phone with the browser's bars showing): the rows round a board in play are thinner
+   still, and the verdict on a wrong move is its heading and what it costs, so they fit under the board */
+@media (max-width:640px) and (max-height:600px){
+  html.inplay .upbar .btn.up{min-height:40px;padding-block:3px} html.inplay .upbar .upi{width:30px;height:30px} html.inplay .crumbs{min-height:48px}
+  html.inplay .plyr{height:26px} html.inplay .plyr .pav{width:24px;height:24px} html.inplay .plyr .pav .pico{width:19px;height:19px} html.inplay .plyr.top{margin-bottom:3px} html.inplay .plyr.bot{margin-top:3px}
+  html.inplay .sgrid{gap:8px} html.inplay .dpanel{padding:9px 12px;gap:7px}
+  .wycard .wyhd .wyk{display:none} .wycard .wyt{font-size:20px;margin-top:0} .wycard .wysub{margin-top:1px}
 }
 /* under 390 the name beside the mark is a size smaller, so it still fits on a 375 phone (fitBrand hides it where it can't) */
 @media (max-width:389px){ .wordmark{font-size:15px} .brand{gap:6px} }
@@ -4309,9 +4374,7 @@ const Why = {
     const later = [{u: nd.u, l: nd.l}].concat((X.later || []).map(i => ({u: N[i].u, l: N[i].l})));
     try { X.vs = Ideas.versus(X.fen, X.u, X.book, {me: X.me, prev: N[X.par].u || null, later}); } catch(e){ X.vs = {facts: [], lines: []}; }
     try { X.named = this.named(X); X.trans = this.road(X); X.habit = this.habit(X); } catch(e){}
-    this.cur = X; this.ask(X);
-    // on a phone the panel is under the board: the board goes to the top of the screen so the coach's word shows under it
-    if (PHONE.matches) setTimeout(() => { const b = document.getElementById('db'); if (b && this.cur === X && Math.abs(b.getBoundingClientRect().top - 6) > 24) pageBy(b.getBoundingClientRect().top - 6, reduced ? 'auto' : 'smooth'); }, 60);
+    this.cur = X; this.ask(X);      // (the page stays where it is: on a phone the card's head is under the board, and Cue says when the rest is below the screen)
     return X;
   },
   // the name the move played starts, when it is another opening than the book's move makes
@@ -4423,7 +4486,8 @@ const Why = {
   },
   // the card: the verdict, what to do now (the move went back: play the green arrow), then the two moves side by side
   // in words, each under the colour of its arrow on the board
-  html(X){
+  // past: the card for a move of a game or a line that is over, stepped back to (nothing to play, nothing to show again)
+  html(X, past){
     const P = this.parts(X), nd = N[X.ni], wait = X.eng === undefined;      // the engine answers in half a second: what is said is said once, checked
     const list = xs => xs.length ? `<ul class="wyl">${xs.map(x => `<li>${esc(String(x).replace(/\.$/, ''))}<\/li>`).join('')}<\/ul>` : '';
     const sign = P.mark && !wait ? markIcon(P.mark) : '';             // the sign sits on the coach's picture, or beside the label with no coach
@@ -4433,11 +4497,11 @@ const Why = {
     const showing = S.drill && S.drill.demo, cap1 = s => s ? s[0].toUpperCase() + s.slice(1) : '';
     const ord = P.order ? `<p class="wyord"><span class="wyk">The order<\/span>${P.order.map((l, i) => l ? [l, i === 1] : null).filter(Boolean).map(([l, now], k) => `<span class="wyst${now ? ' now' : ''}">${k ? '<i aria-hidden="true">→<\/i>' : ''}<b>${esc(l)}<\/b><\/span>`).join('')}<\/p>` : '';
     return `<div class="wycard" role="status" data-why="${wait ? 'wait' : P.mark || 'fine'}">
-      <div class="wyhd">${face}<div>${lab ? `<p class="wyk">${face ? '' : sign}${esc(lab)}<\/p>` : ''}<p class="wyt">${esc(wait ? 'Not your book\'s move' : P.title)}<\/p>${wait || !P.sub ? '' : `<p class="wysub">${esc(P.sub)}<\/p>`}<\/div><\/div>
-      <p class="wygo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 17.5 6.5M9 6h9v9"/><\/svg><span><b>Your turn again.<\/b> Your move went back: play the green arrow to carry on.<\/span><\/p>
+      <div class="wyhd">${face}<div>${lab ? `<p class="wyk">${face ? '' : sign}${esc(lab)}<\/p>` : ''}<p class="wyt">${esc(wait ? 'Not your book\'s move' : P.title)}<\/p>${wait || !P.sub ? '' : `<p class="wysub">${esc(P.sub)}<\/p>`}<\/div><button class="wywhy" type="button" data-cue aria-label="See why, further down">Why<i aria-hidden="true"><\/i><\/button><\/div>
+      ${past ? '' : '<p class="wygo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 17.5 6.5M9 6h9v9"/><\/svg><span><b>Your turn again.<\/b> <span class="wylong">Your move went back: play the green arrow to carry on.<\/span><span class="wyshort">Play the green arrow.<\/span><\/span><\/p>'}
       <div class="wyside you"><p class="wyk"><i><\/i>You played<\/p><p class="wymv">${esc(cap1(X.words))}<\/p>
         ${wait ? '<p class="wwait">Looking at it…<\/p>' : list(P.bad)}
-        ${!wait && P.demo && P.demo.length > 1 ? `<button class="wyshow" type="button" id="whyShow" ${showing ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/><\/svg>${showing ? 'Showing…' : 'Show me what happens'}<\/button>` : ''}<\/div>
+        ${!wait && !past && P.demo && P.demo.length > 1 ? `<button class="wyshow" type="button" id="whyShow" ${showing ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/><\/svg>${showing ? 'Showing…' : 'Show me what happens'}<\/button>` : ''}<\/div>
       <div class="wyside bk"><p class="wyk"><i><\/i>Your book plays<\/p><p class="wymv">${esc(nd.l)}${markOf(X.ni) === 'key' ? markIcon('key') : ''}<\/p>
         ${list(P.good)}${ord}<\/div><\/div>`;
   },
@@ -4451,7 +4515,7 @@ const Why = {
     for (const u of P.demo){ if (!ch.move(uciObj(u))) break; us.push(u); fens.push(ch.fen()); }
     if (us.length < 2) return;
     D.demo = {fens, us, k: 0}; D.sel = null; D.flash = null; const was = D.busy; D.busy = true; redraw();
-    if (PHONE.matches){ const b = document.getElementById('db'); if (b) pageBy(b.getBoundingClientRect().top - 6, reduced ? 'auto' : 'smooth'); }      // the board is where it happens
+    if (PHONE.matches){ const b = document.getElementById('db'); if (b && b.getBoundingClientRect().top < stickTop() - 4) pageSettle('db'); }      // asked for from down the page: the board is where it happens
     const step = () => {
       if (S.drill !== D || !D.demo) return;
       if (D.demo.k >= us.length){ D.demo = null; D.busy = was; renderDrillBoard(); redraw(); return; }
@@ -4572,6 +4636,63 @@ const pageY = () => pager().scrollTop;
 function pageTo(top, behavior){ const e = pager(); if (e.scrollTo) e.scrollTo({top, behavior: behavior || 'auto'}); else e.scrollTop = top; }
 function pageBy(d, behavior){ pageTo(pageY() + d, behavior); }
 // the height of whatever is stuck to the top of the page (the way back), so nothing is scrolled under it
+// a board is in play: a game, a line, an ending, a checkpoint, a lesson, the board with the engine. On a phone the
+// header and the tabs step aside for it (phone.css: html.inplay), so the way back is the first thing on the screen and
+// the board sits under it.
+const inPlay = () => S.view === 'explore' || S.view === 'quiz' || S.view === 'study' || (!!S.drill && !S.drill.tour && (S.view === 'sandbox' || S.view === 'drill' || S.view === 'endings'));
+const Cue = {
+  el: null, cur: null, tick: 0,
+  // what has come in below, the most pressing first: the coach's word on a move, then the button that leads on
+  find(){
+    const D = S.drill; if (!PHONE.matches || !D || !inPlay()) return null;
+    const card = document.querySelector('#view .wycard');
+    if (card) return {el: card.querySelector('.wyside') || card, see: card.querySelector('.wyside') || card, own: card.querySelector('.wywhy'), label: 'See why'};
+    // the one button that leads on (the next game or line, the next position of a checkpoint, Practise from here on
+    // the set-up board): there is never more than one primary button beside a board
+    const b = document.querySelector('#view .dbar .btn') || [...document.querySelectorAll('#view .ccol .btn.primary')].find(x => !x.disabled && x.offsetParent !== null);
+    return b ? {el: b, tap: true, label: b.textContent.trim()} : null;
+  },
+  // the bottom of what the player can see: the tab bar's top where there is one, else the screen's
+  low(){ const nav = document.querySelector('nav.tabs'), r = nav && nav.getBoundingClientRect(); return r && r.height ? r.top : innerHeight; },
+  sync(){
+    const c = this.find(), lim = this.low();
+    // a button to tap for the player: only when none of it is on the screen (half a button is still a button to reach for)
+    const r = c && c.el.getBoundingClientRect(), under = !!c && (c.tap ? r.top > lim - 12 || r.bottom < 8 : r.top > lim - 64);
+    // the card's own Why button is the cue while it is on the screen; the pill is for when it is not
+    let below = under;
+    if (c && c.own){ const o = c.own.getBoundingClientRect(), seen = o.height > 0 && o.top <= lim - 26 && o.bottom >= 8; c.own.classList.toggle('off', !under); if (seen) below = false; }
+    if (!this.on){ this.on = true;      // the page scrolled, the screen turned, a panel was drawn again (whichever kind of board it is): look again
+      const on = () => { if (!this.tick) this.tick = requestAnimationFrame(() => { this.tick = 0; if (PHONE.matches){ doneBar(); this.sync(); } }); };
+      addEventListener('scroll', on, {passive: true}); const a = document.getElementById('app'); if (a) a.addEventListener('scroll', on, {passive: true}); addEventListener('resize', on);
+      if (window.MutationObserver) new MutationObserver(on).observe(view, {childList: true, subtree: true}); }
+    if (!below){ this.cur = c && c.own && under ? c : null; if (this.el) this.el.hidden = this.back.hidden = true; return; }
+    // the pill, and under it a strip that fades the page out, so it never sits on a line of text
+    if (!this.el){ const k = this.back = document.createElement('div'); k.className = 'cueback'; k.setAttribute('aria-hidden', 'true'); document.body.appendChild(k);
+      const b = this.el = document.createElement('button'); b.type = 'button'; b.id = 'cue'; b.className = 'cue'; b.onclick = () => this.go(); document.body.appendChild(b); }
+    const k = (c.tap ? 't:' : 's:') + c.label;
+    if (this.el.dataset.k !== k || this.el.hidden){ this.el.dataset.k = k; this.el.className = 'cue' + (c.tap ? ' tap' : ''); this.el.innerHTML = `<span>${esc(c.label)}</span><i aria-hidden="true"></i>`; }
+    this.cur = c; this.el.hidden = this.back.hidden = false;
+  },
+  go(){ const c = this.cur || this.find(); if (!c || !c.el.isConnected) return this.sync(); if (c.tap) c.el.click(); else pageBy(c.see.getBoundingClientRect().top - stickTop() - 10, reduced ? 'auto' : 'smooth'); }
+};
+document.addEventListener('click', e => { const t = e.target.closest ? e.target : null; if (!t) return;
+  if (t.closest('[data-cue]')) Cue.go();
+  else if (t.closest('[data-donego]')){ const b = document.querySelector('#view .donebox .lesson-actions .btn.primary'); if (b) b.click(); } });
+// A phone, a game or a line that is over: the row under the board is the steps, the result and the button that leads on,
+// so both are on the screen with the board and the page does not have to move. The box under it keeps the rest (its own
+// heading and that button step aside there: phone.css, :has(.dbar)).
+function doneBar(){
+  const row = document.querySelector('#view .bcol .sbtool'); if (!row) return;
+  const D = S.drill, box = document.querySelector('#view .ccol .donebox'), h = box && box.querySelector('h4'), pb = box && box.querySelector('.lesson-actions .btn.primary');
+  let bar = row.querySelector(':scope > .dbar');
+  if (!(PHONE.matches && D && D.state === 'done' && !D.tour && h && pb && document.documentElement.classList.contains('inplay'))){ if (bar) bar.remove(); return; }
+  const k = h.textContent.trim() + '|' + pb.textContent.trim();
+  if (!bar){ bar = document.createElement('div'); bar.className = 'dbar'; row.insertBefore(bar, row.querySelector(':scope > .evaltext')); }
+  if (bar.dataset.k !== k){ bar.dataset.k = k; bar.innerHTML = `<b>${esc(h.textContent.trim())}</b><button class="btn primary" type="button" data-donego>${esc(pb.textContent.trim())}</button>`; }
+}
+// (only with a way back on the page: the tabs are gone meanwhile, so the bar is how a player leaves)
+function syncPlay(){ document.documentElement.classList.toggle('inplay', inPlay() && !!Nav.bar()); doneBar(); Cue.sync(); }
+PHONE.addEventListener('change', () => { if (S.view === 'sandbox' && !S.drill) renderSbSide(); else if (S.view === 'study') render(); syncPlay(); });
 function stickTop(){
   const c = Nav.bar(); if (!c) return 0;
   const r = c.getBoundingClientRect(), b = c.classList.contains('upbar') && document.querySelector('#view .bcol');
@@ -5983,6 +6104,8 @@ function renderStudy(){
     unitBtns = (atEnd && nextL ? `<button class="btn primary" data-lesson="${nextL}">Next lesson: ${esc(LESSONS[nextL].title)}</button>` : '') + `<button class="btn ${atEnd && !nextL ? 'primary' : 'ghost'}" data-unit="${CU.id}">Back to the ${uword(CU)}</button>`;
   }
   const oldTl = view.querySelector('.timeline'), oldScroll = oldTl ? oldTl.scrollTop : 0, sameLine = S.renderedLine === S.line;
+  // the two switches and the engine's word: under the board, and on a phone after the word on the move (the move is what a lesson is read for)
+  const engrow = `<div class="engrow"><button class="eswitch" id="cEng" type="button" aria-pressed="${engOn}"><i aria-hidden="true"></i>Engine</button>${les ? `<button class="eswitch" id="cNums" type="button" aria-pressed="${!!SET.nums}"><i aria-hidden="true"></i>Move numbers</button>` : ''}<p class="evaltext" id="stext">${curEval ? `Engine: <b>${esc(curEval.txt)}</b>${curEval.num ? ` <span class="tnum" title="${NUMHINT}">(${curEval.num})</span>` : ''}` : ''}</p></div>`;
   S.renderedLine = S.line;
   view.innerHTML = `<div class="crumbs">${back}<span class="where">${where}</span><span class="spacer"></span>${navPrev}${navNext}</div>
   <div class="sgrid study">
@@ -5996,11 +6119,11 @@ function renderStudy(){
         <button class="ctl" id="cNext" aria-label="Forward one move" ${S.i >= line.n.length - 1 ? 'disabled' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         <button class="ctl" id="cLast" aria-label="To the end" ${S.i >= line.n.length - 1 ? 'disabled' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5v14M6 6l8 6-8 6V6z"/></svg></button>
       </div>
-      <div class="engrow"><button class="eswitch" id="cEng" type="button" aria-pressed="${engOn}"><i aria-hidden="true"></i>Engine</button>${les ? `<button class="eswitch" id="cNums" type="button" aria-pressed="${!!SET.nums}"><i aria-hidden="true"></i>Move numbers</button>` : ''}<p class="evaltext" id="stext">${curEval ? `Engine: <b>${esc(curEval.txt)}</b>${curEval.num ? ` <span class="tnum" title="${NUMHINT}">(${curEval.num})</span>` : ''}` : ''}</p></div>
+      ${PHONE.matches ? '' : engrow}
       ${les && SET.nums && orderNums(line, S.i).some(x => x[2]) ? '<p class="onote"><i aria-hidden="true"></i>Played at another turn than in the main line</p>' : ''}
     </div>
     <div class="ccol">
-      ${opnHTML(Openings.ofNode(idx), !!nameStart(idx))}${mcard}${engOn ? '<div id="engcard"></div>' : ''}${optHTML}${linesHTML}
+      ${opnHTML(Openings.ofNode(idx), !!nameStart(idx))}${mcard}${PHONE.matches ? engrow : ''}${engOn ? '<div id="engcard"></div>' : ''}${optHTML}${linesHTML}
       <ol class="timeline" aria-label="Moves in this line">${rows.join('')}</ol>${line.n.some((x, k) => k && markOf(x)) ? markLegend() : ''}
       ${plan ? planCardHTML(plan, planKick(S.line)) : plan0 ? planCardHTML(plan0) : ''}
       <div class="lesson-actions">${unitBtns}${drillBtn}${fromBtn}${lessonBtn}<button class="btn ${lineEnd && !unitBtns && !drillBtn ? 'primary' : 'ghost'}" id="exHere">${lineEnd ? 'Play on from here' : 'Explore from here'}</button></div>
@@ -6278,7 +6401,7 @@ function tryMove(from, to){
       // move as the green arrow beside the move played in red. The slip is already counted; the move is still theirs to make.
       const n = LINES[D.id].n, later = []; for (let k = D.i + 3; k < n.length && later.length < 3; k++) if (isMine(N[n[k]])) later.push(n[k]);
       const wk = (N[dNode()].k || []).find(c => N[c].u === u && isWarnNode(c));
-      D.why = Why.make({fen: nodeFen(dNode()), u, ni, par: dNode(), later, early, warn: wk, tell: () => { if (S.drill === D && D.why) renderDrillPanel(); }});
+      D.why = Why.make({fen: nodeFen(dNode()), u, ni, par: dNode(), later, early, warn: wk, tell: () => { if (S.drill === D && D.why) renderDrillPanel(); }}); (D.whys = D.whys || {})[dNode()] = D.whys[dNode()] || D.why;
       D.msg = '';
     }
     if (D.kind !== 'puz' || D.tries >= 2) D.hint = exp[0];
@@ -6325,12 +6448,47 @@ function renderDrillBoard(anim){
   if (D.sel){ o.sel = D.sel; o.dots = legalFor().filter(m => m.startsWith(D.sel)).map(m => m.slice(2, 4)); }
   if (D.hint && !D.demo) o.hint = D.hint;
   if (D.why && !D.demo && (D.kind === 'line' || D.kind === 'sb')) o.arrows = (o.arrows || []).concat(Why.arrows(D.why));
+  const pw = pastWhy(D); if (pw) o.arrows = (o.arrows || []).concat([pw.u.slice(0, 4) + 'r', pw.book.slice(0, 4) + 'g']);      // stepped back to a slip: the move played and the book's move
+  const ps = pw ? null : pastSaid(D); if (ps && ps.u) o.arrows = (o.arrows || []).concat([ps.u.slice(0, 4) + 'r']);
   o.aria = 'Drill board';
   el.classList.toggle('wynext', !!(D.why && !D.demo && D.hint));       // the coach's word is up: the green arrow is the move to play now
   el.innerHTML = boardSVG(fen.split(' ')[0], o); matUpdate(el, fen, FLIP, D.kind === 'eg' || D.kind === 'egq');
   if (drillOver(D)) drillEngine();
   else { drillCtl(); if (EngineUI.host && EngineUI.host.board === 'db'){ if (sbOver(D)) EngineUI.arrows(); else EngineUI.detach(); } }
   if (anim) animateMove(el.querySelector('svg'), anim.u, anim.meta, false);
+  pastWhyDraw();
+}
+// A game or a line that is over, stepped back to a move where the player slipped (the arrows under the board, the arrow
+// keys, a tap on the slip in the report): the coach's word on that move, as it was said then. Every slip's card is kept
+// on the drill by the position it happened in (D.whys).
+function pastWhy(D){
+  D = D || S.drill; if (!D || !D.whys || D.demo) return null;
+  if (D.kind === 'sb') return sbOver(D) ? D.whys[D.hist[D.vi]] || null : null;
+  if (D.kind === 'line' && drillOver(D)){ const at = drillAt(D); return at.end || at.node === undefined ? null : D.whys[at.node] || null; }
+  return null;
+}
+// The kinds that answer a wrong move with one line (an ending, a review drill) keep that line the same way, by the
+// position (D.kept, keepSaid): stepped back to, it is said again over the done box, with the move tried as a red arrow.
+const fenKey = f => String(f).split(' ').slice(0, 3).join(' ');
+function keepSaid(D, fen, html, u){ const k = fenKey(fen); D.kept = D.kept || {}; if (html && !D.kept[k]) D.kept[k] = {html, u: u || null}; }
+function pastSaid(D){
+  D = D || S.drill; if (!D || !D.kept || !drillOver(D)) return null;
+  const at = drillAt(D); return at.end || !at.fen ? null : D.kept[fenKey(at.fen)] || null;
+}
+function pastWhyDraw(){
+  let el = document.getElementById('pastwhy');
+  const pw = pastWhy(), ps = pw ? null : pastSaid();
+  if (!el && ps){ const box = document.querySelector('#dpanel > .dpanel > .donebox'); if (box){ el = document.createElement('div'); el.id = 'pastwhy'; box.parentNode.insertBefore(el, box); } }
+  if (!el){ doneBar(); Cue.sync(); return; }
+  const k = pw ? String(pw.par) + (pw.eng === undefined ? 'w' : '') : ps ? 's' + drillAt(S.drill).i : '';
+  if (el.dataset.k !== k){ el.dataset.k = k; el.innerHTML = pw ? Why.html(pw, true) : ps ? `<div class="pastsaid"><p class="kicker">Your slip here</p><p class="feedback">${ps.html}</p></div>` : ''; }
+  doneBar(); Cue.sync();
+}
+// the first slip of a finished line, on the board
+function drillToSlip(){
+  const D = S.drill; if (!D || !D.whys || !drillOver(D)) return;
+  const q = drillSeq(D), i = q.nodes ? q.nodes.findIndex(n => D.whys[n]) : -1; if (i < 0) return;
+  drillView(i - drillAt(D).i); pageSettle('db');
 }
 // The end of a drill: its last position for the engine and the explore board (the moves that reach it, a title, the plan)
 function drillEnd(D){
@@ -6392,7 +6550,7 @@ function drillEngine(){
   drillCtl();
   if (EngineUI.host && EngineUI.host.board === 'db' && EngineUI.host.fen === at.fen){ EngineUI.paint(); return; }
   const moved = !!(EngineUI.host && EngineUI.host.board === 'db');
-  EngineUI.attach({fen: at.fen, card: 'deng', board: 'db', text: 'deval', flip: FLIP, pick: u => drillEndTry(u.slice(0, 2), u.slice(2, 4)),
+  EngineUI.attach({fen: at.fen, card: 'deng', board: 'db', text: 'deval', flip: FLIP, quiet: () => !!(pastWhy() || pastSaid()), pick: u => drillEndTry(u.slice(0, 2), u.slice(2, 4)),
     acts: [{id: 'eLine', t: 'Play the line it expects', go: pv => drillExplore(D, {moves: pv.slice(0, 10), i: 0, auto: true})}]});
   if (moved){ if (t) t.textContent = 'Engine: thinking…'; EngineUI.paint(); }     // a step: the last position's verdict goes
 }
@@ -6441,14 +6599,14 @@ function drillPanelHTML(){
     const cnote = D.daily && !left && !SET.coach ? `${Daily.streak()} ${Daily.streak() === 1 ? 'day' : 'days'} in a row` : '';
     doneBox = `<div class="donebox ${clean ? '' : 'bad'}"><h4>${clean ? 'Clean run' : `${D.mistakes} ${D.mistakes === 1 ? 'slip' : 'slips'}`}</h4>
       ${bullets([clean ? `Back in ${days} ${days === 1 ? 'day' : 'days'}` : '', cnote])}
-      ${D.note || ''}<div class="lesson-actions">${acts}</div>${D.tour ? '' : '<div id="deng"></div>'}</div>${clean && pl ? planCardHTML(pl, planKick(D.id)) : ''}`;
+      ${D.note || ''}${!clean && D.whys && D.kind === 'line' ? '<p class="slipgo"><button class="linkbtn" type="button" id="dSlip">See the slip on the board</button></p>' : ''}<div class="lesson-actions">${acts}</div>${D.tour ? '' : '<div id="deng"></div>'}</div>${clean && pl ? planCardHTML(pl, planKick(D.id)) : ''}`;
   }
   // before the opening has a name the heading is the line's own title: the kicker then says only what the heading doesn't
   const opn = opnHTML(Openings.ofNode(dNode()), D.state === 'play' && !!nameStart(dNode())), kick = opn ? esc(L.title) + (line.main ? '' : ' · ' + esc(line.title)) : line.main ? '' : esc(L.title);
-  return `<div class="dpanel">${kick ? `<p class="kicker">${kick}</p>` : ''}${opn || `<h3>${esc(line.main ? L.title : line.title)}</h3>`}
+  return `<div class="dpanel dline">${kick ? `<p class="kicker">${kick}</p>` : ''}${opn || `<h3>${esc(line.main ? L.title : line.title)}</h3>`}
     <div class="progressbar" aria-hidden="true"><i style="width:${pct}%"></i></div>
     ${status ? `<div class="status ${D.busy ? 'wait' : ''} ${D.tries ? 'bad' : ''}"><span class="bub"></span>${status}</div>` : ''}
-    ${D.state === 'done' ? '' : D.why ? Why.html(D.why) : `<p class="feedback">${D.msg || (D.feed && D.feed.length ? D.feed.join('') : '&nbsp;')}</p>`}${doneBox}</div>`;
+    ${D.state === 'done' ? '<div id="pastwhy"></div>' : D.why ? Why.html(D.why) : `<p class="feedback">${D.msg || (D.feed && D.feed.length ? D.feed.join('') : '&nbsp;')}</p>`}${doneBox}</div>`;
 }
 // a guided run: the move to make as an arrow on the board, and the coach's word on it in a line or two
 function guidedPanelHTML(D){
@@ -6471,12 +6629,13 @@ function guidedPanelHTML(D){
   return `<div class="dpanel">${head}<div class="progressbar" aria-hidden="true"><i style="width:${mine ? Math.round(done / mine * 100) : 100}%"></i></div>
     <div class="coachnote gcoach" role="status">${face(warn ? 'think' : 'cheer')}<div class="cntx">${who}${said}${guide}${warn ? `<p class="gwarn">${esc(D.msg)}</p>` : ''}</div></div></div>`;
 }
-function renderDrillPanel(){ const el = document.getElementById('dpanel'); if (el){ el.innerHTML = drillPanelHTML(); wireDrillPanel(); if (drillOver(S.drill)) drillEngine(); } }
+function renderDrillPanel(){ const el = document.getElementById('dpanel'); if (el){ el.innerHTML = drillPanelHTML(); wireDrillPanel(); if (drillOver(S.drill)) drillEngine(); pastWhyDraw(); } }
 function wireDrillPanel(){
   const D = S.drill;
   if (D && D.kind === 'rv') return Review.wirePanel();
   if (D && (D.kind === 'eg' || D.kind === 'egq')) return EG.wirePanel();
   const ws = document.getElementById('whyShow'); if (ws) ws.onclick = () => Why.show(renderDrillPanel);
+  const ds = document.getElementById('dSlip'); if (ds) ds.onclick = drillToSlip;
   const nx = document.getElementById('dNext'); if (nx) nx.onclick = () => startSmart(nextSmart(D.id));
   const rb = document.getElementById('dRvBack'); if (rb) rb.onclick = () => Review.back();
   const ag = document.getElementById('dAgain'); if (ag) ag.onclick = () => startDrillLine(D.id, '', D.unit, {from0: D.s0 === 0, daily: D.daily, rv: D.rv});
@@ -6544,7 +6703,8 @@ function renderDrill(){
   const crumbs = UC ? `<div class="crumbs"><button class="btn up" data-unit="${UC.id}"><i class="upi" aria-hidden="true"></i><b>${esc(unitNo(UC))}</b></button><span class="where">${esc(UC.title)}</span></div>`
     : RV ? `<div class="crumbs"><button class="btn up" id="rvCrumb"><i class="upi" aria-hidden="true"></i><b>Your last games</b></button><span class="where">Your game against ${esc(D.opp)}</span></div>`
     : D && D.rv ? `<div class="crumbs"><button class="btn up" id="rvCrumb"><i class="upi" aria-hidden="true"></i><b>Your last games</b></button></div>`
-    : D && !D.guided && !D.tour ? `<div class="crumbs"><button class="btn up" id="dHome"><i class="upi" aria-hidden="true"></i><b>Drill</b></button></div>` : '';
+    : D && !D.guided && !D.tour ? `<div class="crumbs"><button class="btn up" id="dHome"><i class="upi" aria-hidden="true"></i><b>Drill</b></button></div>`
+    : D && D.guided && !D.tour ? `<div class="crumbs"><button class="btn up" data-line="${D.id}"><i class="upi" aria-hidden="true"></i><b>The lesson</b></button></div>` : '';
   view.innerHTML = `${crumbs}<div class="sgrid ${D ? '' : 'idle'}">
     <div class="bcol"><div class="mat top"></div><div class="board ${D && (D.state === 'play' || drillOver(D)) ? 'input' : ''} ${D && D.guided ? 'guided' : ''}" id="db">${boardHTML}</div><div class="mat bot"></div>
       <div class="sbtool"><div id="dctl"></div><p class="evaltext" id="deval" ${drillOver(D) ? '' : 'hidden'}>Engine: thinking…</p></div></div>
@@ -6581,7 +6741,7 @@ function renderDrill(){
 /* A piece in the hand. Under a mouse it is carried at the pointer. A finger would cover it, so on a touch screen the
    piece grows and rides above the finger, and a soft disc marks the square the finger is over: the square it will land
    on (the way chess.com does it on a phone). The board lets it show over its own edge meanwhile (.lift). */
-const HAND = {size: 185, rise: 45, disc: 96};      // in board units: a square is 100
+const HAND = {size: 160, rise: 14, disc: 96};      // in board units: a square is 100 (185 and 45 were sent back: too big, and too high over the finger)
 function handPut(d, ax, ay){ const z = HAND.size, g = d.ghost; g.setAttribute('width', z); g.setAttribute('height', z); g.setAttribute('x', (ax - z / 2).toFixed(1)); g.setAttribute('y', (ay - z).toFixed(1)); }
 function handLift(el, svg, use, sq, e){
   const ghost = use.cloneNode(); ghost.classList.add('ghost'); ghost.removeAttribute('data-sq'); svg.appendChild(ghost); use.style.opacity = '.35';
@@ -6786,7 +6946,7 @@ function sbTry(u, to){
   // the coach's word, as in a line drill: why not this move, why the book's, and the book's move as the arrow
   const ni = sbMyKids(D.node)[0], later = [];
   for (let i = ni, n = 0; n < 3; n++){ const ok2 = sbOppKids(i); if (!ok2.length) break; const mk = sbMyKids(ok2[0]); if (!mk.length) break; later.push(mk[0]); i = mk[0]; }
-  D.why = Why.make({fen: nodeFen(D.node), u, ni, par: D.node, later, warn: warnKid, tell: () => { if (S.drill === D && D.why) renderSbPanel(); }});
+  D.why = Why.make({fen: nodeFen(D.node), u, ni, par: D.node, later, warn: warnKid, tell: () => { if (S.drill === D && D.why) renderSbPanel(); }}); (D.whys = D.whys || {})[D.node] = D.whys[D.node] || D.why;
   D.msg = ''; D.hint = N[ni].u;
   renderDrillBoard(); renderSbPanel();
   setTimeout(() => { if (S.drill === D && D.flash && !D.flash.ok){ D.flash = null; renderDrillBoard(); } }, 650);
@@ -6795,8 +6955,7 @@ function sbSetupStart(){
   const f = sbFrom() || 0;
   // hist: the moves on the board; fwd: moves stepped back from, nearest last, so the forward arrow can replay them
   S.drill = S.sbState = {kind: 'sbset', side: SIDE, node: f, hist: pathTo(f), fwd: [], sel: null, busy: false, state: 'play', flash: null, hint: null, msg: ''};
-  if (S.view !== 'sandbox'){ S.view = 'sandbox'; setHash(); }
-  render();
+  S.view = 'sandbox'; render(); setHash();      // a place deeper than the menu, like a game: the bar leads back, and so does the browser's Back
 }
 function sbSetGo(c){
   const D = S.drill; if (D.fwd[D.fwd.length - 1] === c) D.fwd.pop(); else D.fwd = [];      // the same move again keeps what came after it
@@ -6828,7 +6987,7 @@ function sbEngine(){
   const D = S.drill; if (!sbOver(D) || !document.getElementById('db')) return;
   const idx = dNode(), fen = nodeFen(idx);
   if (EngineUI.host && EngineUI.host.board === 'db' && EngineUI.host.fen === fen){ EngineUI.paint(); return; }
-  EngineUI.attach({fen, card: 'sbeng', board: 'db', text: 'sbeval', flip: FLIP, pick: u => sbEndTry(u.slice(0, 2), u.slice(2, 4)),
+  EngineUI.attach({fen, card: 'sbeng', board: 'db', text: 'sbeval', flip: FLIP, quiet: () => !!pastWhy(), pick: u => sbEndTry(u.slice(0, 2), u.slice(2, 4)),
     acts: [{id: 'eLine', t: 'Play the line it expects', go: pv => exploreNode(idx, {title: sbEndTitle(D), plan: sbEndPlan(D), moves: pv.slice(0, 10), i: 0, auto: true})}]});
 }
 function sbEndPlan(D){ return D.line && planOf(D.line) ? {side: SIDE, line: D.line} : null; }
@@ -6850,7 +7009,10 @@ function sbEndTry(from, to){
   }
   EngineUI.detach(); exploreNode(idx, {title: sbEndTitle(D), plan: sbEndPlan(D), moves: [u], land: true});
 }
-function wireSbCtl(ctl){ ctl.querySelectorAll('[data-sbstep]').forEach(b => b.onclick = () => sbSetStep(+b.dataset.sbstep)); ctl.querySelectorAll('[data-sbv]').forEach(b => b.onclick = () => sbView(+b.dataset.sbv)); }
+function wireSbCtl(ctl){ ctl.querySelectorAll('[data-sbstep]').forEach(b => b.onclick = () => sbSetStep(+b.dataset.sbstep)); ctl.querySelectorAll('[data-sbv]').forEach(b => b.onclick = () => sbView(+b.dataset.sbv));
+  // Flip the board: the set-up board turns round and shows the other colour's book
+  ctl.querySelectorAll('[data-sbset]').forEach(b => b.onclick = () => { if (b.dataset.sbset !== SIDE){ useSide(b.dataset.sbset); S.view = 'sandbox'; sbSetupStart(); } });
+  doneBar(); }
 function sbCtlHTML(){
   const D = S.drill, ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
   if (sbOver(D)){
@@ -6866,7 +7028,8 @@ function sbCtlHTML(){
   return `<div class="sbtool"><div class="controls"><button class="ctl" data-sbstep="-999" aria-label="To the start" ${back ? '' : 'disabled'}>${ic('M6 5v14M18 6l-8 6 8 6V6z')}</button>
       <button class="ctl" id="sbSetBack" data-sbstep="-1" aria-label="Back one move" ${back ? '' : 'disabled'}>${ic('M15 6l-6 6 6 6')}</button>
       <button class="ctl" id="sbSetFwd" data-sbstep="1" aria-label="Forward one move" ${fwd ? '' : 'disabled'}>${ic('M9 6l6 6-6 6')}</button>
-      <button class="ctl" data-sbstep="999" aria-label="To the last move" ${fwd ? '' : 'disabled'}>${ic('M18 5v14M6 6l8 6-8 6V6z')}</button></div></div>`;
+      <button class="ctl" data-sbstep="999" aria-label="To the last move" ${fwd ? '' : 'disabled'}>${ic('M18 5v14M6 6l8 6-8 6V6z')}</button></div>
+      <button class="btn small flipbtn" type="button" data-sbset="${otherSide(SIDE)}">${ICO.flip}Flip the board</button></div>`;
 }
 function sbSetPanelHTML(){
   const D = S.drill, kids = sbBookKids(D.node), wt = ply(D.node) % 2 === 0, mine = (ME === 1) === wt, all = sbSetAll(), at = D.hist.length - 1;
@@ -6875,10 +7038,10 @@ function sbSetPanelHTML(){
   const rows = all.slice(1).map((i, j) => { const k = j + 1, m = N[i];
     return `<li><button type="button" class="${isMine(m) ? 'you' : 'blk'} ${k === at ? 'last' : ''} ${k > at ? 'fut' : ''}" data-sbj="${k}" ${k === at ? 'aria-current="step"' : ''}><span class="n">${moveNo(k)}${m.w === 1 ? '' : '…'}</span>${pieceIcon(m.pc, m.w === 1)}${namedLabel(i, 'fl')}<span class="fq">${!isMine(m) && m.q ? pctTxt(m.q) : ''}</span></button></li>`; }).join('');
   const where = D.msg ? `<p class="feedback">${D.msg}</p>` : '';
-  return `<div class="dpanel"><div class="sbsethd"><p class="kicker">Set up a position</p><div class="sidesw" role="group" aria-label="Your colour">${['w', 'b'].map(sd => `<button type="button" data-sbset="${sd}" aria-pressed="${SIDE === sd}"><i class="sw ${sd}" aria-hidden="true"></i>${sideName(sd)}</button>`).join('')}</div></div><h3>${at === 0 ? 'Play the moves up to your position' : `After move ${moveNo(at)}${can ? ` · ${nl} ${nl === 1 ? 'line' : 'lines'}` : ''}`}</h3>
+  return `<div class="dpanel"><p class="kicker">Set up a position</p><h3>${at === 0 ? 'Play the moves up to your position' : `After move ${moveNo(at)}${can ? ` · ${nl} ${nl === 1 ? 'line' : 'lines'}` : ''}`}</h3>
     ${at ? opnHTML(Openings.ofNode(D.node), !!nameStart(D.node)) : ''}${where}
     ${kids.length ? `<div><p class="kicker" style="margin-bottom:6px">${mine ? 'Your move' : `${wt ? 'White' : 'Black'} can play`}</p><div class="sbks">${moves}</div></div>` : '<p class="evaltext" style="text-align:left">Your book ends here.</p>'}
-    <div class="lesson-actions"><button class="btn primary" id="sbFromGo" ${can ? '' : 'disabled'}>Practise from here</button><button class="btn ghost" id="sbSetCancel">Cancel</button></div></div>
+    <div class="lesson-actions"><button class="btn primary" id="sbFromGo" ${can ? '' : 'disabled'}>Practise from here</button></div></div>
     ${rows ? `<ol class="feed sbjump" id="sbfeed" aria-label="Moves to this position">${rows}</ol>` : ''}`;
 }
 function sbLineFor(idx){
@@ -6902,7 +7065,7 @@ function sbFinish(){
   if (clean) Sound.play('done');
   D.fresh = true; renderDrillBoard(); renderSbPanel(); renderSbSide(); D.fresh = false;
   if (D.top && typeof burst === 'function') burst(document.querySelector('#sbpanel .sbrun'), 18);
-  pageSettle('db', 'sbAgain');
+  if (!PHONE.matches) pageSettle('db', 'sbAgain');      // on a phone the page stays where it is: Cue offers the next game
 }
 function oddsRows(ch){
   const rows = ch.kids.map((c, k) => ({c, s: ch.share[k]})).sort((a, b) => b.s - a.s).slice(0, 6);
@@ -6924,7 +7087,7 @@ function sbReport(){
   const slipCards = D.slips.map(s => {
     const good = sbMyKids(s.at)[0], o = {coords: false, arrows: [s.tried.slice(0, 4) + 'r', N[good].u.slice(0, 4) + 'g']};
     if (N[s.at].u) o.last = [N[s.at].u.slice(0, 2), N[s.at].u.slice(2, 4)];
-    return `<div class="slipc">${thumb(s.at, o)}<div><b>${esc(N[good].l)}</b>${s.warn !== undefined ? '<p>You played the move to avoid.</p>' : ''}</div></div>`;
+    return `<button type="button" class="slipc" data-sbslip="${D.hist.indexOf(s.at)}" aria-label="See this slip on the board">${thumb(s.at, o)}<span><b>${esc(N[good].l)}</b>${s.warn !== undefined ? '<small>You played the move to avoid.</small>' : ''}</span></button>`;
   }).join('');
   const r = lid ? Prog.rec(lid) : null, days = r ? INTERVALS[r.box] : 0;
   const CU = D.scope.startsWith('u:') ? UNIT[D.scope.slice(2)] : null, cs = CU ? (up(CU.id).spar || 0) : 0;
@@ -6957,7 +7120,9 @@ function sbIntro(D){
 }
 // The way out of a game, over its panel: to the menu, or to the unit a course's game belongs to
 function sbUpHTML(){
-  const D = S.drill; if (!D || D.kind !== 'sb' || D.tour) return '';
+  const D = S.drill; if (!D || D.tour) return '';
+  if (D.kind === 'sbset') return upBtn('Back to the menu', 'id="sbQuit"');
+  if (D.kind !== 'sb') return '';
   const CU = D.scope.startsWith('u:') ? UNIT[D.scope.slice(2)] : null;
   return CU ? upBtn(`Back to the ${uword(CU)}`, `data-unit="${CU.id}"`) : upBtn(D.state === 'done' ? 'Back to the menu' : 'Leave the game', 'id="sbQuit"');
 }
@@ -6992,7 +7157,7 @@ function sbPanelHTML(){
   const head = `<div class="dpanel sbgame">${strip}
       ${opnHTML(Openings.ofNode(D.node), D.state !== 'done' && !!nameStart(D.node))}
       ${status ? `<div class="status ${D.busy ? 'wait' : ''} ${D.tries ? 'bad' : ''}"><span class="bub"></span>${status}${kick}</div>` : ''}
-      ${D.state === 'done' ? sbReport() : D.why ? Why.html(D.why) : D.msg ? `<p class="feedback">${D.msg}</p>` : ''}</div>`;
+      ${D.state === 'done' ? '<div id="pastwhy"></div>' + sbReport() : D.why ? Why.html(D.why) : D.msg ? `<p class="feedback">${D.msg}</p>` : ''}</div>`;
   // the settings wait behind one button while a game is on the board (a course's games have none)
   const opt = CU ? '' : `<div class="sbopt"><button class="btn small ghost" id="sbOpt" type="button" aria-expanded="${!!S.sbMenu}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/></svg>${S.sbMenu ? 'Hide the settings' : 'Settings for the next game'}</button></div>`;
   return head + (D.state === 'done' ? '' : black) + sbFeed() + opt;
@@ -7002,6 +7167,7 @@ function renderSbPanel(){
   el.innerHTML = sbPanelHTML(); wireSbPanel(); sbUp();
   const g = document.getElementById('sbg'); if (g){ const m = sbMode(); for (const k of ['menu', 'set', 'play', 'done']) g.classList.toggle(k, k === m); }
   const f = document.getElementById('sbfeed'); if (f) f.scrollTop = f.scrollHeight;
+  pastWhyDraw();
 }
 function wireSbPanel(){
   const el = document.getElementById('sbElse'); if (el) el.ontoggle = () => { S.sbElse = el.open; };
@@ -7011,12 +7177,11 @@ function wireSbPanel(){
   const a = document.getElementById('sbAgain'); if (a) a.onclick = () => { const D = S.drill; if (D && D.kind === 'sb' && D.scope.startsWith('u:')) sbStart(D.scope, D.odds); else sbStart(); };
   const dr = document.getElementById('sbDrill'); if (dr && S.drill && S.drill.line) dr.onclick = () => startDrillLine(S.drill.line);
   view.querySelectorAll('[data-sbk]').forEach(b => b.onclick = () => sbSetGo(+b.dataset.sbk));
-  view.querySelectorAll('[data-sbset]').forEach(b => b.onclick = () => { if (b.dataset.sbset !== SIDE){ useSide(b.dataset.sbset); S.view = 'sandbox'; sbSetupStart(); } });
+  view.querySelectorAll('[data-sbslip]').forEach(b => b.onclick = () => { const to = +b.dataset.sbslip, D = S.drill; if (to >= 0 && D && sbOver(D)){ sbView(to - D.vi); pageSettle('db'); } });
   const fg = document.getElementById('sbFromGo'); if (fg) fg.onclick = () => { sbSetFrom(SIDE, S.drill.node); S.drill = S.sbState = null; sbStart(); };
   view.querySelectorAll('[data-sbj]').forEach(b => b.onclick = () => sbSetJump(+b.dataset.sbj));
   const ctl = document.getElementById('sbctl'); if (ctl){ ctl.innerHTML = sbCtlHTML(); wireSbCtl(ctl); }
   sbEngine();
-  const sc = document.getElementById('sbSetCancel'); if (sc) sc.onclick = () => { S.drill = S.sbState = null; render(); };
 }
 // where games start: the last row of the menu. One button, or the position games start from with its two buttons.
 function sbFromHTML(){
@@ -7042,12 +7207,26 @@ function sbSideHTML(){
   const run = all && all.run ? all.run[0] || 0 : 0, best = (all && all.best) || 0;
   const row = sd => `<div class="seg sbrow"><button class="sbcol" data-sbf="side:${sd}" aria-pressed="${!every && SB_STATE[sd].scope === 'all'}"><i class="sw ${sd}" aria-hidden="true"></i>${sideName(sd)}</button>${BOOKS[sd].chapters.map(C => `<button data-sbf="pick:${sd}:${C.id}" aria-pressed="${sbChsOf(sd).includes(C.id)}">${esc(C.name)}</button>`).join('')}</div>`;
   const mode = val => `<button class="sbmode" data-sbf="odds:${val}" aria-pressed="${odds === val}">${PIC[SB_ODDS[val][2]]}<b>${SB_ODDS[val][0]}</b></button>`;
+  // on a phone a part is a row, its name and what is picked, and a tap lays it open (one at a time: S.sbSec); on a
+  // wider screen every part is open under its name
+  const ph = PHONE.matches, sec = (key, name, val, body) => ph
+    ? `<div class="sbsec fold ${S.sbSec === key ? 'open' : ''}"><button class="sbsum" type="button" data-sbsec="${key}" aria-expanded="${S.sbSec === key}"><span class="kicker">${name}</span><b>${val}</b><i aria-hidden="true"></i></button>${S.sbSec === key ? `<div class="sbbody">${body}</div>` : ''}</div>`
+    : `<div class="sbsec"><p class="kicker">${name}</p>${body}</div>`;
   return `${`<div class="queue sbscore"><div><b class="tnum">${run}</b><span>clean in a row</span></div><div><b class="tnum">${best}</b><span>best run</span></div><div><b class="tnum">${seen}<small>/${pool.length}</small></b><span>lines met</span><i class="sbmeter" aria-hidden="true"><i style="width:${pool.length ? Math.max(seen ? 3 : 0, Math.round(seen / pool.length * 100)) : 0}%"></i></i></div></div>`}
     <div class="dpanel sbmenu">
-      ${f ? '' : `<div class="sbsec"><p class="kicker">Openings</p><div class="seg"><button data-sbf="scope:all" aria-pressed="${every}">Everything</button></div>${row('w')}${row('b')}</div>`}
-      <div class="sbsec"><p class="kicker">The other side plays</p><div class="sbmodes">${mode('real')}${mode('even')}${mode('weak')}</div><p class="sbhint">${SB_ODDS[odds][1]}</p>${sbPendingHTML()}</div>
-      <div class="sbsec"><p class="kicker">Start from</p><div id="sbwhere">${sbFromHTML()}</div></div>
+      ${f ? '' : sec('open', 'Openings', esc(sbScopeWords()), `<div class="seg"><button data-sbf="scope:all" aria-pressed="${every}">Everything</button></div>${row('w')}${row('b')}`)}
+      ${sec('odds', 'The other side plays', SB_ODDS[odds][0], `<div class="sbmodes">${mode('real')}${mode('even')}${mode('weak')}</div><p class="sbhint">${SB_ODDS[odds][1]}</p>${sbPendingHTML()}`)}
+      ${sec('from', 'Start from', f ? `Move ${moveNo(ply(f))}` : 'Move one', `<div id="sbwhere">${sbFromHTML()}</div>`)}
     </div>`;
+}
+// what the next games are made of, in a word or two: the phone's Openings row
+function sbScopeWords(){
+  if (sbEverything()) return 'Everything';
+  const out = []; let n = 0;
+  for (const s of ['w', 'b']){ const sc = SB_STATE[s].scope; if (sc === 'none') continue;
+    if (sc === 'all'){ out.push(sideName(s)); n += 2; continue; }
+    const cs = sbChsOf(s); n += cs.length; cs.forEach(id => out.push(BOOKS[s].chapters.find(c => c.id === id).name)); }
+  return out.length <= 2 ? out.join(', ') : `${out.length} picked`;
 }
 // the settings changed while a game is on: it goes on as it started, and the change waits for the next one
 function sbPendingHTML(){
@@ -7060,6 +7239,7 @@ function wireSbSide(){
   view.querySelectorAll('[data-sbf]').forEach(b => b.onclick = () => { const [k, a, c] = b.dataset.sbf.split(':');
     if (k === 'pick') sbPick(a, c); else if (k === 'side') sbPickSide(a); else if (k === 'scope') SB_STATE.w.scope = SB_STATE.b.scope = 'all'; else if (k === 'odds') SB_STATE.w.odds = SB_STATE.b.odds = a;
     SB_LAST = null; sbSave(); renderSbSide(); if (!S.drill) renderSbPanel(); });
+  view.querySelectorAll('[data-sbsec]').forEach(b => b.onclick = () => { S.sbSec = S.sbSec === b.dataset.sbsec ? null : b.dataset.sbsec; renderSbSide(); });
   const now = document.getElementById('sbNow'); if (now) now.onclick = () => { sbStart(); renderSbSide(); };
   const su = document.getElementById('sbSetUp'); if (su) su.onclick = sbSetupStart;
   const fc = document.getElementById('sbFromClear'); if (fc) fc.onclick = () => { sbSetFrom(null); if (S.drill && S.drill.kind === 'sbset') S.drill = S.sbState = null; render(); };
@@ -7991,7 +8171,7 @@ const EngineUI = {
   arrows(){
     const h = this.host, svg = h && document.querySelector(`#${h.board} svg`); if (!svg) return;
     const old = svg.querySelector('g.eng'); if (old) old.remove();
-    const r = this.r; if (!r || Engine.state === 'failed') return;
+    const r = this.r; if (!r || Engine.state === 'failed' || (h.quiet && h.quiet())) return;
     const prev = FLIPX; FLIPX = !!h.flip; let s = '';
     try {
       const th = threatOf(r, h.fen);
@@ -8167,7 +8347,7 @@ const ICO = {
   prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
   next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
   last: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5v14M6 6l8 6-8 6V6z"/></svg>',
-  flip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20V4M7 4L3.5 7.5M7 4l3.5 3.5M17 4v16M17 20l-3.5-3.5M17 20l3.5-3.5"/></svg>',
+  flip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.500 11a7.600 7.600 0 0 1 13.400-4L20 9.200M20 4.200v5h-5M19.500 13a7.600 7.600 0 0 1-13.400 4L4 14.800M4 19.800v-5h5"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>', pause: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>'
 };
 function renderExplore(){
@@ -8189,7 +8369,7 @@ function renderExplore(){
         <button class="ctl play" id="xPlay" aria-label="${X.auto ? 'Stop' : 'Play the moves forward'}" aria-pressed="${!!X.auto}" ${X.i >= n && !X.auto ? 'disabled' : ''}>${X.auto ? ICO.pause : ICO.play}</button>
         <button class="ctl" id="xNext" aria-label="Forward one move" ${X.i >= n ? 'disabled' : ''}>${ICO.next}</button>
         <button class="ctl" id="xLast" aria-label="To the last move" ${X.i >= n ? 'disabled' : ''}>${ICO.last}</button>
-        <button class="ctl" id="xFlip" aria-label="Turn the board around">${ICO.flip}</button>
+        <button class="ctl" id="xFlip" aria-label="Flip the board" title="Flip the board">${ICO.flip}</button>
       </div>
       ${B && X.i !== B && X.moves.length >= B ? `<div class="xcame"><button class="btn small" id="xCame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Back to where you started</button></div>` : ''}
       <p class="evaltext" id="xeval">&nbsp;</p>
@@ -10029,7 +10209,7 @@ const Review = {
     D.tries++; D.flash = {sq: to, ok: false};
     const p = this.punish(fen, u, D.me), ew = this.words(fen, exp), ewhy = this.idea(fen, exp, D.me);
     D.msg = D.tries >= 2 ? `<span class="pwhy"><b>${esc(ew.charAt(0).toUpperCase() + ew.slice(1))}${ewhy ? ':' : ''}<\/b> ${esc(lc(ewhy))}<\/span>` : p ? punishHTML(p) : 'Not the move.';
-    if (D.tries >= 2) D.hint = exp;
+    if (D.tries >= 2) D.hint = exp; else if (p) keepSaid(D, fen, D.msg, u);      // kept for a step back to this move once the drill is over
     renderDrillBoard(); renderDrillPanel();
     setTimeout(() => { if (S.drill === D && D.flash && !D.flash.ok){ D.flash = null; renderDrillBoard(); } }, 650);
   },
@@ -10135,7 +10315,9 @@ const Lv = {
   float(n){
     const b = document.getElementById('lvBtn'); if (!b || b.hidden || reduced) return;
     const f = document.createElement('span'); f.className = 'xpf tnum'; f.textContent = '+' + n; f.setAttribute('aria-hidden', 'true');
-    b.appendChild(f); setTimeout(() => f.remove(), 1500);
+    // a phone with a board in play has no header: the points rise at the top of the screen instead
+    if (b.offsetParent === null){ f.classList.add('loose'); document.body.appendChild(f); } else b.appendChild(f);
+    setTimeout(() => f.remove(), 1500);
   },
   // the moment: the chip pulses and a card drops from it. Level 5 opens the shop, so that one waits to be closed.
   up(n){
@@ -10201,7 +10383,7 @@ document.addEventListener('keydown', e => {
   OwnerUI.keys = ''; if (Owner.on) Owner.leave(); else Owner.enter(); toast(Owner.on ? 'Admin mode on' : 'Admin mode off');
 });
 const render1 = render;
-render = function(){ render1(); OwnerUI.paint(); };
+render = function(){ render1(); OwnerUI.paint(); syncPlay(); };
 // a level reached while a line was being played waits for the line to end
 const record1 = Prog.record;
 Prog.record = function(id, clean, slips){ record1.call(Prog, id, clean, slips); if (Lv.pending && !(S.drill && S.drill.state === 'play')) Lv.up(Lv.pending); };
@@ -10699,11 +10881,12 @@ const EG = {
     }, D.guided ? PACE.along : PACE.opp);
   },
   slip(D, fen0, fen1, to, v, t){
+    const mu = D.moves[D.moves.length - 1];
     D.hist.pop(); D.moves.pop(); D.keys.pop(); D.busy = false;
     if (v.why === 'noeng'){ D.msg = this.whyText(v, fen1); renderDrillBoard(); renderDrillPanel(); return; }
     if (D.tries === 0) D.slips++;
     D.tries++; D.flash = {sq: to, ok: false};
-    D.msg = this.whyText(v, fen1);
+    D.msg = this.whyText(v, fen1); keepSaid(D, fen0, D.msg, typeof mu === 'string' ? mu : null);      // kept for a step back to this move once the ending is over
     renderDrillBoard(); renderDrillPanel();
     setTimeout(() => { if (S.drill === D && D.flash && !D.flash.ok){ D.flash = null; renderDrillBoard(); } }, 650);
     if (D.tries < 2) return;
