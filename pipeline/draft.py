@@ -22,7 +22,7 @@ _eng = None
 
 
 def save():
-    json.dump(_c, open(CACHE, 'w'), sort_keys=True); X.save()
+    paths.dump(_c, CACHE, sort_keys=True); X.save()
 
 
 def engine():

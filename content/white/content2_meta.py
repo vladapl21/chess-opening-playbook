@@ -229,7 +229,7 @@ CHEAT2 = [
   ('e4 c6 d4 d5', 'e5', 'The d-pawn meets yours: push past', 'ca-main'),
   ('e4 c6 d4 d5 e5 Bf5', 'Nf3', 'Knight, then the bishop one square, then castle', 'ca-main'),
   ('e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 O-O Nc6', 'c3', 'C-pawn hits the chain: yours backs it', 'ca-main'),
-  ('e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 O-O Nc6 c3 cxd4', 'Nxd4', 'Pawns traded: the knight takes back', 'ca-main'),
+  ('e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 O-O Nc6 c3 cxd4', 'cxd4', 'Pawns traded: the c-pawn takes back', 'ca-main'),
   ('e4 c6 d4 d5 e5 c5', 'Nf3', 'The c-pawn at once: the same knight move', 'ca-c5'),
   ('e4 e6 d4 d5', 'exd5', 'The d-pawn meets yours: take it', 'fx-main'),
   ('e4 e6 d4 d5 exd5 exd5', 'c4', 'C-pawn two squares, at the pawn that is left', 'fx-main'),

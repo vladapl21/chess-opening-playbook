@@ -292,6 +292,11 @@ g.fx,.fx-ghost{pointer-events:none} .fx-ring{fill:none;stroke:var(--accent);stro
 /* the way back: a bar that stays at the top of the page while the page scrolls under it, its button big enough to hit.
    --crumb is its height: what sticks under it (a board's column) starts that much lower. */
 #view{--crumb:0px} #view:has(> .crumbs){--crumb:56px}
+#view :has(> .bcol){min-height:var(--keep,0px);margin-bottom:var(--below,0px)}      /* the board's grid: the tallest it has been on this game or line, and room under it (Still) */
+@media (max-width:980px){ #view :has(> .bcol){align-content:start} }      /* one column: the room it keeps is under the panel, not between it and the board */
+/* beside the panel the board is on the screen whatever is read: the browser's own anchoring, which keeps a line of the
+   panel still when something above it changes, would move the board, so Still alone holds the page there */
+@media (min-width:981px){ html:has(#view .bcol .board),html:has(#view .bcol .board) body{overflow-anchor:none} }
 .crumbs{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;min-height:56px;margin:-8px 0 8px;padding:8px 0;background:var(--bg)}
 .crumbs::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);opacity:0;transition:opacity .15s ease}
 .crumbs.stuck::after{opacity:1}
@@ -329,7 +334,7 @@ g.fx,.fx-ghost{pointer-events:none} .fx-ring{fill:none;stroke:var(--accent);stro
 .ctl svg{width:18px;height:18px}
 .ctl[disabled]{opacity:.35;cursor:default}
 .ctl.play[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.evaltext{text-align:center;font-size:12.5px;color:var(--muted);margin-top:8px}
+.evaltext{text-align:center;font-size:12.5px;color:var(--muted);margin-top:8px;transition:opacity .15s} .evaltext.wait{opacity:.45}
 .evaltext b{color:var(--ink);font-weight:600}
 .ccol{min-width:0;display:flex;flex-direction:column;gap:16px}
 .lhead h2{font-family:var(--f-display);font-weight:700;font-size:clamp(26px,3vw,36px);line-height:1.08;letter-spacing:.005em;margin:8px 0 6px}
@@ -835,14 +840,15 @@ g.fx,.fx-ghost{pointer-events:none} .fx-ring{fill:none;stroke:var(--accent);stro
 .eeval.wait{color:var(--muted);font-size:15px}
 .ewho{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .ebest{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.erow{display:grid;grid-template-columns:20px 24px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;background:var(--surface-2);border:1px solid transparent;border-radius:var(--r-2);padding:7px 10px;cursor:pointer;font-size:14px}
+.erow{display:grid;grid-template-columns:20px 24px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:38px;text-align:left;background:var(--surface-2);border:1px solid transparent;border-radius:var(--r-2);padding:7px 10px;cursor:pointer;font-size:14px}
+.erow.empty{display:block;cursor:default;opacity:.55}
 .erow.on{border-color:var(--arr-e)} @media (hover:hover){ .erow:hover{border-color:var(--arr-e)} }
 .erow .pico{width:22px;height:22px} .ewhere{color:var(--muted)}
 .eno{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--arr-e);color:var(--surface)}
 .eno.e2{opacity:.72} .eno.e3{opacity:.5}
 .ev{font-family:var(--f-body);font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:600;white-space:nowrap}
 .ev.good{color:var(--accent)} .ev.bad{color:var(--rosso)}
-.ethreat{display:flex;gap:6px 8px;align-items:baseline;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.ethreat{display:flex;gap:6px 8px;align-items:baseline;flex-wrap:wrap;font-size:14px;color:var(--muted);min-height:22px}
 .ethreat b{color:var(--ink);font-weight:600}
 .eplan{display:grid;gap:6px}
 .eline{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:5px}
@@ -2279,6 +2285,50 @@ window.addEventListener('scroll', () => Nav.stuck(), {passive: true});
 document.getElementById('app').addEventListener('scroll', () => Nav.stuck(), {passive: true});
 new MutationObserver(() => { if (Nav.on && !Nav.busy) setHash(); }).observe(document.getElementById('acctSheet'), {attributes: true, attributeFilter: ['hidden']});
 new MutationObserver(() => { if (Nav.on && !Nav.busy) setHash(); }).observe(document.getElementById('setSheet'), {attributes: true, attributeFilter: ['hidden']});
+/* ---- The board stays still. Nothing moves the big board on the screen but the player's own scrolling and a new place:
+   not a card that grows or shrinks beside it (the engine's, the coach's word on a slip, a done box), not a step back
+   through a finished game, not the engine's next depth. Two things see to it. The board's grid never gets shorter while
+   the same game, line or position is on it (--keep, the tallest it has been: a grid that got shorter pulled the scroll
+   back, or let the board, held at the top of the screen, slide with the grid's foot). And whatever still moves the
+   board is scrolled back at once, before the screen is drawn (`hold`, after every change under #view). A scroll, the
+   player's or the page's own (Nav, pageSettle, Cue, Show me), is where the board is from then on. */
+const Still = {
+  y: null, sy: 0, key: null, sub: null, h: 0, pad: 0, own: null,
+  board(){ const b = document.querySelector('#view .bcol .board'); return b && b.offsetParent !== null ? b : null; },
+  subject(){ return S.view === 'explore' ? S.ex : S.view === 'study' ? ((typeof lessonOf === 'function' && lessonOf(S.line)) || {}).id || S.line
+    : ['drill', 'sandbox', 'endings', 'quiz'].includes(S.view) ? S.drill : null; },
+  reset(){ view.style.removeProperty('--keep'); view.style.removeProperty('--below'); this.h = 0; this.pad = 0; this.y = null; },
+  mark(){ const b = this.board(); this.y = b ? b.getBoundingClientRect().top : null; this.sy = pageY(); },
+  // a scroll: where the board is from now on, unless it is the scroll that put the board back (the place it was is kept,
+  // so a fraction of a pixel left over each time never adds up)
+  scrolled(){ if (this.own !== null && Math.abs(pageY() - this.own) < .5){ this.sy = pageY(); return; } this.own = null; this.mark(); },
+  hold(){
+    try {
+      const k = placeToken(), sub = this.subject();
+      if (k !== this.key || sub !== this.sub){ this.key = k; this.sub = sub; this.reset(); }       // a new place, or a new game on it
+      const b = this.board(); if (!b){ this.y = null; return; }
+      const g = b.closest('.bcol').parentElement, gh = g.getBoundingClientRect().height;
+      if (gh > this.h + .5){ this.h = gh; view.style.setProperty('--keep', gh + 'px'); }
+      if (this.y === null || Math.abs(pageY() - this.sy) > .5){ this.mark(); return; }          // scrolled since: that is where it is now
+      for (let n = 0; n < 5; n++){
+        const t = b.getBoundingClientRect().top, d = t - this.y; if (Math.abs(d) < .2) break;
+        let s = d;
+        // a board held at the top of the screen (sticky) does not follow the scroll until the foot of its grid comes up to
+        // it: the scroll that puts that foot where it held the board before
+        if (n && d > 0){ const col = b.closest('.bcol'); s = Math.max(d, col.parentElement.getBoundingClientRect().bottom - (this.y + col.getBoundingClientRect().bottom - t)); }
+        const pg = pager(), y0 = pageY(), max = pg.scrollHeight - pg.clientHeight;
+        // the page's foot is in the way (a board held at the grid's foot, the page scrolled to its end): room under the grid
+        if (y0 + s > max + .5){ this.pad += y0 + s - max; view.style.setProperty('--below', this.pad + 'px'); }
+        pageTo(Math.max(0, y0 + s)); if (Math.abs(pageY() - y0) < .1) break;
+      }
+      this.own = this.sy = pageY();
+    } catch(e){}
+  }
+};
+new MutationObserver(() => Still.hold()).observe(view, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['open', 'hidden', 'class']});
+window.addEventListener('scroll', () => Still.scrolled(), {passive: true});
+document.getElementById('app').addEventListener('scroll', () => Still.scrolled(), {passive: true});
+window.addEventListener('resize', () => { Still.reset(); Still.mark(); });
 function go(v, opts = {}){
   stopPlay();
   const prevView = S.view;
@@ -2567,7 +2617,7 @@ function renderStudy(){
         <button class="ctl" id="cLast" aria-label="To the end" ${S.i >= line.n.length - 1 ? 'disabled' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5v14M6 6l8 6-8 6V6z"/></svg></button>
       </div>
       ${PHONE.matches ? '' : engrow}
-      ${les && SET.nums && orderNums(line, S.i).some(x => x[2]) ? '<p class="onote"><i aria-hidden="true"></i>Played at another turn than in the main line</p>' : ''}
+      ${les && SET.nums ? `<p class="onote" ${orderNums(line, S.i).some(x => x[2]) ? '' : 'style="visibility:hidden" aria-hidden="true"'}><i aria-hidden="true"></i>Played at another turn than in the main line</p>` : ''}
     </div>
     <div class="ccol">
       ${opnHTML(Openings.ofNode(idx), !!nameStart(idx))}${mcard}${PHONE.matches ? engrow : ''}${engOn ? '<div id="engcard"></div>' : ''}${optHTML}${linesHTML}
@@ -2594,6 +2644,7 @@ function renderStudy(){
   const sh = document.getElementById('sbHere'); if (sh) sh.onclick = () => { sbSetFrom(SIDE, idx); S.drill = S.sbState = null; sbStart(); };
   document.getElementById('cEng').onclick = () => { EngineUI.set(!engOn); renderStudy(); };
   if (engOn) EngineUI.attach({fen: nodeFen(idx), card: 'engcard', board: 'sb', bar: 'sbar', text: 'stext', flip: FLIP,
+    ahead: [S.i + 1, S.i - 1, S.i + 2].filter(k => k >= 0 && k < LINES[S.line].n.length).map(k => nodeFen(LINES[S.line].n[k])),
     pick: u => exploreNode(idx, exOpts({moves: [u]})),
     acts: [{id: 'eLine', t: 'Play the line it expects', go: pv => exploreNode(idx, exOpts({moves: pv.slice(0, 10), i: 0, auto: true}))}]});
   else EngineUI.detach();
@@ -2996,11 +3047,15 @@ function drillEngine(){
   const at = drillAt(D), t = document.getElementById('deval'); if (t) t.hidden = false;
   drillCtl();
   if (EngineUI.host && EngineUI.host.board === 'db' && EngineUI.host.fen === at.fen){ EngineUI.paint(); return; }
-  const moved = !!(EngineUI.host && EngineUI.host.board === 'db');
+  const q = drillSeq(D), fenAt = k => k === at.n ? drillEnd(D).fen : q.fens[k];
   EngineUI.attach({fen: at.fen, card: 'deng', board: 'db', text: 'deval', flip: FLIP, quiet: () => !!(pastWhy() || pastSaid()), pick: u => drillEndTry(u.slice(0, 2), u.slice(2, 4)),
+    lite: STEP_ENG, ahead: nearSteps(at.i, at.n).map(fenAt),
     acts: [{id: 'eLine', t: 'Play the line it expects', go: pv => drillExplore(D, {moves: pv.slice(0, 10), i: 0, auto: true})}]});
-  if (moved){ if (t) t.textContent = 'Engine: thinking…'; EngineUI.paint(); }     // a step: the last position's verdict goes
 }
+// a finished game or line, stepped through: a lighter search for the position on the board, and its neighbours read
+// ahead, nearest first (back before forward: the steps mostly go back from the end)
+const STEP_ENG = {depth: 18, ms: 2500};
+function nearSteps(i, n){ const out = []; for (const d of [-1, 1, -2, 2, -3, -4]){ const k = i + d; if (k >= 0 && k <= n) out.push(k); } return out; }
 function drillEndTry(from, to){
   const D = S.drill, legal = legalFor(), k = drillAt(D).fen.split(' ')[1] === 'w' ? '1' : '8'; let u = from + to; D.sel = null;
   if (!legal.includes(u)){
@@ -3435,6 +3490,7 @@ function sbEngine(){
   const idx = dNode(), fen = nodeFen(idx);
   if (EngineUI.host && EngineUI.host.board === 'db' && EngineUI.host.fen === fen){ EngineUI.paint(); return; }
   EngineUI.attach({fen, card: 'sbeng', board: 'db', text: 'sbeval', flip: FLIP, quiet: () => !!pastWhy(), pick: u => sbEndTry(u.slice(0, 2), u.slice(2, 4)),
+    lite: STEP_ENG, ahead: nearSteps(D.vi, D.hist.length - 1).map(k => nodeFen(D.hist[k])),
     acts: [{id: 'eLine', t: 'Play the line it expects', go: pv => exploreNode(idx, {title: sbEndTitle(D), plan: sbEndPlan(D), moves: pv.slice(0, 10), i: 0, auto: true})}]});
 }
 function sbEndPlan(D){ return D.line && planOf(D.line) ? {side: SIDE, line: D.line} : null; }
@@ -4442,27 +4498,53 @@ const Engine = {
 // one analysis per position, kept for the session: first the other side's idea (a quick search with the move handed
 // to them), then the three best moves for the side to move
 const Ana = {
-  cache: new Map(), cur: null, cb: null,
-  want(fen, cb){
-    this.cur = fen; this.cb = cb;
+  cache: new Map(), cur: null, cb: null, queue: [],
+  entry(fen){
     let r = this.cache.get(fen);
     if (!r){ r = {fen, d: 0, lines: [], threat: undefined, done: false}; this.cache.set(fen, r); if (this.cache.size > 400) this.cache.delete(this.cache.keys().next().value); }
-    if (r.done){ cb(r); return; }
+    return r;
+  },
+  // o: {depth, ms} for a lighter search (the steps through a finished game read ahead, so each one waits less)
+  want(fen, cb, o){
+    this.cur = fen; this.cb = cb; this.queue = [];      // the host says what to read ahead after this (ahead)
+    const r = this.entry(fen);
+    if (r.done){ cb(r); this.next(); return; }
     const ch = new Chess(fen);
-    if (ch.game_over()){ r.done = true; r.threat = null; r.over = ch.in_checkmate() ? 'mate' : ch.in_stalemate() ? 'stalemate' : 'draw'; cb(r); return; }
+    if (ch.game_over()){ r.done = true; r.threat = null; r.over = ch.in_checkmate() ? 'mate' : ch.in_stalemate() ? 'stalemate' : 'draw'; cb(r); this.next(); return; }
     const tell = () => { if (this.cur === fen && this.cb) this.cb(r); };
-    const main = () => Engine.run({fen, multipv: Math.min(3, ch.moves().length), depth: 22, ms: 7000,
+    const main = () => Engine.run({fen, multipv: Math.min(3, ch.moves().length), depth: (o && o.depth) || 22, ms: (o && o.ms) || 7000,
       // a position seen before keeps its deeper partial result on screen until the new search catches up
       onInfo: j => { if (j.d >= r.d || !r.lines.length){ r.lines = j.lines.slice(); r.d = j.d; tell(); } },
-      onDone: j => { if (j.lines.length && j.d >= r.d){ r.lines = j.lines.slice(); r.d = j.d; } r.done = true; tell(); }, onFail: tell});
-    if (r.threat === undefined && !ch.in_check()){
-      Engine.run({fen: nullFen(fen), multipv: 1, depth: 12, ms: 900,
-        onDone: j => { const l = j.lines[0]; r.threat = l && l.pv[0] ? {u: l.pv[0], s: l.s} : null; tell(); main(); }, onFail: tell});
-    } else { if (r.threat === undefined) r.threat = null; main(); }
+      onDone: j => { if (j.lines.length && j.d >= r.d){ r.lines = j.lines.slice(); r.d = j.d; } r.done = true; tell(); this.next(); }, onFail: tell});
+    this.threat(fen, ch, r, () => { tell(); main(); }, tell);
     cb(r);
   },
-  stop(){ this.cur = null; this.cb = null; Engine.stop(); }
+  // the other side's idea first (a quick search with the move handed to them), once per position
+  threat(fen, ch, r, then, fail){
+    if (r.threat === undefined && !ch.in_check()){
+      Engine.run({fen: nullFen(fen), multipv: 1, depth: 12, ms: 900,
+        onDone: j => { const l = j.lines[0]; r.threat = l && l.pv[0] ? {u: l.pv[0], s: l.s} : null; then(); }, onFail: fail});
+    } else { if (r.threat === undefined) r.threat = null; then(); }
+  },
+  // the positions a step away from the one on the board, read while nothing else is asked for (the nearest first), so
+  // a step there has its answer at once and the card and the arrows never wait for a shallow search
+  ahead(fens){ this.queue = (fens || []).filter(f => f && f !== this.cur); const r = this.cur && this.cache.get(this.cur); if (!this.cur || (r && r.done)) this.next(); },
+  next(){
+    while (this.queue.length){
+      const fen = this.queue.shift(), r = this.entry(fen); if (r.done || r.d >= AHEAD.depth) continue;
+      const ch = new Chess(fen);
+      if (ch.game_over()){ r.done = true; r.threat = null; r.over = ch.in_checkmate() ? 'mate' : ch.in_stalemate() ? 'stalemate' : 'draw'; continue; }
+      const cur = this.cur, go = () => { if (this.cur !== cur) return;
+        Engine.run({fen, multipv: Math.min(3, ch.moves().length), depth: AHEAD.depth, ms: AHEAD.ms,
+          onInfo: j => { if (j.d >= r.d){ r.lines = j.lines.slice(); r.d = j.d; } },
+          onDone: j => { if (j.lines.length && j.d >= r.d){ r.lines = j.lines.slice(); r.d = j.d; } if (this.cur === cur) this.next(); }}); };
+      this.threat(fen, ch, r, go, () => {});
+      return;
+    }
+  },
+  stop(){ this.cur = null; this.cb = null; this.queue = []; Engine.stop(); }
 };
+const AHEAD = {depth: 16, ms: 1600};
 
 /* ---- moves in words (the in-browser twin of pipeline/label2.py) */
 const KN = [[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]], KG = [[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
@@ -4575,19 +4657,29 @@ function threatOf(r, fen){
 }
 
 /* ---- the engine panel: the view that shows it registers a host; results paint the card, arrows and eval bar */
+// a search shallower than this jumps from move to move: until a position's search gets there, the card keeps its rows
+// empty and the board has no arrows (the positions next to it are read ahead, so a step mostly finds its answer waiting)
+const SHOW_D = 10;
 const EngineUI = {
-  host: null, r: null, focus: -1,
+  host: null, r: null, focus: -1, t: null,
   on(){ try { return localStorage.getItem(ENG_KEY) === '1'; } catch(e){ return false; } },
   set(v){ try { localStorage.setItem(ENG_KEY, v ? '1' : '0'); } catch(e){} },
-  attach(h){ this.host = h; this.r = null; this.focus = -1; Ana.want(h.fen, r => { if (this.host === h){ this.r = r; this.paint(); } }); },
-  detach(){ if (this.host){ this.host = null; this.r = null; Ana.stop(); } },
+  attach(h){
+    this.host = h; this.r = null; this.focus = -1; clearTimeout(this.t);
+    const tx = h.text && document.getElementById(h.text); if (tx) tx.classList.add('wait');      // the last verdict stays, dimmed, while the new one comes
+    this.t = setTimeout(() => { if (this.host === h && !this.ready()){ const e = h.text && document.getElementById(h.text); if (e) e.textContent = 'Engine: thinking…'; } }, 600);
+    Ana.want(h.fen, r => { if (this.host === h){ this.r = r; this.paint(); } }, h.lite);
+    if (h.ahead) Ana.ahead(h.ahead);
+  },
+  ready(){ const r = this.r; return !!(r && (r.over || r.done || r.d >= SHOW_D)); },
+  detach(){ clearTimeout(this.t); if (this.host){ this.host = null; this.r = null; Ana.stop(); } },
   failed(){ if (this.host) this.paint(); },
   paint(){
     const h = this.host; if (!h) return;
     const card = document.getElementById(h.card);
     if (card){
       const fk = document.activeElement && card.contains(document.activeElement) ? document.activeElement.dataset.ek || document.activeElement.id : null;
-      card.innerHTML = engineCardHTML(this.r, h); wireEngineCard(card, h);
+      card.innerHTML = engineCardHTML(this.ready() ? this.r : null, h); wireEngineCard(card, h);
       if (fk){ const el = card.querySelector(`[data-ek="${fk}"]`) || document.getElementById(fk); if (el) el.focus(); }
     }
     this.arrows(); this.bar();
@@ -4595,7 +4687,7 @@ const EngineUI = {
   arrows(){
     const h = this.host, svg = h && document.querySelector(`#${h.board} svg`); if (!svg) return;
     const old = svg.querySelector('g.eng'); if (old) old.remove();
-    const r = this.r; if (!r || Engine.state === 'failed' || (h.quiet && h.quiet())) return;
+    const r = this.r; if (!this.ready() || Engine.state === 'failed' || (h.quiet && h.quiet())) return;
     const prev = FLIPX; FLIPX = !!h.flip; let s = '';
     try {
       const th = threatOf(r, h.fen);
@@ -4606,8 +4698,9 @@ const EngineUI = {
     svg.insertAdjacentHTML('beforeend', `<g class="eng">${s}</g>`);
   },
   bar(){
-    const h = this.host; if (!h) return;
+    const h = this.host; if (!h || !this.ready()) return;
     const top = this.r && this.r.lines[0], ei = top ? evalInfo(top.s) : null;
+    const tw = h.text && document.getElementById(h.text); if (tw && (ei || this.r.over)) tw.classList.remove('wait');
     const f = h.bar && document.querySelector(`#${h.bar} .fill`);
     if (f && ei) f.style.height = (h.flip ? 100 - ei.pct : ei.pct).toFixed(1) + '%';
     const t = h.text && document.getElementById(h.text);
@@ -4623,11 +4716,16 @@ function engineCardHTML(r, h){
   }
   const ch = new Chess(h.fen), stmW = ch.turn() === 'w', stm = stmW ? 'White' : 'Black', other = stmW ? 'Black' : 'White', yours = stmW === (ME === 1);
   if (r && r.over) return `<div class="eng">${head('')}<p class="eeval"><b>${r.over === 'mate' ? `Checkmate: ${other} wins` : r.over === 'stalemate' ? 'Stalemate: a draw' : 'A draw'}</b></p></div>`;
+  // The card has one shape whatever the search has found: three rows for the best moves (blank until a search deep
+  // enough to trust has them), a line for the other side's threat, the line it expects and its button. A card that
+  // grew and shrank as the search went on moved everything under it, and the board with it.
   const L = r ? r.lines.filter(l => l && l.pv && l.pv[0]) : [], top = L[0], ei = top ? evalInfo(top.s) : null;
   const spin = !r || !r.done ? '<i class="spin" aria-hidden="true"></i>' : '';
   const said = !!(h.text && document.getElementById(h.text));        // the verdict and the depth are under the board already
   const depth = said ? spin : `${spin}${r && r.d ? `depth ${r.d}` : 'starting…'}`;
-  let h2 = !ei ? `<p class="eeval wait">Thinking…</p>` : said ? '' : `<p class="eeval"><b>${esc(ei.txt)}</b>${ei.num ? ` <span class="tnum" title="${NUMHINT}">${ei.num}</span>` : ''}</p>`;
+  let h2 = said ? '' : !ei ? `<p class="eeval wait">Thinking…</p>` : `<p class="eeval"><b>${esc(ei.txt)}</b>${ei.num ? ` <span class="tnum" title="${NUMHINT}">${ei.num}</span>` : ''}</p>`;
+  const blank = '<li><span class="erow empty" aria-hidden="true"></span></li>';
+  if (!L.length) h2 += `<p class="ewho">${yours ? 'Your best moves' : `${stm}'s best moves`}</p><ol class="ebest">${blank.repeat(3)}</ol>`;
   if (L.length){
     const ws = L.map(l => lineWords(h.fen, l.pv, 1)[0]), extra = ws.map(() => '');
     ws.forEach((w, k) => { if (!w || extra[k]) return;
@@ -4635,16 +4733,15 @@ function engineCardHTML(r, h){
       whereHints(same.map(i => ws[i].u), w.white).forEach((t, n) => { extra[same[n]] = ` <span class="ewhere">(${t})</span>`; }); });
     h2 += `<p class="ewho">${yours ? 'Your best moves' : `${stm}'s best moves`}</p><ol class="ebest">${L.map((l, k) => {
       const w = ws[k], ev = evalShort(l.s); if (!w) return '';
-      return `<li><button class="erow ${EngineUI.focus === k ? 'on' : ''}" type="button" data-ek="${k}"><span class="eno e${k + 1}">${k + 1}</span>${pieceIcon(w.pc, w.white)}<span class="el">${esc(w.label)}${extra[k]}</span><span class="ev tnum ${ev.good ? 'good' : 'bad'}">${esc(ev.t)}</span></button></li>`; }).join('')}</ol>`;
+      return `<li><button class="erow ${EngineUI.focus === k ? 'on' : ''}" type="button" data-ek="${k}"><span class="eno e${k + 1}">${k + 1}</span>${pieceIcon(w.pc, w.white)}<span class="el">${esc(w.label)}${extra[k]}</span><span class="ev tnum ${ev.good ? 'good' : 'bad'}">${esc(ev.t)}</span></button></li>`; }).join('')}${blank.repeat(Math.max(0, 3 - L.length))}</ol>`;
   }
   const th = r ? threatOf(r, h.fen) : null;
   if (th) h2 += `<div class="ethreat ${th.real ? 'real' : ''}"><span class="chip ${th.real ? 'blunder' : ''}">${th.real ? (th.mate ? 'Mate threat' : 'Threat') : `${other}'s idea`}</span><span><b>${esc(th.w.label)}</b>${th.mate && !/checkmate/.test(th.w.label) ? ', with a forced mate' : ''}</span></div>`;
   else if (r && r.threat === null && ch.in_check()) h2 += `<div class="ethreat real"><span class="chip blunder">Check</span><span>${yours ? 'You are' : `${stm} is`} in check.</span></div>`;
-  if (top && top.pv.length > 1){
-    const ws = lineWords(h.fen, top.pv, 8);
-    h2 += `<details class="xmore eplan" ${S.eLine ? 'open' : ''}><summary class="ewho">The line it expects</summary><ol class="eline">${ws.map(w => `<li class="${w.white ? 'w' : 'b'}">${pieceIcon(w.pc, w.white)}<span>${esc(w.label)}</span></li>`).join('')}</ol></details>`;
-  }
-  const acts = (h.acts || []).filter(a => a.id !== 'eLine' || (top && top.pv.length > 1)).map(a => `<button class="btn small ${a.primary ? 'primary' : ''}" type="button" id="${a.id}">${esc(a.t)}</button>`).join('');
+  else h2 += '<div class="ethreat none" aria-hidden="true"></div>';
+  const ws8 = top && top.pv.length > 1 ? lineWords(h.fen, top.pv, 8) : [];
+  h2 += `<details class="xmore eplan" ${S.eLine ? 'open' : ''}><summary class="ewho">The line it expects</summary><ol class="eline">${ws8.map(w => `<li class="${w.white ? 'w' : 'b'}">${pieceIcon(w.pc, w.white)}<span>${esc(w.label)}</span></li>`).join('')}</ol></details>`;
+  const acts = (h.acts || []).map(a => `<button class="btn small ${a.primary ? 'primary' : ''}" type="button" id="${a.id}" ${a.id === 'eLine' && !ws8.length ? 'disabled' : ''}>${esc(a.t)}</button>`).join('');
   return `<div class="eng">${head(depth)}${h2}${acts ? `<div class="lesson-actions">${acts}</div>` : ''}</div>`;
 }
 function wireEngineCard(card, h){
@@ -4795,7 +4892,7 @@ function renderExplore(){
         <button class="ctl" id="xLast" aria-label="To the last move" ${X.i >= n ? 'disabled' : ''}>${ICO.last}</button>
         <button class="ctl" id="xFlip" aria-label="Flip the board" title="Flip the board">${ICO.flip}</button>
       </div>
-      ${B && X.i !== B && X.moves.length >= B ? `<div class="xcame"><button class="btn small" id="xCame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Back to where you started</button></div>` : ''}
+      ${B && X.moves.length >= B ? `<div class="xcame" ${X.i !== B ? '' : 'style="visibility:hidden"'}><button class="btn small" id="xCame" ${X.i !== B ? '' : 'tabindex="-1" aria-hidden="true"'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Back to where you started</button></div>` : ''}
       <p class="evaltext" id="xeval">&nbsp;</p>
     </div>
     <div class="ccol">
@@ -4826,6 +4923,7 @@ function renderExplore(){
   wireExInput();
   if (X.busy) return; // the engine is busy choosing a reply; analysis resumes after it
   EngineUI.attach({fen, card: 'engcard', board: 'xb', bar: 'xbar', text: 'xeval', flip: X.flip,
+    ahead: [X.i - 1, X.i + 1, X.i - 2, X.i + 2].filter(k => k >= 0 && k <= X.moves.length).map(k => exChess(k).fen()),
     pick: u => { exStopAuto(); exPush(u, true); },
     acts: [{id: 'eLine', t: 'Play the line on the board', go: pv => { if (!pv.length) return; if (X.i < (X.base || 0)) X.base = 0; X.moves = X.moves.slice(0, X.i).concat(pv.slice(0, 10)); exSave(); exAutoPlay(); }}]});
 }

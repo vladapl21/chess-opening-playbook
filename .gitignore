@@ -11,6 +11,10 @@ tests/out/
 # cache write leftovers
 data/cache/*.lock
 data/cache/*.tmp
+data/cache/*.part
+
+# the report of pipeline/natural.py audit (made again whenever it runs)
+data/natural_*.json
 
 # the exact tables for two pieces (node pipeline/endtables4.mjs): for the build alone, 33 MB each
 data/endings/tb4/

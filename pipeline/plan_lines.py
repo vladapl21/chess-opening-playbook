@@ -406,7 +406,7 @@ def main_plans(D, P):
     """Main-line end position -> lesson id, for the lessons that have a written plan."""
     out = {}
     for l in D['lines']:
-        if l['main'] and l['lesson'] in P and not l.get('dp'):         # a main line the build played on ends somewhere else now
+        if l['main'] and l['lesson'] in P and not l.get('dp') and not l.get('cut'):         # a main line the build played on (or cut: natural_fix) ends somewhere else now
             out.setdefault(D['nodes'][l['n'][-1]]['f'], l['lesson'])
     return out
 
@@ -421,8 +421,8 @@ def build():
         st = dict(written=0, same=0, read=0, none=0, mate=0, missing=0)
         assert set(L) <= {l['id'] for l in D['lines']}, sorted(set(L) - {l['id'] for l in D['lines']})
         for l in D['lines']:
-            if l['main'] and l['lesson'] in P and not l.get('dp'): continue      # the written plan still fits where the line ends
-            if l['id'] in L:
+            if l['main'] and l['lesson'] in P and not l.get('dp') and not l.get('cut'): continue      # the written plan still fits where the line ends
+            if l['id'] in L and not l.get('cut'):          # a cut line (natural_fix) ends somewhere its plan was not written for
                 out[l['id']] = dict(L[l['id']]); st['written'] += 1; continue
             b = chess.Board()
             for i in l['n'][1:]: b.push(chess.Move.from_uci(N[i]['u']))

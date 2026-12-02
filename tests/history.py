@@ -93,7 +93,7 @@ def line_game(side, line_id, res, rng, y, m, d, elo, cut=None, tail=24):
 
 
 # openings met down the book's lines, beside the account's own games: (side, lines, share of the month's games, score)
-PLAN = [('w', ['fr-qb6', 'fr-other5', 'fr-early', 'fr-qb6-bd7', 'fr-other5-cxd4'], 0.10, 0.30),      # the French: far under the rest
+PLAN = [('w', ['fr-qb6', 'fr-other5', 'fr-early', 'fr-qb6-bd7', 'fr-other5-cxd4'], 0.10, 0.20),      # the French: far under the rest, under the house's own worst
         ('w', ['ck-march', 'ck-nf6', 'ck-h5'], 0.07, 0.44), ('w', ['sd-qa5', 'sd-qd8', 'sd-qe6'], 0.07, 0.72)]
 
 
@@ -116,7 +116,10 @@ def make(n=20, seed=7, today=None, vary=0):
                 if lines and x < acc:
                     # the score is kept exactly, a run of ten at a time, so a short history shows it as well as a long one
                     lid = rng.choice([l for l in lines if l in ok]); res = 1 if (met[j] * 7) % 10 < round(score * 10) else 0; met[j] += 1
-                    made = line_game(side, lid, res, rng, *ym, d, elo, cut=rng.choice([None, None, 6, 8, 10]), tail=rng.choice([14, 30, 60])); break
+                    # a game of its own draws from a generator of its own, so the rest of the history does not shift when the
+                    # book's lines change
+                    sub = random.Random(rng.getrandbits(32))
+                    made = line_game(side, lid, res, sub, *ym, d, elo, cut=sub.choice([None, None, 6, 8, 10]), tail=sub.choice([14, 30, 60])); break
             if not made:
                 made = redate(rng.choice(G), *ym, d, elo)
                 if vary and rng.random() < vary: x = rng.random(); made = reresult(made, 1 if x < .56 else 0.5 if x < .6 else 0)

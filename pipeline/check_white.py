@@ -40,7 +40,8 @@ def score(b):
 
 
 # the lessons of every chapter that belongs to a pack other than the slot's first one
-import deepen
+import deepen, natural_fix
+natural_fix.apply(content.LESSONS, content.NOTES, 'w')                         # the written moves put right first, as the build does
 deepen.apply(content.LESSONS, 'w', content.PARTS, CM.PACKS, quiet=True)      # the lines as the build plays them on
 later = {c for s in CM.PACKS.values() for p, chs in s['packs'].items() if p != s['default'] for c in chs}
 part_ch = {p['id']: p['ch'] for p in content.PARTS}

@@ -39,12 +39,12 @@ EXTRA = {'white': ['e4 e5 Nf3 f5 Nxe5 Qe7', 'e4 e5 Nf3 f5 Nxe5 Nc6',            
                   # that leave a line drafted here included (the net above doesn't read its own lines)
                   + ['e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 ' + x for x in (
                       'Be7', 'd6', 'Qe7 Bxf7+ Qxf7', 'Qe7 Bxf7+ Kd8 Bb3 Nd4', 'Qe7 Bxf7+ Kd8 Bb3 d6', 'Qe7 Bxf7+ Kd8 Bb3 d5', 'h6 Nxf7 d5',
-                      'Na5 Bxf7+ Ke7 Bd5 Nxd5', 'Na5 Bxf7+ Ke7 Bd5 Qe8', 'Na5 Bxf7+ Ke7 Bd5 h6',
+                      'Na5 Bxf7+ Ke7 Bb3 d5', 'Na5 Bxf7+ Ke7 Bb3 Qe8', 'Na5 Bxf7+ Ke7 Bb3 h6',
                       'Bc5 Bxf7+ Ke7 Bc4 d5', 'Bc5 Bxf7+ Ke7 Bc4 h6', 'Bc5 Bxf7+ Ke7 Bc4 Rf8', 'Bc5 Bxf7+ Ke7 Bc4 d6', 'Bc5 Bxf7+ Kf8 Bb3 h6', 'Bc5 Bxf7+ Kf8 Bb3 d6',
                       'd5 exd5 Nxd5 Nxf7 Qf6', 'd5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke7', 'd5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Qf6 Bxd5+ Ke7',
                       'd5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3 Ne7 d4 e4', 'd5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3 Nd4 Bxd5+ Qxd5',
                       'd5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3 Nd4 Bxd5+ Ke7', 'd5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3 Nd4 Bxd5+ Kd6 Qd3 c6',
-                      'd5 exd5 Nd4 c3 b5', 'd5 exd5 Nd4 c3 Nxd5', 'd5 exd5 Nd4 c3 Bg4', 'd5 exd5 b5 Bf1 Qxd5', 'd5 exd5 b5 Bf1 Nd4', 'd5 exd5 Nb4 O-O Nbxd5',
+                      'd5 exd5 Nd4 c3 b5', 'd5 exd5 Nd4 c3 Nxd5', 'd5 exd5 Nd4 c3 Bg4', 'd5 exd5 b5 Bf1 Qxd5', 'd5 exd5 b5 Bf1 Nd4', 'd5 exd5 Nb4 d6 Be6', 'd5 exd5 Nb4 d6 Bxd6',
                       'd5 exd5 Na5 Bb5+ c6 dxc6 bxc6 Qf3 Rb8', 'd5 exd5 Na5 Bb5+ c6 dxc6 bxc6 Qf3 e4', 'd5 exd5 Na5 Bb5+ c6 dxc6 bxc6 Qf3 h6 Ne4 cxb5',
                       'd5 exd5 Na5 Bb5+ c6 dxc6 bxc6 Qf3 h6 Ne4 Bg4', 'd5 exd5 Na5 Bb5+ Bd7 Qe2 a6', 'd5 exd5 Na5 Bb5+ Bd7 Qe2 Nxd5', 'd5 exd5 Na5 Bb5+ Bd7 Qe2 c6')],
          'black': ['d4 d5 e4 dxe4 Nc3 Nf6 Be3', 'd4 d5 e4 dxe4 Be3', 'd4 d5 e4 dxe4 Bc4', # Blackmar-Diemer: Rasa-Studier, Diemer-Rosenberg, Fritz
@@ -119,7 +119,7 @@ def draft_row(path, m):
     if b.is_game_over(): return
     legal = {b.san(x) for x in b.legal_moves}
     mine = deepen.F.FIXED.get(path) or deepen._fixed_at().get(b.epd()) or seen.get(b.epd(), ctx_of[m['lesson']])
-    if mine not in legal: mine = deepen.choose(b)
+    if mine not in legal: mine = deepen.choose(b, path)
     seen.add(b.epd(), ctx_of[m['lesson']], mine)
     v = draft.value(b, mine, deepen.DEPTH)
     n = used.setdefault(m['lesson'], {}); base = draft.slug(t[-1]); sid = base; k = 2

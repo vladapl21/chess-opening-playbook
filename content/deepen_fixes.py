@@ -16,6 +16,19 @@ FIXED = {
     'd4 d5 Bf4 Nf6 e3 Bf5 Bd3 Bxd3 cxd3 e6 Nf3 Bd6 Ne5 O-O O-O Nfd7 Nc3 Bxe5 dxe5': 'c5',
     # the Scandinavian: a bishop lined up on the queen from behind its knight, and she steps off the line (the pack's own rule)
     'e4 d5 exd5 Qxd5 Nc3 Qa5 Nf3 Nf6 Bc4 c6 O-O Bf5 Ng5 e6 d3 Be7 Bd2': 'Qc7',
+    # Black's own moves below were the pick the engine's check found most costly (make check): each is a capture or a
+    # break a player sees as easily, and the engine's choice by half a pawn or more
+    # the Italian's pawn offer after castling: the knight takes the e-pawn in the middle, not a second pawn on the side
+    'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 O-O': 'Nxe4',
+    # White's knight took the e-pawn with the queens off: the knight takes White's e-pawn in return
+    'e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 c3 d6 d4 Bb6 dxe5 dxe5 Qxd8+ Nxd8 Nxe5': 'Nxe4',
+    # the bishops traded with check while the queen pins the bishop on e7: the queen takes back and guards it
+    'e4 c5 Nf3 e6 Bc4 d5 exd5 exd5 Qe2+ Be7 Bb5+ Bd7 Bxd7+': 'Qxd7',
+    # the Panov with the c-pawn pushed past: the b-pawn hits the chain at its base
+    'e4 c6 d4 d5 exd5 cxd5 c4 Nf6 Nc3 e6 c5 Be7 Nf3 O-O Bd3': 'b6',
+    # the King's Indian with the queens off and the e-pawn gone: the king's knight takes back, and the long bishop sees the
+    # knight on c3 again
+    'd4 Nf6 c4 g6 Nc3 Bg7 Nf3 d6 e3 O-O Be2 e5 dxe5 dxe5 Qxd8 Rxd8 Nxe5 Nbd7 Nxd7': 'Nxd7',
 }
 REPLY = {}
 # rr-nimzo reaches the position after both knights by another move order and is held with every variation of White's
