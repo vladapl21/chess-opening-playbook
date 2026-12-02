@@ -23,8 +23,35 @@ def months(n, today=None):
 
 def redate(g, y, m, d, elo):
     g = re.sub(r'\[Date "[^"]*"\]', f'[Date "{y}.{m:02d}.{d:02d}"]', g)
+    g = re.sub(r'\[End(Time|Date) "[^"]*"\]\n', '', g)          # the start is set by `clocked`; an end from another day would mislead
     side = 'White' if f'[White "{USER}"]' in g else 'Black'
     return re.sub(rf'\[{side}Elo "\d+"\]', f'[{side}Elo "{elo}"]', g)
+
+
+def hms(x): return f'{int(x // 3600)}:{int(x % 3600 // 60):02d}:{x % 60:04.1f}'
+
+
+def clocked(g, rng, at, base=180, inc=2, pace=(1, 1)):
+    """The game as chess.com sends it: blitz, 3 minutes and 2 seconds a move, the start time, and the clock after every
+    move ([%clk]): quick in the opening, slower after. pace: how slow White and Black are (2 runs short of time). A game
+    lost on time ends with the loser's clock at nought."""
+    head, _, body = g.partition('\n\n')
+    toks = [t for t in re.sub(r'\{[^}]*\}', ' ', body).split() if not re.match(r'^\d+\.+$', t)]
+    res = toks.pop() if toks and toks[-1] in ('1-0', '0-1', '1/2-1/2', '*') else '*'
+    term = re.search(r'\[Termination "([^"]*)"\]', head); term = term.group(1) if term else ''
+    loser = None
+    if 'on time' in term and res in ('1-0', '0-1'): loser = 1 if res == '1-0' else 0
+    clock, out = [float(base), float(base)], []
+    for i, san in enumerate(toks):
+        side, k = i % 2, i // 2 + 1
+        mean = (1.2 if k <= 8 else 6.5 if k <= 30 else 4.0) * pace[side]
+        used = min(clock[side] * (0.6 if loser == side else 0.35), rng.expovariate(1 / mean))
+        clock[side] = clock[side] - used + inc
+        if loser == side and i >= len(toks) - 2: clock[side] = 0.0
+        out.append(f'{k}. ' * (side == 0) + f'{san} {{[%clk {hms(clock[side])}]}}')
+    head = re.sub(r'\[TimeControl "[^"]*"\]', f'[TimeControl "{base}+{inc}"]', head)
+    head = f'[TimeClass "blitz"]\n[UTCTime "{at}"]\n' + head
+    return f"{head}\n\n{' '.join(out)} {res}\n"
 
 
 def own(): return ['[Event ' + g for g in (ROOT / 'data/games' / f'{USER}.pgn').read_text().split('[Event ')[1:]]
@@ -59,8 +86,10 @@ def line_game(side, line_id, res, rng, y, m, d, elo, cut=None, tail=24):
     opp = f'opp{rng.randint(100, 999)}'; oe = elo + rng.randint(-60, 60)
     w, bl, we, be = (USER, opp, elo, oe) if side == 'w' else (opp, USER, oe, elo)
     text = ' '.join((f'{k // 2 + 1}. ' if k % 2 == 0 else '') + s for k, s in enumerate(sans))
+    how = 'on time' if res == 0 and rng.random() < 0.3 else 'by resignation'
+    term = 'Game drawn by agreement' if res == 0.5 else f'{w if white_res == 1 else bl} won {how}'
     return (f'[Event "Live Chess"]\n[Site "Chess.com"]\n[Date "{y}.{m:02d}.{d:02d}"]\n[Round "-"]\n[White "{w}"]\n[Black "{bl}"]\n[Result "{r}"]\n'
-            f'[WhiteElo "{we}"]\n[BlackElo "{be}"]\n[TimeControl "600"]\n[EndTime "12:00:00 GMT+0000"]\n[Termination "{w if white_res == 1 else bl} won by resignation"]\n\n{text} {r}\n')
+            f'[WhiteElo "{we}"]\n[BlackElo "{be}"]\n[TimeControl "600"]\n[Termination "{term}"]\n\n{text} {r}\n')
 
 
 # openings met down the book's lines, beside the account's own games: (side, lines, share of the month's games, score)
@@ -77,8 +106,11 @@ def make(n=20, seed=7, today=None, vary=0):
     W = book('w'); ok = {l['id'] for l in W['lines']}; met = [0] * len(PLAN)
     for k, ym in enumerate(KS):
         cnt = rng.randint(18, 56); base = 1180 - k * 14; days = max(1, t.day - 1) if k == 0 else 28; gs = []
+        hour = {dd: rng.choice([7, 9, 13, 17, 19, 20, 21, 22, 23, 1]) for dd in range(1, 29)}
         for i in range(cnt):
             d = 1 + i % days; elo = base + i // 3 + rng.randint(-9, 9); x = rng.random(); acc = 0; made = None
+            mins = hour[d] * 60 + 12 * (i // days); at = f'{mins // 60 % 24:02d}:{mins % 60:02d}:00'     # a day's games twelve minutes apart: a session
+            pace = (rng.choice([0.8, 1, 1, 1.3, 2.4]), rng.choice([0.8, 1, 1, 1.3, 2.4]))
             for j, (side, lines, share, score) in enumerate(PLAN):
                 acc += share
                 if lines and x < acc:
@@ -88,7 +120,7 @@ def make(n=20, seed=7, today=None, vary=0):
             if not made:
                 made = redate(rng.choice(G), *ym, d, elo)
                 if vary and rng.random() < vary: x = rng.random(); made = reresult(made, 1 if x < .56 else 0.5 if x < .6 else 0)
-            gs.append(made)
+            gs.append(clocked(made, rng, at, pace=pace))
         out[ym] = gs
     return out
 

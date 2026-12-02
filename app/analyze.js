@@ -8,10 +8,11 @@ const Analyze = (() => {
   const add = (t, r) => { t.n++; if (r === 1) t.w++; else if (r === 0) t.l++; else t.d++; return t; };
   const score = t => t.n ? (t.w + t.d / 2) / t.n : 0;
 
-  /* ---- PGN: headers and the main line's moves; comments, clocks, side lines and annotations are dropped */
+  /* ---- PGN: headers, the main line's moves and the clock after each ([%clk], null where there is none); other comments,
+     side lines and annotations are dropped */
   function parsePGN(text){
     const games = []; let h = null, body = [];
-    const flush = () => { if (h && (body.length || h.Result)){ games.push({h, moves: movesOf(body.join(' '))}); } h = null; body = []; };
+    const flush = () => { if (h && (body.length || h.Result)){ const mv = movesOf(body.join(' ')); games.push({h, moves: mv.moves, clocks: mv.clocks}); } h = null; body = []; };
     for (const raw of String(text || '').replace(/\r/g, '').split('\n')){
       const line = raw.trim(), m = line.match(/^\[(\w+)\s+"(.*)"\]$/);
       if (m){ if (body.length) flush(); (h = h || {})[m[1]] = m[2].replace(/\\"/g, '"'); }
@@ -20,10 +21,16 @@ const Analyze = (() => {
     flush(); return games;
   }
   function movesOf(s){
-    s = s.replace(/\{[^}]*\}/g, ' ').replace(/;[^\n]*/g, ' ');
+    // a clock stays as a token of its own (§ and tenths of a second: no dot, which the move numbers' rule would eat)
+    s = s.replace(/\{[^}]*\}/g, c => { const m = /%clk\s+(\d+):(\d\d):(\d\d(?:\.\d+)?)/.exec(c); return m ? ` §${Math.round((+m[1] * 3600 + +m[2] * 60 + +m[3]) * 10)} ` : ' '; }).replace(/;[^\n]*/g, ' ');
     for (let k = 0; k < 6 && /\([^()]*\)/.test(s); k++) s = s.replace(/\([^()]*\)/g, ' ');
-    return s.replace(/\$\d+/g, ' ').replace(/\d+\.(\.\.)?/g, ' ').split(/\s+/)
-      .filter(t => t && !/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t)).map(t => t.replace(/[!?]+$/, ''));
+    const moves = [], clocks = [];
+    for (const t of s.replace(/\$\d+/g, ' ').replace(/\d+\.(\.\.)?/g, ' ').split(/\s+/)){
+      if (!t || /^(1-0|0-1|1\/2-1\/2|\*)$/.test(t)) continue;
+      if (t[0] === '§'){ if (moves.length) clocks[moves.length - 1] = +t.slice(1) / 10; continue; }
+      moves.push(t.replace(/[!?]+$/, '')); clocks.push(null);
+    }
+    return {moves, clocks: clocks.some(v => v !== null) ? clocks : null};
   }
   // the name that appears in the most games is the player
   function guessUser(games){
@@ -190,9 +197,10 @@ const Analyze = (() => {
     if (h.SetUp === '1' || h.FEN) return null;
     const res = h.Result === '1-0' ? (me === 'w' ? 1 : 0) : h.Result === '0-1' ? (me === 'b' ? 1 : 0) : h.Result === '1/2-1/2' ? 0.5 : null;
     if (res === null || g.moves.length < 6) return null;
-    const c = new Chess(), ucis = [], sans = []; let castle = {w: null, b: null}, qGone = 0, qOffPly = null, open = null;
+    const c = new Chess(), ucis = [], sans = [], X = Insight.game(me, h, g.clocks); let castle = {w: null, b: null}, qGone = 0, qOffPly = null, open = null;
     for (const san of g.moves){
       const m = sanMove(c, san) || c.move(san, {sloppy: true}); if (!m) break;
+      X.push(m);
       ucis.push(m.from + m.to + (m.promotion || '')); sans.push(m.san.replace(/[+#]/g, ''));
       if (m.flags.includes('k')) castle[m.color] = 'K'; else if (m.flags.includes('q')) castle[m.color] = 'Q';
       if (m.captured === 'q' && ++qGone === 2 && qOffPly === null) qOffPly = ucis.length;
@@ -200,7 +208,11 @@ const Analyze = (() => {
     }
     if (ucis.length < 6) return null;
     const term = (h.Termination || '').toLowerCase();
-    return {me, res, ucis, sans, plies: ucis.length, t: stamp(h), tc: timeClass(h.TimeControl),
+    // what kind of game it was (app/insight.js); a draw the PGN doesn't explain is read off the last position
+    const fin = res !== 0.5 ? '' : c.in_stalemate() ? 's' : c.insufficient_material() ? 'i' : c.in_threefold_repetition() ? 'p' : '';
+    const elo = +(me === 'w' ? h.WhiteElo : h.BlackElo) || 0, oe = +(me === 'w' ? h.BlackElo : h.WhiteElo) || 0;
+    const x = X.done({r: res, h, fin, e: elo, oe});
+    return {me, res, ucis, sans, plies: ucis.length, t: stamp(h), tc: timeClass(h.TimeControl), x,
       opp: me === 'w' ? h.Black : h.White, elo: +(me === 'w' ? h.WhiteElo : h.BlackElo) || 0, oppElo: +(me === 'w' ? h.BlackElo : h.WhiteElo) || 0,
       url: h.Link || (/^https?:/.test(h.Site || '') ? h.Site : ''), castle: castle[me], oppCastle: castle[me === 'w' ? 'b' : 'w'],
       qOff: qOffPly !== null && qOffPly <= 40, open, onTime: /time/.test(term) && res !== 0.5};
@@ -224,7 +236,7 @@ const Analyze = (() => {
   const again = (P, books, picks) => P && P._games ? keep(profile(P._games, P.user, books, picks), P._games) : P;
 
   function profile(games, user, books, picks){
-    const P = {v: 1, user, n: games.length, made: Date.now(), all: tally(), white: {all: tally(), first: {}, systems: {}, off: 0}, black: {all: tally(), vs: {}, systems: {}, off: 0},
+    const P = {v: 2, user, n: games.length, made: Date.now(), all: tally(), white: {all: tally(), first: {}, systems: {}, off: 0}, black: {all: tally(), vs: {}, systems: {}, off: 0},
       slots: {}, buckets: {}, leaks: [], warned: [], games: []};
     // rating: the time control played most, its latest and best rating
     const byTc = {}; for (const g of games) (byTc[g.tc] = byTc[g.tc] || []).push(g);
@@ -257,6 +269,7 @@ const Analyze = (() => {
       for (const [k, key, name] of subsOf(g)) slot(k, key, name, r);
       // where it sits in the books
       const w = walk(D, g.ucis, g.me, okOf[g.me]), inBook = !!w.ch;
+      if (g.x) g.x.bkp = inBook ? w.ply : 0;
       // systems: how often each chapter's setup was faced. off: games where the player's own first move was not the playbook's
       if (inBook) add(side.systems[w.ch] = side.systems[w.ch] || Object.assign(tally(), {depth: 0}), r), side.systems[w.ch].depth += w.ply;
       if (!inBook || (w.by === 'me' && w.ply <= 1)) side.off++;
@@ -278,6 +291,8 @@ const Analyze = (() => {
     for (const s of [P.white, P.black]) for (const k in s.systems){ const t = s.systems[k]; t.depth = Math.round(t.depth / t.n * 10) / 10; }
     const rank = o => Object.values(o).sort((a, b) => b.n - a.n || b.l - a.l);
     P.leaks = rank(leak).slice(0, 24); P.warned = rank(warn).slice(0, 12);
+    // every kind of game and the record in each, the clock, the material, the habits (app/insight.js)
+    P.ins = Insight.pack(Insight.sum(games.filter(g => g.x).map(g => g.x)));
     P.facts = facts(P);
     return P;
   }

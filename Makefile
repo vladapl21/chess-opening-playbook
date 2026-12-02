@@ -41,6 +41,7 @@ test: build
 	$(PY) tests/e2e_endings.py
 	$(PY) tests/e2e_nav.py
 	node tests/analyze_check.js
+	node tests/insight_check.js
 	node tests/nudge_check.mjs
 	node tests/ideas_check.js
 	node tests/cage_check.mjs

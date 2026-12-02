@@ -136,12 +136,21 @@
   .dop .onm b{font-size:18px} .dop .onew{font-size:12px}
   .dop.unmet{grid-template-columns:44px minmax(0,1fr) 14px} .dop.unmet .osub{display:block} .dop.unmet .ogo{grid-column:3}
   .dln{grid-template-columns:minmax(0,1fr) auto auto;padding:10px 10px 10px 12px} .dln .orc{display:none} .dln .onm b{font-size:16.5px}
-  .dcols li{grid-template-columns:70px minmax(0,1fr) 48px} .facets{gap:16px} .facet li{grid-template-columns:minmax(0,1fr) 56px 40px 36px;gap:8px}
+  .dcols li{grid-template-columns:70px minmax(0,1fr) 48px}
   .adv h4{font-size:18px} .advgo .btn{flex:1 1 auto;justify-content:center}
   .gfold > summary{padding:12px 14px} .gfin{padding:0 12px 12px} .grow{grid-template-columns:52px minmax(0,1fr)} .grow .gch{grid-column:1 / -1}
   .hrec{grid-template-columns:auto minmax(0,1fr) auto;margin-top:14px}
   .rchist .linkish{min-height:40px;display:inline-flex;align-items:center}      /* a month in the recap's table is a target too */
   .rvh a{min-height:40px;display:inline-flex;align-items:center;padding-right:8px}   /* and the link to a reviewed game on chess.com or Lichess */
+  /* the Overview's parts fold, a heading and its one sentence each; a table's row is two lines: its words and the score,
+     then the bar with the games, their share and the record */
+  .xsecs{columns:1} .xsec > summary{padding:14px 16px} .xsec > summary b{font-size:20px} .xbody{padding:0 16px 16px}
+  .xhd,.xtop{display:none}
+  .xr{grid-template-columns:minmax(0,1fr) 58px;gap:3px 10px;padding:9px 0} .xl{grid-column:1;grid-row:1} .xs{grid-column:2;grid-row:1 / span 3;align-self:center}
+  .xw{grid-column:1;grid-row:2} .xn{grid-column:1;grid-row:3;gap:4px;font-size:12.5px;color:var(--muted)} .xn b{font-weight:600} .xn b::after{content:" games"} .xn i::before{content:"· "} .xn i::after{content:" of all"}
+  .xs:not(:empty)::after{content:"score";display:block;margin-top:3px;font:700 10px/1 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .xsplit,.xpair{grid-template-columns:78px minmax(0,1fr)} .xsplit .xsn{grid-column:2}
+  .xbars li{grid-template-columns:70px minmax(0,1fr) 40px}
 }
 /* a short phone screen (a small phone with the browser's bars showing): the rows round a board in play are thinner
    still, and the verdict on a wrong move is its heading and what it costs, so they fit under the board */

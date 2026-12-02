@@ -145,7 +145,7 @@ with sync_playwright() as p:
     n_open = pg.evaluate('BOOKS.w.chapters.length + BOOKS.b.chapters.length'); P = pg.evaluate("({n: Product.me().P.n, w: Product.me().P.all.w})")
     assert pg.evaluate("[S.gseg, Dash.fold().src, Dash.fold().n, Dash.fold().all[1]]") == ['over', 'profile', P['n'], P['w']]
     assert [x.get_attribute('data-gseg') for x in pg.locator('[data-gseg]').all()] == ['over', 'open', 'games', 'recap']
-    assert pg.locator('.dtiles li').count() >= 3 and pg.locator('.dcoach .adv, .dcoach .rcnone').count() >= 1 and pg.locator('.dfac .facet').count() >= 2 and pg.locator('.drange').count() == 0, 'the tiles, the coach, the kinds of game; no range without the months'
+    assert pg.locator('.dtiles li').count() >= 3 and pg.locator('.dcoach .adv, .dcoach .rcnone').count() >= 1 and pg.locator('.xsec').count() >= 5 and pg.locator('.drange').count() == 0, 'the tiles, the coach, the parts read from the games; no range without the months'
     assert pg.inner_text('.dtiles li >> nth=0').split()[1] == str(P['n'])
     assert pg.locator('[data-gseg="recap"]').count() == 1 and pg.evaluate('Recap.aid()') == 'chess.com:vladapl', 'the monthly recap reads the account the playbook was built from'
     pg.screenshot(path=out + 'o_games_over.png', full_page=True)

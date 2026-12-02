@@ -72,7 +72,7 @@ with sync_playwright() as p:
     assert st[key(KEYS[0])][:2] == [30, False] and st[key(KEYS[1])][:2] == [45, True] and st[key(KEYS[2])][:2] == [30, True], 'bullet and other variants are left out; past months are final'
     # a month's rating is a point a day: on the first two days of a month this month's games are all on one day
     assert all(v[2] == 'blitz' and v[4] and v[5] and (v[3] or (k == key(KEYS[0]) and days_now == 1)) for k, v in st.items()), st
-    size = pg.evaluate('JSON.stringify(Prog.d.recap).length'); print('stored:', size, 'characters'); assert size < 7500, 'a month is a small summary'   # (about 2 KB: the recap's own numbers, and each lesson and kind of game for the dashboard)
+    size = pg.evaluate('JSON.stringify(Prog.d.recap).length'); print('stored:', size, 'characters'); assert size < 10500, 'a month is a small summary'   # (about 3 KB: the recap's own numbers, each lesson and kind of game for the dashboard, and app/insight.js's sums)
     txt = pg.inner_text('#view'); print('status:', pg.inner_text('.rcstat').replace('\n', ' | '))
     assert 'chess.com · aqua_alpaca' in txt and 'Checked just now' in txt and 'Next check after' in txt
     # first the month that has just ended (opening it marks it seen), then this month so far, then the one before

@@ -216,11 +216,11 @@ def main():
     assert body.count("/*__OPENINGS__*/''") == 1
     body = body.replace("/*__OPENINGS__*/''", dump(NAMES.page_table()))
     # the game analysis, the move explainer and the product shell (welcome, games in, choices, the coach, the tour) live in their own files
-    for mark, name in (('/*__ANALYZE__*/', 'analyze.js'), ('/*__IDEAS__*/', 'ideas.js'), ('/*__WHY_JS__*/', 'why.js'), ('/*__PRODUCT_JS__*/', 'product.js'), ('/*__PRODUCT_CSS__*/', 'product.css'), ('/*__DASH_JS__*/', 'dash.js'), ('/*__DASH_CSS__*/', 'dash.css'),
+    for mark, name in (('/*__INSIGHT__*/', 'insight.js'), ('/*__ANALYZE__*/', 'analyze.js'), ('/*__IDEAS__*/', 'ideas.js'), ('/*__WHY_JS__*/', 'why.js'), ('/*__PRODUCT_JS__*/', 'product.js'), ('/*__PRODUCT_CSS__*/', 'product.css'), ('/*__DASH_JS__*/', 'dash.js'), ('/*__DASH_CSS__*/', 'dash.css'),
                        ('/*__ENDINGS_JS__*/', 'endings.js'), ('/*__ENDINGS_CSS__*/', 'endings.css'), ('/*__DESK_CSS__*/', 'desk.css'), ('/*__PHONE_CSS__*/', 'phone.css')):
         assert body.count(mark) == 1, mark
         src = (paths.APP / name).read_text()
-        for exp in ('Analyze', 'Ideas'): src = src.replace(f"if (typeof module !== 'undefined') module.exports = {exp};", '')
+        for exp in ('Analyze', 'Ideas', 'Insight'): src = src.replace(f"if (typeof module !== 'undefined') module.exports = {exp};", '')
         body = body.replace(mark, src.replace('</', '<\\/'))
     # the endings (pipeline/build_endings.py) and the exact tables for the three smallest (pipeline/endtables.mjs)
     E = json.load(open(paths.BUILD / 'data_endings.json'))

@@ -19,12 +19,41 @@
 .dcols{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:14px}
 .dcols li{display:grid;grid-template-columns:76px minmax(0,1fr) 52px;gap:4px 12px;align-items:center} .dcols .rcsub{grid-column:2 / -1}
 .dcn{display:flex;align-items:center;gap:7px;font-weight:650;font-size:14.5px} .dcols b{font:700 22px/1 var(--f-display);text-align:right}
-/* the kinds of game: a few words, a meter, the score, how many */
-.facets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:20px 36px;margin-top:10px}
-.facet ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:7px} .fch{margin:0;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
-.facet li{display:grid;grid-template-columns:minmax(0,1fr) 72px 42px 40px;gap:10px;align-items:center;font-size:14px}
-.fcm{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden} .fcm i{display:block;height:100%;border-radius:3px;background:var(--muted)} .fcm i.up{background:var(--accent)} .fcm i.dn{background:var(--rosso)}
-.facet b{text-align:right;font-weight:700} .facet b.up{color:var(--accent)} .facet b.dn{color:var(--rosso)} .fcn{text-align:right;font-size:12.5px;color:var(--muted)}
+/* the Overview's parts (Dash.deepHTML): a card each, two columns where there is room; every table's rows add up to the
+   games, with the games and their share, won · drawn · lost, and the score in the same four columns everywhere */
+.xsecs{columns:2 560px;column-gap:16px} .xsecs > .xsec{break-inside:avoid;margin:0 0 16px;display:block}
+.xsec{padding:0;min-width:0} .xsec > summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:16px 18px;cursor:pointer;list-style:none;min-height:48px}
+.xsec > summary::-webkit-details-marker{display:none}
+.xsec > summary b{font:700 22px/1.1 var(--f-display);letter-spacing:.005em} .xsec > summary .xhl{grid-column:1;font-size:14px;color:var(--muted);text-wrap:pretty}
+.xsec > summary::after{content:"";grid-column:2;grid-row:1 / span 2;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}
+.xsec[open] > summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.xbody{padding:0 18px 18px;display:grid;gap:18px;min-width:0}
+.xg{min-width:0} .xgh{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.xgh span{display:block;margin-top:2px;font-weight:500;letter-spacing:0;text-transform:none;font-size:12.5px}
+.xt{display:grid;min-width:0}
+.xr{display:grid;grid-template-columns:minmax(0,1.1fr) 98px minmax(0,1.7fr) 50px;gap:4px 12px;align-items:center;padding:7px 0;border-top:1px solid var(--line);min-width:0}
+.xt .xr:first-child{border-top:0}
+.xhd{padding:0 0 2px;white-space:nowrap;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)} .xhd span:last-child{text-align:right}
+.xtop{margin-bottom:-12px}
+.xl{font-size:14px;min-width:0;overflow-wrap:anywhere}
+.xn{display:flex;align-items:baseline;gap:6px;font-size:14px} .xn b{font-weight:700} .xn i{font-style:normal;font-size:12.5px;color:var(--muted)}
+.xw{display:grid;gap:3px;min-width:0} .xw small{font-size:12px;line-height:1.35;color:var(--muted)} .xw small span{white-space:nowrap}
+.xs{font:700 19px/1 var(--f-display);text-align:right;color:var(--ink)} .xs.up{color:var(--accent)} .xs.dn{color:var(--rosso)} .xs.few{color:var(--muted);font-weight:600}
+.xnote{margin:0;font-size:14px;color:var(--muted);text-wrap:pretty}
+.xgo{margin:0}
+.xkey{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 8px;font-size:12.5px;color:var(--muted)} .xkey span{display:inline-flex;align-items:center;gap:6px} .xkey i{width:10px;height:10px;border-radius:3px;display:block}
+.xp1{background:var(--ph1)} .xp2{background:var(--ph2)} .xp3{background:var(--ph3)} .xyou{background:var(--accent)} .xthem{background:var(--locked)}
+.xsplit{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 0}
+.xsl{font-size:13.5px} .xsb{display:flex;gap:2px;height:12px;border-radius:4px;overflow:hidden;min-width:0} .xsb i{display:block;min-width:2px} .xsn{font-size:12.5px;color:var(--muted)}
+.xpairs{display:grid;gap:8px}
+.xpair{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;align-items:center} .xpb{display:grid;gap:3px;min-width:0}
+.xpb > span{display:flex;align-items:center;gap:8px;min-width:0} .xpb i{display:block;height:8px;border-radius:0 4px 4px 0;min-width:2px;max-width:calc(100% - 64px)} .xpb b{font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.xtiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px}
+.xtiles li{display:grid;justify-items:center;gap:2px;padding:8px 4px;border:1px solid var(--line);border-radius:var(--r-2);background:var(--surface)}
+.xtiles span{font-size:12px;font-weight:650;color:var(--muted);white-space:nowrap} .xtiles b{font:700 20px/1 var(--f-display)} .xtiles b.up{color:var(--accent)} .xtiles b.dn{color:var(--rosso)} .xtiles b.few{color:var(--muted)} .xtiles small{font-size:11.5px;color:var(--muted)}
+.xbars{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.xbars li{display:grid;grid-template-columns:86px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:13.5px}
+.xbt{height:10px;min-width:0} .xbt i{display:block;height:100%;background:var(--accent);border-radius:0 4px 4px 0;min-width:2px} .xbars b{text-align:right;font-weight:650}
 /* a bar a month */
 .mbar{fill:var(--accent)} .mbars .rch{cursor:default} .mbars .rch[data-dmon]{cursor:pointer}
 @media (hover:hover){ .mbars .rch:hover{fill:var(--hand)} }
@@ -39,6 +68,9 @@
 .orc{display:grid;gap:4px;min-width:0} .orc .rcsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ogn{display:none} .ogo{color:var(--muted)} .ogo svg{width:18px;height:18px;display:block}
 .dop.unmet .onm b{color:var(--muted)}
+/* the columns' names, once over a colour's openings */
+.dophd{display:grid;grid-template-columns:52px minmax(0,1.5fr) minmax(0,1fr) 56px minmax(0,.9fr) 18px;gap:6px 14px;padding:0 13px 0 9px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)} .dophd span:nth-child(4){text-align:right}
+.osc small{display:block;margin-top:3px;font:700 10px/1 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .dop.off{cursor:default;border-style:dashed;background:none} .dop.off .thumb{aspect-ratio:1;background:var(--surface-2)} .dop.off .onm b{color:var(--muted)}
 .dsec{display:grid;gap:10px} .dsec .kicker{margin:10px 0 0}
 .dlns{display:grid;gap:8px}
@@ -61,5 +93,6 @@
   .dgrid{grid-template-columns:minmax(0,1fr)}
   .dop{grid-template-columns:52px minmax(0,1fr) 56px 18px} .dop .orc{grid-column:2 / 4;grid-row:2} .dop .osc{grid-column:3;grid-row:1} .dop .ogo{grid-column:4;grid-row:1} .dop .oknow{grid-column:2 / 4;grid-row:3} .dop .thumb{grid-row:1 / span 3;align-self:start}
   .dop.unmet .orc,.dop.unmet .osc{display:none} .dop.unmet .oknow{grid-row:2}
+  .dophd{display:none} .dop .osc::after{content:"score";display:block;margin-top:3px;font:700 10px/1 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
   .dln{grid-template-columns:minmax(0,1fr) 56px auto} .dln .orc{grid-column:1 / -1;grid-row:2}
 }

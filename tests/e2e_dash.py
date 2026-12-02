@@ -49,7 +49,7 @@ with sync_playwright() as p:
     seen = collections.Counter(re.search(r'games/(.*)$', u).group(1) for u in hits); print('reads:', dict(seen))
     assert seen == collections.Counter({'archives': 1, **{f'{y}/{m:02d}': 1 for y, m in KS}}), 'the list of months once, and each month once'
     st = pg.evaluate("({full: Prog.d.recap.full, ms: Object.values(Prog.d.recap.m).map(x => [x.v, x.fin, Object.keys(x.ls || {}).length, Object.keys(x.bk || {}).length])})")
-    assert st['full']['v'] == 2 and st['full']['a'] == 'chess.com:aqua_alpaca' and len(st['ms']) == 8 and all(v == 2 for v, *_ in st['ms']) and sum(1 for _, fin, *_ in st['ms'] if fin) == 7
+    assert st['full']['v'] == 3 and st['full']['a'] == 'chess.com:aqua_alpaca' and len(st['ms']) == 8 and all(v == 3 for v, *_ in st['ms']) and sum(1 for _, fin, *_ in st['ms'] if fin) == 7
     assert all(ls > 0 and bk >= 3 for _, _, ls, bk in st['ms']), 'every month keeps its lines and its kinds of game'
     pg.evaluate("go('course')"); pg.wait_for_timeout(300); hits.clear(); pg.reload(); pg.evaluate(QUIET); pg.wait_for_timeout(900); games(pg); pg.wait_for_timeout(1200)
     assert not hits and pg.evaluate(FOLD)['n'] == TOTAL, ('a second visit reads nothing again', hits)
@@ -58,7 +58,31 @@ with sync_playwright() as p:
     tiles = [t.replace('\n', ' | ') for t in pg.locator('.dtiles li').all_inner_texts()]; print('tiles:', tiles)
     assert len(tiles) == 4 and tiles[0].split(' | ')[1] == f'{TOTAL:,}' and f"{T['all'][1]} won" in tiles[0] and tiles[1].split(' | ')[1].endswith('%') and 'RATING' in tiles[2] and 'MOVES IN THE BOOK' in tiles[3]
     assert pg.locator('.dtiles .wdl i').count() >= 2 and pg.get_attribute('.dtiles .wdl', 'aria-label').startswith(f"{T['all'][1]} won")
-    assert pg.locator('.dfac .facet').count() >= 5 and pg.evaluate("[...document.querySelectorAll('.dfac .facet:first-child .fch, .dfac .facet:first-child .fcl')].map(e => e.textContent)") == ['Your colour', 'White', 'Black'] and pg.locator('.dcols').count() == 0, 'each colour leads how the games go'
+    # ---- the parts under the coach's read: every table adds up to the games, with its columns named once over each part
+    secs = pg.evaluate("[...document.querySelectorAll('.xsec')].map(d => [d.dataset.xsec, d.open, d.querySelector('summary').innerText.replace(/\\n+/g, ' | ')])"); print('parts:', secs)
+    assert [x[0] for x in secs] == ['results', 'style', 'phases', 'clock', 'material', 'habits', 'moves'] and all(x[1] for x in secs) and pg.locator('.dcols').count() == 0
+    assert all(len(x[2].split(' | ')) == 2 for x in secs if x[0] != 'moves'), 'each part has its one sentence'
+    tabs = pg.evaluate("""[...document.querySelectorAll('.xsec .xt[role=table]')].map(t => [t.getAttribute('aria-label'), [...t.querySelectorAll('.xn b')].reduce((a, b) => a + +b.textContent.replace(/,/g, ''), 0),
+      [...t.querySelectorAll('.xn i')].reduce((a, b) => a + parseInt(b.textContent), 0), t.querySelectorAll('.xr').length])""")
+    print('tables:', tabs)
+    dec = T['all'][1] + T['all'][2]
+    assert len(tabs) >= 18 and all(n == (dec if lab == 'How the games were won and lost' else TOTAL) for lab, n, sh, r in tabs), 'every table adds up to the games'
+    assert all(97 <= sh <= 103 for lab, n, sh, r in tabs if lab != 'How the games were won and lost'), 'and its shares to a hundred'
+    assert pg.evaluate("[...document.querySelectorAll('.xsec[data-xsec=results] .xt[role=table]')[0].querySelectorAll('.xl')].map(e => e.textContent)") == ['White', 'Black']
+    assert pg.evaluate("[...document.querySelectorAll('.xsec .xtop .xhd span')].map(e => e.textContent).slice(0, 4)") == ['', 'Games · share', 'Won · drawn · lost', 'Score']
+    X = pg.evaluate("(() => { const X = Dash.fold().x; return {n: X.n, clk: X.tb[0], t: X.t, tt: Insight.rows(X, 'tt'), sk: X.sk}; })()"); print('clock:', X['clk'], 'of', X['n'], '| time', X['t'], '| short of time', X['tt'])
+    assert X['n'] == TOTAL and X['clk'] == TOTAL and X['tt'][0][0] > 0 and X['tt'][2][0] == 0 and X['sk']['w'] >= 2
+    split = pg.evaluate("[...document.querySelectorAll('.xsec[data-xsec=clock] .xsplit')].map(e => [e.querySelector('.xsl').textContent, e.querySelector('.xsn').textContent])"); print('where the time goes:', split)
+    assert [x[0] for x in split] == ['Your moves', 'Your time', 'Their time'] and all(98 <= sum(int(v) for v in x[1].rstrip('%').split(' · ')) <= 102 for x in split)
+    assert pg.locator('.xsec[data-xsec=habits] .xtiles li').count() >= 9 and 'streak' in pg.inner_text('.xsec[data-xsec=habits]')
+    pg.screenshot(path=out + 'd_parts.png', full_page=True)
+    # a month kept in the older shape (no sums of its own): the older kinds, each with a row for the games none of its
+    # rows held, so it still adds up; the parts come back once every month has them
+    pg.evaluate("(() => { const st = Prog.d.recap, k = Object.keys(st.m)[0]; window.__x = st.m[k].x; delete st.m[k].x; Dash._memo = null; renderGames(); })()"); pg.wait_for_timeout(300)
+    old = pg.evaluate("[...document.querySelectorAll('.xsec .xt[role=table]')].map(t => [...t.querySelectorAll('.xn b')].reduce((a, b) => a + +b.textContent.replace(/,/g, ''), 0))"); print('the older kinds:', old)
+    assert pg.locator('.xsec').count() == 1 and len(old) >= 5 and all(n == TOTAL for n in old), old
+    pg.evaluate("(() => { const st = Prog.d.recap, k = Object.keys(st.m)[0]; st.m[k].x = window.__x; Dash._memo = null; renderGames(); })()"); pg.wait_for_timeout(300)
+    assert pg.locator('.xsec').count() == 7
     pg.click('[data-drange="3"]'); pg.wait_for_timeout(300); n3 = sum(len(M[k]) for k in KS[:3])
     assert pg.evaluate(FOLD)['n'] == n3 and pg.inner_text('.dtiles li >> nth=0').split('\n')[1] == f'{n3:,}' and pg.get_attribute('[data-drange="3"]', 'aria-pressed') == 'true'
     pg.click('[data-drange="12"]'); pg.wait_for_timeout(300); assert pg.evaluate(FOLD)['n'] == TOTAL
@@ -176,7 +200,7 @@ with sync_playwright() as p:
     a = ac.new_page(); hook(a); a.goto(ART); a.wait_for_timeout(900); games(a); a.wait_for_timeout(500)
     A = a.evaluate(FOLD); print('claude.ai copy:', A['src'], A['n'], '|', a.inner_text('.rcstat').replace('\n', ' | '))
     assert A['src'] == 'book' and A['n'] == a.evaluate("BOOKS.w.stats.total + BOOKS.b.stats.total") and 'website' in a.inner_text('.rcstat') and a.locator('.drange, #dGo').count() == 0 and not seen2
-    assert a.locator('.dcols li').count() == 2 and a.locator('.dfac').count() == 0, 'no charts: the colours stand beside the coach'
+    assert a.locator('.dcols li').count() == 2 and a.locator('.xsec').count() == 0, 'no charts and no parts: the colours stand beside the coach'
     games(a, 'open'); assert a.locator('button.dop').count() == a.evaluate('BOOKS.w.chapters.length + BOOKS.b.chapters.length') and a.locator('.dop:not(.unmet)').count() >= 10
     b.close()
 

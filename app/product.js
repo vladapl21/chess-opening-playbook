@@ -399,6 +399,9 @@ function applyProfile(me){
 }
 
 /* ---- bringing games in */
+// a chess.com game as PGN, with what its JSON knows and its PGN doesn't put in as tags: the time class chess.com files it
+// under, and the accuracy its review gave each side (only for a game the player had reviewed)
+const tagged = g => `[TimeClass "${g.time_class || ''}"]\n` + (g.accuracies && g.accuracies.white && g.accuracies.black ? `[WhiteAccuracy "${g.accuracies.white}"]\n[BlackAccuracy "${g.accuracies.black}"]\n` : '') + g.pgn;
 const Importer = {
   async json(url){ const r = await fetch(url); if (r.status === 404) throw Object.assign(new Error('missing'), {missing: true}); if (!r.ok) throw new Error('http ' + r.status); return r.json(); },
   async chesscom(user, want, tick){
@@ -406,12 +409,12 @@ const Importer = {
     const months = ((await this.json(base + '/games/archives')).archives || []).reverse().slice(0, 120), out = [];
     for (const m of months){
       const gs = ((await this.json(m)).games || []).filter(g => g.rules === 'chess' && g.pgn && g.time_class !== 'daily' && g.time_class !== 'bullet').reverse();
-      for (const g of gs) out.push(g.pgn); tick(out.length); if (out.length >= want) break;
+      for (const g of gs) out.push(tagged(g)); tick(out.length); if (out.length >= want) break;
     }
     return out.slice(0, want).join('\n\n');
   },
   async lichess(user, want, tick){
-    const r = await fetch(`https://lichess.org/api/games/user/${encodeURIComponent(user.trim())}?max=${want}&perfType=blitz,rapid,classical&clocks=false&evals=false&opening=false`, {headers: {Accept: 'application/x-chess-pgn'}});
+    const r = await fetch(`https://lichess.org/api/games/user/${encodeURIComponent(user.trim())}?max=${want}&perfType=blitz,rapid,classical&clocks=true&evals=false&opening=false`, {headers: {Accept: 'application/x-chess-pgn'}});
     if (r.status === 404) throw Object.assign(new Error('missing'), {missing: true}); if (!r.ok) throw new Error('http ' + r.status);
     const t = await r.text(); tick((t.match(/^\[Event /gm) || []).length); return t;
   }
@@ -1283,7 +1286,7 @@ const Recap = {
   name(k, yr){ const [y, m] = k.split('-').map(Number); return new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString(undefined, Object.assign({month: 'long', timeZone: 'UTC'}, yr ? {year: 'numeric'} : {})); },
   // a month of this account, with every field in place (a copy written by an older page may lack some)
   month(k){ const M = this.st().m[k]; if (!M || M.a !== this.aid()) return null; const T = () => [0, 0, 0, 0];
-    return Object.assign({all: T(), col: {w: T(), b: T()}, tc: '', r0: 0, rs: [], inb: 0, bp: 0, me: 0, them: 0, ch: {}, ls: {}, bk: {}, lks: [], lk: null, best: null, deep: null, early: 0, clock: 0}, M); },
+    return Object.assign({all: T(), col: {w: T(), b: T()}, tc: '', r0: 0, rs: [], inb: 0, bp: 0, me: 0, them: 0, ch: {}, ls: {}, bk: {}, lks: [], lk: null, best: null, deep: null, early: 0, clock: 0, x: null}, M); },
   months(){ return Object.keys(this.st().m).filter(k => this.month(k)).sort().reverse(); },
   last(){ return Math.max(this.st().chk || 0, this.tried); },
   nextAt(){ return this.last() + RECAP_EVERY; },
@@ -1295,12 +1298,12 @@ const Recap = {
   async read(a, k){
     const [y, m] = k.split('-');
     if (a.site === 'lichess'){
-      const r = await fetch(`https://lichess.org/api/games/user/${encodeURIComponent(a.user.trim())}?since=${Date.UTC(+y, m - 1, 1)}&until=${this.end(k)}&perfType=blitz,rapid,classical&clocks=false&evals=false&opening=false`, {headers: {Accept: 'application/x-chess-pgn'}});
+      const r = await fetch(`https://lichess.org/api/games/user/${encodeURIComponent(a.user.trim())}?since=${Date.UTC(+y, m - 1, 1)}&until=${this.end(k)}&perfType=blitz,rapid,classical&clocks=true&evals=false&opening=false`, {headers: {Accept: 'application/x-chess-pgn'}});
       if (r.status === 404) throw Object.assign(new Error('missing'), {missing: true}); if (!r.ok) throw new Error('http ' + r.status); return r.text();
     }
     const r = await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(a.user.trim().toLowerCase())}/games/${y}/${m}`);
     if (r.status === 404) return ''; if (!r.ok) throw new Error('http ' + r.status);
-    return ((await r.json()).games || []).filter(g => g.rules === 'chess' && g.pgn && g.time_class !== 'daily' && g.time_class !== 'bullet').map(g => g.pgn).join('\n\n');
+    return ((await r.json()).games || []).filter(g => g.rules === 'chess' && g.pgn && g.time_class !== 'daily' && g.time_class !== 'bullet').map(tagged).join('\n\n');
   },
   // a month in a few numbers: the record (and by colour), the rating through the month in the time control played
   // most, how long the games stayed in the book and who left it first, each opening met, the place the player left
@@ -1327,8 +1330,9 @@ const Recap = {
     for (const g of G){ const les = g.ch ? Dash.lessonAt(g.me, g.nd) : ''; if (les) add(ls[g.me + ':' + les] || (ls[g.me + ':' + les] = T()), g.r); }
     for (const f of DASH_FACETS) if (P.buckets[f]){ bk[f] = {}; for (const key in P.buckets[f]) bk[f][key] = arr(P.buckets[f][key]); }
     const lks = P.leaks.slice(0, 5).map(x => [x.side, Dash.pathOf(x.side, x.node), x.uci, x.n, x.w, x.l, x.d]);
-    return {v: 2, a: this.aid(), at: Date.now(), fin: Date.now() > this.end(k) + 36e5, all, col, tc, r0: (G.find(g => g.tc === tc && g.e) || {}).e || 0, rs, inb, bp, me, them, ch, ls, bk, lks,
-      lk: L && L.n >= 2 ? {side: L.side, node: L.node, uci: L.uci, ch: L.ch, n: L.n, w: L.w, l: L.l, d: L.d} : null, best, deep, early, clock};
+    // and every kind of game, the clock, the material and the habits of the month (app/insight.js)
+    return {v: DASH_V, a: this.aid(), at: Date.now(), fin: Date.now() > this.end(k) + 36e5, all, col, tc, r0: (G.find(g => g.tc === tc && g.e) || {}).e || 0, rs, inb, bp, me, them, ch, ls, bk, lks,
+      lk: L && L.n >= 2 ? {side: L.side, node: L.node, uci: L.uci, ch: L.ch, n: L.n, w: L.w, l: L.l, d: L.d} : null, best, deep, early, clock, x: P.ins || null};
   },
   // read the current month, the month before until it is final, and on the first check the two before that too, so
   // there is something to set this month beside
