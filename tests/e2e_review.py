@@ -124,8 +124,8 @@ with sync_playwright() as p:
     pg.click('#rvDrillB'); pg.wait_for_timeout(900)
     assert pg.evaluate("[S.view, S.drill.kind, S.drill.rv]") == ['drill', 'line', kid]
     pg.screenshot(path=out + 'rv_bookdrill.png')
-    pg.evaluate("S.drill = S.drillState = null; S.gseg = 'last'; go('games')"); pg.wait_for_timeout(600)
-    assert pg.evaluate("[S.view, S.gseg]") == ['games', 'last']
+    pg.evaluate("S.drill = S.drillState = null; S.gseg = 'games'; go('games')"); pg.wait_for_timeout(600)
+    assert pg.evaluate("[S.view, S.gseg]") == ['games', 'games']
     # the engine's part: the answer to the new move, then the first costly move in each game
     pg.wait_for_function("Review.list().every(R => R.mk !== undefined && (R.by !== 'opp' || R.ln))", timeout=240000)
     revs = pg.evaluate("Review.list().map(R => ({opp: R.opp, ln: R.ln, mk: R.mk && [R.mk.k, R.mk.best, R.mk.loss]}))"); print('engine part:', revs)
@@ -158,7 +158,7 @@ with sync_playwright() as p:
     assert pg.evaluate("[drillAt(S.drill).i, drillAt(S.drill).fen === START_FEN]") == [0, True]
     pg.keyboard.press('End'); pg.wait_for_timeout(300); assert pg.evaluate("drillAt(S.drill).end")
     pg.click('#rvBack'); pg.wait_for_timeout(600)
-    assert pg.evaluate("[S.view, S.gseg]") == ['games', 'last']
+    assert pg.evaluate("[S.view, S.gseg]") == ['games', 'games']
 
     # ---- the player left the book: the book's own line from move one, and the Sandbox from that position
     pg.locator('.rvcard').nth(1).locator('[data-rvb]').click(); pg.wait_for_timeout(900)
@@ -171,18 +171,18 @@ with sync_playwright() as p:
     assert pg.evaluate("Review.list()[1].d.o.slice(0, 2)") == [1, 1] and pg.evaluate("Review.left().length") == 0, 'the clean run is kept with the game'
     assert pg.evaluate("[...document.querySelectorAll('#dpanel .lesson-actions .btn')].map(b => b.innerText.trim())")[:2] == ['Back to your games', 'Again']
     pg.click('#dRvBack'); pg.wait_for_timeout(600)
-    assert pg.evaluate("[S.view, S.gseg]") == ['games', 'last']
+    assert pg.evaluate("[S.view, S.gseg]") == ['games', 'games']
     pg.evaluate("go('drill')"); pg.wait_for_timeout(500)
     cue = ' '.join(pg.inner_text('.rvcue').split()); print('drill page after:', cue[:120])
     assert 'you left your book' not in cue.lower() and 'from your last games' in cue.lower()
-    pg.evaluate("S.gseg = 'last'; go('games')"); pg.wait_for_timeout(500)
-    pg.evaluate("S.drill = S.drillState = null; S.gseg = 'last'; go('games')"); pg.wait_for_timeout(600)
+    pg.evaluate("S.gseg = 'games'; go('games')"); pg.wait_for_timeout(500)
+    pg.evaluate("S.drill = S.drillState = null; S.gseg = 'games'; go('games')"); pg.wait_for_timeout(600)
     pg.locator('.rvcard').nth(1).locator('[data-rvs]').click(); pg.wait_for_timeout(1400)
     st = pg.evaluate("[S.view, S.drill.kind, N[S.drill.from].u, ply(S.drill.from)]"); print('sandbox from the position:', st)
     assert st == ['sandbox', 'sb', 'g8f6', 6], st
 
     # ---- the first costly move: drill the better move
-    pg.evaluate("S.drill = S.sbState = null; S.gseg = 'last'; go('games')"); pg.wait_for_timeout(600)
+    pg.evaluate("S.drill = S.sbState = null; S.gseg = 'games'; go('games')"); pg.wait_for_timeout(600)
     pg.locator('.rvcard').nth(2).locator('[data-rvd$=":m"]').click(); pg.wait_for_timeout(900)
     assert pg.evaluate("[S.drill.kind, S.drill.part, S.drill.no]") == ['rv', 'm', 7]
     play_rv(pg); assert 'Clean run' in pg.inner_text('#dpanel')
@@ -194,7 +194,7 @@ with sync_playwright() as p:
 
     # ---- a new game comes in, the oldest goes
     games['list'] = [G_NEW] + games['list']
-    pg.evaluate("S.gseg = 'last'; go('games')"); pg.wait_for_timeout(500)
+    pg.evaluate("S.gseg = 'games'; go('games')"); pg.wait_for_timeout(500)
     pg.click('#rvGo'); pg.wait_for_function("Review.list()[0].opp === 'latecomer'", timeout=20000)
     print('after the next check:', pg.evaluate("Review.list().map(R => R.opp)"))
     assert pg.evaluate("Review.list().map(R => R.opp)") == ['latecomer', 'rook_lover', 'knightmare'] and pg.evaluate("Prog.d.rg.g.length") == 3
@@ -213,7 +213,7 @@ with sync_playwright() as p:
     # ---- a phone in dark mode
     ph = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme='dark'); ph.route('https://api.chess.com/**', chesscom)
     q = ph.new_page(); hook(q); q.goto(URL + '#games'); q.wait_for_timeout(800)
-    q.evaluate(f"Prog.d.rg = {json.dumps(pg.evaluate('Prog.d.rg'))}; Prog.d.rg.chk = Date.now(); S.gseg = 'last'; go('games')"); q.wait_for_timeout(700)
+    q.evaluate(f"Prog.d.rg = {json.dumps(pg.evaluate('Prog.d.rg'))}; Prog.d.rg.chk = Date.now(); S.gseg = 'games'; go('games')"); q.wait_for_timeout(700)
     assert q.evaluate('document.documentElement.scrollWidth') <= 390, 'no sideways scroll on a phone'
     q.screenshot(path=out + 'rv_phone.png', full_page=True)
     ph.close()

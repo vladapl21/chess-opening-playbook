@@ -135,19 +135,24 @@ if __name__ == '__main__':
         pg.click('.tabs button[data-view="sandbox"]'); pg.wait_for_timeout(300)
         print('sandbox kept state:', pg.evaluate("S.drill && S.drill.kind"))
         pg.click('.tabs button[data-view="games"]'); pg.wait_for_timeout(400)
-        # Your games: the openings first, as tiles, White's and then Black's; shots and game reviews behind a switch
+        # Your games is a dashboard: the overview first; the openings as rows, White's and then Black's; the shots and
+        # the reviewed games in Games, a fold each
         WK = '.gside[data-bk="w"] '
-        assert pg.locator(WK + '.otile').count() == pg.evaluate('BOOKS.w.chapters.length') and pg.locator('.otile').count() == pg.evaluate('BOOKS.w.chapters.length + BOOKS.b.chapters.length') and pg.locator('.mshot, .grev').count() == 0
+        assert pg.evaluate('S.gseg') == 'over' and pg.locator('.dtiles li').count() >= 2 and pg.locator('.dcoach').count() == 1 and pg.locator('.dop, .mshot, .grev').count() == 0
+        pg.screenshot(path=out + 'v2_games_over.png', full_page=True)
+        pg.click('[data-gseg="open"]'); pg.wait_for_timeout(300)
+        assert pg.locator(WK + '.dop').count() == pg.evaluate('BOOKS.w.chapters.length') and pg.locator('.dop').count() == pg.evaluate('BOOKS.w.chapters.length + BOOKS.b.chapters.length') and pg.locator('.mshot, .grev').count() == 0
         known, total = pg.evaluate("[chLines('w', CHAPTERS.sic).filter(lineClean).length, chLines('w', CHAPTERS.sic).length]"); print('sicilian lines known:', known, 'of', total)
-        assert f'{known} of {total} lines' in pg.inner_text(WK + '.otile[data-ch="sic"]')
+        assert f'{known} of {total} lines' in pg.inner_text(WK + '.dop[data-ch="sic"]')
         pg.screenshot(path=out + 'v2_games.png', full_page=True)
-        pg.click('[data-gseg="shots"]'); pg.wait_for_timeout(300); assert pg.locator(WK + '.mshot').count() == 4
-        pg.click('[data-gseg="games"]'); pg.wait_for_timeout(300); assert pg.locator(WK + '.grev').count() == pg.evaluate('BOOKS.w.games.length')
+        pg.click('[data-gseg="games"]'); pg.wait_for_timeout(300); assert pg.locator('.mshot:visible, .grev:visible').count() == 0
+        pg.click('[data-gfold="shots"] > summary'); pg.wait_for_timeout(300); assert pg.locator(WK + '.mshot:visible').count() == 4
+        pg.click('[data-gfold="reviews"] > summary'); pg.wait_for_timeout(300); assert pg.locator(WK + '.grev:visible').count() == pg.evaluate('BOOKS.w.games.length')
         pg.screenshot(path=out + 'v2_games_reviews.png', full_page=True)
         pg.locator(WK + '.grev').nth(2).click(); pg.wait_for_timeout(300); assert pg.evaluate('[S.view, S.studyFrom, SIDE]') == ['study', 'games', 'w']
-        pg.click('.crumbs [data-go="games"]'); pg.wait_for_timeout(300); assert pg.locator('.grev').count() > 0, 'back on the same part of the page'
+        pg.click('.crumbs [data-go="games"]'); pg.wait_for_timeout(300); assert pg.locator('.grev:visible').count() > 0, 'back on the same part of the page, the fold still open'
         pg.click('[data-gseg="open"]'); pg.wait_for_timeout(300)
-        pg.click(WK + '.otile[data-ch="italian"]'); pg.wait_for_timeout(400)
+        pg.click(WK + '.dop[data-ch="italian"]'); pg.wait_for_timeout(400)
         assert pg.evaluate('[S.view, S.chapter]') == ['learn', 'italian'] and pg.locator('[data-lview]').count() == 2
         pg.click('[data-lview="glance"]'); pg.wait_for_timeout(300)
         n_glance = pg.locator('#view .ccard').count(); print('italian at a glance:', n_glance); assert n_glance == pg.evaluate('glanceCards(CHAPTERS.italian).length') >= 20
@@ -185,7 +190,7 @@ if __name__ == '__main__':
         for v in ['games', 'drill']:
             pg.evaluate(f"document.querySelector('.tabs button[data-view=\"{v}\"]').click()"); pg.wait_for_timeout(400)
             print(f'm {v} scrollWidth', pg.evaluate('document.documentElement.scrollWidth'))
-        for g in ['shots', 'games', 'open']:
+        for g in ['over', 'games', 'open']:
             pg.evaluate(f"S.gseg = '{g}'; go('games')"); pg.wait_for_timeout(300)
             w = pg.evaluate('document.documentElement.scrollWidth'); print(f'm games/{g} scrollWidth', w); assert w <= 390
         pg.evaluate("S.lview = 'glance'; S.chapter = 'italian'; go('learn')"); pg.wait_for_timeout(400)

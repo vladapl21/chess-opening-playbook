@@ -1,0 +1,64 @@
+/* ---- Your games as a dashboard (app/dash.js). Won, drawn, lost is one bar wherever it shows: the accent, the grey of a
+   locked medal, the red; the numbers stand beside it in words. A phone's sizes are in phone.css, a wide screen's in desk.css. */
+.dashb{display:grid;gap:16px;min-width:0} .dashb > *{min-width:0;margin:0}
+.dashb .rcstat,.dashb .rctiles,.dashb .rcgrid,.dashb .rcnav{margin:0}
+.drange{justify-self:start}
+.wdl{display:flex;gap:2px;height:8px;min-width:44px;border-radius:4px;overflow:hidden}
+.wdl i{display:block;min-width:3px} .wdl .w{background:var(--accent)} .wdl .d{background:var(--locked)} .wdl .l{background:var(--rosso)} .wdl.none{background:var(--surface-2)}
+.osc{font:700 22px/1 var(--f-display);color:var(--ink);text-align:right} .osc.up{color:var(--accent)} .osc.dn{color:var(--rosso)}
+/* the four numbers on top: the bar sits under the count of games */
+.dtiles{grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))} .dtiles .wdl{margin:6px 0 3px}
+/* the coach's read beside the rating and the colours */
+.dgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start} .dstack{display:grid;gap:16px;min-width:0}
+.dch{display:flex;align-items:center;gap:10px} .dch .cface{width:40px;flex:none} .dch .kicker{margin:0}
+.dadv{display:grid;gap:10px;margin-top:12px}
+.adv{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:var(--r-2);padding:12px 14px;background:var(--surface);min-width:0}
+.adv.bad{border-left-color:var(--rosso)} .adv.warn{border-left-color:var(--oro)} .adv.good{border-left-color:var(--accent)} .adv.info{border-left-color:var(--blu)}
+.adv h4{margin:0;font:700 19px/1.15 var(--f-display);letter-spacing:.005em;text-wrap:balance} .adv p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.advgo{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px} .adv .rcleak{margin-top:8px} .adv .leak{border:0;padding:0;background:none}
+.dcols{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:14px}
+.dcols li{display:grid;grid-template-columns:76px minmax(0,1fr) 52px;gap:4px 12px;align-items:center} .dcols .rcsub{grid-column:2 / -1}
+.dcn{display:flex;align-items:center;gap:7px;font-weight:650;font-size:14.5px} .dcols b{font:700 22px/1 var(--f-display);text-align:right}
+/* the kinds of game: a few words, a meter, the score, how many */
+.facets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:20px 36px;margin-top:10px}
+.facet ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:7px} .fch{margin:0;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.facet li{display:grid;grid-template-columns:minmax(0,1fr) 72px 42px 40px;gap:10px;align-items:center;font-size:14px}
+.fcm{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden} .fcm i{display:block;height:100%;border-radius:3px;background:var(--muted)} .fcm i.up{background:var(--accent)} .fcm i.dn{background:var(--rosso)}
+.facet b{text-align:right;font-weight:700} .facet b.up{color:var(--accent)} .facet b.dn{color:var(--rosso)} .fcn{text-align:right;font-size:12.5px;color:var(--muted)}
+/* a bar a month */
+.mbar{fill:var(--accent)} .mbars .rch{cursor:default} .mbars .rch[data-dmon]{cursor:pointer}
+@media (hover:hover){ .mbars .rch:hover{fill:var(--hand)} }
+.mbars .rctip,.dashb .rctip{width:auto;padding:4px 9px}
+/* the openings: a row each */
+.mrec{margin-left:auto;font-weight:650;letter-spacing:0;text-transform:none;font-size:13px;color:var(--muted)}
+.dops{display:grid;gap:8px}
+.dop{display:grid;grid-template-columns:52px minmax(0,1.5fr) minmax(0,1fr) 56px minmax(0,.9fr) 18px;gap:6px 14px;align-items:center;width:100%;padding:8px 12px 8px 8px;text-align:left;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-3);cursor:pointer;min-width:0;transition:border-color .15s}
+.dop:active{transform:scale(.995)} @media (hover:hover){ .dop:hover{border-color:var(--accent)} .dop:hover .ogo{color:var(--accent)} }
+.dop .thumb{width:52px;border-radius:var(--r-1);overflow:hidden} .dop .thumb svg{display:block;width:100%;height:auto}
+.onm{display:grid;gap:1px;min-width:0} .onm b{font:700 20px/1.1 var(--f-display);overflow-wrap:anywhere} .osub{font-size:12.5px;color:var(--muted)} .onew{font-size:12.5px;color:var(--blu);font-weight:600}
+.orc{display:grid;gap:4px;min-width:0} .orc .rcsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ogn{display:none} .ogo{color:var(--muted)} .ogo svg{width:18px;height:18px;display:block}
+.dop.unmet .onm b{color:var(--muted)}
+.dsec{display:grid;gap:10px} .dsec .kicker{margin:10px 0 0}
+.dlns{display:grid;gap:8px}
+.dln{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 56px auto;gap:6px 14px;align-items:center;padding:10px 12px 10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-3);min-width:0}
+.dln .onm b{font-size:18px}
+/* Games: what the older pages kept, a fold each */
+.gfold{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-3);min-width:0}
+.gfold > summary{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;list-style:none;font-size:15px;min-height:48px} .gfold > summary::-webkit-details-marker{display:none}
+.gfold > summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}
+.gfold[open] > summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.gfold > summary span{font-size:12px;font-weight:700;min-width:22px;padding:1px 7px;border-radius:9px;background:var(--surface-2);color:var(--muted);text-align:center}
+.gfin{padding:2px 16px 16px;min-width:0}
+.grows{display:grid;gap:0} .grow{display:grid;grid-template-columns:54px minmax(0,1fr) minmax(0,1.4fr);gap:4px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px;min-width:0} .grow:first-child{border-top:0}
+.grw i{font-style:normal;color:var(--muted)} .gch{color:var(--muted);font-size:13px} .gnew{margin:0}
+/* an opening's own page: its record under the hero's buttons, each lesson's on its card */
+.hrec{display:grid;grid-template-columns:auto minmax(80px,220px) auto;gap:12px;align-items:center;margin-top:18px;justify-content:start}
+.hrn{font-size:14px;color:var(--muted)} .hrn b{font:700 22px/1 var(--f-display);color:var(--ink);margin-right:2px}
+.lrec{margin-left:auto;font-weight:650;white-space:nowrap} .lrec.up{color:var(--accent)} .lrec.dn{color:var(--rosso)}
+@media (max-width:860px){
+  .dgrid{grid-template-columns:minmax(0,1fr)}
+  .dop{grid-template-columns:52px minmax(0,1fr) 56px 18px} .dop .orc{grid-column:2 / 4;grid-row:2} .dop .osc{grid-column:3;grid-row:1} .dop .ogo{grid-column:4;grid-row:1} .dop .oknow{grid-column:2 / 4;grid-row:3} .dop .thumb{grid-row:1 / span 3;align-self:start}
+  .dop.unmet .orc,.dop.unmet .osc{display:none} .dop.unmet .oknow{grid-row:2}
+  .dln{grid-template-columns:minmax(0,1fr) 56px auto} .dln .orc{grid-column:1 / -1;grid-row:2}
+}

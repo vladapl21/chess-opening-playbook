@@ -231,6 +231,14 @@ with sync_playwright() as p:
     assert a.evaluate("Prog.d.tour && Prog.d.tour.done") == 1750000000000
     a.evaluate("Prog.d.tour = {done: 1760000000000}; Prog.save()"); a.wait_for_timeout(1800)
     assert S.rows[uid]['data']['tour']['done'] == 1750000000000 and a.evaluate("Prog.d.tour.done") == 1750000000000
+    # the dashboard: the mark that the whole history was read (the newest copy), a month's lines and kinds of game with it,
+    # and when each slot's system was last switched (the latest for each slot)
+    bp.evaluate("Prog.d.recap.full = {a: 'chess.com:aqua_alpaca', at: 20, v: 2}; Prog.d.recap.m['2026-08'] = {v: 2, a: 'chess.com:aqua_alpaca', at: 20, fin: true, all: [9, 5, 4, 0], ls: {'w:fr-qb6': [4, 1, 3, 0]}, bk: {centre: {open: [5, 4, 1, 0]}}, lks: [['w', 'e2e4 e7e6', 'd2d3', 2, 0, 2, 0]]}; Prog.d.sw = {whiteFrench: 100, whiteCaro: 50}; Prog.save()"); bp.wait_for_timeout(1800)
+    a.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); a.wait_for_timeout(900)
+    assert a.evaluate("[Prog.d.recap.full.at, Prog.d.recap.m['2026-08'].ls['w:fr-qb6'][0], Prog.d.recap.m['2026-08'].lks[0][2], Prog.d.sw.whiteFrench, Prog.d.sw.whiteCaro]") == [20, 4, 'd2d3', 100, 50]
+    a.evaluate("Prog.d.recap.full = {a: 'chess.com:aqua_alpaca', at: 3, v: 2}; Prog.d.sw = {whiteFrench: 40, whiteCaro: 70, whiteSic: 5}; Prog.save()"); a.wait_for_timeout(1800)
+    d = S.rows[uid]['data']; print('dashboard keys after both:', d['recap']['full'], d['sw'])
+    assert d['recap']['full']['at'] == 20 and d['sw'] == {'whiteFrench': 100, 'whiteCaro': 70, 'whiteSic': 5} and d['recap']['m']['2026-08']['bk']['centre']['open'][0] == 5
     # the last three games' reviews: per game, the newest three kept, what each device worked out and drilled kept too
     bp.evaluate("Prog.d.rg = {g: [{id: 'g1', t: 1700000001000, added: 1700000001000, src: 'acct', me: 'w', opp: 'one', oe: 900, r: 0, url: '', u: ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4', 'g8f6', 'f3e5'], at: 6, by: 'me', w: 0}, {id: 'g2', t: 1700000002000, added: 1700000002000, src: 'acct', me: 'w', opp: 'two', oe: 900, r: 0, url: '', u: ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4', 'g8f6', 'f3e5'], at: 6, by: 'me', w: 0}], chk: 5}; Prog.save()"); bp.wait_for_timeout(1800)
     a.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); a.wait_for_timeout(900)

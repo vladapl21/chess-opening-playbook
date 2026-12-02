@@ -35,10 +35,10 @@ with sync_playwright() as p:
     row = pg.locator('.mside[data-bk="b"] .mch[open] [data-drill]').first; lid = row.get_attribute('data-drill'); row.click(); pg.wait_for_timeout(500)
     assert pg.evaluate('[SIDE, FLIP, S.view, S.drill.id, S.drill.side]') == ['b', True, 'drill', lid, 'b'], 'a Black line loads its own book'
     # a drill under way is kept with its colour: leave for the other book's opening page, come back, and the board is Black's again
-    pg.click('.tabs [data-view="games"]'); pg.wait_for_timeout(300)
-    cols = pg.evaluate("[...document.querySelectorAll('.gside')].map(g => [g.dataset.bk, g.querySelectorAll('.otile').length])")
+    pg.click('.tabs [data-view="games"]'); pg.wait_for_timeout(300); pg.click('[data-gseg="open"]'); pg.wait_for_timeout(300)
+    cols = pg.evaluate("[...document.querySelectorAll('.gside')].map(g => [g.dataset.bk, g.querySelectorAll('.dop').length])")
     assert cols == [['w', pg.evaluate('BOOKS.w.chapters.length')], ['b', pg.evaluate('BOOKS.b.chapters.length')]], cols
-    pg.click('.gside[data-bk="w"] .otile'); pg.wait_for_timeout(400)
+    pg.click('.gside[data-bk="w"] .dop'); pg.wait_for_timeout(400)
     assert pg.evaluate('[SIDE, S.view]') == ['w', 'learn'] and tab(pg) == 'Your games'
     pg.click('.tabs [data-view="drill"]'); pg.wait_for_timeout(400)
     assert pg.evaluate('[SIDE, FLIP, S.view, S.drill && S.drill.id]') == ['b', True, 'drill', lid], pg.evaluate('[SIDE, S.view, S.drill && S.drill.id]')
@@ -254,7 +254,7 @@ with sync_playwright() as p:
       const tiny = [...(open || document).querySelectorAll('textarea, input[type=text], input[type=email], input[type=password]')].filter(vis).filter(e => parseFloat(getComputedStyle(e).fontSize) < 16).length;
       return {small, tiny, wide: Math.max(document.documentElement.scrollWidth, document.getElementById('app').scrollWidth), n: els.length}; })()"""
     PLACES = [("go('sandbox')", 'sandbox'), ("go('endings')", 'endings'), ("S.coursePath = true; go('course')", 'course'), ("S.drill = S.drillState = null; go('drill')", 'drill'),
-              ("S.gseg = 'open'; go('games')", 'games'), ("S.gseg = 'last'; go('games')", 'last three'), ("S.shopTab = 'shop'; go('shop')", 'shop'), ("S.shopTab = 'locker'; go('shop')", 'locker'),
+              ("S.gseg = 'over'; go('games')", 'overview'), ("S.gseg = 'open'; go('games')", 'openings'), ("S.gseg = 'games'; S.gfold = {shots: true, reviews: true}; go('games')", 'games'), ("S.shopTab = 'shop'; go('shop')", 'shop'), ("S.shopTab = 'locker'; go('shop')", 'locker'),
               ("useSide('w'); openLine('fried-liver', 4)", 'lesson'), ("openUnit(COURSE[0].id)", 'unit'), ("go('course'); document.getElementById('setBtn').click()", 'settings'), ("go('course'); Acct.open('me')", 'profile')]
     for w, h in ((390, 844), (360, 740), (320, 568)):
         hc = b.new_context(viewport={'width': w, 'height': h}, is_mobile=True, has_touch=True); lp = hc.new_page(); hook(lp); lp.goto(URL + '#course'); lp.wait_for_timeout(800)

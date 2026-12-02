@@ -127,6 +127,20 @@
   .sheet .week{justify-content:space-between} .sheet .week i{width:26px;height:26px}
   /* Settings: every choice a full target */
   .setseg button{min-height:44px;font-size:14px}
+  /* Your games as a dashboard (app/dash.js). An opening is two lines: its name and its score, then how many games and
+     the bar; what it holds in the book is on its own page. Everything tapped is at least 40 high. */
+  .dashb{gap:12px} .dashb .rcstat{padding:10px 12px} .dashb .pcard{padding:16px}
+  .dop{grid-template-columns:44px minmax(0,1fr) auto 14px;gap:4px 10px;padding:8px 10px 8px 8px;min-height:60px}
+  .dop .thumb{width:44px;grid-row:1 / span 2;align-self:center} .dop .onm{grid-column:2;grid-row:1} .dop .osc{grid-column:3;grid-row:1;font-size:20px} .dop .ogo{grid-column:4;grid-row:1 / span 2;align-self:center}
+  .dop .orc{grid-column:2 / 4;grid-row:2;display:flex;align-items:center;gap:10px} .dop .orc .wdl{flex:1} .dop .orc .rcsub,.dop .osub,.dop .oknow{display:none} .dop .ogn{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .dop .onm b{font-size:18px} .dop .onew{font-size:12px}
+  .dop.unmet{grid-template-columns:44px minmax(0,1fr) 14px} .dop.unmet .osub{display:block} .dop.unmet .ogo{grid-column:3}
+  .dln{grid-template-columns:minmax(0,1fr) auto auto;padding:10px 10px 10px 12px} .dln .orc{display:none} .dln .onm b{font-size:16.5px}
+  .dcols li{grid-template-columns:70px minmax(0,1fr) 48px} .facets{gap:16px} .facet li{grid-template-columns:minmax(0,1fr) 56px 40px 36px;gap:8px}
+  .adv h4{font-size:18px} .advgo .btn{flex:1 1 auto;justify-content:center}
+  .gfold > summary{padding:12px 14px} .gfin{padding:0 12px 12px} .grow{grid-template-columns:52px minmax(0,1fr)} .grow .gch{grid-column:1 / -1}
+  .hrec{grid-template-columns:auto minmax(0,1fr) auto;margin-top:14px}
+  .rchist .linkish{min-height:40px;display:inline-flex;align-items:center}      /* a month in the recap's table is a target too */
 }
 /* a short phone screen (a small phone with the browser's bars showing): the rows round a board in play are thinner
    still, and the verdict on a wrong move is its heading and what it costs, so they fit under the board */
