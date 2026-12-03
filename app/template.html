@@ -845,7 +845,7 @@ g.fx,.fx-ghost{pointer-events:none} .fx-ring{fill:none;stroke:var(--accent);stro
 .erow.on{border-color:var(--arr-e)} @media (hover:hover){ .erow:hover{border-color:var(--arr-e)} }
 .erow .pico{width:22px;height:22px} .ewhere{color:var(--muted)}
 /* a unit taught a step at a time: the opening's name small under the step's, and the button to watch the step in the picture */
-.wpanel .gsaid .wthem{font-weight:650;color:var(--ink)} .wpanel .wopn{margin:2px 0 0;font-size:12.5px;font-weight:650;color:var(--accent);overflow-wrap:anywhere} .ideanav #iWatch{margin-left:auto} .erow .ebk{margin-left:4px;padding:1px 6px;font-size:10.5px;vertical-align:1px}
+.wpanel .gsaid .wthem{font-weight:650;color:var(--ink)} .wpanel .wopn{margin:2px 0 0;font-size:12.5px;font-weight:650;color:var(--accent);overflow-wrap:anywhere} .ideanav #iWatch{margin-left:auto} .eng .ebook{display:flex;gap:6px 8px;align-items:baseline;flex-wrap:wrap;margin:0 0 10px;font-size:14px;color:var(--muted)} .eng .ebook b{color:var(--ink);font-weight:600}
 /* the same position by another order of moves: where the book goes on */
 .goeson{display:flex;align-items:flex-start;gap:8px;margin:10px 0 0;font-size:13.5px;line-height:1.45;color:var(--ink)} .goeson>i{flex:none;width:8px;height:8px;margin-top:6px;border-radius:50%;background:var(--accent)} .goeson .linkbtn{flex:none;margin-left:auto}
 .eno{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--arr-e);color:var(--surface)}
@@ -3468,9 +3468,9 @@ function goesOnHTML(lineId){
   return `<p class="goeson"><i aria-hidden="true"></i><span>The same position as <b>${esc(g.L.title)}</b>: your book goes on from there.</span> <button class="linkbtn" type="button" data-line="${g.id}" data-i="${g.i}">Go on</button></p>`;
 }
 // the move your book plays in a position (a full FEN), when it is your turn there and the book goes on from it
-function bookMoveAt(fen){
+function bookNodeAt(fen){
   const f = String(fen).split(' '), xs = bookPos().get(f[0] + ' ' + f[1]) || [];
-  for (const x of xs){ const c = bookKids(x).find(k => isMine(N[k])); if (c !== undefined) return N[c].u; }
+  for (const x of xs){ const c = bookKids(x).find(k => isMine(N[k])); if (c !== undefined) return c; }
   return null;
 }
 // the node whose moves a Sandbox game goes on with: the game's own, or, where its line ended on a position the book goes
@@ -4889,13 +4889,15 @@ function engineCardHTML(r, h){
   const said = !!(h.text && document.getElementById(h.text));        // the verdict and the depth are under the board already
   const depth = said ? spin : `${spin}${r && r.d ? `depth ${r.d}` : 'starting…'}`;
   let h2 = said ? '' : !ei ? `<p class="eeval wait">Thinking…</p>` : `<p class="eeval"><b>${esc(ei.txt)}</b>${ei.num ? ` <span class="tnum" title="${NUMHINT}">${ei.num}</span>` : ''}</p>`;
+  // a position your book goes on from, on your move: what your book plays here, in its own words, whatever the engine
+  // ranks first (its favourite is often another good move: the Ruy Lopez bishop where your book plays the Italian one).
+  // It depends on the position alone, so every search's card of a position has it or doesn't: the card keeps its shape
+  const bn = yours ? bookNodeAt(h.fen) : null;
+  if (bn !== null) h2 += `<div class="ebook"><span class="chip key">Your book</span><span><b>${esc(N[bn].l)}</b></span></div>`;
   const blank = '<li><span class="erow empty" aria-hidden="true"></span></li>';
   if (!L.length) h2 += `<p class="ewho">${yours ? 'Your best moves' : `${stm}'s best moves`}</p><ol class="ebest">${blank.repeat(3)}</ol>`;
   if (L.length){
-    // your book's own move, where the position is one the book goes on from: marked among the engine's, so the
-    // engine's first choice is never read as what to play when your book plays another good move here
-    const bk = yours ? bookMoveAt(h.fen) : null;
-    const ws = L.map(l => lineWords(h.fen, l.pv, 1)[0]), extra = ws.map((w, k) => bk && L[k].pv[0] === bk ? ' <span class="chip key ebk">Your book</span>' : '');
+    const ws = L.map(l => lineWords(h.fen, l.pv, 1)[0]), extra = ws.map(() => '');
     ws.forEach((w, k) => { if (!w || extra[k]) return;
       const same = ws.map((x, i) => x && x.label === w.label ? i : -1).filter(i => i >= 0); if (same.length < 2) return;
       whereHints(same.map(i => ws[i].u), w.white).forEach((t, n) => { extra[same[n]] = ` <span class="ewhere">(${t})</span>` + extra[same[n]]; }); });

@@ -100,13 +100,18 @@ try:
         assert wait_depth(pg, 10)
         pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(60)
         assert pg.evaluate('EngineUI.r.d') >= d_end and pg.locator('#engcard .erow').count() == 3
-        # your book's own move is marked among the engine's: the position after both knights, reached in the Nimzowitsch
-        # order, is the Italian's, so the bishop to the Italian square is the book's (the engine's first may be another)
-        pg.evaluate("exploreFrom('r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', {title: 'both knights'})")
+        # the card says what your book plays: the position after both knights, reached in the Nimzowitsch order, is the
+        # Italian's, so the bishop to the Italian square is named, whatever the engine ranks first, from the first card on
+        BOOKED = "(() => { const c = bookNodeAt(EngineUI.host.fen), e = document.querySelector('.eng .ebook'); return [c === null ? null : N[c].u, e ? e.innerText.replace(/\\n/g, ' ') : null, c === null ? null : N[c].l]; })()"
+        pg.evaluate("exploreFrom('r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', {title: 'both knights'})"); pg.wait_for_timeout(150)
+        early = pg.evaluate(BOOKED)
         assert wait_depth(pg, 14)
-        bk = pg.evaluate("[bookMoveAt(EngineUI.host.fen), EngineUI.r.lines.map(l => l.pv[0]), [...document.querySelectorAll('.eng .erow')].map(r => !!r.querySelector('.ebk'))]")
-        print('your book among the engine\'s moves:', bk)
-        assert bk[0] == 'f1c4' and [u == 'f1c4' for u in bk[1]] == bk[2], bk
+        bk = pg.evaluate(BOOKED); print('your book in the engine\'s card:', bk, '| the engine\'s moves:', pg.evaluate('EngineUI.r.lines.map(l => l.pv[0])'))
+        assert bk[0] == 'f1c4' and bk[1] and bk[1].startswith('Your book') and bk[2] in bk[1] and early == bk, (early, bk)
+        assert pg.locator('.eng .erow .chip').count() == 0, 'said once, on its own line'
+        pg.evaluate("exBack()"); pg.wait_for_timeout(400)
+        pg.evaluate("exploreFrom('rnbqkbnr/1ppppppp/8/p7/P7/8/1PPPPPPP/RNBQKBNR w KQkq - 0 2', {title: 'edge pawns'})")
+        assert wait_depth(pg, 10) and pg.locator('.eng .ebook').count() == 0, 'no line where the book has no move'
         pg.evaluate("exBack()"); pg.wait_for_timeout(400); assert pg.evaluate("S.view") == 'study'
         pg.reload(); pg.wait_for_timeout(900)
         pg.goto(APP + '#line.fried-liver'); pg.wait_for_timeout(600)
