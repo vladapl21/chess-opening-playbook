@@ -125,7 +125,7 @@ const Ideas = (() => {
       return `${owner(isW(a[is[0]]))} ${ns[0] === ns[1] && !/pawn/.test(ns[0]) ? 'two ' + ns[0] + 's' : ns.join(' and ')}`; };
     return {opp, owner, bare, pn, both};
   }
-  const PRI = {mate: 100, win: 90, fork: 85, checkwin: 84, mthreat: 75, smate: 72, threat: 70, uncover: 68, unguard: 67, takeatt: 65, escape: 64, guard: 62, block: 61,
+  const PRI = {mate: 100, win: 90, fork: 85, double: 85, checkwin: 84, mthreat: 75, smate: 72, threat: 70, uncover: 70, unguard: 67, takeatt: 65, escape: 64, guard: 62, block: 61,
     guard2: 35, pin: 66, trade: 50, f7: 45, hang: 44, castle: 40, offer: 30, opens: 25, center: 24, dev: 22};
   const MEMO = new Map();
 
@@ -163,11 +163,19 @@ const Ideas = (() => {
       const fresh = winning(next).filter(x => !x.mate && !before.has(x.t) && a1[x.t] && !mateSq.has(x.t) && !(exposed && x.f === to));
       const fromMoved = [...new Set(fresh.filter(x => x.f === to).map(x => x.t))];
       if (fromMoved.length >= 2 && forced(after) >= 1) F.push({k: 'fork', is: fromMoved.sort((x, y) => val(a1[y]) - val(a1[x]))});
-      else for (const x of fresh.sort((p, q) => q.v - p.v).filter((x, k, xs) => xs.findIndex(y => y.t === x.t) === k).slice(0, 2)){
-        if (x.f === to) F.push({k: 'threat', t: x.t});
-        else if (between(x.f, x.t).includes(from)) F.push({k: 'uncover', f: x.f, t: x.t});          // the move opened that line
-        else if (mv.captured && hits(a0, to).includes(x.t)) F.push({k: 'unguard', t: x.t});          // it took the piece that guarded it
-        else if (!mv.captured) F.push({k: 'threat', t: x.t});                                         // the move added an attacker
+      else {
+        const T = [];
+        for (const x of fresh.sort((p, q) => q.v - p.v).filter((x, k, xs) => xs.findIndex(y => y.t === x.t) === k).slice(0, 2)){
+          if (x.f === to) T.push({k: 'threat', t: x.t, by: to});
+          else if (between(x.f, x.t).includes(from)) T.push({k: 'uncover', f: x.f, t: x.t});          // the move opened that line
+          else if (mv.captured && hits(a0, to).includes(x.t)) T.push({k: 'unguard', t: x.t});          // it took the piece that guarded it
+          else if (!mv.captured) T.push({k: 'threat', t: x.t});                                         // the move added an attacker
+        }
+        // two threats at once, the moved piece's own and one it uncovers, and no answer meets both: a double attack
+        const own = T.find(x => x.k === 'threat' && x.by === to), unc = T.find(x => x.k === 'uncover');
+        if (own && unc && own.t !== unc.t && forced(after) >= 1)
+          F.push({k: 'double', is: [[unc.f, unc.t], [to, own.t]].sort((p, q) => val(a1[q[1]]) - val(a1[p[1]]))});
+        else F.push(...T);
       }
     }
     // what it stops: the other side's threats before the move that are gone after it
@@ -243,6 +251,9 @@ const Ideas = (() => {
       case 'win': return x.free ? `Wins ${N.pn(a0, x.t)} for free: nothing guarded it` : x.all ? `Wins ${N.pn(a0, x.t)}: taking back would cost ${N.owner(mv.color === 'w') === 'your' ? N.opp : 'you'} more` : `Wins material: ${N.pn(a0, x.t)} for a ${NAME[mv.piece]}`;
       case 'trade': return `A trade: ${NAME[x.pc]} for ${NAME[x.cap]}`;
       case 'fork': return `A fork: ${N.pn(a1, to)} hits ${N.both(a1, x.is)} at once`;
+      case 'double': { const [[f1, t1], [f2, t2]] = x.is;      // two pieces of one kind are told apart by "one of" and "the other"
+        return N.bare(a1, t1) === N.bare(a1, t2) ? `Two threats at once: ${N.pn(a1, f1)} hits one of ${N.owner(isW(a1[t1]))} ${N.bare(a1, t1)}s, ${N.pn(a1, f2)} the other`
+          : `Two threats at once: ${N.pn(a1, f1)} hits ${N.pn(a1, t1)} and ${N.pn(a1, f2)} hits ${N.pn(a1, t2)}`; }
       case 'checkwin': return x.t !== null ? `Check, and every answer loses ${N.pn(a1, x.t)}` : 'Check, and every answer loses material';
       case 'mthreat': return x.sq ? `Threatens mate on ${sqn(x.sq)}` : 'Threatens mate';
       case 'smate': return x.sq ? `Stops the mate on ${sqn(x.sq)}` : 'Stops a mate';
@@ -333,7 +344,7 @@ const Ideas = (() => {
     if (mv.color !== me) return none;
     const P = of(fen, u, o).facts, B = of(fen, book, o).facts, has = (F, ...ks) => F.find(x => ks.includes(x.k));
     const from = idx(mv.from), to = idx(mv.to), F = [];
-    const point = has(P, 'mate', 'win', 'fork', 'checkwin', 'mthreat', 'smate', 'threat', 'uncover', 'unguard', 'takeatt', 'escape', 'guard', 'block', 'pin');   // the move has a concrete job
+    const point = has(P, 'mate', 'win', 'fork', 'double', 'checkwin', 'mthreat', 'smate', 'threat', 'uncover', 'unguard', 'takeatt', 'escape', 'guard', 'block', 'pin');   // the move has a concrete job
     const atHome = a => ({n: HOME[me].n.filter(q => a[idx(q)] === (S ? 'N' : 'n')).length, b: HOME[me].b.filter(q => a[idx(q)] === (S ? 'B' : 'b')).length});
     const home = atHome(a1), homeN = home.n + home.b;
     const homeWords = () => [home.n === 2 ? 'both knights' : home.n === 1 ? 'a knight' : '', home.b === 2 ? 'both bishops' : home.b === 1 ? 'a bishop' : ''].filter(Boolean).join(' and ');
@@ -352,7 +363,7 @@ const Ideas = (() => {
       }
     }
     // a shot the other move had: it wins something, or it comes with a threat the other side has to answer
-    const strong = ['mate', 'win', 'fork', 'checkwin', 'mthreat'], bs = B.find(x => strong.includes(x.k));
+    const strong = ['mate', 'win', 'fork', 'double', 'checkwin', 'mthreat'], bs = B.find(x => strong.includes(x.k));
     if (bs && !has(P, ...strong)){ let s = ''; try { s = line(bs, N, a0, aB, idx(bm.to), bm); } catch(e){} if (s) F.push({k: 'missed', s}); }
     else if (!bs){ const bt = B.find(x => ['threat', 'pin', 'uncover'].includes(x.k));
       if (bt && !point && !mv.captured){ let s = ''; try { s = line(bt, N, a0, aB, idx(bm.to), bm); } catch(e){} if (s) F.push({k: 'tempo', s}); } }
@@ -365,10 +376,10 @@ const Ideas = (() => {
     }
     const early = full <= 12;
     // the queen out before the pieces: a threat it makes on the way is no excuse, a capture or a real job is
-    const job = has(P, 'mate', 'win', 'fork', 'checkwin', 'mthreat', 'smate', 'takeatt', 'escape', 'guard', 'block');
+    const job = has(P, 'mate', 'win', 'fork', 'double', 'checkwin', 'mthreat', 'smate', 'takeatt', 'escape', 'guard', 'block');
     if (early && !job && !mv.captured && mv.piece === 'q' && bm.piece !== 'q' && homeN >= 2) F.push({k: 'queen'});
     // the f-pawn before castling: guarding something with it does not close the diagonal again
-    if (early && !mv.captured && !has(P, 'mate', 'win', 'fork', 'checkwin') && mv.piece === 'p' && mv.from[0] === 'f' && bm.from !== mv.from && k1 === kHome) F.push({k: 'fpawn'});
+    if (early && !mv.captured && !has(P, 'mate', 'win', 'fork', 'double', 'checkwin') && mv.piece === 'p' && mv.from[0] === 'f' && bm.from !== mv.from && k1 === kHome) F.push({k: 'fpawn'});
     // opening habits, where the move has no concrete job of its own
     if (early && !point && !mv.captured){
       const developed = 'nb'.includes(mv.piece) && !HOME[me][mv.piece].includes(mv.from);
