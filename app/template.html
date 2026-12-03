@@ -3170,9 +3170,20 @@ function walkFinish(D){
 const countsGames = t => /\b\d+\b[^.]*\bgames?\b|\bof your (last )?games\b/i.test(t);
 const walkNote = (t, n) => sentences(t || '').filter(x => !countsGames(x)).slice(0, n).join(' ');
 // the reason for a move of yours in a step: the step's own, else the book's note, else what the board shows
+// The move's name is on the line above its reason, so a reason that opens by saying it again (*Castle.* under Castle,
+// *Take the pawn: it was hitting your bishop* under Take the pawn) starts after it, and one that says nothing more gives
+// way to the book's note.
+const sayNorm = x => String(x || '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\b(the|a|an)\b/g, ' ').replace(/\s+/g, ' ').trim();
+function sayAfter(t, label){
+  if (!t) return '';
+  const ss = sentences(t), f = ss[0] || '', lab = sayNorm(label), c = f.indexOf(':');
+  if (sayNorm(f) === lab) return ss.slice(1).join(' ');
+  if (c > 0 && sayNorm(f.slice(0, c)) === lab){ const r = f.slice(c + 1).trim(); return [r.charAt(0).toUpperCase() + r.slice(1)].concat(ss.slice(1)).join(' '); }
+  return t;
+}
 function walkSay(s, ni){
-  const mine = walkNodes(s).slice(1).filter(i => isMine(N[i])), k = mine.indexOf(ni);
-  return (k >= 0 && s.say[k]) || walkNote(moveWhy(ni, 1)[0], 2) || '';
+  const mine = walkNodes(s).slice(1).filter(i => isMine(N[i])), k = mine.indexOf(ni), l = N[ni].l;
+  return sayAfter(k >= 0 && s.say[k], l) || sayAfter(walkNote(moveWhy(ni, 1)[0], 2), l) || '';
 }
 function walkPanelHTML(D){
   const U = UNIT[D.walk.u], k = D.walk.k, s = U.walk[k], n = LINES[D.id].n, watch = D.walk.mode === 'watch';
