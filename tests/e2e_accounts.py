@@ -115,6 +115,17 @@ def synced(pg):
     return False
 
 
+
+def watch_step(pg, uid, k):
+    """Watch a step of a unit (the arrow's moves, played for the player) to its end."""
+    pg.evaluate(f"startWalk(UNIT['{uid}'], {k}, 'watch')"); pg.wait_for_timeout(400)
+    for _ in range(80):
+        d = pg.evaluate("({state: S.drill.state, busy: S.drill.busy, hint: S.drill.hint})")
+        if d['state'] == 'done': return
+        if d['busy'] or not d['hint']: pg.wait_for_timeout(150); continue
+        pg.evaluate(f"tryMove('{d['hint'][:2]}', '{d['hint'][2:4]}')"); pg.wait_for_timeout(250)
+    raise AssertionError('the step did not end')
+
 with sync_playwright() as p:
     b = launch(p)
     A = b.new_context(viewport={'width': 1280, 'height': 860}); wire(A)
@@ -124,9 +135,8 @@ with sync_playwright() as p:
     assert a.locator('#nudge').is_visible(), 'nudge'
 
     # ---- progress made before there is an account comes along into the new account
-    a.evaluate("openUnit('w-italian')"); a.wait_for_timeout(300)
-    for _ in range(3): a.keyboard.press('ArrowRight'); a.wait_for_timeout(80)
-    assert a.evaluate("!!up('w-italian').idea")
+    watch_step(a, 'w-italian', 0)
+    assert a.evaluate("!!up('w-italian').w0")
     a.click('.tabs button[data-view="course"]'); a.wait_for_timeout(300)
     assert a.locator('#nudge [data-nudge="signin"]').is_visible(), 'a new device can also sign in from the banner'
     a.click('#nudge [data-nudge="signup"]'); a.wait_for_timeout(200)
@@ -138,14 +148,14 @@ with sync_playwright() as p:
     assert synced(a), a.evaluate('[Cloud.state, Cloud.err]')
     uid = a.evaluate('Cloud.user.id'); row = S.rows[uid]['data']
     print('signed up:', uid, '| button:', a.inner_text('#acctBtn').replace('\n', ' '), '| toast:', a.inner_text('#toast'))
-    assert row['course']['u']['w-italian']['idea'] and row['owner'] == uid
+    assert row['course']['u']['w-italian']['w0'] and row['owner'] == uid
     assert a.locator('#nudge').is_hidden()
 
     # ---- a second device signs in and gets it; its own progress flows back
     B = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True); wire(B)
     bp = B.new_page(); hook(bp, 'B')
     bp.goto(APP); bp.wait_for_timeout(900)
-    assert not bp.evaluate("!!up('w-italian').idea")
+    assert not bp.evaluate("!!up('w-italian').w0")
     assert bp.evaluate('document.documentElement.scrollWidth') <= 390
     bp.screenshot(path=out + 'acct_phone_nudge_new.png')
     # the sign-in sheet on a phone: everything in it that is tapped is big enough for a thumb, fields at 16px
@@ -159,11 +169,15 @@ with sync_playwright() as p:
     print('wrong password ->', bp.inner_text('#acctPanel .formmsg'))
     assert 'Invalid login' in bp.inner_text('#acctPanel .formmsg')
     sheet(bp, 'signin', 'vlad@example.com', 'correct horse')
-    assert synced(bp) and bp.evaluate("!!up('w-italian').idea"), 'pulled progress on device B'
+    assert synced(bp) and bp.evaluate("!!up('w-italian').w0"), 'pulled progress on device B'
     bp.evaluate("markSeen('center')"); bp.wait_for_timeout(1800)
     assert S.rows[uid]['data']['course']['seen'].get('center'), 'device B pushed'
+    bp.evaluate("upW('w-italian').d1 = 1790000000000; Prog.save()"); bp.wait_for_timeout(1800)
     a.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); a.wait_for_timeout(800)
     assert a.evaluate("lessonSeen('w', 'center')"), 'device A picked up device B progress on return'
+    assert a.evaluate("up('w-italian').d1") == 1790000000000, 'a step played from memory on B reaches A'
+    a.evaluate("upW('w-italian').d1 = 1780000000000; Prog.save()"); a.wait_for_timeout(1800)
+    assert S.rows[uid]['data']['course']['u']['w-italian']['d1'] == 1790000000000, 'the latest time stands'
     bp.click('#acctBtn'); bp.wait_for_timeout(200)
     bp.screenshot(path=out + 'acct_phone_account.png')
     assert bp.locator('#acctPanel .bdg').count() > 10 and bp.locator('#acctPanel [data-mail]').count() == 1, 'the profile: badges and the reminder switch'
@@ -293,7 +307,7 @@ with sync_playwright() as p:
     a.click('#acctPanel [data-act="close"]'); a.wait_for_timeout(100)
     sheet(a, 'signup', 'friend@example.com', 'another one')
     assert synced(a)
-    assert not a.evaluate("lessonSeen('w', 'grab') || !!up('w-italian').idea"), "someone else's progress leaked into a new account"
+    assert not a.evaluate("lessonSeen('w', 'grab') || !!up('w-italian').w0"), "someone else's progress leaked into a new account"
     fid = a.evaluate('Cloud.user.id'); assert 'course' not in S.rows[fid]['data'] or not S.rows[fid]['data']['course'].get('seen', {}).get('grab')
     a.click('#acctBtn'); a.click('#acctPanel [data-act="signout"]'); a.wait_for_timeout(200)
     sheet(a, 'signin', 'vlad@example.com', 'correct horse')

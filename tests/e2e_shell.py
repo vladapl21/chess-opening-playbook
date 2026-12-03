@@ -339,14 +339,14 @@ with sync_playwright() as p:
         lp.evaluate("S.drill = S.sbState = null; SB_STATE.w.scope = SB_STATE.b.scope = 'all'; sbSave(); go('course')"); lp.wait_for_timeout(300)
         assert lp.evaluate("[document.documentElement.classList.contains('inplay'), getComputedStyle(document.querySelector('header.top')).display !== 'none', getComputedStyle(document.documentElement).getPropertyValue('--nav-h').trim()]") == [False, True, '55px'], (w, 'away from the board the header and the tabs are back')
         # a unit on a phone has one way on: no arrows to the units either side, and only the step that is next laid open
-        # (the first unit's next step is the idea, which has nothing to lay open); a tap opens a step, one at a time
+        # (the first unit's is its steps, a step at a time); a tap opens one more step, one at a time
         un = lp.evaluate("""(() => { const R = e => e.getBoundingClientRect(), laid = () => [...document.querySelectorAll('.step')].filter(x => x.querySelector('.sx') && R(x.querySelector('.sx')).height > 0).map(x => x.dataset.skey.split(':')[1]);
           const out = {}; S.stepOpen = null; S.slide = 0; S.unit = COURSE[1].id; go('unit'); const nav = [...document.querySelectorAll('.crumbs .unav')]; out.nav = [nav.length, nav.filter(x => R(x).width > 0).length];
           S.unit = COURSE[0].id; go('unit'); out.next = ((document.querySelector('.step.next') || {dataset: {skey: ':'}}).dataset.skey || ':').split(':')[1]; out.open = laid();
-          const st = [...document.querySelectorAll('.step')].filter(x => x.querySelector('.sx')); st[1].querySelector('h3').click(); out.one = laid(); st[0].querySelector('h3').click(); out.other = laid(); st[0].querySelector('h3').click(); out.shut = laid();
+          const st = [...document.querySelectorAll('.step')].filter(x => x.querySelector('.sx')); st[1].querySelector('h3').click(); out.one = laid(); st[2].querySelector('h3').click(); out.other = laid(); st[2].querySelector('h3').click(); out.shut = laid();
           out.steps = st.map(x => x.dataset.skey.split(':')[1]); go('course'); const mini = document.querySelector('.chero .ministeps'); out.mini = mini ? Math.round(R(mini).height) : -1; out.cta = !!document.getElementById('cGo'); return out; })()""")
         print('  a unit at', w, un)
-        assert un['nav'] == [1, 0] and un['next'] == 'idea' and un['open'] == [] and un['one'] == [un['steps'][1]] and un['other'] == [un['steps'][0]] and un['shut'] == [], (w, 'a unit on a phone', un)
+        assert un['nav'] == [1, 0] and un['next'] == 'walk' and un['open'] == ['walk'] and un['one'] == ['walk', un['steps'][1]] and un['other'] == ['walk', un['steps'][2]] and un['shut'] == ['walk'], (w, 'a unit on a phone', un)
         assert un['mini'] == 0 and un['cta'], (w, 'Home\'s hero is the board, the name and the button', un)
         lp.evaluate("go('shop')"); lp.wait_for_timeout(300)
         print('  the shop\'s switch at', w, sw)
@@ -412,7 +412,7 @@ with sync_playwright() as p:
     at = lambda s: tq.evaluate("s => { const r = document.querySelector('#db svg').getBoundingClientRect(), f = 'abcdefgh'.indexOf(s[0]), k = +s[1] - 1; return [r.left + ((FLIP ? 7 - f : f) + .5) * r.width / 8, r.top + ((FLIP ? k : 7 - k) + .5) * r.height / 8]; }", s)
     touch = lambda kind, pt=None: cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': pt[0], 'y': pt[1]}] if pt else []})
     hand = "(() => { const d = document.getElementById('db'), g = d.querySelector('.ghost'), h = d.querySelector('.hov'), n = e => e && ['x', 'y', 'width', 'cx', 'cy', 'r'].map(k => e.getAttribute(k)).filter(v => v !== null).map(Number); return {g: n(g), up: !!g && g.classList.contains('up'), h: n(h), lift: d.classList.contains('lift'), over: getComputedStyle(d).overflow, fill: h ? getComputedStyle(h).fill : ''}; })()"
-    u = tq.evaluate("N[sbMyKids(S.drill.node)[0]].u"); n0 = tq.evaluate("S.drill.hist.length"); a, z = at(u[:2]), at(u[2:4])
+    u = tq.evaluate("N[sbMyKids(sbAt(S.drill))[0]].u"); n0 = tq.evaluate("S.drill.hist.length"); a, z = at(u[:2]), at(u[2:4])
     home = tq.evaluate(f"(() => {{ const p = document.querySelector('#db use[data-sq=\"{u[:2]}\"]'); return [+p.getAttribute('x'), +p.getAttribute('y')]; }})()")
     touch('touchStart', a); tq.wait_for_timeout(150); held = tq.evaluate(hand)
     assert held['up'] and held['lift'] and held['over'] == 'visible' and 150 <= held['g'][2] <= 165 and held['h'] is None, ('held: bigger (half again and a little, no more: 185 was sent back), no disc yet', held)
@@ -427,7 +427,7 @@ with sync_playwright() as p:
     assert done[0] > n0 and done[1] == u and done[2:] == [0, False], ('let go on the square: the move is made and nothing is left behind', done)
     tp.close()
     mq = b.new_page(viewport={'width': 1280, 'height': 900}); hook(mq); mq.goto(URL + '#sandbox'); mq.wait_for_timeout(1200); mq.evaluate("Coach.hush && Coach.hush(); SB_STATE.w.scope = 'all'; SB_STATE.b.scope = 'none'; sbStart()"); mq.wait_for_timeout(2400)
-    u = mq.evaluate("N[sbMyKids(S.drill.node)[0]].u"); pt = mq.evaluate("s => { const r = document.querySelector('#db svg').getBoundingClientRect(), f = 'abcdefgh'.indexOf(s[0]), k = +s[1] - 1; return [r.left + (f + .5) * r.width / 8, r.top + (7 - k + .5) * r.height / 8]; }", u[:2])
+    u = mq.evaluate("N[sbMyKids(sbAt(S.drill))[0]].u"); pt = mq.evaluate("s => { const r = document.querySelector('#db svg').getBoundingClientRect(), f = 'abcdefgh'.indexOf(s[0]), k = +s[1] - 1; return [r.left + (f + .5) * r.width / 8, r.top + (7 - k + .5) * r.height / 8]; }", u[:2])
     mq.mouse.move(pt[0], pt[1]); mq.mouse.down(); mq.mouse.move(pt[0] + 30, pt[1] - 30, steps=3); ms = mq.evaluate(hand); mq.mouse.up()
     assert ms['g'][2] == 100 and not ms['up'] and ms['h'] is None and not ms['lift'], ('under a mouse the piece is its own size at the pointer', ms)
     b.close()

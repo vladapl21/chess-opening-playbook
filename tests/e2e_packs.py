@@ -117,7 +117,7 @@ with sync_playwright() as p:
             st = pg.evaluate("({state: S.drill.state, busy: S.drill.busy})")
             if st['state'] == 'done': break
             if st['busy']: pg.wait_for_timeout(250); continue
-            u = pg.evaluate("(() => { const ks = sbMyKids(S.drill.node); return ks.length ? N[ks[0]].u : null; })()")
+            u = pg.evaluate("(() => { const ks = sbMyKids(sbAt(S.drill)); return ks.length ? N[ks[0]].u : null; })()")
             if not u: break
             if u in ('e8g8', 'e8c8'): drag(pg, 'e8', 'h8' if u[2] == 'g' else 'a8')
             else: click_move(pg, u[:2], u[2:4])
@@ -215,7 +215,7 @@ with sync_playwright() as p:
             st = pg.evaluate("({state: S.drill.state, busy: S.drill.busy})")
             if st['state'] == 'done': break
             if st['busy']: pg.wait_for_timeout(250); continue
-            u = pg.evaluate("(() => { const ks = sbMyKids(S.drill.node); return ks.length ? N[ks[0]].u : null; })()")
+            u = pg.evaluate("(() => { const ks = sbMyKids(sbAt(S.drill)); return ks.length ? N[ks[0]].u : null; })()")
             if not u: break
             if u in ('e1g1', 'e1c1'): drag(pg, 'e1', 'h1' if u[2] == 'g' else 'a1')
             else: click_move(pg, u[:2], u[2:4])

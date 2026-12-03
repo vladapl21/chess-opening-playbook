@@ -844,6 +844,10 @@ g.fx,.fx-ghost{pointer-events:none} .fx-ring{fill:none;stroke:var(--accent);stro
 .erow.empty{display:block;cursor:default;opacity:.55}
 .erow.on{border-color:var(--arr-e)} @media (hover:hover){ .erow:hover{border-color:var(--arr-e)} }
 .erow .pico{width:22px;height:22px} .ewhere{color:var(--muted)}
+/* a unit taught a step at a time: the opening's name small under the step's, and the button to watch the step in the picture */
+.wpanel .gsaid .wthem{font-weight:650;color:var(--ink)} .wpanel .wopn{margin:2px 0 0;font-size:12.5px;font-weight:650;color:var(--accent);overflow-wrap:anywhere} .ideanav #iWatch{margin-left:auto} .erow .ebk{margin-left:4px;padding:1px 6px;font-size:10.5px;vertical-align:1px}
+/* the same position by another order of moves: where the book goes on */
+.goeson{display:flex;align-items:flex-start;gap:8px;margin:10px 0 0;font-size:13.5px;line-height:1.45;color:var(--ink)} .goeson>i{flex:none;width:8px;height:8px;margin-top:6px;border-radius:50%;background:var(--accent)} .goeson .linkbtn{flex:none;margin-left:auto}
 .eno{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--arr-e);color:var(--surface)}
 .eno.e2{opacity:.72} .eno.e3{opacity:.5}
 .ev{font-family:var(--f-body);font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:600;white-space:nowrap}
@@ -1052,7 +1056,7 @@ const sbOver = D => !!D && D.kind === 'sb' && D.state === 'done' && !D.tour;
 // a line drill (Play along too), a missed shot, a review drill or an ending that has ended: like a finished game, the
 // engine comes on, the arrows under the board step back and forward through it, and a move for either side plays on
 // from the position on the board on the explore board
-const drillOver = D => !!D && D.state === 'done' && !D.tour && !(D.L && D.L.step) && (D.kind === 'line' || D.kind === 'puz' || D.kind === 'rv' || D.kind === 'eg');      // (a step of a mate taught a step at a time is not a finished game: its questions come next)
+const drillOver = D => !!D && D.state === 'done' && !D.tour && !D.walk && !(D.L && D.L.step) && (D.kind === 'line' || D.kind === 'puz' || D.kind === 'rv' || D.kind === 'eg');      // (a step of a mate taught a step at a time is not a finished game: its questions come next)
 const chapterOf = L => CHAPTERS[PARTS[L.part].ch];
 const pctTxt = q => q >= 0.995 ? '100%' : q >= 0.095 ? Math.round(q * 100) + '%' : q >= 0.01 ? (q * 100).toFixed(q >= 0.05 ? 0 : 1).replace(/\.0$/, '') + '%' : '<1%';
 function lessonOf(lineId){ const l = LINES[lineId]; return LESSONS[l.lesson] || null; }
@@ -1695,14 +1699,14 @@ const Daily = {
 // end is 10 points without a slip and 4 with one; a lesson studied 5; a practice game 5; a checkpoint passed 40; a day
 // with today's five 15. Each level needs 15 more than the one before (45, 60, 75…). Level 5 opens the shop.
 // d.lvl only remembers the highest level already celebrated (merged as the larger), so the moment shows once.
-const XP = {clean: 10, slip: 4, lesson: 5, game: 5, pass: 40, day: 15};
+const XP = {clean: 10, slip: 4, lesson: 5, step: 4, game: 5, pass: 40, day: 15};
 const Level = {
   xp(d = Prog.d){
     let x = 0;
     for (const r of Object.values(d.lines || {})){ const s = (r.seen || 0) + (r.ps || 0), c = Math.min(s, (r.clean || 0) + (r.pc || 0)); x += c * XP.clean + (s - c) * XP.slip; }
     const c = d.course || {};
     x += Object.keys(c.seen || {}).length * XP.lesson;
-    for (const id in (c.u || {})) if (c.u[id].pass) x += XP.pass;
+    for (const id in (c.u || {})){ if (c.u[id].pass) x += XP.pass; for (const f in c.u[id]) if (/^d\d+$/.test(f) && c.u[id][f]) x += XP.step; }      // d<k>: a step of a unit played from memory
     x += ((d.sb || {}).games || 0) * XP.game;
     for (const k in (d.days || {})){ const v = d.days[k]; if ((Array.isArray(v) ? v.length : v || 0) >= DAILY) x += XP.day; }
     return x + egXP(d) + (d.xpb || 0);
@@ -2622,7 +2626,7 @@ function renderStudy(){
     <div class="ccol">
       ${opnHTML(Openings.ofNode(idx), !!nameStart(idx))}${mcard}${PHONE.matches ? engrow : ''}${engOn ? '<div id="engcard"></div>' : ''}${optHTML}${linesHTML}
       <ol class="timeline" aria-label="Moves in this line">${rows.join('')}</ol>${line.n.some((x, k) => k && markOf(x)) ? markLegend() : ''}
-      ${plan ? planCardHTML(plan, planKick(S.line)) : plan0 ? planCardHTML(plan0) : ''}
+      ${plan ? planCardHTML(plan, planKick(S.line)) : plan0 ? planCardHTML(plan0) : ''}${lineEnd ? goesOnHTML(S.line) : ''}
       <div class="lesson-actions">${unitBtns}${drillBtn}${fromBtn}${lessonBtn}<button class="btn ${lineEnd && !unitBtns && !drillBtn ? 'primary' : 'ghost'}" id="exHere">${lineEnd ? 'Play on from here' : 'Explore from here'}</button></div>
     </div></div>`;
   const svg = document.querySelector('#sb svg');
@@ -2830,7 +2834,7 @@ function dFen(){
 function drillAdvance(){
   const D = S.drill; if (!D || D.kind !== 'line' || S.view !== 'drill' || D.state !== 'play') return;
   const n = LINES[D.id].n;
-  if (D.i >= n.length - 1){ finishLine(); return; }
+  if (D.i >= n.length - 1 || (D.stop !== undefined && D.i >= D.stop)){ finishLine(); return; }      // (a step of a unit ends where its moves do)
   const nx = N[n[D.i + 1]];
   if (!isMine(nx)){
     D.busy = true; D.msg = ''; const at = D.i;
@@ -2841,8 +2845,8 @@ function drillAdvance(){
       renderDrillBoard({u: nx.u, meta: nx}); renderDrillPanel(); drillAdvance(); }, D.guided ? PACE.along : PACE.opp);
   } else { D.busy = false; D.tries = 0; if (D.guided){ D.hint = nx.u; renderDrillBoard(); } renderDrillPanel(); }
 }
-function expectedMove(){ const D = S.drill; if (D.kind === 'rv') return [D.moves[D.i]]; if (D.kind === 'puz') return DATA.puzzles[D.k].ok; if (D.kind === 'q'){ const it = D.items[D.k]; return it.ok || it.safe; } if (D.kind === 'sb') return sbMyKids(D.node).map(c => N[c].u); return [N[LINES[D.id].n[D.i + 1]].u]; }
-function legalFor(){ const D = S.drill; if (sbOver(D) || drillOver(D)) return new Chess(sbOver(D) ? nodeFen(dNode()) : drillAt(D).fen).moves({verbose: true}).map(m => m.from + m.to + (m.promotion || '')); if (D.kind === 'rv') return Review.legal(D); if (D.kind === 'eg' || D.kind === 'egq') return EG.legal(D); if (D.kind === 'sbset') return sbLegal(D.node); if (D.kind === 'puz') return DATA.puzzles[D.k].legal; if (D.kind === 'q'){ const it = D.items[D.k]; return it.legal || DATA.legal[String(it.node)] || []; } return DATA.legal[String(dNode())] || []; }
+function expectedMove(){ const D = S.drill; if (D.kind === 'rv') return [D.moves[D.i]]; if (D.kind === 'puz') return DATA.puzzles[D.k].ok; if (D.kind === 'q'){ const it = D.items[D.k]; return it.ok || it.safe; } if (D.kind === 'sb') return sbMyKids(sbAt(D)).map(c => N[c].u); return [N[LINES[D.id].n[D.i + 1]].u]; }
+function legalFor(){ const D = S.drill; if (sbOver(D) || drillOver(D)) return new Chess(sbOver(D) ? nodeFen(dNode()) : drillAt(D).fen).moves({verbose: true}).map(m => m.from + m.to + (m.promotion || '')); if (D.kind === 'rv') return Review.legal(D); if (D.kind === 'eg' || D.kind === 'egq') return EG.legal(D); if (D.kind === 'sbset') return sbLegal(D.node); if (D.kind === 'sb' && D.jump && D.jump[0] === D.node) return DATA.legal[String(D.jump[1])] || sbLegal(D.node); if (D.kind === 'puz') return DATA.puzzles[D.k].legal; if (D.kind === 'q'){ const it = D.items[D.k]; return it.legal || DATA.legal[String(it.node)] || []; } return DATA.legal[String(dNode())] || []; }
 // how many of your moves later the line plays this move (0: it doesn't)
 function laterInLine(D, u){ const n = LINES[D.id].n; let c = 0; for (let k = D.i + 2; k < n.length; k++){ if (!isMine(N[n[k]])) continue; c++; if (N[n[k]].u === u) return c; } return 0; }
 const HOWMANY = ['', 'one move', 'two moves', 'three moves', 'four moves', 'five moves', 'six moves'];
@@ -2909,7 +2913,9 @@ function tryMove(from, to){
 }
 function puzAfter(idx, u){ return applyMove(N[idx].f, u); } // puzzle reveal (fenAfter, below, replays moves from a full position)
 function finishLine(){
-  const D = S.drill; if (D.state === 'done') return; D.state = 'done'; D.busy = false;      // not busy: the board stays live, a move plays on from here
+  const D = S.drill; if (D.state === 'done') return;
+  if (D.walk) return walkFinish(D);
+  D.state = 'done'; D.busy = false;      // not busy: the board stays live, a move plays on from here
   if (D.guided){ const L = lessonOf(D.id); D.hint = null; if (L && LINES[D.id].main && !D.tour) markSeen(L.id); render(); return; }
   if (!D.tour) Prog.record(D.id, D.mistakes === 0, D.slipAt);
   if (D.mistakes === 0) Sound.play('done');
@@ -3077,6 +3083,7 @@ function drillPanelHTML(){
       ${D.state === 'done' ? '' : `<p class="feedback">${D.msg || '&nbsp;'}</p>`}${doneBox}</div>`;
   }
   if (D.kind === 'eg' || D.kind === 'egq') return EG.panelHTML(D);
+  if (D.walk) return walkPanelHTML(D);
   if (D.guided) return guidedPanelHTML(D);
   if (D.kind === 'rv') return Review.panelHTML(D);
   const line = LINES[D.id], L = lessonOf(D.id), n = line.n;
@@ -3101,7 +3108,7 @@ function drillPanelHTML(){
     const cnote = D.daily && !left && !SET.coach ? `${Daily.streak()} ${Daily.streak() === 1 ? 'day' : 'days'} in a row` : '';
     doneBox = `<div class="donebox ${clean ? '' : 'bad'}"><h4>${clean ? 'Clean run' : `${D.mistakes} ${D.mistakes === 1 ? 'slip' : 'slips'}`}</h4>
       ${bullets([clean ? `Back in ${days} ${days === 1 ? 'day' : 'days'}` : '', cnote])}
-      ${D.note || ''}${!clean && D.whys && D.kind === 'line' ? '<p class="slipgo"><button class="linkbtn" type="button" id="dSlip">See the slip on the board</button></p>' : ''}<div class="lesson-actions">${acts}</div>${D.tour ? '' : '<div id="deng"></div>'}</div>${clean && pl ? planCardHTML(pl, planKick(D.id)) : ''}`;
+      ${D.note || ''}${!clean && D.whys && D.kind === 'line' ? '<p class="slipgo"><button class="linkbtn" type="button" id="dSlip">See the slip on the board</button></p>' : ''}<div class="lesson-actions">${acts}</div>${D.tour ? '' : '<div id="deng"></div>'}</div>${clean && pl ? planCardHTML(pl, planKick(D.id)) : ''}${D.tour ? '' : goesOnHTML(D.id)}`;
   }
   // before the opening has a name the heading is the line's own title: the kicker then says only what the heading doesn't
   const opn = opnHTML(Openings.ofNode(dNode()), D.state === 'play' && !!nameStart(dNode())), kick = opn ? esc(L.title) + (line.main ? '' : ' · ' + esc(line.title)) : line.main ? '' : esc(L.title);
@@ -3120,7 +3127,7 @@ function guidedPanelHTML(D){
   if (D.state === 'done'){
     return `<div class="dpanel">${head}<div class="progressbar" aria-hidden="true"><i style="width:100%"></i></div>
       <div class="donebox"><h4>Played along</h4>
-      <div class="lesson-actions"><button class="btn primary" id="gMem">Play it from memory</button><button class="btn" id="gAgain">Play along again</button><button class="btn ghost" data-line="${D.id}">Read the notes</button></div>${D.tour ? '' : '<div id="deng"></div>'}</div></div>`;
+      <div class="lesson-actions"><button class="btn primary" id="gMem">Play it from memory</button><button class="btn" id="gAgain">Play along again</button><button class="btn ghost" data-line="${D.id}">Read the notes</button></div>${D.tour ? '' : '<div id="deng"></div>'}</div>${D.tour ? '' : goesOnHTML(D.id)}</div>`;
   }
   const nx = N[n[D.i + 1]], my = nx && isMine(nx) && !D.busy, warn = D.flash && !D.flash.ok;
   // most of the other side's labels already start with "Black …" or "White …": those stand on their own
@@ -3130,6 +3137,72 @@ function guidedPanelHTML(D){
   const guide = my ? `<p class="gmove">${esc(nx.l)}</p>${why ? `<p class="gwhy">${esc(why)}</p>` : ''}` : `<p class="gmove wait">&nbsp;</p>`;
   return `<div class="dpanel">${head}<div class="progressbar" aria-hidden="true"><i style="width:${mine ? Math.round(done / mine * 100) : 100}%"></i></div>
     <div class="coachnote gcoach" role="status">${face(warn ? 'think' : 'cheer')}<div class="cntx">${who}${said}${guide}${warn ? `<p class="gwarn">${esc(D.msg)}</p>` : ''}</div></div></div>`;
+}
+/* ---- a unit taught a step at a time (content/walks.py): its lessons' main lines cut into steps. Each step is played
+   along first, the arrow showing your moves and a reason with each (Watch), then from memory (Now you); the next
+   step starts where it ended. Progress per unit: w<k> watched, d<k> played clean from memory (times, merged as the latest); a slip leads with Again. */
+const hasWalk = U => !!(U && U.walk && U.walk.length && U.kind !== 'skill');
+const walkNodes = s => LINES[s.line].n.slice(s.f, s.t + 1);
+const walkDoneN = U => U.walk.filter((s, k) => up(U.id)['d' + k]).length;
+function startWalk(U, k, mode){
+  const s = U && U.walk && U.walk[k]; if (!s) return;
+  if (U.side !== SIDE) useSide(U.side);
+  S.unit = U.id;
+  S.drill = S.drillState = {kind: 'line', side: SIDE, guided: mode === 'watch', walk: {u: U.id, k, mode}, id: s.line, i: s.f, s0: s.f, stop: s.t,
+    mistakes: 0, tries: 0, sel: null, busy: false, msg: '', state: 'play', hint: null, flash: null, unit: U.id, daily: false, said: null, tour: false};
+  if (mode !== 'watch') Why.warm();
+  S.view = 'drill'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
+  setTimeout(drillAdvance, PACE.start);
+}
+function walkFinish(D){
+  D.state = 'done'; D.busy = false; D.hint = null;
+  const U = UNIT[D.walk.u], k = D.walk.k, p = upW(U.id);
+  if (D.walk.mode === 'watch'){
+    if (!p['w' + k]) p['w' + k] = Date.now();
+    // a lesson counts as studied once the step that plays its last move has been watched
+    const at = new Set(walkNodes(U.walk[k]));
+    for (const lid of U.lessons){ const n = LINES[LIDX[U.side][lid].lines[0]].n; if (at.has(n[n.length - 1])) markSeen(lid); }
+  } else if (!D.mistakes){ p['d' + k] = Date.now(); Sound.play('done'); }      // a step counts once it is played clean from memory
+  Prog.save(); render();
+}
+// a sentence of a note that counts the player's games ("You met it in 14 of your last 25 games") is left out: totals go
+// out of date, and the step says what the move does
+const countsGames = t => /\b\d+\b[^.]*\bgames?\b|\bof your (last )?games\b/i.test(t);
+const walkNote = (t, n) => sentences(t || '').filter(x => !countsGames(x)).slice(0, n).join(' ');
+// the reason for a move of yours in a step: the step's own, else the book's note, else what the board shows
+function walkSay(s, ni){
+  const mine = walkNodes(s).slice(1).filter(i => isMine(N[i])), k = mine.indexOf(ni);
+  return (k >= 0 && s.say[k]) || walkNote(moveWhy(ni, 1)[0], 2) || '';
+}
+function walkPanelHTML(D){
+  const U = UNIT[D.walk.u], k = D.walk.k, s = U.walk[k], n = LINES[D.id].n, watch = D.walk.mode === 'watch';
+  const mine = walkNodes(s).slice(1).filter(i => isMine(N[i])), done = n.slice(s.f + 1, D.i + 1).filter(i => isMine(N[i])).length;
+  const name = Openings.ofNode(dNode());
+  const head = `<p class="kicker">Step ${k + 1} of ${U.walk.length}${watch ? '' : ' · your turn'}</p><h3>${esc(s.h)}</h3>${name ? `<p class="wopn">${esc(name)}</p>` : ''}
+    <div class="progressbar" aria-hidden="true"><i style="width:${D.state === 'done' ? 100 : Math.round(done / Math.max(1, mine.length) * 100)}%"></i></div>`;
+  const rule = `<p class="grule"><b>The step.</b> ${esc(s.rule)}</p>`;
+  if (D.state === 'done'){
+    if (watch) return `<div class="dpanel wpanel">${head}<div class="donebox"><h4>Now you</h4><p class="egsub">The same moves, without the arrow.</p>
+      <div class="lesson-actions"><button class="btn primary" id="wTry">Your turn</button><button class="btn" id="wWatch">Watch it again</button></div></div>${rule}</div>`;
+    const nx = unitNext(U);
+    return `<div class="dpanel wpanel">${head}<div class="donebox ${D.mistakes ? 'bad' : ''}"><h4>${D.mistakes ? `${D.mistakes} ${D.mistakes === 1 ? 'slip' : 'slips'}` : 'Step done'}</h4>
+      <div class="lesson-actions">${D.mistakes ? '<button class="btn primary" id="wAgain">Again</button><button class="btn" id="wWatch">Watch it again</button>'
+        : `${nx ? `<button class="btn primary" id="wNext">${esc(nx.cta)}</button>` : ''}`}<button class="btn ${nx || D.mistakes ? '' : 'primary'}" data-unit="${U.id}">Back to the ${uword(U)}</button>${D.mistakes ? '' : '<button class="btn" id="wWatch">Watch it again</button>'}</div></div>${rule}</div>`;
+  }
+  if (!watch){
+    // from memory: the line drill's own words on a slip (the coach's card, the arrow), and the step's rule under them
+    return `<div class="dpanel wpanel">${head}<div class="status ${D.busy ? 'wait' : ''} ${D.tries ? 'bad' : ''}"><span class="bub"></span>Your move</div>
+      ${D.why ? Why.html(D.why) : `<p class="feedback">${D.msg || (D.feed && D.feed.length ? D.feed.join('') : '&nbsp;')}</p>`}${rule}</div>`;
+  }
+  const nx = N[n[D.i + 1]], my = nx && isMine(nx) && !D.busy, warn = D.flash && !D.flash.ok;
+  const face = m => typeof knightSVG === 'function' && SET.coach ? `<span class="cnface">${knightSVG(m)}</span>` : '';
+  const who = typeof coachName === 'function' && SET.coach ? `<b class="gwho">${esc(coachName())}</b>` : '';
+  // what the other side just played, and why it matters; then your move and the reason for it
+  const sw = D.said ? walkNote(moveWhy(n[D.i], 1)[0], 1) : '';
+  const said = D.said ? `<p class="gsaid"><span class="wthem">${D.said.l.toLowerCase().startsWith(OPP.toLowerCase()) ? esc(D.said.l) : `${OPP}: ${esc(lc(D.said.l))}`}.</span>${sw ? ' ' + esc(sw) : ''}</p>` : '';
+  const why = my ? walkSay(s, n[D.i + 1]) : '';
+  const guide = my ? `<p class="gmove">${esc(nx.l)}</p>${why ? `<p class="gwhy">${esc(why)}</p>` : ''}` : `<p class="gmove wait">&nbsp;</p>`;
+  return `<div class="dpanel wpanel">${head}<div class="coachnote gcoach" role="status">${face(warn ? 'think' : 'cheer')}<div class="cntx">${who}${said}${guide}${warn ? `<p class="gwarn">${esc(D.msg)}</p>` : ''}</div></div>${rule}</div>`;
 }
 function renderDrillPanel(){ const el = document.getElementById('dpanel'); if (el){ el.innerHTML = drillPanelHTML(); wireDrillPanel(); if (drillOver(S.drill)) drillEngine(); pastWhyDraw(); } }
 function wireDrillPanel(){
@@ -3145,6 +3218,11 @@ function wireDrillPanel(){
   const dt = document.getElementById('dToday'); if (dt) dt.onclick = () => { S.drill = S.drillState = null; renderDrill(); pageTo(0, reduced ? 'auto' : 'smooth'); };
   const nu = document.getElementById('dNextU'); if (nu) nu.onclick = () => { const s = unitNextLine(UNIT[D.unit], D.id); if (s) startDrillLine(s, '', D.unit); };
   const un = document.getElementById('dUnitNext'); if (un) un.onclick = () => { const m = unitNext(UNIT[D.unit], D.id); if (m) m.go(); };
+  if (D && D.walk){ const U = UNIT[D.walk.u], k = D.walk.k, b = id => document.getElementById(id);
+    if (b('wTry')) b('wTry').onclick = () => startWalk(U, k, 'try');
+    if (b('wAgain')) b('wAgain').onclick = () => startWalk(U, k, 'try');
+    if (b('wWatch')) b('wWatch').onclick = () => startWalk(U, k, 'watch');
+    if (b('wNext')) b('wNext').onclick = () => { const m = unitNext(U); if (m) m.go(); }; }
   const gm = document.getElementById('gMem'); if (gm) gm.onclick = () => startDrillLine(D.id, '', D.unit, {from0: D.s0 === 0});
   const ga = document.getElementById('gAgain'); if (ga) ga.onclick = () => startGuided(D.id, D.unit);
   const np = document.getElementById('nextPuz'); if (np) np.onclick = () => { if (D.k + 1 < DATA.puzzles.length) return startPuzzle(D.k + 1, D.wrapped); useSide(otherSide(SIDE)); startPuzzle(0, true); };
@@ -3357,6 +3435,62 @@ const scopeChs = sc => !sc || sc === 'all' || sc.startsWith('u:') ? [] : sc.repl
 // An opening's lines are the lines of its lessons, so a move is in scope when one of those lines goes through it. (It
 // used to be read off the chapter's first moves, which left out the odd lines filed under an opening later.)
 const lineChapter = id => { const L = lessonOf(id); return L ? chapterOf(L).id : null; };
+// The same position by another order of moves. A line can end where it reaches a position the book goes on from in
+// another line (the Nimzowitsch Defense reaching the Italian after both knights): bookPos() gives, for a position (the
+// board and the side to move), the nodes in play that reach it, so a game plays on from there and a line's end says
+// where the book goes on.
+let _bookPos = null;
+const posKeyOf = i => N[i].f + (ply(i) % 2 ? ' b' : ' w');
+function bookPos(){
+  const v = SIDE + ':' + DATA.lines.length + ':' + REPN;
+  if (_bookPos && _bookPos.v === v) return _bookPos.m;
+  const m = new Map(), dep = new Int32Array(REPN);
+  for (let i = 0; i < REPN; i++){ const p = N[i].p; dep[i] = p === null || p === undefined ? 0 : dep[p] + 1;
+    if (!(linesByNode.get(i) || []).length) continue; const k = N[i].f + (dep[i] % 2 ? ' b' : ' w'); if (!m.has(k)) m.set(k, []); m.get(k).push(i); }
+  _bookPos = {v, m}; return m;
+}
+// another node in play on the same position from which the book goes on (kids(j): the moves it goes on with), or null
+function transOf(i, kids){ if (i === null || i === undefined || i >= REPN) return null; const xs = bookPos().get(posKeyOf(i)) || []; const j = xs.find(x => x !== i && kids(x).length); return j === undefined ? null : j; }
+// the book's moves from a node, for whichever side is to move: the moves of the lines in play, never a mistake shown on purpose
+const bookKids = j => (N[j].k || []).filter(c => c < REPN && (linesByNode.get(c) || []).length && !(isMine(N[c]) && isWarnNode(c)));
+// where the book goes on from the end of a line: the lesson that plays on from the same position, and the move it plays
+function goesOn(lineId){
+  const l = LINES[lineId]; if (!l) return null;
+  const e = l.n[l.n.length - 1]; if (bookKids(e).length) return null;
+  const k = posKeyOf(e); if (l.n.slice(0, -1).some(i => posKeyOf(i) === k)) return null;      // a line that ends by repeating a position: a draw, nothing goes on
+  const j = transOf(e, bookKids); if (j === null) return null;
+  const ids = (linesByNode.get(j) || []).filter(id => LINES[id].n[LINES[id].n.length - 1] !== j && lessonOf(id));
+  const id = ids.find(x => LINES[x].main) || ids[0]; if (!id) return null;
+  return {id, i: LINES[id].n.indexOf(j), L: lessonOf(id), j};
+}
+function goesOnHTML(lineId){
+  const g = goesOn(lineId); if (!g) return '';
+  return `<p class="goeson"><i aria-hidden="true"></i><span>The same position as <b>${esc(g.L.title)}</b>: your book goes on from there.</span> <button class="linkbtn" type="button" data-line="${g.id}" data-i="${g.i}">Go on</button></p>`;
+}
+// the move your book plays in a position (a full FEN), when it is your turn there and the book goes on from it
+function bookMoveAt(fen){
+  const f = String(fen).split(' '), xs = bookPos().get(f[0] + ' ' + f[1]) || [];
+  for (const x of xs){ const c = bookKids(x).find(k => isMine(N[k])); if (c !== undefined) return N[c].u; }
+  return null;
+}
+// the node whose moves a Sandbox game goes on with: the game's own, or, where its line ended on a position the book goes
+// on from by another order of moves, that one (D.jump: [the game's node, the book's node])
+const sbAt = D => D.jump && D.jump[0] === D.node ? D.jump[1] : D.node;
+function sbJump(D){
+  if (D.jump && D.jump[0] === D.node) return false;
+  // a position the game has had already (a line that ends by repeating one): the game ends there, as the line does
+  const key = posKeyOf(D.node); if (D.hist.slice(0, -1).some(i => posKeyOf(i) === key)) return false;
+  const mine = myTurnAt(D.node), kids = j => mine ? sbMyKids(j) : sbOppKids(j);
+  let j = transOf(D.node, kids);
+  // past the end of the opening picked (not a course unit's games): the rest of the book in play
+  if (j === null && D.scope !== 'all' && !D.scope.startsWith('u:')){ const was = D.scope; D.scope = 'all'; j = transOf(D.node, kids); if (j === null) D.scope = was; }
+  if (j === null) return false;
+  const lid = sbLineFor(D.node); if (lid) (D.passed = D.passed || []).push({id: lid, k: D.hist.length - 1});
+  D.jump = [D.node, j];
+  const to = (sbLinesThrough(j).map(id => lessonOf(id)).find(Boolean) || {}).title;
+  D.msg = to ? `<b>The same position as ${esc(to)}.</b> Your book goes on from there.` : '';
+  return true;
+}
 function inScope(c, scope){
   scope = scope || gameScope();
   if (scope === 'all') return true;
@@ -3411,13 +3545,13 @@ function sbEndsElse(c, last){
   return ks.length ? ks.some(k => sbEndsElse(k, last)) : sbLineFor(c) !== last;
 }
 function sbContinue(){
-  const D = S.drill, idx = D.node;
-  if (myTurnAt(idx)){
-    if (!sbMyKids(idx).length) return sbFinish();
+  const D = S.drill;
+  if (myTurnAt(D.node)){
+    if (!sbMyKids(sbAt(D)).length && !sbJump(D)) return sbFinish();
     D.busy = false; D.tries = 0; renderSbPanel();
   } else {
-    const bk = sbOppKids(idx);
-    if (!bk.length) return sbFinish();
+    if (!sbOppKids(sbAt(D)).length && !sbJump(D)) return sbFinish();
+    const idx = sbAt(D), bk = sbOppKids(idx), jumped = idx !== D.node;
     D.busy = true; renderSbPanel();
     const t = ++D.tick; // a newer timer (after leaving and coming back) cancels this one
     setTimeout(() => {
@@ -3426,14 +3560,14 @@ function sbContinue(){
       const ok = last ? bk.map(k => sbEndsElse(k, last)) : null, some = ok && ok.includes(true);
       const c = some ? pickWeighted(bk.filter((k, i) => ok[i]), ws.filter((w, i) => ok[i])) : pickWeighted(bk, ws);
       D.choices.push({at: idx, pick: c, kids: bk, share: ws.map(w => w / tot)});
-      D.flash = null; D.msg = '';
+      D.flash = null; if (!jumped) D.msg = '';      // the word on the same position by another order stays until your move
       sbGo(c);
     }, PACE.opp + Math.random() * 80);
   }
 }
 function sbTry(u, to){
   const D = S.drill; D.sel = null;
-  const ok = sbMyKids(D.node).find(c => N[c].u === u);
+  const at = sbAt(D), ok = sbMyKids(at).find(c => N[c].u === u);
   if (ok !== undefined){
     D.flash = {sq: u.slice(2, 4), ok: true}; D.hint = null; D.why = null; Why.cur = null;
     const nd = N[ok]; D.msg = `${markOf(ok) === 'key' ? markChipIn('key') : ''}<b>${esc(nd.l)}.</b> ${esc(moveWhy(ok, 1)[0] || '')}`;
@@ -3444,11 +3578,11 @@ function sbTry(u, to){
     renderSbPanel();
     return;
   }
-  const warnKid = (N[D.node].k || []).find(c => N[c].u === u && isWarnNode(c));
-  if (!D.slipAt.has(D.node)){ D.slipAt.add(D.node); D.slips.push({at: D.node, tried: u, warn: warnKid}); }
+  const warnKid = (N[at].k || []).find(c => N[c].u === u && isWarnNode(c));
+  if (!D.slipAt.has(D.node)){ D.slipAt.add(D.node); D.slips.push({at: D.node, book: at, tried: u, warn: warnKid}); }
   D.tries++; D.flash = {sq: to, ok: false};
   // the coach's word, as in a line drill: why not this move, why the book's, and the book's move as the arrow
-  const ni = sbMyKids(D.node)[0], later = [];
+  const ni = sbMyKids(at)[0], later = [];
   for (let i = ni, n = 0; n < 3; n++){ const ok2 = sbOppKids(i); if (!ok2.length) break; const mk = sbMyKids(ok2[0]); if (!mk.length) break; later.push(mk[0]); i = mk[0]; }
   D.why = Why.make({fen: nodeFen(D.node), u, ni, par: D.node, later, warn: warnKid, tell: () => { if (S.drill === D && D.why) renderSbPanel(); }}); (D.whys = D.whys || {})[D.node] = D.whys[D.node] || D.why;
   D.msg = ''; D.hint = N[ni].u;
@@ -3561,6 +3695,8 @@ function sbFinish(){
   if (D.line) Prog.record(D.line, clean);
   const sb = Prog.d.sb || (Prog.d.sb = {games: 0, clean: 0, slips: 0, seen: {}});
   sb.games++; if (clean) sb.clean++; sb.slips += D.slips.length; if (D.line) sb.seen[D.line] = (sb.seen[D.line] || 0) + 1;
+  // a line the game played to its end before it went on by another order of moves counts too, clean up to there
+  for (const x of D.passed || []) if (x.id !== D.line){ Prog.record(x.id, !D.slips.some(s => D.hist.indexOf(s.at) < x.k)); sb.seen[x.id] = (sb.seen[x.id] || 0) + 1; }
   // the run: clean games in a row, with the time so the newest copy stands on every device; the best is kept beside it
   if (!D.tour){ const was = sb.best || 0, had = (sb.run || [0])[0] || 0, run = clean ? had + 1 : 0; sb.run = [run, Date.now()]; D.run = run; D.top = run > was && run > 1; D.ended = !clean && had > 1 ? had : 0; if (run > was) sb.best = run; }
   if (D.scope.startsWith('u:') && UNIT[D.scope.slice(2)]){ const p = upW(D.scope.slice(2)); p.sparGames = (p.sparGames || 0) + 1; if (clean) p.spar = (p.spar || 0) + 1; }
@@ -3590,7 +3726,7 @@ function sbReport(){
   const D = S.drill, lid = D.line, L = lid ? lessonOf(lid) : null, C = L ? chapterOf(L) : null;
   const n = D.slips.length;
   const slipCards = D.slips.map(s => {
-    const good = sbMyKids(s.at)[0], o = {coords: false, arrows: [s.tried.slice(0, 4) + 'r', N[good].u.slice(0, 4) + 'g']};
+    const good = sbMyKids(s.book ?? s.at)[0], o = {coords: false, arrows: [s.tried.slice(0, 4) + 'r', N[good].u.slice(0, 4) + 'g']};
     if (N[s.at].u) o.last = [N[s.at].u.slice(0, 2), N[s.at].u.slice(2, 4)];
     return `<button type="button" class="slipc" data-sbslip="${D.hist.indexOf(s.at)}" aria-label="See this slip on the board">${thumb(s.at, o)}<span><b>${esc(N[good].l)}</b>${s.warn !== undefined ? '<small>You played the move to avoid.</small>' : ''}</span></button>`;
   }).join('');
@@ -3605,7 +3741,7 @@ function sbReport(){
       <div class="lesson-actions"><button class="btn ${CU && cs >= SPAR ? '' : 'primary'}" id="sbAgain">Next game</button>${CU ? `<button class="btn ${cs >= SPAR ? 'primary' : ''}" data-unit="${CU.id}">Back to the ${uword(CU)}</button>` : ''}${lid ? `<button class="btn" data-line="${lid}">Study this line</button><button class="btn ghost" id="sbDrill">Drill it</button>` : ''}</div>
       ${(t => t ? `<p class="sbdue">${t}</p>` : '')([!n && days ? `Back in ${days} ${days === 1 ? 'day' : 'days'}` : '', !n && !D.tour && best > run ? `Best run ${best}` : '', D.ended ? `A run of ${D.ended} ends here` : ''].filter(Boolean).join(' · '))}
       ${n ? `<div class="slips">${slipCards}</div>` : ''}${D.tour ? '' : '<div id="sbeng"></div>'}</div>
-      ${lid && planOf(lid) ? planCardHTML(planOf(lid), planKick(lid)) : ''}`;
+      ${lid && planOf(lid) ? planCardHTML(planOf(lid), planKick(lid)) : ''}${lid && !D.tour ? goesOnHTML(lid) : ''}`;
 }
 const SB_ODDS = {real: ['Like real games', 'What you meet most comes up most', 'odds'], even: ['Even spread', 'Every line as often as any other', 'even'], weak: ['My weak spots', 'More of the lines you slip in', 'target']};
 // the two players beside the board: the other side above it, you below, each with what it has taken
@@ -3884,7 +4020,7 @@ const PIC = {
   bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.600 8.600h12.800l1 11h-14.800zM8.800 8.600V7.200a3.200 3.200 0 0 1 6.400 0v1.400"/></svg>',
   hanger: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.600V7.500a2 2 0 1 0-2-2"/><path d="M12 8.600 4.300 14.800a1.300 1.300 0 0 0 .8 2.300h13.800a1.300 1.300 0 0 0 .8-2.300z"/></svg>'};
 // a picture for each step of a unit and each part of a page with a switch, so a list of names reads at a glance
-const STEP_PIC = {idea: 'idea', learn: 'play', along: 'play', drill: 'target', spar: 'board', prac: 'crown', s1: 'stack', s2: 'stack', cp: 'flag'};
+const STEP_PIC = {idea: 'idea', walk: 'play', learn: 'play', along: 'play', drill: 'target', spar: 'board', prac: 'crown', s1: 'stack', s2: 'stack', cp: 'flag'};
 const SEG_PIC = {over: 'odds', open: 'book', games: 'list', recap: 'cal', lessons: 'book', glance: 'grid', shop: 'bag', locker: 'hanger'};
 const stepPic = key => PIC[STEP_PIC[key]] || '';
 const cprog = () => Prog.d.course || {u: {}, seen: {}};
@@ -3923,6 +4059,12 @@ function unitSteps(U){
     {key: 's2', title: 'Practice set 2', done: (p.s2 || 0) >= U.passSet, best: p.s2, of: U.sets[1].length},
     {key: 'cp', title: 'Checkpoint', done: !!p.pass, best: p.cp, of: U.check.length}];
   const seen = U.lessons.filter(l => lessonSeen(U.side, l)).length, clean = U.lines.filter(lineClean).length;
+  // a unit taught a step at a time: its steps in place of the pictures and the lines to play along
+  if (hasWalk(U)){ const dn = walkDoneN(U); return [
+    {key: 'walk', title: 'Step by step', done: dn === U.walk.length, n: dn, of: U.walk.length},
+    {key: 'drill', title: 'Drill', done: clean === U.lines.length, n: clean, of: U.lines.length},
+    {key: 'spar', title: 'Practice games', done: (p.spar || 0) >= SPAR, n: Math.min(SPAR, p.spar || 0), of: SPAR},
+    {key: 'cp', title: 'Checkpoint', done: !!p.pass, best: p.cp, of: U.quiz.length}]; }
   return [
     {key: 'idea', title: 'The idea', done: !!p.idea},
     {key: 'learn', title: 'Play along', done: seen === U.lessons.length, n: seen, of: U.lessons.length},
@@ -3955,6 +4097,11 @@ function unitNextLine(U, exclude){
 function unitNext(U, exclude){
   if (!U || U.kind === 'skill') return null;
   const p = up(U.id), seen = id => { const L = LIDX[U.side][(LINES[id] || {}).lesson]; return !!L && lessonSeen(U.side, L.id); };
+  // step by step first: the next step not yet played from memory, watched first
+  if (hasWalk(U)){ const k = U.walk.findIndex((x, j) => !p['d' + j]);
+    if (k >= 0){ const st = U.walk[k];
+      return p['w' + k] ? {label: `Next: step ${k + 1}, your turn`, cta: `Step ${k + 1}: your turn`, go: () => startWalk(U, k, 'try')}
+        : {label: `Next: step ${k + 1} · ${st.h}`, cta: `Step ${k + 1}: ${st.h}`, go: () => startWalk(U, k, 'watch')}; } }
   const mem = U.lines.find(id => id !== exclude && seen(id) && !lineClean(id));
   if (mem){ const t = LIDX[U.side][LINES[mem].lesson].title; return {label: `Next: ${t} from memory`, cta: `Play ${t} from memory`, go: () => { useSide(U.side); startDrillLine(mem, '', U.id); }}; }
   const les = U.lessons.find(l => !lessonSeen(U.side, l) && LIDX[U.side][l].lines[0] !== exclude);
@@ -3967,11 +4114,13 @@ function unitNext(U, exclude){
 function stepCta(U, s){
   if (!s) return `Open the ${uword(U)}`;
   if (s.key === 'learn'){ const lid = U.lessons.find(l => !lessonSeen(U.side, l)); return lid ? `Play along: ${LIDX[U.side][lid].title}` : 'Play along'; }
+  if (s.key === 'walk'){ const k = U.walk.findIndex((x, j) => !up(U.id)['d' + j]); return k < 0 ? 'Watch step 1 again' : `Step ${k + 1}: ${U.walk[k].h}`; }
   return {idea: U.kind === 'skill' ? 'Start with the habit' : 'Start with the idea', drill: 'Drill the next line', spar: 'Play a practice game', cp: 'Take the checkpoint', s1: 'Practice set 1', s2: 'Practice set 2'}[s.key];
 }
 function doStep(U, key){
   if (U.deep){ const p = upW(DEEPOF[U.deep].units[0].id); if (!p.o){ p.o = Date.now(); Prog.save(); } }
   if (key === 'idea'){ S.slide = 0; openUnit(U.id); return; }
+  if (key === 'walk'){ const k = U.walk.findIndex((x, j) => !up(U.id)['d' + j]); if (k < 0) return startWalk(U, 0, 'watch'); return startWalk(U, k, up(U.id)['w' + k] ? 'try' : 'watch'); }
   if (key === 'learn'){ useSide(U.side); startGuided(LIDX[U.side][U.lessons.find(l => !lessonSeen(U.side, l)) || U.lessons[0]].lines[0], U.id); return; }
   if (key === 'drill'){ useSide(U.side); const id = unitNextLine(U) || U.lines[0]; startDrillLine(id, '', U.id); return; }
   if (key === 'spar'){ useSide(U.side); S.unit = U.id; sbStart('u:' + U.id, 'weak'); return; }
@@ -4004,6 +4153,7 @@ function unitThumb(U){
 }
 function ideaStep(d){
   const U = UNIT[S.unit]; if (!U || !U.idea) return;
+  if (hasWalk(U)){ S.slide = Math.max(0, Math.min(U.walk.length - 1, (S.slide || 0) + d)); renderUnit(); return; }      // a unit's steps: nothing to mark
   S.slide = Math.max(0, Math.min(U.idea.length - 1, (S.slide || 0) + d));
   if (S.slide === U.idea.length - 1 && !up(U.id).idea){ upW(U.id).idea = Date.now(); Prog.save(); } // seeing the last card completes the step
   renderUnit();
@@ -4053,6 +4203,10 @@ function lessonRow(U, lid){
   const L = LIDX[U.side][lid], {idx, o} = lessonThumbOpts(L), seen = lessonSeen(U.side, lid);
   return `<button class="lrow" data-ulesson="${lid}">${thumb(idx, o)}<span><b>${esc(L.title)}</b></span><span class="tick ${seen ? '' : 'no'}">${seen ? ICON.check + 'Played' : ''}</span></button>`;
 }
+function walkRow(U, w, j){
+  const p = up(U.id), nodes = walkNodes(w), end = nodes[nodes.length - 1], d = !!p['d' + j], seen = !!p['w' + j];
+  return `<button class="lrow" data-uwalk="${j}">${thumb(end, {coords: false, mini: true, last: N[end].u ? [N[end].u.slice(0, 2), N[end].u.slice(2, 4)] : null})}<span><b>${j + 1}. ${esc(w.h)}</b>${seen && !d ? '<span class="s">Your turn next</span>' : ''}</span><span class="tick ${d ? '' : 'no'}">${d ? ICON.check + 'Done' : ''}</span></button>`;
+}
 function drillRow(U, id){
   const r = Prog.rec(id), L = lessonOf(id), now = Date.now(), st = !r ? ['no', ''] : r.due <= now ? ['due', r.clean ? 'Review now' : 'Again today'] : r.clean ? ['', 'Clean'] : ['due', 'Again today'];
   return `<button class="mrow" data-udrill="${id}"><span>${esc(L.title)}</span><span class="pips">${[1,2,3,4,5].map(k => `<i class="${k <= ((r || {}).box || 0) ? 'on' : ''}"></i>`).join('')}</span><span class="tick ${st[0]}">${st[0] === '' ? ICON.check : ''}${st[1]}</span></button>`;
@@ -4063,6 +4217,7 @@ function stepHTML(U, s, k, nx, open){
   // a step is its name, its count and what to tap: the count in the heading is the goal
   let body;
   if (s.key === 'idea') body = head(U.kind === 'skill' ? 'The habit' : 'The idea');
+  else if (s.key === 'walk') body = head('Step by step', `${s.n}/${s.of}`) + '<p class="sp">Watch a step, then play it yourself</p>' + `<div class="sx"><div class="lrows">${U.walk.map((w, j) => walkRow(U, w, j)).join('')}</div></div>`;
   else if (s.key === 'learn') body = head('Play along', `${s.n}/${s.of}`) + `<div class="sx"><div class="lrows">${U.lessons.map(l => lessonRow(U, l)).join('')}</div></div>`;
   else if (s.key === 'drill'){
     const nl = unitNextLine(U), due = unitDue(U);
@@ -4089,18 +4244,20 @@ function wireSteps(){
 function renderUnit(){
   const U = UNIT[S.unit]; if (!U || U.soon){ go('course'); return; }
   const open = unitOpen(U), passed = unitPassed(U), steps = unitSteps(U), nx = steps.find(s => !s.done), L = listOf(U), X = U.deep ? DEEPOF[U.deep] : null;
-  S.slide = Math.max(0, Math.min(S.slide || 0, U.idea.length - 1));
-  const s = slideOf(U, U.idea[S.slide]), seenIdea = !!up(U.id).idea, nextU = nextUnitAfter(U), nn = nx && nx.key !== 'idea' ? unitNext(U) : null;
+  // the pictures: a unit taught a step at a time shows its steps (each where it ends, with its rule); any other its idea cards
+  const W = hasWalk(U), cards = W ? U.walk.map(w => { const ns = walkNodes(w); return {node: ns[ns.length - 1], h: w.h, t: w.rule, arrows: w.arrows, circles: w.circles}; }) : U.idea;
+  S.slide = Math.max(0, Math.min(S.slide || 0, cards.length - 1));
+  const s = W ? cards[S.slide] : slideOf(U, U.idea[S.slide]), seenIdea = W || !!up(U.id).idea, nextU = nextUnitAfter(U), nn = nx && nx.key !== 'idea' ? unitNext(U) : null;
   const prevOpen = L.slice(0, U.k).reverse().find(V => !V.soon);
   // back to where the unit lives: the deep dive's page, the finished course's path, or the course
   const back = X ? `<button class="btn up" data-deep="${X.id}"><i class="upi" aria-hidden="true"></i><b>${esc(X.title)}</b></button>` : gradAt() ? '<button class="btn up" data-cpath><i class="upi" aria-hidden="true"></i><b>Your course</b></button>' : '<button class="btn up" data-go="course"><i class="upi" aria-hidden="true"></i><b>Home</b></button>';
   const crumbs = `<div class="crumbs">${back}<span class="where">${X ? 'Deep dive · ' : ''}${unitNo(U)} of ${L.length} · ${U.kind === 'skill' ? 'Skill' : U.side === 'w' ? 'White' : 'Black'}</span><span class="spacer"></span>
     ${prevOpen ? `<button class="btn small unav" data-unit="${prevOpen.id}" aria-label="Previous ${uword(U)}">‹<span class="navtxt"> ${unitNo(prevOpen)}</span></button>` : ''}${nextU && unitOpen(nextU) ? `<button class="btn small unav" data-unit="${nextU.id}" aria-label="Next ${uword(U)}"><span class="navtxt">${unitNo(nextU)} </span>›</button>` : ''}</div>`;
   const idea = `<div class="idea"><div class="board" id="ideaBoard">${slideSVG(U, s)}</div>
-    <div class="ideacap"><p class="kicker">${U.kind === 'skill' ? 'The habit' : 'The idea'} · ${S.slide + 1} of ${U.idea.length}${s.game ? ' · ' + esc(s.game) : ''}</p><h3>${esc(s.h)}</h3>${bullets(firstOf(s.t))}
+    <div class="ideacap"><p class="kicker">${W ? 'Step' : U.kind === 'skill' ? 'The habit ·' : 'The idea ·'} ${S.slide + 1} of ${cards.length}${s.game ? ' · ' + esc(s.game) : ''}</p><h3>${esc(s.h)}</h3>${W ? bullets(s.t) : bullets(firstOf(s.t))}
       <div class="ideanav"><button class="ctl" id="iPrev" aria-label="Previous picture" ${S.slide === 0 ? 'disabled' : ''}>${ICON.prev}</button>
-        <span class="dots" aria-hidden="true">${U.idea.map((_, k) => `<i class="${k === S.slide ? 'cur' : (seenIdea || k < S.slide) ? 'on' : ''}"></i>`).join('')}</span>
-        <button class="ctl" id="iNext" aria-label="Next picture" ${S.slide >= U.idea.length - 1 ? 'disabled' : ''}>${ICON.next}</button></div></div></div>`;
+        <span class="dots" aria-hidden="true">${cards.map((_, k) => `<i class="${k === S.slide ? 'cur' : W ? (up(U.id)['d' + k] ? 'on' : '') : (seenIdea || k < S.slide) ? 'on' : ''}"></i>`).join('')}</span>
+        <button class="ctl" id="iNext" aria-label="Next picture" ${S.slide >= cards.length - 1 ? 'disabled' : ''}>${ICON.next}</button>${W && open ? `<button class="btn small" id="iWatch" type="button">Watch this step</button>` : ''}</div></div></div>`;
   const lockN = L.slice(0, U.k).find(V => !V.soon && !unitPassed(V));
   const lockTxt = !open ? (X && !gradAt() ? 'Finish your first course to open this.' : lockN ? `Pass ${unitNo(lockN).toLowerCase()} to open this.` : '') : '';
   const XD = !X && gradAt() ? deepFor(U) : null;
@@ -4114,6 +4271,8 @@ function renderUnit(){
       ${deeper}</div></div>`;
   document.getElementById('iPrev').onclick = () => ideaStep(-1);
   document.getElementById('iNext').onclick = () => ideaStep(1);
+  const iw = document.getElementById('iWatch'); if (iw) iw.onclick = () => startWalk(U, S.slide, 'watch');
+  view.querySelectorAll('[data-uwalk]').forEach(b => b.onclick = () => startWalk(U, +b.dataset.uwalk, 'watch'));
   const g = document.getElementById('uGo'); if (g) g.onclick = () => { const n2 = unitSteps(U).find(x => !x.done); if (!n2) return; if (n2.key === 'idea') return ideaStep(1); const m = unitNext(U); if (m) m.go(); else doStep(U, n2.key); };
   wireSteps();
   view.querySelectorAll('[data-ustep]').forEach(b => b.onclick = () => { if (b.dataset.ustep === 'idea'){ S.slide = 0; renderUnit(); const el = document.getElementById('ideaBoard'); if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({behavior: reduced ? 'auto' : 'smooth'}); return; } doStep(U, b.dataset.ustep); });
@@ -4647,7 +4806,11 @@ function whereHints(us, white){
     return [df > 0 ? 'toward the kingside' : df < 0 ? 'toward the queenside' : '', dr > 0 ? 'forward' : dr < 0 ? 'back' : 'sideways']; };
   const ps = us.map(part), files = ps.map(x => x[0]);
   if (files.every(Boolean) && new Set(files).size === files.length) return files;
-  return ps.map(([f, r]) => f ? `${r}, ${f}` : r === 'forward' ? 'straight ahead' : 'straight back');
+  const ways = ps.map(([f, r]) => f ? `${r}, ${f}` : r === 'forward' ? 'straight ahead' : 'straight back');
+  if (new Set(ways).size === ways.length) return ways;
+  // the same way (the bishop to the Italian square and one further, at the knight): how far
+  const far = u => Math.max(Math.abs(u.charCodeAt(2) - u.charCodeAt(0)), Math.abs(+u[3] - +u[1]));
+  return us.map((u, k) => `${['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'][far(u)]} ${far(u) === 1 ? 'square' : 'squares'} ${ways[k]}`);
 }
 function threatOf(r, fen){
   if (!r || !r.threat) return null;
@@ -4729,10 +4892,13 @@ function engineCardHTML(r, h){
   const blank = '<li><span class="erow empty" aria-hidden="true"></span></li>';
   if (!L.length) h2 += `<p class="ewho">${yours ? 'Your best moves' : `${stm}'s best moves`}</p><ol class="ebest">${blank.repeat(3)}</ol>`;
   if (L.length){
-    const ws = L.map(l => lineWords(h.fen, l.pv, 1)[0]), extra = ws.map(() => '');
+    // your book's own move, where the position is one the book goes on from: marked among the engine's, so the
+    // engine's first choice is never read as what to play when your book plays another good move here
+    const bk = yours ? bookMoveAt(h.fen) : null;
+    const ws = L.map(l => lineWords(h.fen, l.pv, 1)[0]), extra = ws.map((w, k) => bk && L[k].pv[0] === bk ? ' <span class="chip key ebk">Your book</span>' : '');
     ws.forEach((w, k) => { if (!w || extra[k]) return;
       const same = ws.map((x, i) => x && x.label === w.label ? i : -1).filter(i => i >= 0); if (same.length < 2) return;
-      whereHints(same.map(i => ws[i].u), w.white).forEach((t, n) => { extra[same[n]] = ` <span class="ewhere">(${t})</span>`; }); });
+      whereHints(same.map(i => ws[i].u), w.white).forEach((t, n) => { extra[same[n]] = ` <span class="ewhere">(${t})</span>` + extra[same[n]]; }); });
     h2 += `<p class="ewho">${yours ? 'Your best moves' : `${stm}'s best moves`}</p><ol class="ebest">${L.map((l, k) => {
       const w = ws[k], ev = evalShort(l.s); if (!w) return '';
       return `<li><button class="erow ${EngineUI.focus === k ? 'on' : ''}" type="button" data-ek="${k}"><span class="eno e${k + 1}">${k + 1}</span>${pieceIcon(w.pc, w.white)}<span class="el">${esc(w.label)}${extra[k]}</span><span class="ev tnum ${ev.good ? 'good' : 'bad'}">${esc(ev.t)}</span></button></li>`; }).join('')}${blank.repeat(Math.max(0, 3 - L.length))}</ol>`;

@@ -17,6 +17,8 @@
   .item .btn.small{min-height:42px;min-width:84px;justify-content:center;font-size:15px} .item .btn .coin{width:17px;height:17px}
   /* under a board: the steps and the switches */
   .controls{gap:8px} .ctl{width:54px;height:46px}
+  /* a unit's pictures: the steps either side keep their size, and Watch this step is a row of its own under them */
+  .ideanav{flex-wrap:wrap} .ideanav .ctl{flex:none} .ideanav #iWatch{flex:1 0 100%;margin-left:0;justify-content:center}
   .eswitch{min-height:42px;padding:6px 14px 6px 8px;font-size:14px} .eswitch i{width:34px;height:20px} .eswitch i::after{width:16px;height:16px} .eswitch[aria-pressed="true"] i::after{transform:translateX(14px)}
   /* the corner */
   .gear{width:42px;height:42px} .gear svg{width:21px;height:21px} .mebtn,.lvbtn,.acct{min-height:42px} .brand .mark{width:42px;height:42px}

@@ -4,11 +4,12 @@
 
 Every move path is resolved against the unit's book, so a path that leaves the repertoire fails the build.
 """
-import json
+import json, re
 import paths
 import chess
 import packs
 from course import UNITS, QUIZ, SKILL_IDEAS, DEEP
+from walks import W as WALKS
 
 BOOK = {s: json.load(open(paths.BUILD / f'data_{n}.json')) for s, n in (('w', 'white'), ('b', 'black'))}
 # skill units: positions from your own games (data/course_<skill>.json, picked by the scripts in the README)
@@ -81,6 +82,54 @@ def quiz_item(side, path, main_lines, chs=None):
                 rule=cheat['rule'] if cheat else N[ans]['l'], note=N[ans].get('t', ''))
 
 
+NOTATION = re.compile(r'\b[a-h][1-8]\b|\b[KQRBN]x?[a-h][1-8]\b|O-O')
+
+
+def line_sans(n, N):
+    """The moves of a line as SAN, the k-th being the move from n[k] to n[k + 1]."""
+    b = chess.Board(); out = []
+    for i in n[1:]:
+        mv = chess.Move.from_uci(N[i]['u']); out.append(b.san(mv)); b.push(mv)
+    return out
+
+
+def walk(U, side, lessons, steps):
+    """A unit's lessons a step at a time (content/walks.py): each step found on its lesson's main line after the lesson's
+    step before it, starting on a position the steps before it have reached, with a reason for each move of yours; and
+    together they cover every move of every lesson's main line."""
+    D = BOOK[side]; N = D['nodes']; L = {l['id']: l for l in D['lessons']}; LN = {l['id']: l for l in D['lines']}
+    out, at, covered = [], {}, {0}
+    for k, st in enumerate(steps):
+        lid = st['lesson']; where = f'{U["id"]} step {k + 1} ({st["h"]})'
+        assert lid in lessons, f'{where}: {lid} is not one of the unit\'s lessons'
+        ln = LN[L[lid]['lines'][0]]; n = ln['n']; sans = line_sans(n, N); want = st['moves'].split()
+        j = next((j for j in range(at.get(lid, 0), len(sans) - len(want) + 1) if sans[j:j + len(want)] == want), None)
+        assert j is not None, f'{where}: "{st["moves"]}" is not on the main line of {lid} after its last step ({" ".join(sans)})'
+        assert n[j] in covered, f'{where}: starts on a position no step before it reaches'
+        mine = [n[x + 1] for x in range(j, j + len(want)) if N[n[x + 1]]['w'] == ME[side]]
+        assert mine, f'{where}: no move of yours'
+        say = list(st['say'])
+        assert len(say) == len(mine), f'{where}: {len(mine)} moves of yours, {len(say)} reasons'
+        for x, t in zip(mine, say): assert t is not None or N[x].get('t'), f'{where}: no reason and no note for {N[x]["l"]}'
+        # a move with no reason of its own shows the first two sentences of the book's note: they are held to the same words
+        for x, t in zip(mine, say):
+            if t is None:
+                note = ' '.join(re.split(r'(?<=[.!?])\s+', N[x]['t'].strip())[:2])
+                bad = [m for m in NOTATION.findall(note) if m not in ('f7', 'f2')]
+                assert not bad, (where, 'the note shown for ' + N[x]['l'], note, bad)
+        for t in [st['h'], st['rule']] + [t for t in say if t]:
+            bad = [m for m in NOTATION.findall(t) if m not in ('f7', 'f2')]
+            assert not bad, (where, t, bad)
+        s = dict(lesson=lid, line=ln['id'], f=j, t=j + len(want), h=st['h'], rule=st['rule'], say=say)
+        for key in ('arrows', 'circles'):
+            if st.get(key): s[key] = st[key]
+        out.append(s); covered.update(n[j:j + len(want) + 1]); at[lid] = j + len(want)
+    for lid in lessons:
+        n = LN[L[lid]['lines'][0]]['n']; miss = [x for x, i in enumerate(n) if i not in covered]
+        assert not miss, f'{U["id"]}: {lid} has moves no step teaches, from ply {miss[0]}: {" ".join(line_sans(n, N)[miss[0] - 1:])}'
+    return out
+
+
 def threat_item(t):
     return dict(id=t['id'], fen=t['fen'].split()[0], ff=t['fen'], me=t['me'], last=t['last'], lastLabel=t['lastLabel'], safe=t['safe'], legal=t['legal'],
                 played=t['played'], playedLabel=t['playedLabel'], reply=t['reply'], replyLabel=t['replyLabel'],
@@ -131,6 +180,7 @@ for U in UNITS:
     u['quiz'] = [quiz_item(side, p, main_nodes, chs) for p in QUIZ[U['id']]]
     assert len(u['quiz']) == 6, U['id']
     u['pass'] = 5
+    if U['id'] in WALKS: u['walk'] = walk(U, side, U['lessons'], WALKS[U['id']])
     # One opening of the unit has a second variation (a pack of its own, with a unit of its own): `opt` names its chapter
     # and what the unit is called without it. The page swaps `to` in when that chapter is not in play, so the unit's
     # other openings stay in the course under the same id.
@@ -144,6 +194,7 @@ for U in UNITS:
                   idea=[slide(side, s) for s in U['idea'] if s.get('only') != O['ch']],
                   quiz=[quiz_item(side, p, [set(LN[m]['n']) for m in kmains], rest) for p in O['quiz']])
         if O.get('kicker'): to['kicker'] = O['kicker']
+        if U['id'] in WALKS: to['walk'] = walk(U, side, keep, [st for st in WALKS[U['id']] if st['lesson'] in keep])
         assert len(to['quiz']) == 6 and to['idea'] and len(to['idea']) < len(u['idea']), U['id']
         u['opt'] = dict(les=gone, to=to)
     units.append(u)

@@ -71,7 +71,7 @@ def finish_game(pg):
         st = pg.evaluate("({s: S.drill.state, b: S.drill.busy, over: sbOver(S.drill)})")
         if st['over']: break
         if st['b'] or st['s'] != 'play': pg.wait_for_timeout(120); continue
-        kids = pg.evaluate("sbMyKids(S.drill.node).map(i => N[i].u)")
+        kids = pg.evaluate("sbMyKids(sbAt(S.drill)).map(i => N[i].u)")
         if not kids: pg.wait_for_timeout(150); continue
         if not slipped and pg.evaluate("ply(S.drill.node)") >= 6:
             u = uci(pg, 'h3') or uci(pg, 'a3'); pg.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); pg.wait_for_timeout(2000); slipped = True; continue

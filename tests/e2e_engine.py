@@ -100,6 +100,14 @@ try:
         assert wait_depth(pg, 10)
         pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(60)
         assert pg.evaluate('EngineUI.r.d') >= d_end and pg.locator('#engcard .erow').count() == 3
+        # your book's own move is marked among the engine's: the position after both knights, reached in the Nimzowitsch
+        # order, is the Italian's, so the bishop to the Italian square is the book's (the engine's first may be another)
+        pg.evaluate("exploreFrom('r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', {title: 'both knights'})")
+        assert wait_depth(pg, 14)
+        bk = pg.evaluate("[bookMoveAt(EngineUI.host.fen), EngineUI.r.lines.map(l => l.pv[0]), [...document.querySelectorAll('.eng .erow')].map(r => !!r.querySelector('.ebk'))]")
+        print('your book among the engine\'s moves:', bk)
+        assert bk[0] == 'f1c4' and [u == 'f1c4' for u in bk[1]] == bk[2], bk
+        pg.evaluate("exBack()"); pg.wait_for_timeout(400); assert pg.evaluate("S.view") == 'study'
         pg.reload(); pg.wait_for_timeout(900)
         pg.goto(APP + '#line.fried-liver'); pg.wait_for_timeout(600)
         assert pg.locator('#engcard').count() == 1 and pg.get_attribute('#cEng', 'aria-pressed') == 'true', 'switch remembered'

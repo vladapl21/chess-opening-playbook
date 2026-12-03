@@ -39,7 +39,7 @@ def spar_clean(pg):
         st = pg.evaluate("({state: S.drill.state, busy: S.drill.busy, mine: myTurnAt(S.drill.node)})")
         if st['state'] == 'done': break
         if st['busy'] or not st['mine']: pg.wait_for_timeout(220); continue
-        play(pg, pg.evaluate("sbMyKids(S.drill.node).map(c => N[c].u)[0]")); pg.wait_for_timeout(600)
+        play(pg, pg.evaluate("sbMyKids(sbAt(S.drill)).map(c => N[c].u)[0]")); pg.wait_for_timeout(600)
     return pg.evaluate("({state: S.drill.state, slips: S.drill.slips.length})")
 
 

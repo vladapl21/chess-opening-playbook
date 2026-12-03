@@ -106,6 +106,11 @@ with sync_playwright() as p:
     assert a.evaluate("[Prog.d.course.grad, Prog.d.course.u['x-w-italian-1'].cp]") == [1700000000000, 4]
     a.evaluate("Prog.d.course.grad = 1800000000000; Prog.save()"); a.wait_for_timeout(1200)
     assert stored()['course']['grad'] == 1700000000000 and a.evaluate("Prog.d.course.grad") == 1700000000000 and bp.evaluate("Prog.d.course.grad") == 1700000000000
+    # ---- a unit's step played clean from memory travels like the rest of the unit; the latest time stands
+    bp.evaluate("upW('w-italian').d2 = 1790000000000; Prog.save()"); bp.wait_for_timeout(1200)
+    assert a.evaluate("up('w-italian').d2") == 1790000000000
+    a.evaluate("upW('w-italian').d2 = 1780000000000; Prog.save()"); a.wait_for_timeout(1200)
+    assert stored()['course']['u']['w-italian']['d2'] == 1790000000000 and a.evaluate("up('w-italian').d2") == 1790000000000
     # ---- the level last celebrated: the highest wins
     bp.evaluate("Prog.d.lvl = 9; Prog.save()"); bp.wait_for_timeout(1200)
     assert a.evaluate('Prog.d.lvl') == 9

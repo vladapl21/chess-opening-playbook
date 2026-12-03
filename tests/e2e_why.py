@@ -137,7 +137,7 @@ try:
             if not pg.evaluate('S.drill.busy') and pg.evaluate('myTurnAt(S.drill.node)'): break
             pg.wait_for_timeout(100)
         t = wrong(pg, 'h3', '#sbpanel'); print('in the Sandbox:', t[:300])
-        sb = pg.evaluate("({hint: S.drill.hint, book: N[sbMyKids(S.drill.node)[0]].u, slips: S.drill.slips.length, red: document.querySelectorAll('#db .arr.r').length, green: document.querySelectorAll('#db .arr.g.hint').length, fb: document.querySelectorAll('#sbpanel .feedback').length})")
+        sb = pg.evaluate("({hint: S.drill.hint, book: N[sbMyKids(sbAt(S.drill))[0]].u, slips: S.drill.slips.length, red: document.querySelectorAll('#db .arr.r').length, green: document.querySelectorAll('#db .arr.g.hint').length, fb: document.querySelectorAll('#sbpanel .feedback').length})")
         assert 'YOU PLAYED H-pawn one square' in t and 'YOUR BOOK PLAYS' in t and 'A pawn move on the edge' in t and 'play the green arrow to carry on' in t, t
         assert sb['hint'] == sb['book'] and sb['slips'] == 1 and sb['red'] == 1 and sb['green'] == 1 and sb['fb'] == 0, sb
         pg.evaluate(f"tryMove('{sb['book'][:2]}', '{sb['book'][2:4]}')"); pg.wait_for_timeout(500)
@@ -176,7 +176,7 @@ try:
             st = k.evaluate("({s: S.drill.state, b: S.drill.busy, m: myTurnAt(S.drill.node)})")
             if st['s'] == 'done': break
             if st['b'] or not st['m']: k.wait_for_timeout(120); continue
-            u = k.evaluate("N[sbMyKids(S.drill.node)[0]].u"); k.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); k.wait_for_timeout(250)
+            u = k.evaluate("N[sbMyKids(sbAt(S.drill))[0]].u"); k.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); k.wait_for_timeout(250)
         assert k.evaluate("[S.drill.state, S.drill.slips.length]") == ['done', 1] and k.locator('.donebox button.slipc[data-sbslip]').count() == 1
         k.click('.donebox [data-sbslip]'); k.wait_for_timeout(500)
         sv = k.evaluate("[S.drill.vi, S.drill.hist.indexOf(S.drill.slips[0].at), !!document.querySelector('#pastwhy .wycard'), document.querySelectorAll('#db .arr.r').length, document.querySelectorAll('#db .arr.g').length]")
