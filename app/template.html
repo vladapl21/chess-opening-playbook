@@ -3272,7 +3272,9 @@ function wireBoardInput(){
     const D = S.drill, over = !!D && (sbOver(D) || drillOver(D)); if (!D || (D.busy && !over) || D.demo || (D.state !== 'play' && !over)) return;   // a finished board is never busy
     const svg = el.querySelector('svg'); if (!svg) return;
     const sq = squareAt(svg, e); if (!sq) return;
-    const a = fenArr(dFen()), p = a[sqi(sq)];
+    // the position drawn: a finished line stepped back is on its step (drillAt), not on its last move (dFen), and a
+    // tap there once picked from the last position, so a piece that had moved since could not be picked up at all
+    const a = fenArr(drillOver(D) ? drillAt(D).fen.split(' ')[0] : dFen()), p = a[sqi(sq)];
     if (D.sel && D.sel !== sq && !pickable(p)){ e.preventDefault(); tryMove(D.sel, sq); return; }
     if (pickable(p)){
       e.preventDefault();
@@ -4402,10 +4404,10 @@ function ideaOf(idx){
   try { return Ideas.of(nodeFen(nd.p), nd.u, {me: SIDE, prev: N[nd.p].u}).lines; } catch(e){ return []; }
 }
 // the board's reasons that a note already gives in its own words
-const IDEA_SAYS = [[/^Threatens|^Uncovers/, /threat|\bhits?\b|attack|aims?\b|goes? after/i], [/^A fork/, /fork|both/i], [/^Pins/, /\bpin/i], [/^Wins/, /\bwins?\b|free|grab/i],
+const IDEA_SAYS = [[/^Threatens|^Uncovers/, /threat|\bhits?\b|attack|aims?\b|goes? after/i], [/^A fork/, /fork|both/i], [/^Two threats at once/, /two threats|double|both|at once/i], [/^Pins/, /\bpin/i], [/^Wins/, /\bwins?\b|free|grab/i],
   [/^Stops|^Blocks/, /stop|block|cover|defen|guard/i], [/^Guards|guarded now/, /guard|defen|protect|cover/i], [/^Takes away the guard/, /guard|defend/i], [/which was hitting/, /attack|hit/i],
   [/out of danger/, /safe|retreat|back|away|danger/i], [/^Check, and/, /check/i], [/^Leaves|^Puts/, /loose|hang|unguard|undefend|free/i], [/^Offers/, /offer|gambit|sacrific/i], [/^Aims at/, /f7|f2/i]];
-const IDEA_TACT = /^(Threatens|Uncovers|A fork|Pins|Wins|Stops|Blocks|Guards|Takes away|Takes .*which was hitting|Moves .* out of danger|Check, and|Leaves|Puts|Offers|Aims at)|guarded now/;
+const IDEA_TACT = /^(Threatens|Uncovers|A fork|Two threats at once|Pins|Wins|Stops|Blocks|Guards|Takes away|Takes .*which was hitting|Moves .* out of danger|Check, and|Leaves|Puts|Offers|Aims at)|guarded now/;
 const noteSays = (note, s) => { const r = IDEA_SAYS.find(([k]) => k.test(s)); return !!(note && r && r[1].test(note)); };
 // quiet facts the move's own label already says ("Knight out" needs no "Brings a piece into play")
 const IDEA_QUIET = [[/^Brings a piece into play/, /\bout\b|develop|into play/i], [/^Takes space in the center/, /cent(er|re)|middle|push/i], [/^Opens a line/, /open|line|diagonal/i], [/^Tucks the king/, /castl/i]];

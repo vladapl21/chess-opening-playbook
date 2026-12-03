@@ -34,6 +34,19 @@ L = lines('e2e4 e7e5 g1f3 b8c6 f1c4 g8f6', 'e1g1'); show('5 castles', L); check(
 L = lines('e2e4 d7d5 e4d5', 'd8d5'); show('2... queen takes back', L);
 L = lines('e2e4 d7d5 e4d5 d8d5', 'b1c3'); show('3 knight hits the queen', L); check(has(L, "Threatens to take Black's queen") || has(L, 'queen'), 'Nc3 hits the queen');
 L = lines('e2e4 d7d5 e4d5 d8d5 b1c3', 'd5a5'); show('3... queen steps away', L); check(has(L, "Moves Black's queen out of danger"), 'Qa5 gets out of danger');
+// a knight move that uncovers the bishop on the queen and hits the rook itself: no answer meets both
+L = I.of('r6k/5qpp/8/3N4/8/1B6/P5PP/4R2K w - - 0 1', 'd5b6', {me: 'w'}).lines; show('two threats at once', L);
+check(L[0] === "Two threats at once: your bishop hits Black's queen and your knight hits Black's rook", 'Nb6: a double attack, the queen named first');
+// two pieces of one kind: the pawn takes back, hits one bishop and opens the queen's file on the other (against the London)
+L = lines('d2d4 g8f6 c1f4 g7g6 e2e3 f8g7 g1f3 d7d6 f1d3 e8g8 e1g1 b8c6 c2c3 f8e8 b1d2 e7e5 d4e5', 'd6e5', 'b', 'd4e5'); show('two bishops hit at once', L);
+check(L[0] === "Two threats at once: your queen hits one of White's bishops, your e-pawn the other", 'dxe5: both bishops, told apart');
+// a pawn push that uncovers the bishop on the queen and hits the knight, where the knight can step in between (the French,
+// queen out early): two threats, said one by one, the queen first
+L = lines('e2e4 e7e6 d2d4 d8h4 b1c3 f8b4 f1d3 b8c6 g1f3 h4g4 e1g1 b4c3 b2c3 g8f6 h2h3 g4g6', 'e4e5'); show('9 e-pawn on, bishop on the queen', L);
+check(L[0] === "Uncovers an attack: your bishop now hits Black's queen" && L[1] === "Threatens to take Black's knight", 'e5: the queen first, and no double attack the knight can block');
+// an uncovered attack alone stays one: the knight leaves the bishop's diagonal, and the queen it now hits can simply step away
+L = I.of('4k3/8/6q1/8/8/3N4/K7/1B6 w - - 0 1', 'd3c5', {me: 'w'}).lines; show('a knight uncovers the bishop', L);
+check(has(L, "Uncovers an attack: your bishop now hits Black's queen") && !has(L, 'Two threats'), 'one uncovered threat is not a double attack');
 // a knight fork with check: the knight on b5 jumps to c7, hitting the king and the rook
 L = I.of('r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1', 'b5c7', {me: 'w'}).lines; show('knight jumps in with check', L); check(has(L, "A fork: your knight hits Black's king and rook at once"), 'Nc7+ forks king and rook');
 

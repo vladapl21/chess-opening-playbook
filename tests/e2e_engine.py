@@ -225,12 +225,20 @@ try:
         assert pg.evaluate("[drillAt(S.drill).i, drillAt(S.drill).fen === START_FEN]") == [0, True] and pg.locator('#dctl [data-dv="-1"]').is_disabled()
         pg.keyboard.press('ArrowRight'); pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(500)
         assert pg.evaluate("drillAt(S.drill).i") == 2 and pg.evaluate("drillAt(S.drill).fen") == pg.evaluate("nodeFen(LINES['setup'].n[2])")
-        # a move from a position in the middle plays on from there: the moves up to it, then the move, and no plan (that is the end's)
-        u = pg.evaluate('legalFor()[0]'); pg.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); pg.wait_for_timeout(500)
+        # a move from a position in the middle plays on from there: the moves up to it, then the move, and no plan (that is the end's).
+        # With the mouse, on a piece that stands somewhere else at the end of the line: the board once picked from the
+        # line's last position, so a step back left most pieces deaf to a click
+        mid2 = pg.evaluate("drillAt(S.drill).fen")
+        u = pg.evaluate("legalFor().find(m => fenArr(drillEnd(S.drill).fen.split(' ')[0])[sqi(m.slice(0, 2))] !== fenArr(drillAt(S.drill).fen.split(' ')[0])[sqi(m.slice(0, 2))])")
+        assert u, 'a piece that has moved on by the end of the line'
+        pg.mouse.click(*square(pg, u[:2])); pg.wait_for_timeout(250)
+        assert pg.evaluate('S.drill.sel') == u[:2], ('a click picks the piece up on a step back', pg.evaluate('[S.drill.sel, drillAt(S.drill).i]'))
+        pg.mouse.click(*square(pg, u[2:4])); pg.wait_for_timeout(600)
         assert pg.evaluate('S.view') == 'explore' and pg.evaluate('[S.ex.base, S.ex.moves[2]]') == [2, u] and pg.locator('.plan').count() == 0
-        assert 'end of' not in pg.evaluate('S.ex.title')
+        assert pg.evaluate('exChess(S.ex.base).fen()') == mid2 and 'end of' not in pg.evaluate('S.ex.title')
         pg.click('#exBack'); pg.wait_for_timeout(400)
         assert pg.evaluate("[S.view, drillAt(S.drill).i]") == ['drill', 2], 'back on the drill, at the move stepped to'
+        assert pg.evaluate('EngineUI.host && EngineUI.host.fen') == mid2, 'and the engine on that position again'
         pg.keyboard.press('End'); pg.wait_for_timeout(400)
         assert pg.evaluate("drillAt(S.drill).end") and pg.evaluate('EngineUI.host.fen') == last
         # its line: the explore board plays it out
@@ -276,6 +284,17 @@ try:
         assert q.evaluate('S.drill.sel') == u[:2], ('a tap picks the piece up at the end of a line', q.evaluate('[S.drill.sel, S.drill.busy]'))
         q.touchscreen.tap(*t); q.wait_for_timeout(700)
         assert q.evaluate('S.view') == 'explore' and q.evaluate('S.ex.moves[S.ex.base]') == u, 'a tapped move plays on from the end, on a phone'
+        # and from a step back: the piece is picked up where the board shows it, and the way back is to that step
+        q.click('#exBack'); q.wait_for_timeout(500)
+        for _ in range(3): q.tap('#dctl [data-dv="-1"]'); q.wait_for_timeout(250)
+        at = q.evaluate("[drillAt(S.drill).i, drillAt(S.drill).fen]")
+        u = q.evaluate("legalFor().find(m => fenArr(drillEnd(S.drill).fen.split(' ')[0])[sqi(m.slice(0, 2))] !== fenArr(drillAt(S.drill).fen.split(' ')[0])[sqi(m.slice(0, 2))])") or q.evaluate('legalFor()[0]')
+        q.touchscreen.tap(*square(q, u[:2])); q.wait_for_timeout(300)
+        assert q.evaluate('S.drill.sel') == u[:2], ('a tap picks the piece up on a step back, on a phone', q.evaluate('[S.drill.sel, drillAt(S.drill).i]'))
+        q.touchscreen.tap(*square(q, u[2:4])); q.wait_for_timeout(700)
+        assert q.evaluate('S.view') == 'explore' and q.evaluate('exChess(S.ex.base).fen()') == at[1] and q.evaluate('S.ex.moves[S.ex.base]') == u
+        q.click('#exBack'); q.wait_for_timeout(500)
+        assert q.evaluate("[S.view, drillAt(S.drill).i]") == ['drill', at[0]], 'back on the drill, at the step it left from, on a phone'
 
         # ---- a Sandbox game that has ended keeps its board live: the verdict and the arrows under and on the board, steps
         #      back and forward through the game, and a move for either side plays on from there. No button to press.
@@ -299,6 +318,15 @@ try:
         assert on[0] == 'explore' and on[1][:4] == mv[:4] and on[2], on
         g.evaluate("exBack()"); g.wait_for_timeout(600)
         assert g.evaluate("[S.view, S.drill && S.drill.state]") == ['sandbox', 'done'] and g.locator('#sbeval').count() == 1
+        # with the mouse, a few moves back: the piece is picked up where the board shows it, and Back returns to that move
+        for _ in range(3): g.click('[data-sbv="-1"]'); g.wait_for_timeout(250)
+        vi, f3 = g.evaluate("[S.drill.vi, nodeFen(dNode())]")
+        mv = g.evaluate("legalFor()[0]"); g.mouse.click(*square(g, mv[:2])); g.wait_for_timeout(250)
+        assert g.evaluate('S.drill.sel') == mv[:2], ('a click picks the piece up a few moves back', g.evaluate('[S.drill.sel, S.drill.vi]'))
+        g.mouse.click(*square(g, mv[2:4])); g.wait_for_timeout(700)
+        assert g.evaluate('S.view') == 'explore' and g.evaluate('S.ex.moves[S.ex.moves.length - 1]')[:4] == mv[:4]
+        g.click('#exBack'); g.wait_for_timeout(600)
+        assert g.evaluate("[S.view, S.drill.vi, nodeFen(dNode())]") == ['sandbox', vi, f3], 'back on the game, at the move stepped to'
         g.click('#sbAgain'); g.wait_for_timeout(700)
         assert g.evaluate("[S.drill.state, !!EngineUI.host, document.querySelectorAll('#db svg g.eng').length]") == ['play', False, 0], 'no engine once the next game is on'
         g.screenshot(path=out + 'engine_sandbox_next.png')
