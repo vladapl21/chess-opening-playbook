@@ -57,8 +57,8 @@ def play_sandbox(pg, slip_chance=0.25, label=''):
         if not st: pg.wait_for_timeout(200); continue
         if st['state'] == 'done': break
         if st['busy'] or not st['wtm']: pg.wait_for_timeout(250); continue
-        exp = pg.evaluate("sbMyKids(S.drill.node).map(c => N[c].u)")
-        legal = pg.evaluate("DATA.legal[String(S.drill.node)] || []")
+        exp = pg.evaluate("sbMyKids(sbAt(S.drill)).map(c => N[c].u)")      # the book's node: past the end of a line on a position the book goes on from, that one
+        legal = pg.evaluate("legalFor()")
         if random.random() < slip_chance:
             wrong = [m for m in legal if m not in exp and len(m) == 4]
             if wrong:

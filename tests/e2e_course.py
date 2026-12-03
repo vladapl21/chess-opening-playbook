@@ -50,7 +50,7 @@ def spar_clean(pg):
         st = pg.evaluate("({state: S.drill.state, busy: S.drill.busy, mine: myTurnAt(S.drill.node)})")
         if st['state'] == 'done': break
         if st['busy'] or not st['mine']: pg.wait_for_timeout(220); continue
-        play(pg, pg.evaluate("sbMyKids(S.drill.node).map(c => N[c].u)[0]")); pg.wait_for_timeout(600)
+        play(pg, pg.evaluate("sbMyKids(sbAt(S.drill)).map(c => N[c].u)[0]")); pg.wait_for_timeout(600)
     return pg.evaluate("({state: S.drill.state, slips: S.drill.slips.length})")
 
 
@@ -85,55 +85,69 @@ with sync_playwright() as p:
     assert pg.locator('#egsec .urow').count() == pg.evaluate('EGD.units.length') and pg.locator('[data-cseg]').count() == 0, 'the endings are under the openings, with no switch'
     pg.screenshot(path=out + 'c_course.png', full_page=True)
 
-    # ---- unit 1: idea, a lesson played along with the arrows, the same line from memory, the checkpoint
+    # ---- unit 1, a step at a time. Home's button starts step 1. Watch: the arrow and a reason with every move of yours (a
+    # wrong move doesn't go and isn't counted); Now you: the same moves from memory; the next step starts where it ended
     pg.click('#cGo'); pg.wait_for_timeout(500)
-    assert pg.evaluate('[S.view, S.unit, SIDE]') == ['unit', 'w-italian', 'w']
-    for _ in range(3): pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(120)
-    assert pg.evaluate("!!up('w-italian').idea")
-    assert pg.inner_text('#uGo').startswith('Play along: '), pg.inner_text('#uGo')
-    print('learn step:', pg.locator('.step').nth(1).inner_text().replace('\n', ' | '))
-    pg.click('[data-ulesson="center"]'); pg.wait_for_timeout(500)
-    g = pg.evaluate("({view: S.view, guided: !!S.drill.guided, unit: S.drill.unit, tab: document.querySelector('.tabs [aria-selected=\"true\"]').dataset.view})")
-    assert g == {'view': 'drill', 'guided': True, 'unit': 'w-italian', 'tab': 'course'}, g
+    w = pg.evaluate("({view: S.view, walk: S.drill.walk, guided: !!S.drill.guided, unit: S.drill.unit, side: SIDE, tab: document.querySelector('.tabs [aria-selected=\"true\"]').dataset.view})")
+    assert w == {'view': 'drill', 'walk': {'u': 'w-italian', 'k': 0, 'mode': 'watch'}, 'guided': True, 'unit': 'w-italian', 'side': 'w', 'tab': 'course'}, w
     assert pg.locator('.crumbs [data-unit="w-italian"]').count() == 1, 'a way back to the unit above the board'
-    # the arrow shows the move on every one of the player's turns; a wrong move doesn't go and isn't counted
-    lid = pg.evaluate('S.drill.id'); u = my_turn(pg)
+    W0 = pg.evaluate("UNIT['w-italian'].walk[0]")
+    assert pg.text_content('.wpanel .kicker').startswith('Step 1 of ') and pg.text_content('.wpanel h3') == W0['h'] and W0['rule'] in pg.text_content('.wpanel .grule'), pg.text_content('.wpanel')
+    u = my_turn(pg)
     assert pg.evaluate('S.drill.hint') == u and pg.locator('#db .arr.hint').count() == 1
-    assert pg.inner_text('.gcoach .gmove').strip() == pg.evaluate("N[LINES[S.drill.id].n[S.drill.i + 1]].l"), pg.inner_text('.gcoach')
+    assert pg.inner_text('.wpanel .gwhy').strip() == W0['say'][0], pg.inner_text('.wpanel')
     i0 = pg.evaluate('S.drill.i'); play(pg, wrong_move(pg, u)); pg.wait_for_timeout(250)
-    assert pg.evaluate('[S.drill.i, S.drill.mistakes, (S.drill.slipAt || []).length]') == [i0, 0, 0]
-    assert pg.is_visible('.gcoach .gwarn'), pg.inner_text('.gcoach')
-    pg.screenshot(path=out + 'c_guided.png')
+    assert pg.evaluate('[S.drill.i, S.drill.mistakes]') == [i0, 0] and pg.is_visible('.wpanel .gwarn'), pg.inner_text('.wpanel')
+    pg.screenshot(path=out + 'c_walk.png')
     play(pg, u); pg.wait_for_timeout(300); my_turn(pg)
-    print('guided card:', pg.inner_text('.gcoach').replace('\n', ' | ')[:240])
-    assert pg.evaluate('S.drill.hint') and pg.inner_text('.gcoach .gsaid').strip(), 'the reply named, the next arrow up'
+    print('walk card:', pg.inner_text('.wpanel .gcoach').replace('\n', ' | ')[:240])
+    assert pg.inner_text('.wpanel .gsaid').strip() and pg.inner_text('.wpanel .gwhy').strip() == W0['say'][1], 'the reply named, the next reason up'
     assert drill_unit_line(pg) == 'done'
-    assert pg.evaluate(f"lessonSeen('w', 'center') && !Prog.rec('{lid}')"), 'played along: the lesson counts as studied, the line is not graded'
-    assert pg.locator('#gMem').count() == 1 and pg.locator('.crumbs [data-unit="w-italian"]').count() == 1
-    assert pg.locator('#coach .cbub').count() == 0, 'no Drill-tab tip in a course line: ' + (pg.inner_text('#coach .cbub') if pg.locator('#coach .cbub').count() else '')
-    print('guided done:', pg.inner_text('.dpanel').replace('\n', ' | ')[:240])
-    pg.screenshot(path=out + 'c_guided_done.png')
-    # the notes from there keep the way back to the unit, and Play along on that page carries the unit along
-    pg.click('.dpanel .lesson-actions [data-line]'); pg.wait_for_timeout(400)
-    assert pg.evaluate('[S.view, S.studyFrom, S.unit, S.line]') == ['study', 'unit', 'w-italian', lid] and pg.locator('.crumbs [data-unit="w-italian"]').count() == 1
-    pg.click('#playAlong'); pg.wait_for_timeout(500)
-    assert pg.evaluate('[S.view, !!S.drill.guided, S.drill.unit, S.drill.id]') == ['drill', True, 'w-italian', lid]
-    assert drill_unit_line(pg) == 'done' and pg.locator('#gMem').count() == 1
-    # from memory: a slip keeps the same line in front (Again leads), clean leads on to the unit's next thing
-    pg.click('#gMem'); pg.wait_for_timeout(300)
-    assert pg.evaluate('[S.drill.id, !!S.drill.guided, S.drill.unit, S.drill.hint]') == [lid, False, 'w-italian', None]
+    assert pg.evaluate("[!!up('w-italian').w0, !up('w-italian').d0, lessonSeen('w', 'setup'), !Prog.rec(S.drill.id)]") == [True, True, True, True], 'watched: the lesson counts as studied, nothing is graded'
+    assert pg.locator('#wTry').count() == 1 and 'primary' in pg.get_attribute('#wTry', 'class')
+    pg.screenshot(path=out + 'c_walk_watched.png')
+    # Now you: no arrow, the line drill's words on a slip. A slip leads with Again and the step doesn't count; clean, it
+    # counts and the next step leads
+    pg.click('#wTry'); pg.wait_for_timeout(300)
+    assert pg.evaluate('[S.drill.walk.mode, S.drill.guided, S.drill.hint]') == ['try', False, None]
     u = my_turn(pg); assert pg.locator('#db .arr.hint').count() == 0, 'no arrow from memory'
     play(pg, wrong_move(pg, u)); pg.wait_for_timeout(700)
+    assert pg.evaluate('S.drill.mistakes') == 1 and pg.locator('.wpanel .wycard').count() == 1, "the coach's word on the slip"
+    assert drill_unit_line(pg) == 'done'
+    acts = pg.evaluate("[...document.querySelectorAll('.wpanel .donebox .lesson-actions .btn')].map(b => [b.id || ('unit:' + (b.dataset.unit || '')), b.classList.contains('primary')])")
+    print('walk slip box:', pg.inner_text('.wpanel .donebox').replace('\n', ' | '), acts)
+    assert acts[0] == ['wAgain', True] and not any(p for _, p in acts[1:]) and pg.locator('#wNext').count() == 0 and not pg.evaluate("up('w-italian').d0"), acts
+    pg.click('#wAgain'); pg.wait_for_timeout(300)
+    assert drill_unit_line(pg) == 'done' and pg.evaluate('S.drill.mistakes') == 0 and pg.evaluate("!!up('w-italian').d0")
+    nx = pg.inner_text('#wNext'); print('walk clean box:', pg.inner_text('.wpanel .donebox').replace('\n', ' | '))
+    W1 = pg.evaluate("UNIT['w-italian'].walk[1]")
+    assert nx == 'Step 2: ' + W1['h'] and 'primary' in pg.get_attribute('#wNext', 'class'), nx
+    pg.screenshot(path=out + 'c_walk_done.png')
+    pg.click('#wNext'); pg.wait_for_timeout(400)
+    assert pg.evaluate('[S.drill.walk, S.drill.i]') == [{'u': 'w-italian', 'k': 1, 'mode': 'watch'}, W1['f']]
+    # the unit: the steps with the first one done, the same next step on its button; the step's picture is where it ends
+    pg.click('.crumbs [data-unit="w-italian"]'); pg.wait_for_timeout(400)
+    assert pg.evaluate("[S.view, unitSteps(UNIT['w-italian']).map(s => s.key)]") == ['unit', ['walk', 'drill', 'spar', 'cp']]
+    rows = pg.evaluate("[...document.querySelectorAll('[data-uwalk]')].map(b => b.innerText.replace(/\\n/g, ' | '))")
+    print('step rows:', rows[:3], '…', len(rows))
+    assert len(rows) == pg.evaluate("UNIT['w-italian'].walk.length") and 'Done' in rows[0] and 'Done' not in rows[1]
+    assert pg.inner_text('#uGo') == 'Step 2: ' + W1['h'] and pg.inner_text('.step.next h3').startswith('Step by step'), pg.inner_text('#uGo')
+    pg.click('#iNext'); pg.wait_for_timeout(200)
+    assert pg.text_content('.ideacap h3') == W1['h'] and W1['rule'].split('. ')[0] in pg.text_content('.ideacap'), pg.text_content('.ideacap')
+    pg.screenshot(path=out + 'c_unit_walk.png', full_page=True)
+    # the unit's drill: a whole line from move one; a slip keeps the same line in front, clean leads to the next step
+    pg.click('[data-ustep="drill"]'); pg.wait_for_timeout(400)
+    assert pg.evaluate('[S.drill.unit, !!S.drill.walk, S.drill.hint]') == ['w-italian', False, None]
+    u = my_turn(pg); play(pg, wrong_move(pg, u)); pg.wait_for_timeout(700)
     assert drill_unit_line(pg) == 'done' and pg.evaluate('S.drill.mistakes') == 1
     acts = pg.evaluate("[...document.querySelectorAll('.donebox .lesson-actions .btn')].map(b => [b.id || ('unit:' + (b.dataset.unit || '')), b.classList.contains('primary')])")
-    print('slip done box:', pg.inner_text('.donebox').replace('\n', ' | ')[:200], '|', acts)
     assert acts[0] == ['dAgain', True] and not any(p for _, p in acts[1:]) and pg.locator('#dUnitNext').count() == 0, acts
     pg.click('#dAgain'); pg.wait_for_timeout(300)
     assert drill_unit_line(pg) == 'done' and pg.evaluate('S.drill.mistakes') == 0
     nx = pg.inner_text('#dUnitNext'); print('clean done box:', pg.inner_text('.donebox').replace('\n', ' | ')[:200])
-    assert nx.startswith('Next: play along · ') and 'primary' in pg.get_attribute('#dUnitNext', 'class'), nx
+    assert nx == 'Next: step 2 · ' + W1['h'] and 'primary' in pg.get_attribute('#dUnitNext', 'class'), nx
     pg.click('.donebox [data-unit="w-italian"]'); pg.wait_for_timeout(400)
-    print('drill step:', pg.locator('.step').nth(2).locator('.cnt').inner_text())
+    print('drill step:', pg.locator('.step').nth(1).locator('.cnt').inner_text())
     pg.click('[data-ustep="cp"]'); pg.wait_for_timeout(500)
     pg.screenshot(path=out + 'c_checkpoint.png')
     r = quiz(pg, wrong_first=(2,)); print('checkpoint 1:', r)
@@ -234,6 +248,21 @@ with sync_playwright() as p:
             if js: q.evaluate(js); q.wait_for_timeout(500)
             ow = q.evaluate('document.documentElement.scrollWidth'); assert ow <= 390, (scheme, what, ow)
             q.screenshot(path=out + f'c_phone_{what}_{scheme}.png', full_page=what in ('course', 'unit'))
+        if scheme == 'light':
+            # a step on a phone: its end is in the row under the board, Now you and the button that a tap presses
+            q.evaluate("startWalk(UNIT['w-italian'], 0, 'watch')"); q.wait_for_timeout(500)
+            for _ in range(60):
+                d = q.evaluate("({state: S.drill.state, busy: S.drill.busy, hint: S.drill.hint})")
+                if d['state'] == 'done': break
+                if d['busy'] or not d['hint']: q.wait_for_timeout(150); continue
+                q.evaluate(f"tryMove('{d['hint'][:2]}', '{d['hint'][2:4]}')"); q.wait_for_timeout(300)
+            q.wait_for_timeout(400)
+            bar = q.inner_text('.sbtool .dbar'); print('phone step end:', bar.replace('\n', ' | '))
+            assert 'Now you' in bar and q.locator('.dbar [data-donego]').count() == 1, bar
+            ow = q.evaluate('document.documentElement.scrollWidth'); assert ow <= 390, ('walk', ow)
+            q.screenshot(path=out + 'c_phone_walk_done.png')
+            q.click('.dbar [data-donego]'); q.wait_for_timeout(400)
+            assert q.evaluate('[S.drill.walk.mode, S.drill.hint]') == ['try', None]
         ph.close()
     print('ERRORS:', errors[:10])
     assert not errors

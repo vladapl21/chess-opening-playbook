@@ -132,16 +132,22 @@ with sync_playwright() as p:
     # Course: unit 1 passed, unit 2 under way
     pg.goto(URL + '#course'); pg.wait_for_timeout(900)
     pg.evaluate("""(() => { const now = Date.now(), W = UNIT['w-italian'], B = UNIT['b-slav'];
-      Prog.d.course = {u: {'w-italian': {idea: now, pass: now, cp: 6, spar: 3, sparGames: 4}, 'b-slav': {idea: now, spar: 1, sparGames: 1}}, seen: {}};
-      W.lessons.concat(B.lessons.slice(0, 2)).forEach(l => Prog.d.course.seen[l] = now);
+      Prog.d.course = {u: {'w-italian': {pass: now, cp: 6, spar: 3, sparGames: 4}, 'b-slav': {w0: now, d0: now, w1: now, d1: now, w2: now}}, seen: {}};
+      W.walk.forEach((x, k) => { Prog.d.course.u['w-italian']['w' + k] = Prog.d.course.u['w-italian']['d' + k] = now; });
+      W.lessons.concat(B.lessons.slice(0, 1)).forEach(l => Prog.d.course.seen[l] = now);
       W.lines.forEach(id => Prog.d.lines[id] = {box: 2, seen: 2, clean: 2, last: now, due: now + 2 * DAY});
       render(); })()"""); pg.wait_for_timeout(400); settle(pg)
     save(pg.screenshot(), 'course.png')
-    # Play along: the Italian unit's first lesson two moves in, the arrow on the next move and the coach's word on it
-    pg.evaluate("useSide('w'); startGuided(LIDX.w[UNIT['w-italian'].lessons[0]].lines[0], 'w-italian')"); pg.wait_for_timeout(900)
-    for _ in range(2):
-        idle(pg); tap(pg, pg.evaluate('N[LINES[S.drill.id].n[S.drill.i + 1]].u')); pg.wait_for_timeout(1600)
-    idle(pg); pg.wait_for_timeout(300); pg.evaluate("Coach.hush(); window.scrollTo(0, 0)"); settle(pg)
+    # A step of a unit: the Italian's second step a move in, the arrow on the d-pawn and the reason for it, the rule under it
+    pg.evaluate("startWalk(UNIT['w-italian'], 1, 'watch')"); pg.wait_for_timeout(900)
+    for _ in range(40):
+        if pg.evaluate('!!S.drill.hint && !S.drill.busy'): break
+        pg.wait_for_timeout(150)
+    tap(pg, pg.evaluate('S.drill.hint')); pg.wait_for_timeout(1600)
+    for _ in range(40):
+        if pg.evaluate('!!S.drill.hint && !S.drill.busy'): break
+        pg.wait_for_timeout(150)
+    pg.wait_for_timeout(300); pg.evaluate("Coach.hush(); window.scrollTo(0, 0)"); settle(pg)
     save(pg.screenshot(), 'play.png'); pg.evaluate("S.drill = S.drillState = null")
     pg.evaluate("localStorage.clear()"); pg.goto(URL + '#learn'); pg.reload(); pg.wait_for_timeout(900); pg.evaluate("Coach.hush()"); settle(pg)
     save(pg.screenshot(), 'learn-white.png')
@@ -367,7 +373,7 @@ with sync_playwright() as p:
                 st = q.evaluate("({state: S.drill.state, busy: S.drill.busy, mine: myTurnAt(S.drill.node)})")
                 if st['state'] == 'done': break
                 if st['busy'] or not st['mine']: q.wait_for_timeout(250); continue
-                exp = q.evaluate("sbMyKids(S.drill.node).map(c => N[c].u)")
+                exp = q.evaluate("sbMyKids(sbAt(S.drill)).map(c => N[c].u)")
                 if not slips and q.evaluate('S.drill.hist.length') > 4:
                     wrong = [m for m in q.evaluate("DATA.legal[String(S.drill.node)] || []") if m not in exp and len(m) == 4]
                     if wrong: tap(q, wrong[0]); slips += 1; q.wait_for_timeout(800); continue
@@ -448,7 +454,7 @@ with sync_playwright() as p:
         q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(app + '#sandbox'); q.wait_for_timeout(900)
         q.evaluate("Coach.hush(); SB_STATE.w.scope = 'all'; SB_STATE.b.scope = 'none'; sbStart()"); q.wait_for_timeout(2600); q.evaluate("Coach.hush(); pageTo(document.querySelector('.plyr.top').getBoundingClientRect().top + pageY() - 70, 'auto')"); settle(q, 300)
         cdp = c.new_cdp_session(q); touch = lambda kind, pt=None: cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': pt[0], 'y': pt[1]}] if pt else []})
-        u = q.evaluate("N[sbMyKids(S.drill.node)[0]].u"); a, z = xy(q, u[:2]), xy(q, u[2:4]); two = []
+        u = q.evaluate("N[sbMyKids(sbAt(S.drill))[0]].u"); a, z = xy(q, u[:2]), xy(q, u[2:4]); two = []
         touch('touchStart', a); q.wait_for_timeout(200); two.append(Image.open(io.BytesIO(q.screenshot())).convert('RGB'))
         for k in range(1, 6): touch('touchMove', [a[0] + (z[0] - a[0]) * k / 5, a[1] + (z[1] - a[1]) * k / 5]); q.wait_for_timeout(50)
         q.wait_for_timeout(150); two.append(Image.open(io.BytesIO(q.screenshot())).convert('RGB')); touch('touchEnd'); q.wait_for_timeout(300)
@@ -486,7 +492,7 @@ with sync_playwright() as p:
                 st = q.evaluate("({state: S.drill.state, busy: S.drill.busy, mine: myTurnAt(S.drill.node), n: S.drill.hist.length, why: !!S.drill.why})")
                 if st['state'] == 'done': break
                 if st['busy'] or not st['mine']: q.wait_for_timeout(200); continue
-                exp = q.evaluate("sbMyKids(S.drill.node).map(c => N[c].u)")
+                exp = q.evaluate("sbMyKids(sbAt(S.drill)).map(c => N[c].u)")
                 if slip is None and st['n'] > 5:
                     wrong = [m for m in q.evaluate("DATA.legal[String(S.drill.node)] || []") if m not in exp and len(m) == 4]
                     if wrong:
@@ -517,7 +523,7 @@ with sync_playwright() as p:
                 st = q.evaluate("({state: S.drill.state, busy: S.drill.busy, mine: myTurnAt(S.drill.node), n: S.drill.hist.length})")
                 if st['state'] == 'done': break
                 if st['busy'] or not st['mine']: q.wait_for_timeout(200); continue
-                exp = q.evaluate("sbMyKids(S.drill.node).map(c => N[c].u)")
+                exp = q.evaluate("sbMyKids(sbAt(S.drill)).map(c => N[c].u)")
                 if not slipped and st['n'] > 6:
                     wrong = [m for m in q.evaluate("DATA.legal[String(S.drill.node)] || []") if m not in exp and len(m) == 4]
                     if wrong: q.evaluate(f"tryMove('{wrong[0][:2]}', '{wrong[0][2:4]}')"); q.wait_for_function("S.drill.why && S.drill.why.eng !== undefined", timeout=20000); q.wait_for_timeout(300); slipped = True; continue
@@ -535,7 +541,7 @@ with sync_playwright() as p:
             st = q.evaluate("({state: S.drill.state, busy: S.drill.busy, mine: myTurnAt(S.drill.node)})")
             if st['state'] == 'done': break
             if st['busy'] or not st['mine']: q.wait_for_timeout(200); continue
-            u = q.evaluate("N[sbMyKids(S.drill.node)[0]].u"); q.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); q.wait_for_timeout(300)
+            u = q.evaluate("N[sbMyKids(sbAt(S.drill))[0]].u"); q.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); q.wait_for_timeout(300)
         for _ in range(120):
             if q.evaluate('!!(EngineUI.r && EngineUI.r.done)'): break
             q.wait_for_timeout(250)

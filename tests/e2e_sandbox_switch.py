@@ -90,7 +90,7 @@ with sync_playwright() as p:
             st = pg.evaluate("({busy:S.drill.busy, wtm: myTurnAt(S.drill.node)})")
             if not st['busy'] and st['wtm']: break
             pg.wait_for_timeout(200)
-        u = pg.evaluate("sbMyKids(S.drill.node).map(c => N[c].u)[0]"); drag(pg, u[:2], u[2:4]); pg.wait_for_timeout(900)
+        u = pg.evaluate("sbMyKids(sbAt(S.drill)).map(c => N[c].u)[0]"); drag(pg, u[:2], u[2:4]); pg.wait_for_timeout(900)
     assert pg.locator('#sbside [data-sbf]').count() == 0 and pg.locator('#sbOpt').count() == 1, 'a game on the board: the settings are out of the way, behind one button'
     opts(pg); pg.click('[data-sbf="pick:w:sic"]'); pg.click('[data-sbf="pick:w:caro"]'); pg.click('[data-sbf="odds:even"]')   # add the Sicilian, take the Caro-Kann out; pg.wait_for_timeout(300)
     print('pending note:', pg.inner_text('.sbpend') if pg.query_selector('.sbpend') else None); assert 'Applies from the next game' in pg.inner_text('.sbpend')
@@ -263,6 +263,36 @@ with sync_playwright() as p:
     pg.click('#sbQuit'); pg.wait_for_timeout(300)
     assert pg.evaluate("[S.drill, document.getElementById('sbg').className.includes('menu'), !!document.getElementById('sbGo')]") == [None, True, True], 'Leave the game goes back to the menu'
     assert pg.locator('#sbup button').count() == 0 and not pg.evaluate("document.getElementById('sbg').classList.contains('hasup')"), 'the menu has no way back: it is the first page'
+    # ---- the same position by another order of moves: the Nimzowitsch line ends after both knights, where the Italian
+    # goes on, so a game carries on as the Italian (your bishop, not the engine's Ruy Lopez) and the line counts as played
+    pg.evaluate("useSide('w')")
+    nz = pg.evaluate("LINES['rr-nimzo'].n")
+    pg.evaluate("(() => { window.__pw = pickWeighted; pickWeighted = (ks, ws) => { const k = ks.find(c => N[c].u === 'e7e5'); return k !== undefined ? k : __pw(ks, ws); }; return 1; })()")
+    pg.evaluate(f"sbSetFrom('w', {nz[2]}); SB_STATE.b.scope = 'none'; sbStart()"); pg.wait_for_timeout(1200)
+    jumped = None
+    for _ in range(80):
+        st = pg.evaluate("({busy: S.drill.busy, state: S.drill.state, mine: myTurnAt(S.drill.node), jump: S.drill.jump || null, exp: S.drill.state === 'play' ? expectedMove() : [], msg: S.drill.msg})")
+        if st['state'] == 'done': break
+        if st['busy'] or not st['mine']: pg.wait_for_timeout(150); continue
+        if st['jump'] and jumped is None: jumped = st
+        pg.evaluate(f"tryMove('{st['exp'][0][:2]}', '{st['exp'][0][2:4]}')"); pg.wait_for_timeout(350)
+    print('a game through the transposition:', jumped)
+    assert jumped and jumped['jump'][0] == nz[-1] and jumped['exp'] == ['f1c4'] and 'The same position as' in jumped['msg'], jumped
+    went = pg.evaluate("[S.drill.state, (S.drill.passed || [])[0], S.drill.line !== 'rr-nimzo', !!Prog.rec('rr-nimzo'), S.drill.hist.length > 6]")
+    assert went[0] == 'done' and went[1]['id'] == 'rr-nimzo' and all(went[2:]), went
+    pg.evaluate("(() => { pickWeighted = __pw; return 1; })()")
+    # the line itself, drilled: its end says where the book goes on, and Go on opens that lesson on the same position
+    pg.evaluate("startDrillLine('rr-nimzo', '', null, {from0: true})"); pg.wait_for_timeout(500)
+    for _ in range(20):
+        if pg.evaluate("S.drill.state") == 'done': break
+        if pg.evaluate("S.drill.busy"): pg.wait_for_timeout(150); continue
+        pg.evaluate("(() => { const D = S.drill, u = N[LINES[D.id].n[D.i + 1]].u; tryMove(u.slice(0, 2), u.slice(2, 4)); })()"); pg.wait_for_timeout(400)
+    pg.wait_for_timeout(400)
+    go_on = pg.evaluate("(() => { const g = document.querySelector('#dpanel .goeson'); return g ? g.innerText : null; })()")
+    print('the line\'s end:', go_on); assert go_on and 'The same position as' in go_on, go_on
+    pg.click('#dpanel .goeson .linkbtn'); pg.wait_for_timeout(500)
+    st = pg.evaluate("[S.view, N[LINES[S.line].n[S.i]].f === N[" + str(nz[-1]) + "].f, N[LINES[S.line].n[S.i + 1]].u]")
+    print('Go on:', st); assert st == ['study', True, 'f1c4'], st
     print('errors', errors)
     assert not [e for e in errors if 'ERR_' not in e], 'page errors'
     b.close()
