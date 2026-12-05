@@ -1,0 +1,75 @@
+/* Train (app/train.js): the tab's page, an opening's tree a spot at a time, and a session's panel. */
+.trnpage{display:grid;gap:26px;align-content:start}
+.trnsec{display:grid;gap:10px;min-width:0}
+.trnsec > .kicker{margin:0}
+/* For you: a card a spot, the position it is about beside what it is and why */
+.trncards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.trncard{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:var(--r-3);background:var(--surface);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:border-color .12s ease,transform .12s ease}
+.trncard:active{transform:scale(.99)}
+@media (hover:hover){ .trncard:hover{border-color:var(--accent)} .trnrow:hover{border-color:var(--accent)} .trnrep:hover{background:var(--surface-2)} }
+.trncard .thumb{width:96px;border-radius:var(--r-1);overflow:hidden}
+.trncx{display:grid;gap:4px;min-width:0}
+.trncx .kicker{margin:0}
+.trncard.k-slip .kicker,.trncard.k-games .kicker,.trncard.k-last .kicker{color:var(--flame)}
+.trnt{font:700 18px/1.15 var(--f-display);letter-spacing:.005em}
+.trnwhy{font-size:13.5px;line-height:1.4;color:var(--ink)}
+.trnmeta{display:grid;gap:7px;margin-top:4px}
+.trngo{display:inline-flex;align-items:center;gap:4px;font-weight:650;font-size:13.5px;color:var(--accent)}
+.trngo i{font-style:normal;font-size:18px;line-height:1}
+/* how well some lines are known: one bar (solid, learning, slipped, new) and the numbers in words */
+.trnmeter{display:flex;gap:2px;height:8px;min-width:0;border-radius:4px;overflow:hidden;background:var(--surface-2)}
+.trnmeter i{display:block;min-width:4px;height:100%}
+.trnmeter .m-solid{background:var(--accent)} .trnmeter .m-learn{background:color-mix(in srgb,var(--accent) 42%,var(--surface))}
+.trnmeter .m-slip{background:var(--flame)} .trnmeter .m-new{background:var(--line)}
+.trnsay{font-size:12.5px;line-height:1.35;color:var(--muted)}
+.trnrv{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r-2);background:var(--surface);color:var(--ink);text-align:left;font:inherit;font-size:14.5px;cursor:pointer}
+.trnrv:active{transform:scale(.99)}
+@media (hover:hover){ .trnrv:hover{border-color:var(--accent)} }
+/* your openings: White's, then Black's */
+.trnbooks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;align-items:start}
+.trnbook{display:grid;gap:8px;min-width:0}
+.trnbook > .mcol{margin:0 0 2px}
+.trnrow{display:grid;gap:7px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-2);background:var(--surface);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:border-color .12s ease}
+.trnrow:active{transform:scale(.99)}
+.trnn{display:flex;align-items:center;gap:8px;min-width:0} .trnn b{font-size:15px;font-weight:650;flex:0 1 auto;min-width:0}
+.trnn .due,.trnfh .due{font-style:normal;font-size:12px;font-weight:650;padding:1px 7px;border-radius:999px;background:var(--flame-soft);color:var(--flame)}
+.trnchev{margin-left:auto;font-style:normal;font-size:20px;line-height:1;color:var(--muted)}
+/* an opening opened: the spot on the board, your book's move there, what they play next, the moves that led here */
+.trnhere{display:grid;gap:12px}
+.trnfrom{display:grid;gap:8px;padding:12px 14px;border-radius:var(--r-2);background:var(--surface-2)}
+.trnfh{display:flex;align-items:center;gap:8px;margin:0;font-size:15px}
+.trnfrom .lesson-actions{margin:4px 0 0}
+.trnnote{margin:0;font-size:12.5px;color:var(--muted)}
+.trnmine{display:grid;gap:6px;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--arr-g);border-radius:var(--r-2);background:var(--surface)}
+.trnmine .kicker{margin:0}
+.trnmv{display:flex;align-items:center;gap:8px;margin:0;font-size:17px} .trnmv .pico{width:26px;height:26px;flex:none}
+.trnsay2{margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
+.trnreps{display:grid;gap:6px}
+.trnreps > .kicker{margin:0 0 2px}
+.trnrep{display:grid;grid-template-columns:28px minmax(0,1fr) auto 64px 14px;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-2);background:var(--surface);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:background-color .12s ease}
+.trnrep:active{transform:scale(.99)}
+.trnpc .pico{width:26px;height:26px;display:block}
+.trnl{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0} .trnl b{font-weight:650;font-size:14.5px;line-height:1.3}
+.trnsub{flex-basis:100%;font-size:12.5px;color:var(--muted)}
+.trnpct{font-size:13px;font-weight:650;color:var(--muted)}
+.trnend{margin:0;font-weight:650}
+.trnway .kicker{margin:0 0 6px}
+.trow.trnroot{grid-template-columns:minmax(0,1fr);font-weight:650}
+/* a session's panel: which branch, and how each has gone */
+.trnhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.trnhead .kicker{margin:0}
+.trndots{display:flex;flex-wrap:wrap;gap:4px}
+.trndots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.trndots i.ok{background:var(--accent)} .trndots i.bad{background:var(--flame)}
+.trndots i.cur{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--accent)}
+.trnsum h4{margin-bottom:8px}
+.trnlist{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.trnlist li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:14px}
+.trnlist i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font-style:normal;font-weight:800;font-size:12px;background:var(--accent-soft);color:var(--accent)}
+.trnlist i svg{width:12px;height:12px}
+.trnlist li.bad i{background:var(--flame-soft);color:var(--flame)}
+.trnlist em{font-style:normal;font-size:12.5px;color:var(--muted)}
+@media (max-width:640px){
+  .trncard{grid-template-columns:84px minmax(0,1fr);gap:12px} .trncard .thumb{width:84px}
+  .trnrep{grid-template-columns:26px minmax(0,1fr) auto 14px;gap:8px} .trnrep > .trnmeter{display:none}
+}

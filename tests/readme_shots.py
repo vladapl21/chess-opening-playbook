@@ -38,6 +38,14 @@ def local_fonts(ctx):
     ctx.route('https://fonts.gstatic.com/local/*', font)
 
 
+# Train's page with something to suggest: a slip in three Two Knights lines (the move after the knight comes out),
+# some of White's lines due (as tests/e2e_train.py seeds it)
+TRAIN_SEED = """(() => { const now = Date.now(), D = 864e5;
+  const two = withBook('w', () => Object.values(LINES).filter(l => /knight/i.test(l.lesson) && DRILLABLE.includes(l.id)).slice(0, 3).map(l => l.id));
+  withBook('w', () => { for (const id of two){ const l = LINES[id], i = l.n.findIndex((x, k) => k > 6 && N[x].w === 1); Prog.d.lines[id] = {box: 0, seen: 3, clean: 1, last: now - D, sl: {[i]: 2}, due: now - 1, v: VER[id] || 1}; } });
+  BOOKS.w.drillable.slice(52, 58).forEach(id => Prog.d.lines[id] = Object.assign({}, Prog.d.lines[id] || {box: 1, seen: 1, clean: 1, v: VER[id] || 1}, {last: now - 2 * D, due: now - 1}));
+  Prog.save(); Badges.queue = []; return two; })()"""
+
 ONLY = set(filter(None, os.environ.get('ONLY', '').split(',')))     # ONLY=endings.png,endings-show.png writes just those
 
 
@@ -178,14 +186,6 @@ with sync_playwright() as p:
     save(pg.screenshot(), 'order.png', width=1100, crop=tuple(round(v * 2) for v in box))
     pg.evaluate("document.getElementById('coach').style.visibility = ''")
 
-    # Drill: three moves into the Berlin, next piece picked up
-    pg.evaluate("startDrillLine('br-oo')"); pg.wait_for_timeout(1800)
-    for _ in range(3):
-        idle(pg); tap(pg, pg.evaluate('N[LINES[S.drill.id].n[S.drill.i + 1]].u')); pg.wait_for_timeout(1300)
-    idle(pg); u = pg.evaluate('N[LINES[S.drill.id].n[S.drill.i + 1]].u')
-    x, y = xy(pg, u[:2]); pg.mouse.click(x, y); pg.wait_for_timeout(400); settle(pg)
-    save(pg.screenshot(), 'drill.png')
-
     # level 5: the chip in the corner and the card that opens the shop (a few lines known, a week of days)
     pg.evaluate("""(() => { const now = Date.now(), D = Prog.d.days = Prog.d.days || {}; for (let k = 1; k <= 8; k++) D[dayKey(-k)] = ['a','b','c','d','e'];
       for (const id of BOOKS.b.drillable){ if (Level.n() >= 5) break; Prog.d.lines[id] = {box: 2, seen: 2, clean: 2, last: now, due: now + 2 * DAY, v: VER[id] || 1}; }
@@ -203,7 +203,23 @@ with sync_playwright() as p:
     pg.evaluate("""(() => { const D = Prog.d.days = {}; for (let k = 1; k <= 3; k++) D[dayKey(-k)] = ['a','b','c','d','e']; D[dayKey(-5)] = ['a','b','c','d','e'];
       D[dayKey()] = ['setup', 'center', 'grab']; S.drill = S.drillState = null; Coach.hush(); Badges.queue = []; Prog.save(); Badges.queue = []; go('drill'); })()"""); pg.wait_for_timeout(500); settle(pg)
     pg.evaluate("Coach.hush()"); pg.wait_for_timeout(200)
-    shot = pg.screenshot(); save(shot, 'today.png', crop=(0, 0, 2560, 1500))
+    # Train: today's five, the spots picked for you (a slip in three Two Knights lines, some lines due), and your
+    # openings with how well each is known; then the Today card by itself
+    pg.evaluate(TRAIN_SEED); pg.evaluate("S.tr = S.trs = null; render(); Coach.hush()"); pg.wait_for_timeout(500); settle(pg)
+    shot = pg.screenshot(); save(shot, 'train.png')
+    box = pg.evaluate("(() => { const r = document.querySelector('.today').getBoundingClientRect(); return [r.left - 16, r.top - 16, r.right + 16, r.bottom + 16]; })()")
+    save(shot, 'today.png', width=1100, crop=tuple(round(v * 2) for v in box))
+    # an opening opened in Train, a reply down: the Italian after the bishop's answer, your book's move as the arrow
+    pg.evaluate("Train.openChapter('w', 'italian')"); pg.wait_for_timeout(400)
+    pg.evaluate("document.querySelector('.trnrep').click()"); pg.wait_for_timeout(500); pg.evaluate("Coach.hush(); pageTo(0, 'auto')"); settle(pg)
+    save(pg.screenshot(), 'train-tree.png')
+    # Learn from that spot: a move in, the next one as the green arrow with the coach's card
+    pg.click('#trLearn'); pg.wait_for_timeout(900)
+    for _ in range(2):
+        idle(pg); u = pg.evaluate("expectedMove()[0]"); pg.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); pg.wait_for_timeout(900)
+    idle(pg); pg.evaluate("Coach.hush(); pageTo(0, 'auto')"); settle(pg)
+    save(pg.screenshot(), 'train-learn.png')
+    pg.evaluate("Train.leave(); S.tr = null; useSide('b')"); pg.wait_for_timeout(300)
     pg.evaluate("Acct.open('me')"); pg.wait_for_timeout(400); settle(pg)
     box = pg.evaluate("(() => { const r = document.getElementById('acctPanel').getBoundingClientRect(); return [r.left, r.top, r.right, Math.min(r.bottom, innerHeight)]; })()")
     save(pg.screenshot(), 'badges.png', crop=tuple(round(v * 2) for v in box)); pg.evaluate("Acct.close()")
@@ -284,7 +300,7 @@ with sync_playwright() as p:
         if scheme == 'light': q.locator('.brand .mark').screenshot(path=str(IMG / 'mark.png'))
         c.close()
 
-    # Three phones: Drill with a streak on hold and the coach saying so (light, the tabs along the bottom), a lesson
+    # Three phones: Train with a streak on hold and the coach saying so (light, the tabs along the bottom), a lesson
     # (dark: a board page has no header and no tabs on a phone), the openings in Your games (light)
     phones = []
     for scheme, hash_ in [('light', '#drill'), ('dark', '#b.line.bsl-slow'), ('light', '#b.games')]:
@@ -329,7 +345,7 @@ with sync_playwright() as p:
     full = q.screenshot(full_page=True); w, h = Image.open(io.BytesIO(full)).size
     bottom = q.evaluate("(document.querySelector('.dlns') || document.querySelector('.dops')).getBoundingClientRect().bottom + scrollY + 24"); save(full, 'openings.png', crop=(0, 0, w, min(h, round(bottom * 2))))
     q.evaluate("window.__before = 1; setPack('whiteFrench', 'exchange')"); q.wait_for_function("typeof __before === 'undefined' && typeof COURSE !== 'undefined' && typeof PERSONA !== 'undefined'", timeout=30000); q.wait_for_timeout(900)
-    q.evaluate("Review.tried = Date.now() + 864e5; useSide('w'); setChapter('frenchx', true)"); q.wait_for_timeout(600)
+    q.evaluate("Review.tried = Date.now() + 864e5; useSide('w'); setChapter('frenchx', true)"); q.wait_for_selector('.part .cards', timeout=30000); q.wait_for_timeout(600)
     q.evaluate("document.querySelectorAll('#lvup').forEach(e => e.remove()); Coach.hush(); document.getElementById('coach').style.visibility = 'hidden'; window.scrollTo(0, 0)"); settle(q)
     full = q.screenshot(full_page=True); w, h = Image.open(io.BytesIO(full)).size
     bottom = q.evaluate("document.querySelector('.part .cards').getBoundingClientRect().bottom + scrollY + 28"); save(full, 'frenchx.png', crop=(0, 0, w, min(h, round(bottom * 2)))); c.close()
@@ -545,11 +561,27 @@ with sync_playwright() as p:
         for _ in range(120):
             if q.evaluate('!!(EngineUI.r && EngineUI.r.done)'): break
             q.wait_for_timeout(250)
-        q.evaluate("(() => { const u = legalFor()[0]; sbEndTry(u.slice(0, 2), u.slice(2, 4)); })()"); q.wait_for_timeout(600)
+        q.evaluate("(() => { let m = legalFor(); if (!m.length){ sbView(-1); m = legalFor(); } const u = m[0]; sbEndTry(u.slice(0, 2), u.slice(2, 4)); })()"); q.wait_for_timeout(600)      # (a line that ends in mate: a move back first)
         for _ in range(120):
             if q.evaluate('!!(EngineUI.r && EngineUI.r.done)'): break
             q.wait_for_timeout(250)
         q.evaluate("window.scrollTo(0, 0); Coach.hush()"); settle(q, 500); save(q.screenshot(), 'wayback.png')
+        c.close()
+        # A checkmate on the board with the engine: the bar filled with White, the words under the board, and the label
+        # over Flip the board with its key
+        c = b.new_context(viewport={'width': 1280, 'height': 860}, device_scale_factor=2); local_fonts(c)
+        q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(app + '#course'); q.wait_for_timeout(900); q.evaluate("Coach.hush()")
+        q.evaluate("exploreFrom(START_FEN, {pre: ['e2e4', 'e7e5', 'f1c4', 'b8c6', 'd1h5', 'g8f6', 'h5f7'], title: 'Mate'})")
+        q.wait_for_function("document.getElementById('xeval').innerText.includes('Checkmate')", timeout=30000); q.evaluate("Coach.hush()"); settle(q, 500)
+        q.hover('#xFlip'); q.wait_for_timeout(900)
+        box = q.evaluate("""(() => { const r = ['#xbar', '#xb', '.controls', '#xeval', '#tipbox'].map(s => document.querySelector('#view ' + s) || document.querySelector(s)).filter(Boolean).map(e => e.getBoundingClientRect());
+          return [Math.min(...r.map(x => x.left)) - 20, Math.min(...r.map(x => x.top)) - 20, Math.max(...r.map(x => x.right)) + 20, Math.max(...r.map(x => x.bottom)) + 20]; })()""")
+        save(q.screenshot(), 'board-mate.png', width=1100, crop=tuple(round(v * 2) for v in box))
+        # Help: the sheet with one question opened, the arrows with a swatch of each colour
+        q.mouse.move(1279, 859); q.evaluate("Help.open()"); q.wait_for_timeout(300)
+        q.evaluate("[...document.querySelectorAll('#helpPanel .hq')].find(d => d.querySelector('summary').innerText.includes('arrows')).open = true; document.activeElement.blur()"); q.wait_for_timeout(300)
+        box = q.evaluate("(() => { const r = document.getElementById('helpPanel').getBoundingClientRect(); return [r.left, r.top, r.right, Math.min(r.bottom, innerHeight)]; })()")
+        save(q.screenshot(), 'help.png', width=1100, crop=tuple(round(v * 2) for v in box))
         c.close()
     finally:
         site.stop()

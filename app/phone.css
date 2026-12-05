@@ -26,12 +26,12 @@
   /* signed in: the account's picture is a round target of its own, in the middle of it, and stands in for the gear
      (Settings is a button in the sheet it opens). Three things in the corner leave room for the name. */
   .acct:not(.out){width:42px;padding:0;justify-content:center;border-radius:50%} .acct .av{width:32px;height:32px;font-size:15px}
-  .corner:has(.acct:not(.out):not([hidden])) .gear{display:none}
+  .corner:has(.acct:not(.out):not([hidden])) .gear:not(.helpbtn){display:none}
   .acctset{display:inline-flex}
   .sheet .x{width:44px;height:44px;top:10px;right:10px;font-size:22px} .lvup .x{width:44px;height:44px}
   /* what folds open */
   .xmore > summary,.how summary,.pxp summary,.libmore summary,.rvpaste summary,.notemore > summary{padding-block:11px;font-size:14px}
-  .repdet > summary,.mch > summary,details.egg > summary,.dmore > summary{min-height:48px}
+  .repdet > summary,details.egg > summary{min-height:48px}
   .mrow{min-height:46px;font-size:14.5px} .lrow{min-height:56px} .trow,.timeline .collapsed{min-height:46px}
   .tickrow{min-height:44px;align-items:center} .tickrow input{width:20px;height:20px;margin-top:0}
   .linkish{padding-block:8px} .linkbtn{min-height:40px}
@@ -97,8 +97,8 @@
   body:has(.coach:not([hidden])) footer.foot{margin-top:8px;min-height:76px;align-items:flex-end}
   /* the buttons that lead on share the width: one alone is as wide as its card, two are halves */
   .cta > .btn,.lesson-actions > .btn:not(.small){flex:1 1 auto;justify-content:center;text-align:center}
-  /* the Drill page with nothing on the board: no empty board under the list. The Sandbox's menu is the page too. */
-  .sgrid.idle .bcol,.sbg.menu .bcol{display:none}
+  /* the Sandbox's menu is the page: no empty board over it */
+  .sbg.menu .bcol{display:none}
   /* the Sandbox. Its menu: three rows, each its name and what is picked, that fold open one at a time (a colour's
      openings wrap under its name: a row to swipe sideways was sent back); Play keeps to the bottom of the screen. A game: the board's bars a little lower, and under a finished one the steps as a row of
      thumb-sized buttons with the engine's word beside them. */
@@ -116,7 +116,7 @@
   .crumbs.stuck::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:env(safe-area-inset-top,0px);background:var(--bg)}
   .upbar{margin-inline:-16px;padding-inline:16px;top:-14px} .upbar.stuck::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:env(safe-area-inset-top,0px);background:var(--bg)}
   .upbar .btn.up{min-height:48px;padding-block:6px} .sgrid.hasup{row-gap:10px}
-  .sgrid{gap:14px} .crumbs:has(+ .sgrid){margin-bottom:2px} .controls:has(> :nth-child(6)){gap:6px} .controls:has(> :nth-child(6)) .ctl{width:48px}
+  .sgrid{gap:14px} .crumbs:has(+ .sgrid){margin-bottom:2px} .controls:has(> :nth-child(6)){gap:6px} .controls:has(> :nth-child(6)) .ctl{width:48px} .controls .ctl.flip{margin-left:4px}
   /* a card inside a card inside a card: less padding at each step, so the engine's lines keep their width */
   .donebox{padding:12px} .donebox .eng{padding:12px 11px} .erow{padding:7px 8px;gap:7px;min-height:44px}
   /* an opening's page: no row of the other openings (Your games lists them, one tap back): nothing swipes sideways */
@@ -180,5 +180,5 @@
   .gseg:has(button:nth-child(4)) button{font-size:12.5px;padding:8px 2px;letter-spacing:-.01em}
   .animrow{grid-template-columns:minmax(0,1fr)} .animpv{width:76px;height:76px}
   .setseg button{font-size:13px;padding:8px 3px} .sndrow{grid-template-columns:minmax(0,1fr)}      /* Hear it goes under the three sounds, so each is a target */
-  .controls:has(> :nth-child(6)) .ctl{width:42px}      /* six still fit across 320 */
+  .controls:has(> :nth-child(6)) .ctl{width:42px} .controls .ctl.flip{margin-left:2px}      /* six still fit across 320, the flip a little apart */
 }

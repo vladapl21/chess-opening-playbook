@@ -114,14 +114,23 @@ with sync_playwright() as p:
     st = pg.evaluate("[S.view, S.drill.kind, S.drill.rv, SIDE, S.drill.s0]"); print('the coach starts the line:', st)
     assert st == ['drill', 'line', kid, 'w', 0], st
     assert pg.evaluate("!document.querySelector('#coach .cbub')"), 'and says nothing while it is played'
-    # left alone: the Drill page leads with it, and the coach says it once there
-    pg.evaluate("S.drill = S.drillState = null; go('drill')"); pg.wait_for_timeout(700)
-    cue = ' '.join(pg.inner_text('.rvcue').split()); print('drill page:', cue[:200])
-    assert 'you left your book in a game' in cue.lower() and 'Against knightmare, move 4' in cue and 'Drill the line' in cue and 'All 3 spots' in cue, cue
-    coach = ' '.join(pg.evaluate("(document.querySelector('#coach .cbub') || {}).innerText || ''").split()); print('coach on the drill page:', coach[:160])
-    assert 'White left your book at move 2' in coach, 'the newest game, where the other side left the book, is next'
+    # left alone: Train's page has it as its first card, the review's other spots one row under the cards, and the
+    # coach doesn't say it again there
+    pg.evaluate("S.drill = S.drillState = null; Train.leave(); go('drill')"); pg.wait_for_timeout(700)
+    cue = ' '.join(pg.inner_text('.trncard.k-last').split()); print('train page:', cue[:200])
+    assert 'your last game' in cue.lower() and 'Against knightmare, move 4' in cue and pg.locator('.trncard').first.get_attribute('class').find('k-last') >= 0, cue
+    assert 'Your last games' in pg.inner_text('#trRv'), 'the other spots from the last games: one row, to Your games'
+    coach = ' '.join(pg.evaluate("(document.querySelector('#coach .cbub') || {}).innerText || ''").split()); print('coach on the Train page:', coach[:160])
+    assert 'left your book' not in coach, 'the card says it: the coach does not'
     pg.evaluate("Coach.hush()")
-    pg.click('#rvDrillB'); pg.wait_for_timeout(900)
+    pg.click('.trncard.k-last'); pg.wait_for_timeout(900)
+    st = pg.evaluate("[S.view, !!S.drill.tr, S.trs.rv, S.trs.mode, S.drill.guided, SIDE]"); print('the card starts a session:', st)
+    assert st == ['drill', True, kid, 'learn', True, 'w'], st
+    bk = pg.evaluate("Review.bookLine(Review.get(S.trs.rv)).bk")
+    assert pg.evaluate(f"Train.through({bk}).includes(S.trs.ids[0])"), 'it starts with a branch through the move the game missed'
+    pg.evaluate("Train.leave()"); pg.wait_for_timeout(300)
+    assert pg.evaluate("[S.view, !!S.drill, !!S.tr]") == ['drill', False, False], 'back to the page the card was on'
+    pg.evaluate(f"Review.drillBook('{kid}')"); pg.wait_for_timeout(900)
     assert pg.evaluate("[S.view, S.drill.kind, S.drill.rv]") == ['drill', 'line', kid]
     pg.screenshot(path=out + 'rv_bookdrill.png')
     pg.evaluate("S.drill = S.drillState = null; S.gseg = 'games'; go('games')"); pg.wait_for_timeout(600)
@@ -144,7 +153,7 @@ with sync_playwright() as p:
     # ---- Drill it: White's new move, the engine's answer from the position in the game
     cards.nth(0).locator('[data-rvd$=":o"]').click(); pg.wait_for_timeout(900)
     assert pg.evaluate("[S.view, S.drill.kind, S.drill.part, SIDE, FLIP]") == ['drill', 'rv', 'o', 'b', True]
-    assert pg.evaluate("document.querySelector('.today').closest('[hidden]') !== null"), 'the rest of the drill page stays out of the way'
+    assert pg.evaluate("!document.querySelector('.today, .trnpage')"), 'the drill board and its panel, nothing else'
     pg.screenshot(path=out + 'rv_drill.png')
     play_rv(pg, slip=True)
     done = ' '.join(pg.inner_text('#dpanel').split()); print('done:', done[:160]); assert '1 slip' in done
@@ -172,9 +181,9 @@ with sync_playwright() as p:
     assert pg.evaluate("[...document.querySelectorAll('#dpanel .lesson-actions .btn')].map(b => b.innerText.trim())")[:2] == ['Back to your games', 'Again']
     pg.click('#dRvBack'); pg.wait_for_timeout(600)
     assert pg.evaluate("[S.view, S.gseg]") == ['games', 'games']
-    pg.evaluate("go('drill')"); pg.wait_for_timeout(500)
-    cue = ' '.join(pg.inner_text('.rvcue').split()); print('drill page after:', cue[:120])
-    assert 'you left your book' not in cue.lower() and 'from your last games' in cue.lower()
+    pg.evaluate("S.drill = S.drillState = null; go('drill')"); pg.wait_for_timeout(500)
+    print('train page after:', pg.locator('.trncard').all_inner_texts()[:3])
+    assert pg.locator('.trncard.k-last').count() == 0 and pg.locator('#trRv').count() == 1, 'drilled clean: the card is gone, the other spots are still a row'
     pg.evaluate("S.gseg = 'games'; go('games')"); pg.wait_for_timeout(500)
     pg.evaluate("S.drill = S.drillState = null; S.gseg = 'games'; go('games')"); pg.wait_for_timeout(600)
     pg.locator('.rvcard').nth(1).locator('[data-rvs]').click(); pg.wait_for_timeout(1400)

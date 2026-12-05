@@ -31,7 +31,7 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={'width': 1280, 'height': 900}); pg = ctx.new_page(); hook(pg)
     pg.goto(URL); pg.wait_for_timeout(900)
 
-    # ---- no colour switch in the header and no count on Drill; a mark on Drill until today's five are done
+    # ---- no colour switch in the header and no count on Train; a mark on Train until today's five are done
     assert pg.locator('.top .sidesw, .tabs .badge').count() == 0
     assert pg.is_visible('#drillDot') and pg.inner_text('#drillDot') == '!'
     assert pg.is_visible('#meBtn') and pg.inner_text('#meN').strip() == '0' and pg.inner_text('#meBtn').split() == ['Day', 'streak', '0']      # (in the sidebar the streak is a row: its picture, its name, its number)
@@ -46,7 +46,7 @@ with sync_playwright() as p:
     nxt = pg.evaluate('dailyNext()'); print('first of today:', nxt); assert nxt == {'s': 'b', 'id': 'bi-main', 'why': 'You slipped here last time'}
     pg.click('.tabs [data-view="drill"]'); pg.wait_for_timeout(400)
     t0 = pg.inner_text('.today'); assert 'Start today' in t0 and '0' in t0
-    assert pg.locator('.dmore').get_attribute('open') is None, 'picking lines yourself is folded away'
+    assert pg.locator('.dmore, .mch, [data-drill]').count() == 0 and pg.locator('.trnbook').count() == 2, 'Train: today, the spots for you and your openings; no list of lines to pick from'
     pg.screenshot(path=out + 'd_today.png')
     pg.click('#dailyGo'); pg.wait_for_timeout(600)
     d = pg.evaluate('[SIDE, S.drill.id, S.drill.s0, S.drill.daily, S.drill.msgWhy]'); print('drill:', d)
@@ -222,10 +222,10 @@ with sync_playwright() as p:
     assert pg.evaluate('[S.ex.base, S.ex.moves.length]') == [0, n - 1] and pg.locator('#xCame').count() == 0, 'a new move before the entry point clears the mark'
     pg.wait_for_timeout(1000); pg.reload(); pg.wait_for_timeout(800); assert pg.evaluate('S.view') == 'explore' and pg.evaluate('S.ex.start') == pg.evaluate('START_FEN')
 
-    # ---- phone: Drill and the profile fit
+    # ---- phone: Train and the profile fit
     ph = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, color_scheme='dark'); q = ph.new_page(); hook(q)
     q.goto(URL + '#drill'); q.wait_for_timeout(900)
-    w = q.evaluate('document.documentElement.scrollWidth'); print('phone drill', w); assert w <= 390
+    w = q.evaluate('document.documentElement.scrollWidth'); print('phone train', w); assert w <= 390
     q.screenshot(path=out + 'd_phone_today.png', full_page=True)
     q.click('#meBtn'); q.wait_for_timeout(300); assert q.evaluate('Acct.mode') == 'me'
     assert q.evaluate('document.documentElement.scrollWidth') <= 390 and q.evaluate('document.getElementById("acctPanel").scrollWidth <= document.getElementById("acctPanel").clientWidth + 1')

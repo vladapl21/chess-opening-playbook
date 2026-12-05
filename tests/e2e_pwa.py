@@ -124,14 +124,16 @@ try:
         print('a changed picture:', n0, first, second, third); assert first == n0 and second == n0 + 7 and third == n0 + 7
         pg.evaluate(size); pg.wait_for_timeout(400)
 
-        # ---- clean addresses. On the site's own domain a place is a path (mychessprep.com/drill), not a # (the page is
+        # ---- clean addresses. On the site's own domain a place is a path (mychessprep.com/train), not a # (the page is
         #      told it is on that domain here: window.__paths). Every place opens by its path, a reload stays there, an old
         #      # link still opens its place and is rewritten, a path that is no place opens the app, the engine and the
         #      head's files load from a deep path, and the kept copy opens any path with no connection.
         pc = b.new_context(viewport={'width': 1280, 'height': 900}, service_workers='allow'); pc.add_init_script("window.__paths = true")
-        r = pc.new_page(); hook(r, 'paths'); r.goto(APP + 'drill'); r.wait_for_timeout(1300)
+        r = pc.new_page(); hook(r, 'paths'); r.goto(APP + 'train'); r.wait_for_timeout(1300)
         where = "[S.view, location.pathname, location.hash]"
-        assert r.evaluate('Route.paths') is True and r.evaluate(where) == ['drill', '/drill', ''], r.evaluate(where)
+        assert r.evaluate('Route.paths') is True and r.evaluate(where) == ['drill', '/train', ''], r.evaluate(where)      # the Train tab is the view drill
+        r.click('.trnrow'); r.wait_for_timeout(400); tp = r.evaluate('location.pathname'); assert tp.startswith('/train/w/'), tp
+        r.reload(); r.wait_for_timeout(1200); assert r.evaluate("[S.view, location.pathname, !!S.tr]") == ['drill', tp, True], 'a reload stays at the spot in the tree'
         for v in ('sandbox', 'course', 'games', 'shop', 'endings'):      # the Home tab is the view `course`: its address says home
             r.click(f'.tabs [data-view="{v}"]'); r.wait_for_timeout(300); assert r.evaluate(where) == [v, '/' + ('home' if v == 'course' else v), ''], (v, r.evaluate(where))
         uid = r.evaluate("(Object.values(UNIT).find(u => !u.deep && u.kind !== 'skill' && !u.soon) || {}).id")
@@ -144,7 +146,7 @@ try:
         assert r.evaluate("[S.view, SIDE, S.chapter, location.pathname]") == ['learn', 'b', ch, '/black/opening/' + ch], r.evaluate("[S.view, SIDE, S.chapter, location.pathname]")
         eu = r.evaluate("(EG.libU()[0] || {}).id"); r.goto(APP + 'ending/' + eu); r.wait_for_timeout(1200); assert r.evaluate("[S.view, location.pathname]") == ['egunit', '/ending/' + eu], r.evaluate("[S.view, location.pathname]")
         # an old link with a #, and one with the colour in front of a tab's name: the place opens, the address is the new one
-        for old_, new_ in (('#b.line.bsl-slow', '/black/line/bsl-slow'), ('#drill', '/drill'), ('#b.sandbox', '/sandbox'), ('#unit.' + uid, '/unit/' + uid), ('#cheat', None), ('#course', '/home'), ('#home', '/home')):
+        for old_, new_ in (('#b.line.bsl-slow', '/black/line/bsl-slow'), ('#drill', '/train'), ('#train', '/train'), ('#b.sandbox', '/sandbox'), ('#unit.' + uid, '/unit/' + uid), ('#cheat', None), ('#course', '/home'), ('#home', '/home')):
             assert r.evaluate('location.pathname') != '/'; r.goto(APP + old_); r.wait_for_timeout(1200)     # from a path, so this is a fresh load
             got = r.evaluate("[location.pathname, location.hash]"); assert got[1] == '' and (new_ is None or got[0] == new_), (old_, got)
         # the tab was once called Course: its old path still opens it, under its new address
@@ -169,7 +171,7 @@ try:
         r.close(); pc.close()
         # anywhere else (the claude.ai copy, a preview address, a folder of github.io) a place is still a #
         hc = b.new_context(viewport={'width': 1280, 'height': 900}); r = hc.new_page(); hook(r, 'hash'); r.goto(APP + '#drill'); r.wait_for_timeout(1200)
-        assert r.evaluate('Route.paths') is False and r.evaluate(where) == ['drill', '/', '#drill'], r.evaluate(where)
+        assert r.evaluate('Route.paths') is False and r.evaluate(where) == ['drill', '/', '#train'], r.evaluate(where)      # an old #drill opens Train, and says #train
         r.click('.tabs [data-view="shop"]'); r.wait_for_timeout(300); assert r.evaluate(where) == ['shop', '/', '#shop']
         r.click('.tabs [data-view="course"]'); r.wait_for_timeout(300); assert r.evaluate(where) == ['course', '/', '#home'], r.evaluate(where)
         r.click('.brand'); r.wait_for_timeout(300); assert r.evaluate(where) == ['course', '/', '#home'], 'the mark goes home'

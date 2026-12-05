@@ -21,20 +21,21 @@ with sync_playwright() as p:
     pg = ctx.new_page(); hook(pg); pg.goto(URL); pg.wait_for_timeout(1000)
     tabs = [t.split('\n')[0].strip() for t in pg.locator('.tabs button').all_inner_texts()]
     # the house player's: six, Endings beside the Sandbox
-    print('tabs:', tabs); assert tabs[:3] == ['Home', 'Sandbox', 'Endings'] and tabs[3].startswith('Drill') and tabs[4] == 'Your games' and tabs[5] == 'Shop' and len(tabs) == 6      # Home (the course) comes first
+    print('tabs:', tabs); assert tabs[:3] == ['Home', 'Sandbox', 'Endings'] and tabs[3].startswith('Train') and tabs[4] == 'Your games' and tabs[5] == 'Shop' and len(tabs) == 6      # Home (the course) comes first
 
     # no colour switch: the header is the brand and the player's corner, and every tab holds both books
     assert pg.locator('.top .sidesw, #brandKick, [data-side]').count() == 0, 'no White/Black switch'
     pg.click('.tabs [data-view="sandbox"]'); pg.wait_for_timeout(300)
     assert pg.evaluate("[sbEverything(), document.querySelectorAll('#sbside .sbrow').length]") == [True, 2], 'the Sandbox starts on everything, with a row of openings per colour'
-    pg.click('.tabs [data-view="drill"]'); pg.wait_for_timeout(300); pg.click('.dmore > summary'); pg.wait_for_timeout(300)
-    cols = pg.evaluate("[...document.querySelectorAll('.mside')].map(m => [m.dataset.bk, m.querySelectorAll('.mch').length, m.querySelectorAll('[data-drill]').length])")
-    assert cols == [['w', pg.evaluate('BOOKS.w.chapters.length'), 0], ['b', pg.evaluate('BOOKS.b.chapters.length'), 0]], ('both books on the Drill page, an opening at a time, folded', cols)
-    said = pg.inner_text('.mside[data-bk="b"] .mch'); assert f"{pg.evaluate('chLines(\"b\", BOOKS.b.chapters[0]).length')} lines" in said, said
-    pg.click('.mside[data-bk="b"] .mch > summary'); pg.wait_for_timeout(400)
-    row = pg.locator('.mside[data-bk="b"] .mch[open] [data-drill]').first; lid = row.get_attribute('data-drill'); row.click(); pg.wait_for_timeout(500)
-    assert pg.evaluate('[SIDE, FLIP, S.view, S.drill.id, S.drill.side]') == ['b', True, 'drill', lid, 'b'], 'a Black line loads its own book'
-    # a drill under way is kept with its colour: leave for the other book's opening page, come back, and the board is Black's again
+    pg.click('.tabs [data-view="drill"]'); pg.wait_for_timeout(300)
+    cols = pg.evaluate("[...document.querySelectorAll('.trnbook')].map(m => [m.dataset.bk, m.querySelectorAll('.trnrow').length])")
+    want = [[s, pg.evaluate(f"BOOKS.{s}.chapters.filter(C => (C.roots || []).length && bookLines('{s}').some(x => x.ch === C.id)).length")] for s in 'wb']
+    assert cols == want, ('both books on the Train page, an opening a row, White first', cols, want)
+    pg.click('.trnbook[data-bk="b"] .trnrow'); pg.wait_for_timeout(400)
+    assert pg.evaluate('[SIDE, FLIP, S.view, S.tr && S.tr.s, !S.drill]') == ['b', True, 'drill', 'b', True], 'a Black opening opens in its own book'
+    pg.click('#trTest'); pg.wait_for_timeout(500); lid = pg.evaluate('S.drill.id')
+    assert pg.evaluate('[SIDE, FLIP, S.view, S.drill.side, !!S.drill.tr, S.drill.state]') == ['b', True, 'drill', 'b', True, 'play'], 'a Black session loads its own book'
+    # a line under way is kept with its colour: leave for the other book's opening page, come back, and the board is Black's again
     pg.click('.tabs [data-view="games"]'); pg.wait_for_timeout(300); pg.click('[data-gseg="open"]'); pg.wait_for_timeout(300)
     cols = pg.evaluate("[...document.querySelectorAll('.gside')].map(g => [g.dataset.bk, g.querySelectorAll('button.dop').length])")
     assert cols == [['w', pg.evaluate('BOOKS.w.chapters.length')], ['b', pg.evaluate('BOOKS.b.chapters.length')]], cols
@@ -174,21 +175,25 @@ with sync_playwright() as p:
             # to, and the page beside it, never under it
             print('  sidebar:', sd)
             assert sd['fixed'] and sd['tall'] == 800 and 200 <= sd['w'] <= 260 and sd['var'] == f"{sd['w']}px" and sd['order'] and sd['inside'] and sd['clear'] and sd['noScroll'] and sd['column'] and sd['pics'], (w, sd)
-            assert sd['words'] == ['Day streak', 'Settings'] and (sd['pageW'] >= w - sd['w'] - 100 or sd['pageW'] >= 1500), (w, 'the page takes the rest of the screen', sd)
+            assert sd['words'] == ['Day streak', 'Settings', 'Help'] and (sd['pageW'] >= w - sd['w'] - 100 or sd['pageW'] >= 1500), (w, 'the page takes the rest of the screen', sd)
             lp.set_viewport_size({'width': w, 'height': 620}); lp.wait_for_timeout(250)      # a short laptop screen: still nothing to scroll to
             sh = lp.evaluate(LAYOUT)['side']; assert sh['noScroll'] and sh['inside'] and sh['order'] and not lp.evaluate(LAYOUT)['over'], (w, 'at 620 tall', sh)
             lp.set_viewport_size({'width': w, 'height': 800}); lp.wait_for_timeout(200)
         else:
             assert m['gearAboveTabs'] and not sd['fixed'] and sd['var'] == '0px' and not sd['words'], (w, m)
             assert m['topPics'] == (w >= 900 or w <= 640), (w, 'between a tablet and the sidebar a tab has its picture beside its name; narrower, the names alone, and on a phone the bar\'s pictures')
-        # a wide screen has all four of the player's things; a phone that is signed in has three (the account's picture
-        # stands in for the gear, and Settings is a button in the sheet it opens), which leaves room for the name
-        assert m['mine'] == (['lvBtn', 'meBtn', 'acctBtn'] if w <= 640 else ['lvBtn', 'meBtn', 'setBtn', 'acctBtn']), (w, 'the player\'s things', m['mine'])
+        # a wide screen has all five of the player's things; a phone that is signed in has four (the account's picture
+        # stands in for the gear, and Settings is a button in the sheet it opens), which leaves room for the name. Help
+        # stands beside them wherever it fits; where it doesn't, it is a button in Settings
+        hoff = lp.evaluate("document.querySelector('header.top').classList.contains('helpoff')")
+        want = ['lvBtn', 'meBtn', 'helpBtn', 'acctBtn'] if w <= 640 else ['lvBtn', 'meBtn', 'setBtn', 'helpBtn', 'acctBtn']
+        assert m['mine'] == [x for x in want if not (hoff and x == 'helpBtn')], (w, 'the player\'s things', m['mine'], hoff)
+        assert not hoff or w <= 360, (w, 'Help leaves the header only on the narrowest phones')
         nm = lp.evaluate("""(() => { const R = e => e.getBoundingClientRect(), h = document.querySelector('.wordmark'), a = document.getElementById('acctBtn'), v = a.querySelector('.av');
           return {shown: getComputedStyle(h).display !== 'none', gap: Math.round(R(document.querySelector('.corner')).left - R(document.querySelector('.brand')).right),
             av: [Math.round((R(v).left + R(v).right - R(a).left - R(a).right) * 5) / 10, Math.round((R(v).top + R(v).bottom - R(a).top - R(a).bottom) * 5) / 10, Math.round(R(a).width), Math.round(R(a).height)]}; })()""")
         print('  the name at', w, nm)
-        assert (nm['gap'] >= 8 or wide) and (nm['shown'] if w >= 430 else True) and (not nm['shown'] if w <= 320 else True), (w, 'the name shows where it fits, and never meets the corner', nm)
+        assert (nm['gap'] >= 8 or wide) and (nm['shown'] if w >= 480 else True) and (not nm['shown'] if w <= 320 else True), (w, 'the name shows where it fits (beside four things in the corner, from about 480), and never meets the corner', nm)
         if w <= 640: assert abs(nm['av'][0]) <= .5 and abs(nm['av'][1]) <= .5 and nm['av'][2] == nm['av'][3] >= 40, (w, 'the account\'s picture sits in the middle of a round target', nm)
         assert m['ring'] and m['num'] == m['ink'], 'the level number is in ink on the page colour, the green is the ring around it'
         if w in (390, 1280): lp.screenshot(path=out + f's_header_{w}.png', clip={'x': 0, 'y': 0, 'width': w, 'height': 200})
@@ -269,17 +274,17 @@ with sync_playwright() as p:
           const room = bs.map(x => { const rg = document.createRange(); rg.selectNodeContents(x); return Math.round(R(x).width - rg.getBoundingClientRect().width); });
           return {w: Math.round(R(g).width), col: Math.round(col.width), h: bs.map(x => Math.round(R(x).height)), room, one: new Set(bs.map(x => Math.round(R(x).top))).size === 1, cut: bs.some(x => x.scrollWidth > x.clientWidth + 1)}; })()""")
         # the page's layout on a phone. The end of the page: one small line in the middle, at the bottom of the screen even
-        # on a page shorter than the screen, clear of the coach. The buttons that lead on share a card's width. The Drill
-        # page with nothing on the board has no board. An opening's page has no row of the other openings. A lesson with
-        # many lines shows a few and folds the rest. Six buttons under a board are one row.
-        lp.evaluate("S.drill = S.drillState = null; go('drill'); pageTo(0)"); lp.wait_for_timeout(350)
+        # on a page shorter than the screen (a page cut short here: Train's is longer than a phone), clear of the coach. The
+        # buttons that lead on share a card's width. An opening's page has no row of the other openings. A lesson with many
+        # lines shows a few and folds the rest. Six buttons under a board are one row.
+        lp.evaluate("S.drill = S.drillState = null; S.tr = null; go('drill'); pageTo(0); document.getElementById('view').innerHTML = '<div class=dpanel><p>A short page</p></div>'"); lp.wait_for_timeout(350)
         ft = lp.evaluate("""(() => { const R = e => e.getBoundingClientRect(), f = document.getElementById('foot'), c = f.querySelector('.fcopy'), cr = R(c), t = R(document.querySelector('.tabs')), a = document.getElementById('app');
           const co = document.querySelector('.coach:not([hidden])'), cf = co && [...co.querySelectorAll('button, .cface, svg')].map(R).filter(r => r.width > 30)[0];
           return {text: c.textContent.trim(), mid: Math.round(cr.left + cr.width / 2), gap: Math.round(t.top - cr.bottom), size: parseFloat(getComputedStyle(c).fontSize), line: getComputedStyle(f).borderTopWidth,
-            fits: a.scrollHeight <= a.clientHeight + 1, board: !!document.querySelector('.sgrid.idle .bcol') && R(document.querySelector('.sgrid.idle .bcol')).height, hit: !!cf && !(cr.right < cf.left || cr.left > cf.right || cr.bottom < cf.top || cr.top > cf.bottom)}; })()""")
+            fits: a.scrollHeight <= a.clientHeight + 1, hit: !!cf && !(cr.right < cf.left || cr.left > cf.right || cr.bottom < cf.top || cr.top > cf.bottom)}; })()""")
         print('  the end of the page at', w, ft)
         assert ft['text'].startswith('©') and ft['text'].endswith('mychessprep.com') and abs(ft['mid'] - w / 2) <= 2 and 0 <= ft['gap'] <= 16 and ft['size'] <= 11.5 and ft['line'] == '0px' and not ft['hit'], (w, 'one small line, in the middle, at the bottom of the screen', ft)
-        assert ft['fits'] and ft['board'] == 0, (w, 'the Drill page with nothing on the board is one screen, with no empty board', ft)
+        assert ft['fits'], (w, 'a short page is one screen', ft)
         tall = lp.evaluate("(() => { go('course'); pageTo(pager().scrollHeight); const R = e => e.getBoundingClientRect(), last = [...document.querySelectorAll('#view > *')].pop(), c = document.querySelector('.fcopy'); return [Math.round(R(c).top - R(last).bottom), Math.round(R(document.querySelector('.tabs')).top - R(c).bottom)]; })()")
         assert 0 <= tall[0] <= 90 and 0 <= tall[1] <= 16, (w, 'at the end of a long page the line takes no more room than the coach beside it', tall)
         cta = lp.evaluate("""(() => { const R = e => e.getBoundingClientRect(), out = {};

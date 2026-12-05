@@ -103,8 +103,8 @@ with sync_playwright() as p:
         == [['feel', 'Open games suit you', 'switch:whiteFrench:exchange']], 'a player who scores better in open games is offered the open line'
     assert pg.evaluate("(() => { const T = Dash.blank('months'); T.all = [12, 6, 6, 0]; T.n = 12; return Dash.advice(T).length; })()") == 0, 'too few games for a read'
     pg.click('.dcoach .adv.bad [data-dact^="drillch"]'); pg.wait_for_timeout(700)
-    d = pg.evaluate("[S.view, S.drill && S.drill.kind, SIDE, S.drill && PARTS[LESSONS[LINES[S.drill.id].lesson].part].ch]"); print('Drill this one ->', d); assert d == ['drill', 'line', 'w', 'french']
-    pg.evaluate("S.drill = S.drillState = null; S.dfilter.ch = 'all'")
+    d = pg.evaluate("[S.view, !!S.drill, SIDE, S.tr && S.tr.ch, S.tr && CHAPTERS[S.tr.ch].roots[0] === S.tr.at]"); print('Train this one ->', d); assert d == ['drill', False, 'w', 'french', True], 'the opening opened in Train, at its start'
+    pg.evaluate("S.drill = S.drillState = null; S.tr = null")
 
     # ---- the openings: a row each, the lines to work on, where the book is left
     games(pg, 'open')
