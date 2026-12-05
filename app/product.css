@@ -464,9 +464,6 @@ button.rcrow{cursor:pointer} @media (hover:hover){ button.rcrow:hover{border-col
 .rvpb textarea{width:100%;box-sizing:border-box;font:13px/1.4 var(--f-mono);padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--ink);resize:vertical}
 .rverr{color:var(--rosso);font-size:13px;margin:0} .rvask p{margin:0 0 6px;font-size:14px}
 @media (max-width:560px){.rvi{grid-template-columns:92px minmax(0,1fr);gap:10px} .rvi .thumb{max-width:92px} .rvh a{margin-left:0}}
-.rvcue{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
-.rvcue .tline{margin:2px 0 0}
-.rvcue .rvsub{margin:3px 0 0;color:var(--muted);font-size:.92rem}
 
 /* ---- the shop: a piece bought today stays on the shelf as owned, and buying is a moment */
 .item{position:relative}

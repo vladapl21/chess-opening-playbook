@@ -471,7 +471,7 @@ const Product = {
       <ol class="steps3">${li(1, 'Make an account')}${li(2, 'Connect your chess account')}${li(3, 'Pick your lines')}</ol>`;
   },
   locked(tab){
-    const T = {course: ['Your course'], drill: ['Drill'], games: ['Your games'], shop: ['Shop']}[tab] || ['This section'];
+    const T = {course: ['Your course'], drill: ['Train'], games: ['Your games'], shop: ['Shop']}[tab] || ['This section'];
     const out = this.signedOut(), idx = [LINES[DATA.lessons[0].lines[0]].n.slice(-1)[0], LINES[DATA.lessons[1].lines[0]].n.slice(-1)[0], LINES[DATA.lessons[2].lines[0]].n.slice(-1)[0]];
     view.innerHTML = `<div class="pv"><section class="plocked"><div class="lk">${ICON.lock}</div><h3>${T[0]}</h3><p>Opens once your games are in.</p>
       <div class="cta">${out ? `<button class="btn primary" data-acct="signup">Create your account</button>` : `<button class="btn primary" data-pgo="setup">Connect your account</button>`}<button class="btn" data-view="sandbox">Open the sandbox</button></div>
@@ -1164,7 +1164,7 @@ const Coach = {
       endings: ['Pick the endings you want', 'Then win them against the engine'],
       course: 'The big button is always your next step.',
       learn: 'Tap a lesson to step through it.',
-      drill: ['Five lines a day keep your streak', 'Miss twice and the arrow shows it'],
+      drill: S.tr ? ['Follow their replies down the tree', 'Train from here takes every branch below'] : ['I pick the spots you slip on', 'Or pick one in an opening'],
       games: ['Every game you have played, in numbers', 'My read is on top'],
       study: ['Step through with the arrows', 'Move a piece to try something else'],
       explore: ['Move for either side', 'The engine answers'],
@@ -1205,10 +1205,10 @@ const Coach = {
     if (this.holdNote()) return;                                                       // a streak on hold: today's five win it back
     // (not on Your games: the dots on its Recap and Games parts say both, and a bubble there would cover the numbers)
     if (v !== 'games' && Recap.announce()) return;                                     // a finished month's recap that hasn't been opened yet
-    if (v !== 'games' && Review.announce()) return;                                    // a game that left the book: the line to drill
+    if (v !== 'games' && !(v === 'drill' && !S.drill) && Review.announce()) return;     // a game that left the book: the line to drill (Train's page has it as a card)
     const tab = ['course', 'learn', 'drill', 'games', 'sandbox', 'endings', 'shop', 'study', 'explore'].includes(v) ? v : null;
     // a part of Your games has its own first word
-    const part = v === 'games' && S.gseg === 'games' ? 'games-last' : v === 'games' && (S.gseg === 'recap' || S.gseg === 'open') ? 'games-' + S.gseg : tab;
+    const part = v === 'games' && S.gseg === 'games' ? 'games-last' : v === 'games' && (S.gseg === 'recap' || S.gseg === 'open') ? 'games-' + S.gseg : v === 'drill' && !S.drill ? (S.tr ? 'train-tree' : 'train') : tab;      // (Train's page and an opening's tree are places of their own)
     if (part && this.once('tab-' + part, this.tip())) return;
     const n = tab && this.news(tab); if (n && this.today('news-' + tab, n)) return;
     this.hush();
@@ -1800,17 +1800,7 @@ const Review = {
     const a = document.getElementById('rvAgain'); if (a) a.onclick = () => this.drill(D.rid, D.part);
     const b = document.getElementById('rvBack'); if (b) b.onclick = () => this.back();
   },
-  back(){ S.drill = S.drillState = null; S.gseg = 'games'; go('games'); },
-  // on the Drill page: the spots the last games left to drill, when there are any
-  drillCard(){
-    if (!this.on()) return '';
-    const L = this.list().filter(R => this.todo(R)); if (!L.length) return '';
-    const n = L.reduce((a, R) => { const d = R.d || {}; return a + ((R.by === 'opp' || R.by === 'me') && !(d.o && d.o[1]) ? 1 : 0) + (R.mk && !(d.m && d.m[1]) ? 1 : 0); }, 0), R = L[0];
-    const lf = this.left()[0];
-    if (lf){ const w = this.leftWords(lf);
-      return `<section class="dpanel rvcue"><div><p class="kicker">You left your book in a game</p><p class="tline">${esc(w[0])}.</p>${w[1] ? `<p class="rvsub">${esc(w[1])}.</p>` : ''}</div><div class="lesson-actions"><button class="btn primary" type="button" id="rvDrillB" data-id="${esc(lf.id)}">Drill the line</button><button class="btn" type="button" id="rvLast">${n > 1 ? `All ${n} spots` : 'See the game'}</button></div></section>`; }
-    return `<section class="dpanel rvcue"><div><p class="kicker">From your last games</p><p class="tline">${plural(n, 'spot')} to drill</p></div><div class="lesson-actions"><button class="btn" type="button" id="rvLast">See them</button></div></section>`;
-  }
+  back(){ S.drill = S.drillState = null; S.gseg = 'games'; go('games'); }
 };
 // a position the Sandbox can start from, in either book
 function sbCanFromIn(s, idx){ return s === SIDE ? sbCanFrom(idx) : idx !== 0 && (BOOKS[s].nodes[idx].k || []).some(c => Review.inBook(s).has(c)); }

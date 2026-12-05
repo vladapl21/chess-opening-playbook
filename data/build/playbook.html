@@ -12,6 +12,7 @@
   --kn-sh:rgba(8,24,18,.2); --kn-hi:rgba(255,255,255,.22); --kn-drop:rgba(8,24,18,.34);
   --rosso:#B93628; --rosso-soft:#F6DDD8; --oro:#9C6F0E; --oro-soft:#F4E8C9; --blu:#2D5DAA; --blu-soft:#DCE5F5; --viola:#674C9E; --viola-soft:#E8E1F4;
   --sq-light:#E6ECE2; --sq-dark:#84A390; --hl:rgba(240,201,64,.55); --sel:rgba(13,106,78,.38); --hand:rgba(18,32,26,.2); --hand-sh:rgba(0,0,0,.3); --cage:rgba(72,104,214,.30); --cage-line:rgba(52,84,196,.55);
+  --evw:#F4F1E8; --evb:#2B312E;      /* the eval bar's White and Black: the same in both themes, as the pieces are */
   --arr-g:#11843F; --arr-r:#D2302A; --arr-b:#2F63C9; --arr-y:#E3A90E; --arr-e:#7646D6;
   --mk-key:#3E86C7; --mk-slip:#E0A91B; --mk-mis:#E57A2E; --mk-blun:#D2382F; --mk-ink:#FFFFFF; --mk-ink2:#2B2206; --ord:#7B48A8;
   --ph1:#8FADE0; --ph2:#5480CB; --ph3:#2D5DAA;      /* the three phases of a game, one hue from light to dark (Your games) */
@@ -167,7 +168,7 @@ header.top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-a
   @media (prefers-reduced-motion:reduce){ .tabs button .ti{transition:none} .tabs button:active .ti{transform:none} }
 }
 header.top.nameoff .wordmark{display:none}      /* the name gives way when it would meet the player's things (fitBrand measures: it depends on which of them are there) */
-.flipbtn{gap:8px;white-space:nowrap} .flipbtn svg{width:17px;height:17px}      /* the set-up board: turn it round to the other colour's book (a White | Black switch was sent back) */
+.flipbtn{gap:8px;white-space:nowrap} .flipbtn svg{width:19px;height:19px}      /* the set-up board: turn it round to the other colour's book (a White | Black switch was sent back) */
 .sw{width:11px;height:11px;border-radius:50%;border:1.5px solid currentColor;display:block;flex:none}
 .sw.w{background:#FFFFFF} .sw.b{background:#1B1F1D}
 .sbrow{margin-top:6px} .gside + .gside{margin-top:26px} .gside > .mcol{margin:0 0 10px} .mcol{display:flex;align-items:center;gap:7px;margin:14px 0 4px;font-size:12px;font-weight:750;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)} .mside:first-child .mcol{margin-top:0} .mcol.in{margin:0 4px 0 0;align-self:center} .sbsethd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap} .seg .sbcol{display:inline-flex;align-items:center;gap:7px;font-weight:750}
@@ -229,10 +230,13 @@ g.fx,.fx-ghost{pointer-events:none} .fx-ring{fill:none;stroke:var(--accent);stro
 .mat .mg{display:flex;align-items:center} .mat .mpc{height:19px;flex:none} .mat .mpc + .mpc{margin-left:-7px}
 .mat .mpc.w{filter:var(--mpc-w)} .mat .mpc.b{filter:var(--pico-b)}
 .mat .madv{margin-left:3px;font:600 13px/1 var(--f-body);color:var(--muted);letter-spacing:.01em}
-.evalbar{position:relative;border-radius:3px;overflow:hidden;background:#2B312E;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
-.evalbar .fill{position:absolute;left:0;right:0;bottom:0;background:#F4F1E8;transition:height .35s ease}
+.evalbar{position:relative;border-radius:3px;overflow:hidden;background:var(--evb);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.evalbar .fill{position:absolute;left:0;right:0;bottom:0;background:var(--evw);transition:height .35s ease}
 .evalbar .mid{position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(128,128,128,.6)}
-.evalbar.flip{background:#F4F1E8} .evalbar.flip .fill{background:#2B312E}
+.evalbar.flip{background:var(--evw)} .evalbar.flip .fill{background:var(--evb)}
+/* the number beside a verdict, in the colour that is better (the bar's), level when it's equal */
+.evn{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;font:700 12px/1.45 var(--f-body);font-variant-numeric:tabular-nums;letter-spacing:.01em;vertical-align:1px;box-shadow:inset 0 0 0 1px var(--line);cursor:default}
+.evn.w{background:var(--evw);color:var(--evb)} .evn.b{background:var(--evb);color:var(--evw)} .evn.eq{background:var(--surface-2);color:var(--ink)}
 .thumb{aspect-ratio:1/1;border-radius:var(--r-1);overflow:hidden;background:var(--surface-2)}
 
 /* hero */
@@ -334,7 +338,16 @@ g.fx,.fx-ghost{pointer-events:none} .fx-ring{fill:none;stroke:var(--accent);stro
 .ctl svg{width:18px;height:18px}
 .ctl[disabled]{opacity:.35;cursor:default}
 .ctl.play[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.evaltext{text-align:center;font-size:12.5px;color:var(--muted);margin-top:8px;transition:opacity .15s} .evaltext.wait{opacity:.45}
+/* flipping is not a step: it stands a little apart from them, its board in the middle of the arrows */
+.ctl.flip{margin-left:8px} .ctl.flip svg{width:22px;height:22px}
+/* the tooltip: ink on the page's own ground (so it turns over with the theme), its point at the button */
+.tipbox{position:fixed;left:0;top:0;z-index:400;pointer-events:none;max-width:min(260px,calc(100vw - 16px));box-sizing:border-box;padding:6px 10px;border-radius:var(--r-2);background:var(--ink);color:var(--bg);font:600 12.5px/1.35 var(--f-body);text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.2);opacity:0;transform:translateY(3px);transition:opacity .12s ease,transform .12s ease}
+.tipbox.below{transform:translateY(-3px)} .tipbox.on{opacity:1;transform:none}
+.tipbox::after{content:"";position:absolute;left:var(--ax,50%);top:100%;width:9px;height:9px;margin:-5px 0 0 -4.5px;background:inherit;border-radius:1.5px;transform:rotate(45deg)}
+.tipbox.below::after{top:auto;bottom:100%;margin:0 0 -5px -4.5px}
+.tipbox kbd{display:inline-block;margin-left:7px;min-width:12px;padding:0 5px;border-radius:5px;background:color-mix(in srgb,var(--bg) 20%,transparent);font:700 11px/1.55 var(--f-body);vertical-align:1px}
+@media (prefers-reduced-motion:reduce){ .tipbox{transition:none} }
+.evaltext{text-align:center;font-size:13px;line-height:1.5;min-height:1.5em;color:var(--muted);margin-top:10px;transition:opacity .15s} .evaltext.wait{opacity:.45}
 .evaltext b{color:var(--ink);font-weight:600}
 .ccol{min-width:0;display:flex;flex-direction:column;gap:16px}
 .lhead h2{font-family:var(--f-display);font-weight:700;font-size:clamp(26px,3vw,36px);line-height:1.08;letter-spacing:.005em;margin:8px 0 6px}
@@ -422,16 +435,6 @@ g.fx,.fx-ghost{pointer-events:none} .fx-ring{fill:none;stroke:var(--accent);stro
 .mtable{display:grid;gap:4px}
 .mrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 8px;border-radius:var(--r-1);font-size:13.5px;background:none;border:0;text-align:left;cursor:pointer;width:100%}
 @media (hover:hover){ .mrow:hover{background:var(--surface-2)} }
-.mch{border-top:1px solid var(--line)} .mcol + .mch{border-top:0}
-.mch > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 8px;border-radius:var(--r-1);font-size:14.5px}
-.mch > summary::-webkit-details-marker{display:none} @media (hover:hover){ .mch > summary:hover{background:var(--surface-2)} }
-.mch > summary b{font-weight:650;display:flex;align-items:center;gap:9px} .mch > summary b::before{content:"";flex:none;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
-.mch[open] > summary b::before{transform:rotate(45deg)}
-.mch > summary span{font-size:12.5px;color:var(--muted);display:flex;gap:10px;font-family:var(--f-body);font-variant-numeric:tabular-nums} .mch > summary .due{font-style:normal;color:var(--rosso)}
-.mgroup{display:grid;gap:1px;padding:8px 0;border-top:1px solid var(--line)}
-.mgroup:first-child{border-top:0;padding-top:0}
-.mhead{font-weight:650;font-size:14px;padding:2px 8px 4px}
-.mgroup .mrow{padding-left:16px;color:var(--muted)}
 .mrow .due{font-size:12px;color:var(--muted);font-family:var(--f-body);font-variant-numeric:tabular-nums}
 .mrow .due.now{color:var(--rosso)}
 .donebox{display:grid;gap:12px;padding:14px;border-radius:var(--r-2);background:var(--accent-soft)}
@@ -475,17 +478,10 @@ g.fx,.fx-ghost{pointer-events:none} .fx-ring{fill:none;stroke:var(--accent);stro
 /* a missed day: inside a streak that was won back it is a link between the days around it; with the streak still on hold, a dashed ring */
 .week li.kept i{background:var(--flame-soft);position:relative} .week li.kept i::after{content:"";width:11px;height:3px;border-radius:2px;background:var(--flame)}
 .week li.gap i{background:none;border:2px dashed var(--flame)}
-.dmore > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
-.dmore > summary::-webkit-details-marker{display:none}
 .xmore{margin-top:10px} .xmore > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:9px;width:max-content;max-width:100%;padding:4px 0}
 .xmore > summary::-webkit-details-marker{display:none}
 .xmore > summary::before{content:"";flex:none;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
 .xmore[open] > summary::before{transform:rotate(45deg) translate(-2px,-2px)}
-.dmore > summary::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-3px);transition:transform .15s}
-.dmore[open] > summary::after{transform:rotate(225deg) translateY(-1px)}
-.dmore > summary > span{display:grid;gap:2px} .dmore > summary b{font-size:14.5px} .dmore > summary span span{font-size:13px;color:var(--muted)}
-.dmore[open]{display:grid;gap:12px}
-@media (max-width:640px){ .sgrid.idle .ccol{order:-1} }
 @media (max-width:560px){ .tside .week{flex:1 1 100%;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px} }
 
 /* Your games: a switch, then one grid */
@@ -1402,9 +1398,6 @@ button.rcrow{cursor:pointer} @media (hover:hover){ button.rcrow:hover{border-col
 .rvpb textarea{width:100%;box-sizing:border-box;font:13px/1.4 var(--f-mono);padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--ink);resize:vertical}
 .rverr{color:var(--rosso);font-size:13px;margin:0} .rvask p{margin:0 0 6px;font-size:14px}
 @media (max-width:560px){.rvi{grid-template-columns:92px minmax(0,1fr);gap:10px} .rvi .thumb{max-width:92px} .rvh a{margin-left:0}}
-.rvcue{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
-.rvcue .tline{margin:2px 0 0}
-.rvcue .rvsub{margin:3px 0 0;color:var(--muted);font-size:.92rem}
 
 /* ---- the shop: a piece bought today stays on the shelf as owned, and buying is a moment */
 .item{position:relative}
@@ -1624,6 +1617,114 @@ body:has(.wycard) .coach:not(:has(.cbub)){display:none}      /* the coach is spe
   .dln{grid-template-columns:minmax(0,1fr) 56px auto} .dln .orc{grid-column:1 / -1;grid-row:2}
 }
 
+/* Help (app/help.js): a sheet like Settings, wider, its questions folded under their subjects. */
+.helpsheet{width:min(600px,100%);gap:14px;align-content:start;grid-template-columns:minmax(0,1fr)}      /* (its column gives way to the screen: a phone's is narrower than a long question) */
+.hsearch{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-2);background:var(--bg);color:var(--muted)}
+.hsearch:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.hsearch svg{flex:none;width:18px;height:18px}
+.hsearch input{flex:1 1 auto;min-width:0;border:0;outline:0;background:none;color:var(--ink);font:500 16px/1.3 var(--f-body);padding:10px 0}
+.hsearch input::-webkit-search-cancel-button{cursor:pointer}
+.hquick{display:flex;flex-wrap:wrap;gap:8px}
+#helpBody{display:grid;gap:18px}
+.hsec{display:grid;gap:6px;scroll-margin-top:8px}
+.hsec > .kicker{margin:0 0 2px}
+.hq{border:1px solid var(--line);border-radius:var(--r-2);background:var(--surface)}
+.hq > summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:9px 14px;font-weight:650;font-size:15px;line-height:1.3;cursor:pointer;border-radius:var(--r-2)}
+.hq > summary::-webkit-details-marker{display:none}
+.hq > summary::after{content:"";flex:none;width:7px;height:7px;margin-right:3px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s ease}
+.hq[open] > summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+@media (hover:hover){ .hq > summary:hover{background:var(--surface-2)} }
+.hq ul{margin:0;padding:0 14px 12px 32px;display:grid;gap:6px;font-size:14.5px;line-height:1.45;color:var(--ink)}
+.hq li::marker{color:var(--muted)}
+.hq .mkc{vertical-align:-3px}
+.hsw{display:inline-block;width:18px;height:4px;margin-right:7px;border-radius:2px;background:var(--c);vertical-align:3px;position:relative}
+.hsw::after{content:"";position:absolute;right:-3px;top:-3px;border:5px solid transparent;border-left:6px solid var(--c);border-right:0}
+.hkeys dl{margin:0;display:grid;gap:6px}
+.hkeys dl > div{display:grid;grid-template-columns:118px minmax(0,1fr);align-items:center;gap:10px;font-size:14.5px}
+.hkeys dt{display:flex;gap:4px;flex-wrap:wrap} .hkeys dd{margin:0;color:var(--ink)}
+.hkeys kbd,.hq kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 7px;box-sizing:border-box;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;background:var(--surface-2);font:700 12.5px/1 var(--f-body);color:var(--ink)}
+.hnone{color:var(--muted);font-size:14.5px;margin:4px 2px}
+/* a touch screen has no keys to press: no list of them, and no button to it */
+@media (hover:none) and (pointer:coarse){ .hkeys,.hkeysbtn{display:none} }
+/* the button beside Settings is the gear's own look (class gear): a ? on its tile, and a row in the sidebar */
+header.top.helpoff .helpbtn{display:none}      /* a phone with no room left in the corner: Settings opens Help instead (fitBrand) */
+
+/* Train (app/train.js): the tab's page, an opening's tree a spot at a time, and a session's panel. */
+.trnpage{display:grid;gap:26px;align-content:start}
+.trnsec{display:grid;gap:10px;min-width:0}
+.trnsec > .kicker{margin:0}
+/* For you: a card a spot, the position it is about beside what it is and why */
+.trncards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.trncard{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:var(--r-3);background:var(--surface);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:border-color .12s ease,transform .12s ease}
+.trncard:active{transform:scale(.99)}
+@media (hover:hover){ .trncard:hover{border-color:var(--accent)} .trnrow:hover{border-color:var(--accent)} .trnrep:hover{background:var(--surface-2)} }
+.trncard .thumb{width:96px;border-radius:var(--r-1);overflow:hidden}
+.trncx{display:grid;gap:4px;min-width:0}
+.trncx .kicker{margin:0}
+.trncard.k-slip .kicker,.trncard.k-games .kicker,.trncard.k-last .kicker{color:var(--flame)}
+.trnt{font:700 18px/1.15 var(--f-display);letter-spacing:.005em}
+.trnwhy{font-size:13.5px;line-height:1.4;color:var(--ink)}
+.trnmeta{display:grid;gap:7px;margin-top:4px}
+.trngo{display:inline-flex;align-items:center;gap:4px;font-weight:650;font-size:13.5px;color:var(--accent)}
+.trngo i{font-style:normal;font-size:18px;line-height:1}
+/* how well some lines are known: one bar (solid, learning, slipped, new) and the numbers in words */
+.trnmeter{display:flex;gap:2px;height:8px;min-width:0;border-radius:4px;overflow:hidden;background:var(--surface-2)}
+.trnmeter i{display:block;min-width:4px;height:100%}
+.trnmeter .m-solid{background:var(--accent)} .trnmeter .m-learn{background:color-mix(in srgb,var(--accent) 42%,var(--surface))}
+.trnmeter .m-slip{background:var(--flame)} .trnmeter .m-new{background:var(--line)}
+.trnsay{font-size:12.5px;line-height:1.35;color:var(--muted)}
+.trnrv{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r-2);background:var(--surface);color:var(--ink);text-align:left;font:inherit;font-size:14.5px;cursor:pointer}
+.trnrv:active{transform:scale(.99)}
+@media (hover:hover){ .trnrv:hover{border-color:var(--accent)} }
+/* your openings: White's, then Black's */
+.trnbooks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;align-items:start}
+.trnbook{display:grid;gap:8px;min-width:0}
+.trnbook > .mcol{margin:0 0 2px}
+.trnrow{display:grid;gap:7px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-2);background:var(--surface);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:border-color .12s ease}
+.trnrow:active{transform:scale(.99)}
+.trnn{display:flex;align-items:center;gap:8px;min-width:0} .trnn b{font-size:15px;font-weight:650;flex:0 1 auto;min-width:0}
+.trnn .due,.trnfh .due{font-style:normal;font-size:12px;font-weight:650;padding:1px 7px;border-radius:999px;background:var(--flame-soft);color:var(--flame)}
+.trnchev{margin-left:auto;font-style:normal;font-size:20px;line-height:1;color:var(--muted)}
+/* an opening opened: the spot on the board, your book's move there, what they play next, the moves that led here */
+.trnhere{display:grid;gap:12px}
+.trnfrom{display:grid;gap:8px;padding:12px 14px;border-radius:var(--r-2);background:var(--surface-2)}
+.trnfh{display:flex;align-items:center;gap:8px;margin:0;font-size:15px}
+.trnfrom .lesson-actions{margin:4px 0 0}
+.trnnote{margin:0;font-size:12.5px;color:var(--muted)}
+.trnmine{display:grid;gap:6px;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--arr-g);border-radius:var(--r-2);background:var(--surface)}
+.trnmine .kicker{margin:0}
+.trnmv{display:flex;align-items:center;gap:8px;margin:0;font-size:17px} .trnmv .pico{width:26px;height:26px;flex:none}
+.trnsay2{margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
+.trnreps{display:grid;gap:6px}
+.trnreps > .kicker{margin:0 0 2px}
+.trnrep{display:grid;grid-template-columns:28px minmax(0,1fr) auto 64px 14px;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-2);background:var(--surface);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:background-color .12s ease}
+.trnrep:active{transform:scale(.99)}
+.trnpc .pico{width:26px;height:26px;display:block}
+.trnl{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0} .trnl b{font-weight:650;font-size:14.5px;line-height:1.3}
+.trnsub{flex-basis:100%;font-size:12.5px;color:var(--muted)}
+.trnpct{font-size:13px;font-weight:650;color:var(--muted)}
+.trnend{margin:0;font-weight:650}
+.trnway .kicker{margin:0 0 6px}
+.trow.trnroot{grid-template-columns:minmax(0,1fr);font-weight:650}
+/* a session's panel: which branch, and how each has gone */
+.trnhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.trnhead .kicker{margin:0}
+.trndots{display:flex;flex-wrap:wrap;gap:4px}
+.trndots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.trndots i.ok{background:var(--accent)} .trndots i.bad{background:var(--flame)}
+.trndots i.cur{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--accent)}
+.trnsum h4{margin-bottom:8px}
+.trnlist{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.trnlist li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:14px}
+.trnlist i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font-style:normal;font-weight:800;font-size:12px;background:var(--accent-soft);color:var(--accent)}
+.trnlist i svg{width:12px;height:12px}
+.trnlist li.bad i{background:var(--flame-soft);color:var(--flame)}
+.trnlist em{font-style:normal;font-size:12.5px;color:var(--muted)}
+@media (max-width:640px){
+  .trncard{grid-template-columns:84px minmax(0,1fr);gap:12px} .trncard .thumb{width:84px}
+  .trnrep{grid-template-columns:26px minmax(0,1fr) auto 14px;gap:8px} .trnrep > .trnmeter{display:none}
+}
+
 /* the Endings tab and the endings course (app/endings.js): everything else is the drill board's and the course's own */
 .egcount{margin:2px 0 10px;color:var(--muted);font-size:13px;font-family:var(--f-body);font-variant-numeric:tabular-nums}
 .egstars{display:flex;gap:4px;margin:6px 0 2px}
@@ -1684,9 +1785,17 @@ details.egg > .seg{padding:0 12px 12px}
   .tabs button .ti{display:grid;place-items:center} .tabs button .ti svg{width:18px;height:18px}
   .tabs button .todo{margin-left:0}
 }
+/* A board beside its panel with the header over the page (981px up to the sidebar): as tall as the screen allows once the
+   header (--hdr, measured by fitBrand) is taken off, so the buttons under it and the engine's line are on the screen
+   with it. A board as wide as its column ran the engine's line off the foot of a laptop's screen. */
+@media (min-width:981px) and (max-width:1179.98px){
+  :root{--bd:clamp(300px,calc(100dvh - 196px - var(--hdr,114px)),540px)}
+  .sgrid{grid-template-columns:minmax(0,var(--bd)) minmax(0,1fr)}
+  .sgrid.study{--bd:clamp(300px,calc(100dvh - 262px - var(--hdr,114px)),540px)}
+}
 
 @media (min-width:1180px){
-  :root{--side-w:232px;--page-w:1520px;--bd:clamp(520px,calc(100dvh - 196px),820px)}
+  :root{--side-w:232px;--page-w:1520px;--bd:clamp(360px,calc(100dvh - 196px),820px)}
   .app{max-width:none;margin:0;padding-left:calc(var(--side-w) + clamp(24px,2.6vw,44px));padding-right:clamp(24px,2.6vw,44px);padding-block:24px 20px}
   .app > main{width:100%;max-width:var(--page-w);margin-inline:auto}
   .app > footer.foot{width:100%;max-width:var(--page-w);margin:36px auto 0}
@@ -1742,7 +1851,7 @@ details.egg > .seg{padding:0 12px 12px}
 
   /* ---- the page: a board as tall as the screen allows, with its panel beside it */
   .sgrid{grid-template-columns:minmax(0,var(--bd)) minmax(420px,1fr);gap:clamp(24px,2.4vw,40px)}
-  .sgrid.study{--bd:clamp(440px,calc(100dvh - 262px),820px)}      /* a lesson has the way back above its board and the engine's row under it */
+  .sgrid.study{--bd:clamp(340px,calc(100dvh - 262px),820px)}      /* a lesson has the way back above its board and the engine's row under it */
   .ugrid{grid-template-columns:minmax(0,clamp(460px,calc(100dvh - 320px),600px)) minmax(0,1fr);gap:clamp(28px,2.6vw,44px)}
 }
 /* Home: the openings down the left and the endings down the right, each a list of its own, so the page is half as
@@ -1794,12 +1903,12 @@ details.egg > .seg{padding:0 12px 12px}
   /* signed in: the account's picture is a round target of its own, in the middle of it, and stands in for the gear
      (Settings is a button in the sheet it opens). Three things in the corner leave room for the name. */
   .acct:not(.out){width:42px;padding:0;justify-content:center;border-radius:50%} .acct .av{width:32px;height:32px;font-size:15px}
-  .corner:has(.acct:not(.out):not([hidden])) .gear{display:none}
+  .corner:has(.acct:not(.out):not([hidden])) .gear:not(.helpbtn){display:none}
   .acctset{display:inline-flex}
   .sheet .x{width:44px;height:44px;top:10px;right:10px;font-size:22px} .lvup .x{width:44px;height:44px}
   /* what folds open */
   .xmore > summary,.how summary,.pxp summary,.libmore summary,.rvpaste summary,.notemore > summary{padding-block:11px;font-size:14px}
-  .repdet > summary,.mch > summary,details.egg > summary,.dmore > summary{min-height:48px}
+  .repdet > summary,details.egg > summary{min-height:48px}
   .mrow{min-height:46px;font-size:14.5px} .lrow{min-height:56px} .trow,.timeline .collapsed{min-height:46px}
   .tickrow{min-height:44px;align-items:center} .tickrow input{width:20px;height:20px;margin-top:0}
   .linkish{padding-block:8px} .linkbtn{min-height:40px}
@@ -1865,8 +1974,8 @@ details.egg > .seg{padding:0 12px 12px}
   body:has(.coach:not([hidden])) footer.foot{margin-top:8px;min-height:76px;align-items:flex-end}
   /* the buttons that lead on share the width: one alone is as wide as its card, two are halves */
   .cta > .btn,.lesson-actions > .btn:not(.small){flex:1 1 auto;justify-content:center;text-align:center}
-  /* the Drill page with nothing on the board: no empty board under the list. The Sandbox's menu is the page too. */
-  .sgrid.idle .bcol,.sbg.menu .bcol{display:none}
+  /* the Sandbox's menu is the page: no empty board over it */
+  .sbg.menu .bcol{display:none}
   /* the Sandbox. Its menu: three rows, each its name and what is picked, that fold open one at a time (a colour's
      openings wrap under its name: a row to swipe sideways was sent back); Play keeps to the bottom of the screen. A game: the board's bars a little lower, and under a finished one the steps as a row of
      thumb-sized buttons with the engine's word beside them. */
@@ -1884,7 +1993,7 @@ details.egg > .seg{padding:0 12px 12px}
   .crumbs.stuck::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:env(safe-area-inset-top,0px);background:var(--bg)}
   .upbar{margin-inline:-16px;padding-inline:16px;top:-14px} .upbar.stuck::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:env(safe-area-inset-top,0px);background:var(--bg)}
   .upbar .btn.up{min-height:48px;padding-block:6px} .sgrid.hasup{row-gap:10px}
-  .sgrid{gap:14px} .crumbs:has(+ .sgrid){margin-bottom:2px} .controls:has(> :nth-child(6)){gap:6px} .controls:has(> :nth-child(6)) .ctl{width:48px}
+  .sgrid{gap:14px} .crumbs:has(+ .sgrid){margin-bottom:2px} .controls:has(> :nth-child(6)){gap:6px} .controls:has(> :nth-child(6)) .ctl{width:48px} .controls .ctl.flip{margin-left:4px}
   /* a card inside a card inside a card: less padding at each step, so the engine's lines keep their width */
   .donebox{padding:12px} .donebox .eng{padding:12px 11px} .erow{padding:7px 8px;gap:7px;min-height:44px}
   /* an opening's page: no row of the other openings (Your games lists them, one tap back): nothing swipes sideways */
@@ -1948,7 +2057,7 @@ details.egg > .seg{padding:0 12px 12px}
   .gseg:has(button:nth-child(4)) button{font-size:12.5px;padding:8px 2px;letter-spacing:-.01em}
   .animrow{grid-template-columns:minmax(0,1fr)} .animpv{width:76px;height:76px}
   .setseg button{font-size:13px;padding:8px 3px} .sndrow{grid-template-columns:minmax(0,1fr)}      /* Hear it goes under the three sounds, so each is a target */
-  .controls:has(> :nth-child(6)) .ctl{width:42px}      /* six still fit across 320 */
+  .controls:has(> :nth-child(6)) .ctl{width:42px} .controls .ctl.flip{margin-left:2px}      /* six still fit across 320, the flip a little apart */
 }
 
 </style>
@@ -1966,14 +2075,15 @@ details.egg > .seg{padding:0 12px 12px}
     <div class="corner">
       <button class="lvbtn" id="lvBtn" type="button" aria-haspopup="dialog" hidden><span class="cpic"><span class="lvc tnum" id="lvN">1</span></span><span class="lvw">Level</span><b class="cnum tnum" id="lvV" aria-hidden="true">1</b></button>
       <button class="mebtn zero" id="meBtn" type="button" aria-haspopup="dialog" hidden><span class="cpic"><svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.2c.5 3-1 4.6-2.6 6.3C8.3 10.3 6.5 12.2 6.5 15.3 6.5 19 9 21.8 12 21.8s5.5-2.5 5.5-6.1c0-2.7-1.4-4.4-2.4-5.6-.2 1.4-.8 2.5-1.9 3 .6-3.6-.2-7.1-.6-10.9z"/><path class="fl-in" d="M12.2 13.2c-1.4 1.3-2.4 2.3-2.4 3.9 0 1.5 1 2.6 2.2 2.6s2.2-1.1 2.2-2.6c0-1.5-.9-2.4-2-3.9z"/></svg></span><span class="mew">Day streak</span><b class="tnum" id="meN">0</b></button>
-      <button class="gear" id="setBtn" type="button" aria-haspopup="dialog" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.5 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5z"/></svg><span class="gearw">Settings</span></button>
+      <button class="gear" id="setBtn" type="button" aria-haspopup="dialog" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.5 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5z"/></svg><span class="gearw">Settings</span></button>
+      <button class="gear helpbtn" id="helpBtn" type="button" aria-haspopup="dialog" aria-label="Help" data-key="?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.4a2.6 2.6 0 0 1 5.1.8c0 1.9-2.6 2.3-2.6 4.1"/><circle cx="12" cy="17.4" r=".7" fill="currentColor" stroke="none"/></svg><span class="gearw">Help</span></button>
       <button class="acct out" id="acctBtn" type="button" aria-haspopup="dialog" hidden>Sign in</button>
     </div>
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button role="tab" data-view="course" aria-selected="true"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 11.2 12 4.2l8.2 7"/><path d="M5.8 9.8v8.6a1.2 1.2 0 0 0 1.2 1.2h10a1.2 1.2 0 0 0 1.2-1.2V9.8"/><path d="M9.9 19.6v-5.2h4.2v5.2"/></svg></span><span class="tl">Home</span></button>
       <button role="tab" data-view="sandbox" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.6"/><path d="M12 3.5v17M3.5 12h17"/><path d="M3.5 6.1a2.6 2.6 0 0 1 2.6-2.6H12V12H3.5zM12 12h8.5v5.9a2.6 2.6 0 0 1-2.6 2.6H12z" fill="currentColor" fill-opacity=".3" stroke="none"/></svg></span><span class="tl">Sandbox</span></button>
       <button role="tab" data-view="endings" aria-selected="false" hidden><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19.5h14M5.6 15.8 4 7.6l4.7 3.5L12 4.8l3.3 6.3L20 7.6l-1.6 8.2z"/></svg></span><span class="tl">Endings</span></button>
-      <button role="tab" data-view="drill" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/></svg></span><span class="tl">Drill</span><span class="todo" id="drillDot" hidden title="Today's five lines are not done yet">!</span></button>
+      <button role="tab" data-view="drill" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/></svg></span><span class="tl">Train</span><span class="todo" id="drillDot" hidden data-tip="Today's five lines are not done yet">!</span></button>
       <button role="tab" data-view="games" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="11" width="4.2" height="9.4" rx="1.1"/><rect x="9.9" y="3.6" width="4.2" height="16.8" rx="1.1"/><rect x="16.2" y="13.6" width="4.2" height="6.8" rx="1.1"/></svg></span><span class="tl"><span class="lg">Your games</span><span class="sm">Games</span></span></button>
       <button role="tab" data-view="shop" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 8.6h12.8l1 11h-14.8zM8.8 8.6V7.2a3.2 3.2 0 0 1 6.4 0v1.4"/></svg></span><span class="tl">Shop</span></button>
     </nav>
@@ -1983,6 +2093,7 @@ details.egg > .seg{padding:0 12px 12px}
 </div>
 <div class="scrim" id="acctSheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="acctTitle" id="acctPanel"></div></div>
 <div class="scrim" id="setSheet" hidden><div class="sheet setsheet" role="dialog" aria-modal="true" aria-labelledby="setTitle" id="setPanel"></div></div>
+<div class="scrim" id="helpSheet" hidden><div class="sheet helpsheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle" id="helpPanel"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
@@ -5042,7 +5153,7 @@ const sbOver = D => !!D && D.kind === 'sb' && D.state === 'done' && !D.tour;
 // a line drill (Play along too), a missed shot, a review drill or an ending that has ended: like a finished game, the
 // engine comes on, the arrows under the board step back and forward through it, and a move for either side plays on
 // from the position on the board on the explore board
-const drillOver = D => !!D && D.state === 'done' && !D.tour && !D.walk && !(D.L && D.L.step) && (D.kind === 'line' || D.kind === 'puz' || D.kind === 'rv' || D.kind === 'eg');      // (a step of a mate taught a step at a time is not a finished game: its questions come next)
+const drillOver = D => !!D && D.state === 'done' && !D.tour && !D.walk && !D.tr && !(D.L && D.L.step) && (D.kind === 'line' || D.kind === 'puz' || D.kind === 'rv' || D.kind === 'eg');      // (a step of a mate taught a step at a time is not a finished game: its questions come next)
 const chapterOf = L => CHAPTERS[PARTS[L.part].ch];
 const pctTxt = q => q >= 0.995 ? '100%' : q >= 0.095 ? Math.round(q * 100) + '%' : q >= 0.01 ? (q * 100).toFixed(q >= 0.05 ? 0 : 1).replace(/\.0$/, '') + '%' : '<1%';
 function lessonOf(lineId){ const l = LINES[lineId]; return LESSONS[l.lesson] || null; }
@@ -5531,7 +5642,10 @@ function evalInfo(e){
   if (a >= 45) txt += my > 0 ? 'you' : OPP;
   return {pct, txt, num: signedPawns(cp)};
 }
-function evalBarHTML(idx, id){ const ei = evalInfo(N[idx].e) || {pct: 50}, h = FLIP ? 100 - ei.pct : ei.pct; return `<div class="evalbar ${FLIP ? 'flip' : ''}" ${id ? `id="${id}"` : ''} aria-hidden="true"><div class="fill" style="height:${h.toFixed(1)}%"></div><div class="mid"></div></div>`; }
+// the engine's number beside its verdict: a pill in the colour that is better (the bar's own colours), level when it's
+// equal; the words over it say what the number is
+function evNum(ei){ return ei && ei.num ? ` <span class="evn ${ei.pct > 53 ? 'w' : ei.pct < 47 ? 'b' : 'eq'}" data-tip="${NUMHINT}">${ei.num}</span>` : ''; }
+function evalBarHTML(idx, id){ const ei = evalInfo(N[idx].e), h = ei ? (FLIP ? 100 - ei.pct : ei.pct) : +EngineUI.barAt(id, FLIP); return `<div class="evalbar ${FLIP ? 'flip' : ''}" ${id ? `id="${id}"` : ''} aria-hidden="true"><div class="fill" style="height:${h.toFixed(1)}%"></div><div class="mid"></div></div>`; }
 
 /* ------------------------------------------------------------------ progress store */
 const PKEY = 'italian-playbook-progress-v1';
@@ -6078,16 +6192,16 @@ try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () =
 const Route = {
   root: (() => { try { if (SITE && SITE.paths && SITE.home){ const h = new URL(SITE.home); if (location.origin === h.origin || window.__paths) return h.pathname.replace(/[^/]*$/, ''); } } catch(e){} return null; })(),
   get paths(){ return this.root !== null; },
-  NAMES: {b: 'black', learn: 'opening', egunit: 'ending', course: 'home'},      // the Home tab is the view `course`: its address says home, with or without paths
+  NAMES: {b: 'black', learn: 'opening', egunit: 'ending', course: 'home', drill: 'train'},      // (the Train tab is the view `drill`)      // the Home tab is the view `course`: its address says home, with or without paths
   toPath(t){ const p = String(t).split('.'), N = this.NAMES; return p.map((x, i) => (i === 0 || (i === 1 && p[0] === 'b')) && N[x] ? N[x] : x).join('/'); },
   fromPath(path){ const p = path.split('/').filter(Boolean), B = {}; for (const k in this.NAMES) B[this.NAMES[k]] = k;
     return p.map((x, i) => (i === 0 || (i === 1 && p[0] === 'black')) && B[x] ? B[x] : x).join('.'); },
   // the place the address names: the path, or (at the site's front door, and wherever there are no paths) what follows the #
   read(){
     if (this.paths){ let p = ''; try { p = decodeURIComponent(location.pathname.slice(this.root.length)); } catch(e){} p = p.replace(/\/+$/, ''); if (p && p !== 'index.html') return this.fromPath(p); }
-    return (location.hash || '').slice(1).replace(/^home(?=\.|$)/, 'course');
+    return (location.hash || '').slice(1).replace(/^home(?=\.|$)/, 'course').replace(/^train(?=\.|$)/, 'drill');
   },
-  write(t, st, push){ try { history[push ? 'pushState' : 'replaceState'](st === undefined ? history.state : st, '', this.paths ? this.root + this.toPath(t) + location.search : '#' + String(t).replace(/^course(?=\.|$)/, 'home')); } catch(e){} },
+  write(t, st, push){ try { history[push ? 'pushState' : 'replaceState'](st === undefined ? history.state : st, '', this.paths ? this.root + this.toPath(t) + location.search : '#' + String(t).replace(/^course(?=\.|$)/, 'home').replace(/^drill(?=\.|$)/, 'train')); } catch(e){} },
   clear(){ try { history.replaceState(history.state, '', (this.paths ? this.root : location.pathname) + location.search); } catch(e){} },
   // the page's own address, without a place in it
   home(){ return location.origin + (this.paths ? this.root : location.pathname); },
@@ -6145,13 +6259,14 @@ function animPreview(){
 }
 function sndPreview(){ Sound.play('move', {force: true}); setTimeout(() => Sound.play('capture', {force: true}), 420); setTimeout(() => Sound.play('check', {force: true}), 840); }
 const Settings = {
-  open(){ document.getElementById('setSheet').hidden = false; this.render(); document.getElementById('setPanel').querySelector('.x').focus(); },
+  open(){ if (typeof Help !== 'undefined') Help.close(); document.getElementById('setSheet').hidden = false; this.render(); document.getElementById('setPanel').querySelector('.x').focus(); },
   close(){ document.getElementById('setSheet').hidden = true; const g = document.getElementById('setBtn'); (g.offsetParent ? g : document.getElementById('acctBtn')).focus(); },      // on a signed-in phone the gear is in the account's sheet
   render(){
     const seg = (k, opts) => `<div class="setseg" role="group">${opts.map(([v, label]) => `<button type="button" data-set="${k}:${v}" aria-pressed="${SET[k] === v}">${label}</button>`).join('')}</div>`;
     const sw = (k, h) => `<button type="button" class="switch" role="switch" aria-checked="${!!SET[k]}" data-set="${k}:${SET[k] ? 0 : 1}"><span><b>${h}</b></span><i class="knob" aria-hidden="true"></i></button>`;
-    document.getElementById('setPanel').innerHTML = `<button class="x" type="button" aria-label="Close" data-setx>×</button>
+    document.getElementById('setPanel').innerHTML = `<button class="x" type="button" aria-label="Close" data-key="Esc" data-setx>×</button>
       <div><h2 id="setTitle">Settings</h2></div>
+      ${document.querySelector('header.top').classList.contains('helpoff') ? '<div class="lesson-actions" style="margin:-6px 0 0"><button type="button" class="btn small" data-sethelp>Help</button></div>' : ''}
       <div class="setrow"><b>Appearance</b>${seg('theme', [['system', 'Match device'], ['light', 'Light'], ['dark', 'Dark']])}</div>
       <div class="setrow"><b>Text size</b>${seg('size', [['s', '<span class="aa" style="font-size:13px">A</span>'], ['m', '<span class="aa" style="font-size:16px">A</span>'], ['l', '<span class="aa" style="font-size:19px">A</span>'], ['xl', '<span class="aa" style="font-size:22px">A</span>']])}</div>
       <div class="setrow"><b>Board colour</b><div class="swatches" role="group">${BOARDS.map(([v, label, l, d]) => `<button type="button" class="swatch" data-set="board:${v}" aria-pressed="${SET.board === v}"><i aria-hidden="true"><b style="background:${l}"></b><b style="background:${d}"></b><b style="background:${d}"></b><b style="background:${l}"></b></i>${label}</button>`).join('')}</div></div>
@@ -6176,9 +6291,12 @@ document.getElementById('setBtn').addEventListener('click', () => Settings.open(
 function sideNav(){ return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--side-w')) > 0; }
 function fitBrand(){
   const top = document.querySelector('header.top'); if (!top) return;
-  top.classList.remove('nameoff');
-  const b = top.querySelector('.brand').getBoundingClientRect(), c = top.querySelector('.corner').getBoundingClientRect();
-  top.classList.toggle('nameoff', !sideNav() && b.right > c.left - 8);
+  top.classList.remove('nameoff', 'helpoff');
+  const meets = () => { const b = top.querySelector('.brand').getBoundingClientRect(), c = top.querySelector('.corner').getBoundingClientRect(); return !sideNav() && b.right > c.left - 8; };
+  if (meets()){ top.classList.add('nameoff'); if (meets()) top.classList.add('helpoff'); }      // then the ?, whose sheet Settings opens instead
+  // --hdr: how much lower the page starts than it does beside the sidebar (the header and its tabs over it, between the
+  // tablet and the sidebar), so a board there is sized to leave its buttons and the engine's line on the screen
+  const v = document.getElementById('view'); if (v){ const h = Math.max(0, Math.round(v.getBoundingClientRect().top + pageY() - 24)); document.documentElement.style.setProperty('--hdr', h + 'px'); }
 }
 if (typeof ResizeObserver === 'function'){ const ro = new ResizeObserver(() => fitBrand()); ro.observe(document.querySelector('header.top')); ro.observe(document.querySelector('.corner')); }
 window.addEventListener('resize', fitBrand); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBrand);
@@ -6186,6 +6304,7 @@ document.getElementById('setSheet').addEventListener('click', e => {
   if (e.target.id === 'setSheet' || e.target.closest('[data-setx]')){ Settings.close(); return; }
   if (e.target.closest('[data-own]')){ if (Owner.on) Owner.leave(); else Owner.enter(); Settings.render(); return; }
   if (e.target.closest('[data-tourgo]')){ Settings.close(); Tour.start(true); return; }
+  if (e.target.closest('[data-sethelp]')){ Help.open(); return; }
   if (e.target.closest('[data-install]')){ Install.go(); return; }
   if (e.target.closest('[data-animpv]')){ animPreview(); return; }
   if (e.target.closest('[data-sndpv]')){ sndPreview(); return; }
@@ -6204,15 +6323,47 @@ const tabOf = (v, from) => CVIEWS.includes(v) || (v === 'study' && from === 'uni
 function setTab(v){
   const b = v === 'explore' && S.ex && S.ex.back; if (b){ v = b.view === 'explore' ? 'course' : b.view; }
   const from = b ? b.studyFrom : S.studyFrom;
-  const t = (v === 'drill' || v === 'endings') && S.drill && (S.drill.unit || (S.drill.guided && !S.drill.show)) ? 'course' : tabOf(v, from);   // a course's drills and play-alongs stay under Course (an ending's Show me how is the tab's own)
+  const t = (v === 'drill' || v === 'endings') && S.drill && (S.drill.unit || (S.drill.guided && !S.drill.show && !S.drill.tr)) ? 'course' : tabOf(v, from);   // a course's drills and play-alongs stay under Course (an ending's Show me how and Train's Learn are their tabs' own)
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === t)));
 }
 function placeToken(){
   const bk = SIDE === 'b' ? 'b.' : '';      // only an opening's page and a lesson's line carry their colour: every tab holds both books
   return S.view === 'endings' ? 'endings' : S.view === 'egunit' ? 'egunit.' + S.egUnit : S.view === 'course' ? (S.deep ? 'deep.' + S.deep : S.coursePath && gradAt() ? 'course.path' : 'course') : S.view === 'grad' ? 'grad' : S.view === 'explore' ? 'explore' : (S.view === 'unit' || S.view === 'quiz') && S.unit ? 'unit.' + S.unit
-    : S.view === 'study' && S.line ? bk + 'line.' + S.line : S.view === 'learn' ? bk + (S.chapter !== DATA.chapters[0].id ? 'learn.' + S.chapter : 'learn') : S.view;
+    : S.view === 'study' && S.line ? bk + 'line.' + S.line : S.view === 'learn' ? bk + (S.chapter !== DATA.chapters[0].id ? 'learn.' + S.chapter : 'learn') : S.view === 'drill' && !S.drill && S.tr ? Train.token() : S.view;
 }
 function setHash(){ Nav.go(placeToken()); }
+/* ---- Tooltips: what a button that is only a picture does, the moment the pointer rests on it (a mouse: a finger has no
+   hover) or the keyboard reaches it. One box for the page, fixed to the screen and kept inside it, over the button unless
+   there is no room there, with the key that does the same in its corner (data-key). The words are the button's data-tip,
+   else its aria-label; nothing shows where the button's own text says it already (the sidebar's rows). */
+const Tip = {
+  el: null, at: null, wait: null, t: 0, last: 0,
+  SEL: '[data-tip],.ctl,.gear,.helpbtn,.lvbtn,.mebtn,.acct:not(.out),.sheet > .x',
+  pick(t){ const b = t && t.closest ? t.closest(this.SEL) : null; return b && !b.disabled ? b : null; },
+  words(b){ const w = (b.dataset.tip || b.getAttribute('aria-label') || '').trim(), seen = (b.innerText || '').replace(/\s+/g, ' ').trim();
+    return !w || (seen && seen.toLowerCase() === w.toLowerCase()) ? '' : w; },
+  box(){ if (!this.el){ const e = document.createElement('div'); e.className = 'tipbox'; e.id = 'tipbox'; e.setAttribute('role', 'tooltip'); document.body.appendChild(e); this.el = e; } return this.el; },
+  show(b){
+    const w = this.words(b); if (!w || !b.isConnected) return;
+    const e = this.box(); this.at = b;
+    e.innerHTML = esc(w) + (b.dataset.key ? `<kbd>${esc(b.dataset.key)}</kbd>` : ''); e.className = 'tipbox'; e.style.left = '0px'; e.style.top = '0px';
+    const r = b.getBoundingClientRect(), tw = e.offsetWidth, th = e.offsetHeight, m = 8, x = Math.max(m, Math.min(innerWidth - tw - m, r.left + r.width / 2 - tw / 2));
+    let y = r.top - th - 10; const below = y < m; if (below) y = r.bottom + 10;
+    e.style.left = Math.round(x) + 'px'; e.style.top = Math.round(y) + 'px'; e.style.setProperty('--ax', Math.round(r.left + r.width / 2 - x) + 'px');
+    if (below) e.classList.add('below');
+    b.setAttribute('aria-describedby', 'tipbox'); void e.offsetWidth; e.classList.add('on');
+  },
+  hide(){ clearTimeout(this.t); this.t = 0; if (this.at){ this.at.removeAttribute('aria-describedby'); this.at = null; this.last = performance.now(); } if (this.el) this.el.classList.remove('on'); },
+  // the pointer came to rest on a button: a moment's wait, none when it has just left another one (along a row of them)
+  over(b){ this.hide(); if (!b || !this.words(b)) return; this.t = setTimeout(() => { this.t = 0; if (b.isConnected && b.matches(':hover')) this.show(b); }, performance.now() - this.last < 600 ? 0 : 320); }
+};
+document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = Tip.pick(e.target); if (b && (b === Tip.at || b === Tip.wait)) return; Tip.wait = b; Tip.over(b); });      // (over one of the button's own parts: still the same button)
+document.addEventListener('pointerout', e => { const b = Tip.pick(e.target); if (b && !(e.relatedTarget && b.contains(e.relatedTarget))){ if (Tip.at === b || Tip.wait === b){ Tip.wait = null; Tip.hide(); } } });
+['pointerdown', 'keydown', 'wheel'].forEach(k => document.addEventListener(k, () => { Tip.wait = null; Tip.hide(); }, true));
+addEventListener('scroll', () => Tip.hide(), true); addEventListener('resize', () => Tip.hide());
+document.addEventListener('focusin', e => { const b = Tip.pick(e.target); if (b && b.matches(':focus-visible')){ Tip.hide(); Tip.show(b); } });
+document.addEventListener('focusout', () => Tip.hide());
+new MutationObserver(() => { if (Tip.at && !Tip.at.isConnected) Tip.hide(); }).observe(document.body, {childList: true, subtree: true});
 /* ---- Getting around: the browser's own Back, where the page lands, and the bar with the way back.
    Back (a phone's swipe or button, a mouse's side button) does what the page's own button does: it goes up one level,
    closes a sheet that is open, and from another tab's first page goes Home. For that the history holds as many entries
@@ -6222,7 +6373,7 @@ function setHash(){ Nav.go(placeToken()); }
    Where a page lands: a new place opens at its top, at once; the way back returns to where that page was left. */
 const Nav = {
   on: Route.paths, d: 0, base: 0, busy: 0, t: null, pos: {}, back: 0,
-  sheet: () => !document.getElementById('acctSheet').hidden || !document.getElementById('setSheet').hidden,
+  sheet: () => !document.getElementById('acctSheet').hidden || !document.getElementById('setSheet').hidden || !document.getElementById('helpSheet').hidden,
   bar: () => document.querySelector('#view > .crumbs, #view .upbar:not(:empty)'),
   crumb: () => document.querySelector('#view > .crumbs > button:first-child, #view .upbar > button'),
   depth(){ return (this.crumb() ? 2 : S.view !== 'course' && VIEWS.includes(S.view) ? 1 : 0) + (this.sheet() ? 1 : 0); },
@@ -6254,6 +6405,7 @@ const Nav = {
   },
   up(){
     if (!document.getElementById('setSheet').hidden) return Settings.close();
+    if (!document.getElementById('helpSheet').hidden) return Help.close();
     if (!document.getElementById('acctSheet').hidden) return Acct.close();
     this.back = performance.now();
     const c = this.crumb(); if (c) return c.click();
@@ -6346,6 +6498,7 @@ function render(){
   // a line or a game under way brings its own book with it, whichever one was open last
   const going = S.view === 'drill' ? S.drillState : S.view === 'sandbox' ? S.sbState : null;
   if (going && going.side && going.side !== SIDE) useSide(going.side);
+  else if (S.view === 'drill' && !going && S.tr && S.tr.s !== SIDE && BOOKS[S.tr.s]) useSide(S.tr.s);      // an opening's tree in Train is in its own book
   if (S.view === 'sandbox' && !going){ const ss = sbSides(); if (ss.length === 1 && ss[0] !== SIDE) useSide(ss[0]); }
   setPerspective(viewSide());
   setTab(S.view); renderChrome();
@@ -6381,10 +6534,14 @@ document.addEventListener('click', e => {
   if (t.dataset.cpath !== undefined){ openPath(); return; }
   if (t.dataset.grad !== undefined){ go('grad', {top: true}); return; }
   if (t.dataset.soon){ const U = UNIT[t.dataset.soon]; useSide(U.side); setChapter(U.chapter, true); return; }
-  if (t.dataset.view){ if (t.dataset.view === 'course'){ S.deep = null; S.coursePath = false; } go(t.dataset.view); return; }
+  if (t.dataset.view){ if (t.dataset.view === 'course'){ S.deep = null; S.coursePath = false; }
+    // the Train tab opens on its own page, unless a line of its own is being played: a course's step, a play-along or a
+    // line that is over stays where it was left, and an opening's tree is one tap back from it
+    if (t.dataset.view === 'drill' && t.closest('.tabs')){ const D = S.drillState; if (!D || D.unit || D.walk || (D.guided && !D.tr) || D.state !== 'play'){ S.drillState = null; S.tr = null; } }
+    go(t.dataset.view); return; }
   if (t.dataset.ch){ setChapter(t.dataset.ch, true); return; }
   if (t.dataset.sbch){ sbSetFrom(null); sbSetChs(SIDE, [t.dataset.sbch]); SB_STATE[otherSide(SIDE)].scope = 'none'; SB_LAST = null; sbSave(); S.sbState = null; go('sandbox'); sbStart(); return; }
-  if (t.dataset.drillch){ S.dfilter.ch = SIDE + ':' + t.dataset.drillch; S.dmore = true; go('drill'); return; }
+  if (t.dataset.drillch){ Train.openChapter(SIDE, t.dataset.drillch); return; }
   // a lesson opened from a course line (its notes, the move that caught you) keeps the way back to that unit
   const from = () => S.view === 'study' ? S.studyFrom : S.view === 'drill' && S.drill && S.drill.unit && UNIT[S.drill.unit] ? (S.unit = S.drill.unit, 'unit') : S.view;
   if (t.dataset.lesson){ const L = LESSONS[t.dataset.lesson]; openLine(L.lines[0], undefined, from()); return; }
@@ -6425,12 +6582,12 @@ function partsHTML(C){
   return html;
 }
 function chapterHero(C){
-  const st = C.stats, dueN = Prog.dueCount();
+  const st = C.stats;
   return `<section class="hero">
     <div class="hero-board"><div class="board">${boardSVG(N[C.hero].f, {coords: true, last: N[C.hero].u ? [N[C.hero].u.slice(0,2), N[C.hero].u.slice(2,4)] : null, arrows: C.arrows, circles: C.circles, aria: C.cap})}</div>
       </div>
     <div><h2>${C.headline}</h2>
-      <div class="cta"><button class="btn primary" data-lesson="${C.first}">Start with the main line</button><button class="btn" data-sbch="${C.id}">Spar in the Sandbox</button><button class="btn ghost" data-drillch="${C.id}">Drill this opening${dueN ? '' : ''}</button></div>${typeof Dash !== 'undefined' ? Dash.heroHTML(SIDE, C) : ''}
+      <div class="cta"><button class="btn primary" data-lesson="${C.first}">Start with the main line</button><button class="btn" data-sbch="${C.id}">Spar in the Sandbox</button><button class="btn ghost" data-drillch="${C.id}">Train this opening</button></div>${typeof Dash !== 'undefined' ? Dash.heroHTML(SIDE, C) : ''}
     </div></section>`;
 }
 // an opening's notes from the house player's games are left out of its page: the lessons tagged In your games say it,
@@ -6463,7 +6620,7 @@ function renderLearn(){
     <div class="hero-board"><div class="board" id="heroBoard">${boardSVG(N[heroIdx].f, {coords: true, last: ['f1','c4'], arrows: ['c4f7r', 'f3g5g'], circles: ['f7r'], aria: 'The Italian setup: your bishop aims at f7'})}</div>
       <div class="hero-cap"><button class="btn small" id="heroReplay" aria-label="Replay the first moves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Replay</button></div></div>
     <div><h2>Aim everything at <em>f7</em>.</h2>
-      <div class="cta"><button class="btn primary" data-lesson="setup">Start with the setup</button><button class="btn" data-sbch="italian">Spar in the Sandbox</button><button class="btn ghost" data-drillch="italian">Drill this opening</button></div>${typeof Dash !== 'undefined' ? Dash.heroHTML(SIDE, C) : ''}
+      <div class="cta"><button class="btn primary" data-lesson="setup">Start with the setup</button><button class="btn" data-sbch="italian">Spar in the Sandbox</button><button class="btn ghost" data-drillch="italian">Train this opening</button></div>${typeof Dash !== 'undefined' ? Dash.heroHTML(SIDE, C) : ''}
     </div></section>`;
   html += learnBody(C, chapterNotes(C)) + '</div>';
   view.innerHTML = html;
@@ -6592,7 +6749,7 @@ function renderStudy(){
   }
   const oldTl = view.querySelector('.timeline'), oldScroll = oldTl ? oldTl.scrollTop : 0, sameLine = S.renderedLine === S.line;
   // the two switches and the engine's word: under the board, and on a phone after the word on the move (the move is what a lesson is read for)
-  const engrow = `<div class="engrow"><button class="eswitch" id="cEng" type="button" aria-pressed="${engOn}"><i aria-hidden="true"></i>Engine</button>${les ? `<button class="eswitch" id="cNums" type="button" aria-pressed="${!!SET.nums}"><i aria-hidden="true"></i>Move numbers</button>` : ''}<p class="evaltext" id="stext">${curEval ? `Engine: <b>${esc(curEval.txt)}</b>${curEval.num ? ` <span class="tnum" title="${NUMHINT}">(${curEval.num})</span>` : ''}` : ''}</p></div>`;
+  const engrow = `<div class="engrow"><button class="eswitch" id="cEng" type="button" aria-pressed="${engOn}"><i aria-hidden="true"></i>Engine</button>${les ? `<button class="eswitch" id="cNums" type="button" aria-pressed="${!!SET.nums}"><i aria-hidden="true"></i>Move numbers</button>` : ''}<p class="evaltext" id="stext">${curEval ? `Engine: <b>${esc(curEval.txt)}</b>${evNum(curEval)}` : ''}</p></div>`;
   S.renderedLine = S.line;
   view.innerHTML = `<div class="crumbs">${back}<span class="where">${where}</span><span class="spacer"></span>${navPrev}${navNext}</div>
   <div class="sgrid study">
@@ -6600,11 +6757,11 @@ function renderStudy(){
     <div class="bcol">
       <div class="mat top in"></div><div class="board-wrap">${evalBarHTML(idx, 'sbar')}<div class="board input" id="sb">${boardSVG(nd.f, studyBoardOpts())}</div></div><div class="mat bot in"></div>
       <div class="controls">
-        <button class="ctl" id="cFirst" aria-label="To the start" ${S.i === 0 ? 'disabled' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14M18 6l-8 6 8 6V6z"/></svg></button>
-        <button class="ctl" id="cPrev" aria-label="Back one move" ${S.i === 0 ? 'disabled' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
-        <button class="ctl play" id="cPlay" aria-label="Play through" aria-pressed="${!!S.playing}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="${S.playing ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z'}"/></svg></button>
-        <button class="ctl" id="cNext" aria-label="Forward one move" ${S.i >= line.n.length - 1 ? 'disabled' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
-        <button class="ctl" id="cLast" aria-label="To the end" ${S.i >= line.n.length - 1 ? 'disabled' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5v14M6 6l8 6-8 6V6z"/></svg></button>
+        <button class="ctl" id="cFirst" aria-label="First move" data-key="Home" ${S.i === 0 ? 'disabled' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14M18 6l-8 6 8 6V6z"/></svg></button>
+        <button class="ctl" id="cPrev" aria-label="Back one move" data-key="←" ${S.i === 0 ? 'disabled' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button class="ctl play" id="cPlay" aria-label="${S.playing ? 'Pause' : 'Play the moves'}" aria-pressed="${!!S.playing}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="${S.playing ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z'}"/></svg></button>
+        <button class="ctl" id="cNext" aria-label="Forward one move" data-key="→" ${S.i >= line.n.length - 1 ? 'disabled' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button class="ctl" id="cLast" aria-label="Last move" data-key="End" ${S.i >= line.n.length - 1 ? 'disabled' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5v14M6 6l8 6-8 6V6z"/></svg></button>
       </div>
       ${PHONE.matches ? '' : engrow}
       ${les && SET.nums ? `<p class="onote" ${orderNums(line, S.i).some(x => x[2]) ? '' : 'style="visibility:hidden" aria-hidden="true"'}><i aria-hidden="true"></i>Played at another turn than in the main line</p>` : ''}
@@ -6723,6 +6880,7 @@ document.getElementById('lvBtn').addEventListener('click', () => Acct.open(Cloud
 document.getElementById('acctSheet').addEventListener('click', e => { if (e.target.id === 'acctSheet') Acct.close(); });
 document.addEventListener('keydown', e => {
   if (Acct.mode){ if (e.key === 'Escape'){ e.preventDefault(); Acct.close(); } return; } // the sign-in sheet owns the keyboard while open
+  if (!document.getElementById('helpSheet').hidden) return;      // Help keeps the keyboard while it is open (app/help.js)
   if (e.target.closest && e.target.closest('input,textarea,select')) return;
   if (S.view === 'sandbox' && e.key === 'Enter' && !(e.target.closest && e.target.closest('button,a,summary,[role="tab"]')) && document.getElementById('setSheet').hidden){
     const b = document.getElementById(sbOver(S.drill) ? 'sbAgain' : !S.drill ? 'sbGo' : ''); if (b){ e.preventDefault(); b.click(); return; } }
@@ -6733,6 +6891,7 @@ document.addEventListener('keydown', e => {
     else if (e.key === 'End'){ e.preventDefault(); step(999); }
   }
   else if (S.view === 'unit' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')){ e.preventDefault(); ideaStep(e.key === 'ArrowRight' ? 1 : -1); }
+  else if (S.view === 'drill' && !S.drill && S.tr && (e.key === 'ArrowLeft' || e.key === 'Home')){ e.preventDefault(); const b = document.getElementById(e.key === 'Home' ? 'trTop' : 'trBk'); if (b && !b.disabled) b.click(); }      // an opening's tree in Train
   else if (S.view === 'sandbox' && S.drill && S.drill.kind === 'sbset'){
     const k = {ArrowRight: 1, ArrowLeft: -1, Home: -999, End: 999}[e.key];
     if (k){ e.preventDefault(); sbSetStep(k); }
@@ -6748,11 +6907,12 @@ document.addEventListener('keydown', e => {
   else if (S.view === 'explore' && S.ex){
     const k = {ArrowRight: 1, ArrowLeft: -1, Home: -999, End: 999}[e.key];
     if (k){ e.preventDefault(); exStopAuto(); exStep(k); }
+    else if ((e.key === 'f' || e.key === 'F') && !e.metaKey && !e.ctrlKey && !e.altKey){ e.preventDefault(); S.ex.flip = !S.ex.flip; exSave(); renderExplore(); }
   }
 });
 
 /* ------------------------------------------------------------------ DRILL */
-// Every line a drill can ask for, in both books, with what the Drill page filters on: [{s, id, L (its lesson), ch}].
+// Every line a drill can ask for, in both books, with its lesson and opening: [{s, id, L (its lesson), ch}].
 // Read from each book's own data, so the other colour's lines are there without opening that book.
 function bookLines(s){
   const B = BOOKS[s]; if (B._dl) return B._dl;
@@ -6760,7 +6920,7 @@ function bookLines(s){
   const byId = {}; B.lines.forEach(l => byId[l.id] = l);
   return (B._dl = B.drillable.map((id, k) => { const L = LIDX[s][byId[id].lesson]; return {s, id, L, ch: chOf[L.part], k, n: byId[id].n}; }));
 }
-// the Drill page's filter: every opening, or one ('w:italian'), and a priority
+// what Next line picks from after a line drill: every opening, or one ('w:italian'), and a priority (a playbook's depth)
 function eligibleLines(){
   const f = S.dfilter, [fs, fc] = f.ch === 'all' ? [] : f.ch.split(':');
   return ['w', 'b'].flatMap(s => bookLines(s)).filter(x => (f.ch === 'all' || (x.s === fs && x.ch === fc)) && (f.pri === 'all' || x.L.pri === f.pri));
@@ -6900,6 +7060,7 @@ function tryMove(from, to){
 function puzAfter(idx, u){ return applyMove(N[idx].f, u); } // puzzle reveal (fenAfter, below, replays moves from a full position)
 function finishLine(){
   const D = S.drill; if (D.state === 'done') return;
+  if (D.tr) return Train.finish(D);
   if (D.walk) return walkFinish(D);
   D.state = 'done'; D.busy = false;      // not busy: the board stays live, a move plays on from here
   if (D.guided){ const L = lessonOf(D.id); D.hint = null; if (L && LINES[D.id].main && !D.tour) markSeen(L.id); render(); return; }
@@ -7023,10 +7184,10 @@ function drillCtl(){
   if (!at || at.n < 1){ if (el.innerHTML) el.innerHTML = ''; return; }
   const ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`, i = at.i, n = at.n;
   const fk = el.contains(document.activeElement) ? document.activeElement.dataset.dv : null;
-  el.innerHTML = `<div class="controls"><button class="ctl" data-dv="-999" aria-label="To the start" ${i > 0 ? '' : 'disabled'}>${ic('M6 5v14M18 6l-8 6 8 6V6z')}</button>
-    <button class="ctl" data-dv="-1" aria-label="Back one move" ${i > 0 ? '' : 'disabled'}>${ic('M15 6l-6 6 6 6')}</button>
-    <button class="ctl" data-dv="1" aria-label="Forward one move" ${i < n ? '' : 'disabled'}>${ic('M9 6l6 6-6 6')}</button>
-    <button class="ctl" data-dv="999" aria-label="To the last move" ${i < n ? '' : 'disabled'}>${ic('M18 5v14M6 6l8 6-8 6V6z')}</button></div>`;
+  el.innerHTML = `<div class="controls"><button class="ctl" data-dv="-999" aria-label="First move" data-key="Home" ${i > 0 ? '' : 'disabled'}>${ic('M6 5v14M18 6l-8 6 8 6V6z')}</button>
+    <button class="ctl" data-dv="-1" aria-label="Back one move" data-key="←" ${i > 0 ? '' : 'disabled'}>${ic('M15 6l-6 6 6 6')}</button>
+    <button class="ctl" data-dv="1" aria-label="Forward one move" data-key="→" ${i < n ? '' : 'disabled'}>${ic('M9 6l6 6-6 6')}</button>
+    <button class="ctl" data-dv="999" aria-label="Last move" data-key="End" ${i < n ? '' : 'disabled'}>${ic('M18 5v14M6 6l8 6-8 6V6z')}</button></div>`;
   el.querySelectorAll('[data-dv]').forEach(b => b.onclick = () => drillView(+b.dataset.dv));
   if (fk){ const b = el.querySelector(`[data-dv="${fk}"]:not([disabled])`) || el.querySelector('[data-dv]:not([disabled])'); if (b) b.focus(); }
 }
@@ -7069,6 +7230,7 @@ function drillPanelHTML(){
       ${D.state === 'done' ? '' : `<p class="feedback">${D.msg || '&nbsp;'}</p>`}${doneBox}</div>`;
   }
   if (D.kind === 'eg' || D.kind === 'egq') return EG.panelHTML(D);
+  if (D.tr) return Train.panelHTML(D);
   if (D.walk) return walkPanelHTML(D);
   if (D.guided) return guidedPanelHTML(D);
   if (D.kind === 'rv') return Review.panelHTML(D);
@@ -7191,19 +7353,24 @@ function walkPanelHTML(D){
     return `<div class="dpanel wpanel">${head}<div class="status ${D.busy ? 'wait' : ''} ${D.tries ? 'bad' : ''}"><span class="bub"></span>Your move</div>
       ${D.why ? Why.html(D.why) : `<p class="feedback">${D.msg || (D.feed && D.feed.length ? D.feed.join('') : '&nbsp;')}</p>`}${rule}</div>`;
   }
-  const nx = N[n[D.i + 1]], my = nx && isMine(nx) && !D.busy, warn = D.flash && !D.flash.ok;
+  return `<div class="dpanel wpanel">${head}${alongCardHTML(D, ni => walkSay(s, ni))}${rule}</div>`;
+}
+// The coach's card while a line is played along with the arrow (a unit's step being watched, a Train session's Learn):
+// what the other side just played and why it matters, then your move and the reason for it (`say`).
+function alongCardHTML(D, say){
+  const n = LINES[D.id].n, nx = N[n[D.i + 1]], my = nx && isMine(nx) && !D.busy, warn = D.flash && !D.flash.ok;
   const face = m => typeof knightSVG === 'function' && SET.coach ? `<span class="cnface">${knightSVG(m)}</span>` : '';
   const who = typeof coachName === 'function' && SET.coach ? `<b class="gwho">${esc(coachName())}</b>` : '';
-  // what the other side just played, and why it matters; then your move and the reason for it
   const sw = D.said ? walkNote(moveWhy(n[D.i], 1)[0], 1) : '';
   const said = D.said ? `<p class="gsaid"><span class="wthem">${D.said.l.toLowerCase().startsWith(OPP.toLowerCase()) ? esc(D.said.l) : `${OPP}: ${esc(lc(D.said.l))}`}.</span>${sw ? ' ' + esc(sw) : ''}</p>` : '';
-  const why = my ? walkSay(s, n[D.i + 1]) : '';
+  const why = my ? say(n[D.i + 1]) : '';
   const guide = my ? `<p class="gmove">${esc(nx.l)}</p>${why ? `<p class="gwhy">${esc(why)}</p>` : ''}` : `<p class="gmove wait">&nbsp;</p>`;
-  return `<div class="dpanel wpanel">${head}<div class="coachnote gcoach" role="status">${face(warn ? 'think' : 'cheer')}<div class="cntx">${who}${said}${guide}${warn ? `<p class="gwarn">${esc(D.msg)}</p>` : ''}</div></div>${rule}</div>`;
+  return `<div class="coachnote gcoach" role="status">${face(warn ? 'think' : 'cheer')}<div class="cntx">${who}${said}${guide}${warn ? `<p class="gwarn">${esc(D.msg)}</p>` : ''}</div></div>`;
 }
 function renderDrillPanel(){ const el = document.getElementById('dpanel'); if (el){ el.innerHTML = drillPanelHTML(); wireDrillPanel(); if (drillOver(S.drill)) drillEngine(); pastWhyDraw(); } }
 function wireDrillPanel(){
   const D = S.drill;
+  if (D && D.tr) return Train.wirePanel(D);
   if (D && D.kind === 'rv') return Review.wirePanel();
   if (D && (D.kind === 'eg' || D.kind === 'egq')) return EG.wirePanel();
   const ws = document.getElementById('whyShow'); if (ws) ws.onclick = () => Why.show(renderDrillPanel);
@@ -7253,66 +7420,27 @@ function todayHTML(){
 }
 function fmtDue(r){ if (!r) return 'new'; const d = r.due - Date.now(); if (d <= 0) return 'due'; const days = Math.ceil(d / DAY); return `in ${days}d`; }
 function renderDrill(){
-  const f = S.dfilter, now = Date.now();
-  const el = eligibleLines();
-  const due = el.filter(x => { const r = Prog.rec(x.id); return r && r.due <= now; }).length;
-  const fresh = el.filter(x => !Prog.rec(x.id)).length;
-  const mastered = el.filter(x => (Prog.rec(x.id) || {}).box >= 4).length;
-  const segBtn = (key, val, label) => `<button data-f="${key}|${val}" aria-pressed="${f[key] === val}">${label}</button>`;
-  // every line, lesson by lesson, White's book and then Black's
-  const byLesson = new Map(); el.forEach(x => { const k = x.s + ':' + x.L.id; if (!byLesson.has(k)) byLesson.set(k, []); byLesson.get(k).push(x); });
-  // an opening at a time: each folds open to its lessons (two books of lines are too long a list to scroll)
-  const open = S.mopen || (S.mopen = new Set());
-  const table = sd => { const lm = BOOKS[sd].lineMap || (BOOKS[sd].lineMap = Object.fromEntries(BOOKS[sd].lines.map(l => [l.id, l])));
-    const lesson = ls => `<div class="mgroup"><p class="mhead">${esc(ls[0].L.title)}</p>${ls.map(x => { const r = Prog.rec(x.id), dd = fmtDue(r), l = lm[x.id];
-        return `<button class="mrow" data-drill="${x.id}"><span>${l.main ? 'Main line' : esc(l.title)}</span><span class="pips">${[1,2,3,4,5].map(k => `<i class="${k <= ((r || {}).box || 0) ? 'on' : ''}"></i>`).join('')}</span><span class="due ${dd === 'due' || dd === 'changed' ? 'now' : ''}">${dd}</span></button>`; }).join('')}</div>`;
-    const rows = BOOKS[sd].chapters.map(C => { const key = sd + ':' + C.id, ls = [...byLesson.values()].filter(g => g[0].s === sd && g[0].ch === C.id); if (!ls.length) return '';
-      const all = ls.flat(), d = all.filter(x => { const r = Prog.rec(x.id); return r && r.due <= now; }).length, isOpen = f.ch === key || open.has(key);
-      return `<details class="mch" data-mch="${key}" ${isOpen ? 'open' : ''}><summary><b>${esc(C.name)}</b><span class="tnum">${d ? `<i class="due now">${d} due</i>` : ''}${all.length} ${all.length === 1 ? 'line' : 'lines'}</span></summary>${isOpen ? ls.map(lesson).join('') : ''}</details>`; }).join('');
-    return rows ? `<div class="mside" data-bk="${sd}"><p class="mcol"><i class="sw ${sd}" aria-hidden="true"></i>${sideName(sd)}</p>${rows}</div>` : ''; };
-  const rows = table('w') + table('b');
-  const chRow = sd => `<div class="seg sbrow"><span class="mcol in"><i class="sw ${sd}" aria-hidden="true"></i>${sideName(sd)}</span>${BOOKS[sd].chapters.map(C => segBtn('ch', sd + ':' + C.id, esc(C.name))).join('')}</div>`;
-  const puzN = BOOKS.w.puzzles.length + BOOKS.b.puzzles.length;
   const D = S.drill;
-  const boardHTML = D ? '' : boardSVG(N[0].f, {coords: true});
+  if (!D){ Train.render(); return; }      // the tab's own page: today's five, the spots for you, your openings (app/train.js)
   // a line played inside a unit (along with the arrows or from memory) keeps a way back to that unit above the board
-  const UC = D && D.unit && UNIT[D.unit], RV = D && D.kind === 'rv';
-  const crumbs = UC ? `<div class="crumbs"><button class="btn up" data-unit="${UC.id}"><i class="upi" aria-hidden="true"></i><b>${esc(unitNo(UC))}</b></button><span class="where">${esc(UC.title)}</span></div>`
+  const UC = D.unit && UNIT[D.unit], RV = D.kind === 'rv';
+  const crumbs = D.tr && S.trs ? Train.crumbsHTML()
+    : UC ? `<div class="crumbs"><button class="btn up" data-unit="${UC.id}"><i class="upi" aria-hidden="true"></i><b>${esc(unitNo(UC))}</b></button><span class="where">${esc(UC.title)}</span></div>`
     : RV ? `<div class="crumbs"><button class="btn up" id="rvCrumb"><i class="upi" aria-hidden="true"></i><b>Your last games</b></button><span class="where">Your game against ${esc(D.opp)}</span></div>`
-    : D && D.rv ? `<div class="crumbs"><button class="btn up" id="rvCrumb"><i class="upi" aria-hidden="true"></i><b>Your last games</b></button></div>`
-    : D && !D.guided && !D.tour ? `<div class="crumbs"><button class="btn up" id="dHome"><i class="upi" aria-hidden="true"></i><b>Drill</b></button></div>`
-    : D && D.guided && !D.tour ? `<div class="crumbs"><button class="btn up" data-line="${D.id}"><i class="upi" aria-hidden="true"></i><b>The lesson</b></button></div>` : '';
-  view.innerHTML = `${crumbs}<div class="sgrid ${D ? '' : 'idle'}">
-    <div class="bcol"><div class="mat top"></div><div class="board ${D && (D.state === 'play' || drillOver(D)) ? 'input' : ''} ${D && D.guided ? 'guided' : ''}" id="db">${boardHTML}</div><div class="mat bot"></div>
+    : D.rv ? `<div class="crumbs"><button class="btn up" id="rvCrumb"><i class="upi" aria-hidden="true"></i><b>Your last games</b></button></div>`
+    : !D.guided && !D.tour ? `<div class="crumbs"><button class="btn up" id="dHome"><i class="upi" aria-hidden="true"></i><b>Train</b></button></div>`
+    : D.guided && !D.tour ? `<div class="crumbs"><button class="btn up" data-line="${D.id}"><i class="upi" aria-hidden="true"></i><b>The lesson</b></button></div>` : '';
+  view.innerHTML = `${crumbs}<div class="sgrid">
+    <div class="bcol"><div class="mat top"></div><div class="board ${D.state === 'play' || drillOver(D) ? 'input' : ''} ${D.guided ? 'guided' : ''}" id="db"></div><div class="mat bot"></div>
       <div class="sbtool"><div id="dctl"></div><p class="evaltext" id="deval" ${drillOver(D) ? '' : 'hidden'}>Engine: thinking…</p></div></div>
-    <div class="ccol">
-      <div id="dpanel">${D ? drillPanelHTML() : ''}</div>
-      ${D ? '<div hidden>' : ''}${todayHTML()}${!D && typeof Review !== 'undefined' ? Review.drillCard() : ''}
-      <details class="dmore" ${S.dmore ? 'open' : ''}><summary><span><b>Pick lines yourself</b><span>${due} due · ${fresh} not started · ${mastered} solid</span></span></summary>
-      <div class="dpanel">
-        <div class="lesson-actions"><button class="btn" id="smart">${due ? 'Review what\'s due' : 'Start next line'}</button>${puzN ? `<button class="btn" id="shots">Missed shots from your games</button>` : ''}</div>
-        <div><p class="kicker" style="margin-bottom:6px">Which opening</p><div class="seg">${segBtn('ch','all','All')}</div>${chRow('w')}${chRow('b')}</div>
-        <div><div class="seg">${segBtn('pri','all','Any priority')}${segBtn('pri','core','Core')}${segBtn('pri','common','Common')}${segBtn('pri','rare','Rare')}</div></div>
-        <div><p class="kicker" style="margin-bottom:6px">Start each line</p><div class="seg">${segBtn('from','branch','Where it branches')}${segBtn('from','start','From move 1')}</div></div>
-      </div>
-      <div class="dpanel"><p class="kicker">Every line</p><div class="mtable">${rows}</div></div></details>${D ? '</div>' : ''}
-    </div></div>`;
-  if (D) renderDrillBoard();
+    <div class="ccol"><div id="dpanel">${drillPanelHTML()}</div></div></div>`;
+  renderDrillBoard();
   wireDrillPanel();
-  if (D && D.kind === 'line' && D.state === 'play' && D.busy){ D.busy = false; setTimeout(drillAdvance, PACE.start); }
+  if (D.kind === 'line' && D.state === 'play' && D.busy){ D.busy = false; setTimeout(drillAdvance, PACE.start); }
   if (RV && D.state === 'play' && (D.busy || D.i === 0)){ D.busy = false; setTimeout(() => Review.advance(), PACE.start); }
   const rc = document.getElementById('rvCrumb'); if (rc) rc.onclick = () => Review.back();
-  const dh = document.getElementById('dHome'); if (dh) dh.onclick = () => { S.drill = S.drillState = null; renderDrill(); pageTo(0); };
-  const dg = document.getElementById('dailyGo'); if (dg) dg.onclick = dailyGo;
-  const rl = document.getElementById('rvLast'); if (rl) rl.onclick = () => { S.gseg = 'games'; go('games'); };
-  const rdb = document.getElementById('rvDrillB'); if (rdb) rdb.onclick = () => Review.drillBook(rdb.dataset.id);
-  const dm = view.querySelector('.dmore'); if (dm) dm.ontoggle = () => { S.dmore = dm.open; };
-  // an opening's lines are drawn when it is opened
-  view.querySelectorAll('.mch').forEach(m => m.ontoggle = () => { const k = m.dataset.mch, was = open.has(k); if (m.open === was && (m.open ? m.querySelector('.mgroup') : true)) return; m.open ? open.add(k) : open.delete(k); if (m.open && !m.querySelector('.mgroup')){ const y = pageY(); renderDrill(); pageTo(y); } });
-  document.getElementById('smart').onclick = () => startSmart(nextSmart());
-  const sh = document.getElementById('shots'); if (sh) sh.onclick = () => { if (!DATA.puzzles.length) useSide(otherSide(SIDE)); startPuzzle(0); };
-  view.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { const [k, v] = b.dataset.f.split('|'); S.dfilter[k] = v; renderDrill(); });
-  view.querySelectorAll('[data-drill]').forEach(b => b.onclick = () => { const sd = b.closest('[data-bk]').dataset.bk; if (sd !== SIDE) useSide(sd); startDrillLine(b.dataset.drill); });
+  const dh = document.getElementById('dHome'); if (dh) dh.onclick = () => { Nav.back = performance.now(); S.drill = S.drillState = null; render(); setHash(); };
+  const tl = document.getElementById('trLeave'); if (tl) tl.onclick = () => Train.leave();
   wireBoardInput();
 }
 /* A piece in the hand. Under a mouse it is carried at the pointer. A finger would cover it, so on a touch screen the
@@ -7653,18 +7781,18 @@ function sbCtlHTML(){
   const D = S.drill, ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
   if (sbOver(D)){
     const i = D.vi, n = D.hist.length - 1;
-    return `<div class="sbtool"><div class="controls"><button class="ctl" data-sbv="-999" aria-label="To the start" ${i > 0 ? '' : 'disabled'}>${ic('M6 5v14M18 6l-8 6 8 6V6z')}</button>
-      <button class="ctl" data-sbv="-1" aria-label="Back one move" ${i > 0 ? '' : 'disabled'}>${ic('M15 6l-6 6 6 6')}</button>
-      <button class="ctl" data-sbv="1" aria-label="Forward one move" ${i < n ? '' : 'disabled'}>${ic('M9 6l6 6-6 6')}</button>
-      <button class="ctl" data-sbv="999" aria-label="To the last move" ${i < n ? '' : 'disabled'}>${ic('M18 5v14M6 6l8 6-8 6V6z')}</button></div>
-    <p class="evaltext" id="sbeval">${(ei => ei ? `Engine: <b>${esc(ei.txt)}</b>${ei.num ? ` <span class="tnum" title="${NUMHINT}">(${ei.num})</span>` : ''}` : 'Engine: thinking…')(evalInfo(N[D.hist[i]].e))}</p></div>`;
+    return `<div class="sbtool"><div class="controls"><button class="ctl" data-sbv="-999" aria-label="First move" data-key="Home" ${i > 0 ? '' : 'disabled'}>${ic('M6 5v14M18 6l-8 6 8 6V6z')}</button>
+      <button class="ctl" data-sbv="-1" aria-label="Back one move" data-key="←" ${i > 0 ? '' : 'disabled'}>${ic('M15 6l-6 6 6 6')}</button>
+      <button class="ctl" data-sbv="1" aria-label="Forward one move" data-key="→" ${i < n ? '' : 'disabled'}>${ic('M9 6l6 6-6 6')}</button>
+      <button class="ctl" data-sbv="999" aria-label="Last move" data-key="End" ${i < n ? '' : 'disabled'}>${ic('M18 5v14M6 6l8 6-8 6V6z')}</button></div>
+    <p class="evaltext" id="sbeval">${(ei => ei ? `Engine: <b>${esc(ei.txt)}</b>${evNum(ei)}` : 'Engine: thinking…')(evalInfo(N[D.hist[i]].e))}</p></div>`;
   }
   if (!D || D.kind !== 'sbset') return '';
   const back = D.hist.length > 1, fwd = D.fwd.length > 0;
-  return `<div class="sbtool"><div class="controls"><button class="ctl" data-sbstep="-999" aria-label="To the start" ${back ? '' : 'disabled'}>${ic('M6 5v14M18 6l-8 6 8 6V6z')}</button>
-      <button class="ctl" id="sbSetBack" data-sbstep="-1" aria-label="Back one move" ${back ? '' : 'disabled'}>${ic('M15 6l-6 6 6 6')}</button>
-      <button class="ctl" id="sbSetFwd" data-sbstep="1" aria-label="Forward one move" ${fwd ? '' : 'disabled'}>${ic('M9 6l6 6-6 6')}</button>
-      <button class="ctl" data-sbstep="999" aria-label="To the last move" ${fwd ? '' : 'disabled'}>${ic('M18 5v14M6 6l8 6-8 6V6z')}</button></div>
+  return `<div class="sbtool"><div class="controls"><button class="ctl" data-sbstep="-999" aria-label="First move" data-key="Home" ${back ? '' : 'disabled'}>${ic('M6 5v14M18 6l-8 6 8 6V6z')}</button>
+      <button class="ctl" id="sbSetBack" data-sbstep="-1" aria-label="Back one move" data-key="←" ${back ? '' : 'disabled'}>${ic('M15 6l-6 6 6 6')}</button>
+      <button class="ctl" id="sbSetFwd" data-sbstep="1" aria-label="Forward one move" data-key="→" ${fwd ? '' : 'disabled'}>${ic('M9 6l6 6-6 6')}</button>
+      <button class="ctl" data-sbstep="999" aria-label="Last move" data-key="End" ${fwd ? '' : 'disabled'}>${ic('M18 5v14M6 6l8 6-8 6V6z')}</button></div>
       <button class="btn small flipbtn" type="button" data-sbset="${otherSide(SIDE)}">${ICO.flip}Flip the board</button></div>`;
 }
 function sbSetPanelHTML(){
@@ -8252,9 +8380,9 @@ function renderUnit(){
     ${prevOpen ? `<button class="btn small unav" data-unit="${prevOpen.id}" aria-label="Previous ${uword(U)}">‹<span class="navtxt"> ${unitNo(prevOpen)}</span></button>` : ''}${nextU && unitOpen(nextU) ? `<button class="btn small unav" data-unit="${nextU.id}" aria-label="Next ${uword(U)}"><span class="navtxt">${unitNo(nextU)} </span>›</button>` : ''}</div>`;
   const idea = `<div class="idea"><div class="board" id="ideaBoard">${slideSVG(U, s)}</div>
     <div class="ideacap"><p class="kicker">${W ? 'Step' : U.kind === 'skill' ? 'The habit ·' : 'The idea ·'} ${S.slide + 1} of ${cards.length}${s.game ? ' · ' + esc(s.game) : ''}</p><h3>${esc(s.h)}</h3>${W ? bullets(s.t) : bullets(firstOf(s.t))}
-      <div class="ideanav"><button class="ctl" id="iPrev" aria-label="Previous picture" ${S.slide === 0 ? 'disabled' : ''}>${ICON.prev}</button>
+      <div class="ideanav"><button class="ctl" id="iPrev" aria-label="Previous picture" data-key="←" ${S.slide === 0 ? 'disabled' : ''}>${ICON.prev}</button>
         <span class="dots" aria-hidden="true">${cards.map((_, k) => `<i class="${k === S.slide ? 'cur' : W ? (up(U.id)['d' + k] ? 'on' : '') : (seenIdea || k < S.slide) ? 'on' : ''}"></i>`).join('')}</span>
-        <button class="ctl" id="iNext" aria-label="Next picture" ${S.slide >= cards.length - 1 ? 'disabled' : ''}>${ICON.next}</button>${W && open ? `<button class="btn small" id="iWatch" type="button">Watch this step</button>` : ''}</div></div></div>`;
+        <button class="ctl" id="iNext" aria-label="Next picture" data-key="→" ${S.slide >= cards.length - 1 ? 'disabled' : ''}>${ICON.next}</button>${W && open ? `<button class="btn small" id="iWatch" type="button">Watch this step</button>` : ''}</div></div></div>`;
   const lockN = L.slice(0, U.k).find(V => !V.soon && !unitPassed(V));
   const lockTxt = !open ? (X && !gradAt() ? 'Finish your first course to open this.' : lockN ? `Pass ${unitNo(lockN).toLowerCase()} to open this.` : '') : '';
   const XD = !X && gradAt() ? deepFor(U) : null;
@@ -8861,14 +8989,22 @@ const EngineUI = {
   },
   bar(){
     const h = this.host; if (!h || !this.ready()) return;
-    const top = this.r && this.r.lines[0], ei = top ? evalInfo(top.s) : null;
-    const tw = h.text && document.getElementById(h.text); if (tw && (ei || this.r.over)) tw.classList.remove('wait');
+    const r = this.r, top = r && r.lines[0], ei = top ? evalInfo(top.s) : null;
+    // A game over has no line to read a number from: a mate fills the bar with the colour that gave it (the side to move
+    // is the one mated), a draw stands level. It used to keep whatever height it had, which was the middle on a new board.
+    const won = r && r.over === 'mate' ? (new Chess(h.fen).turn() === 'w' ? 'Black' : 'White') : '';
+    const pct = ei ? ei.pct : r && r.over ? (won ? (won === 'White' ? 100 : 0) : 50) : null;
+    const tw = h.text && document.getElementById(h.text); if (tw && (ei || r.over)) tw.classList.remove('wait');
     const f = h.bar && document.querySelector(`#${h.bar} .fill`);
-    if (f && ei) f.style.height = (h.flip ? 100 - ei.pct : ei.pct).toFixed(1) + '%';
+    if (pct !== null && h.bar){ this.last[h.bar] = pct; if (f) f.style.height = (h.flip ? 100 - pct : pct).toFixed(1) + '%'; }
     const t = h.text && document.getElementById(h.text);
-    if (t && ei) t.innerHTML = `Engine, depth ${this.r.d}: <b>${esc(ei.txt)}</b>${ei.num ? ` <span class="tnum" title="${NUMHINT}">(${ei.num})</span>` : ''}`;
-    else if (t && this.r && this.r.over) t.innerHTML = `<b>${this.r.over === 'mate' ? 'Checkmate' : this.r.over === 'stalemate' ? 'Stalemate: a draw' : 'A draw'}</b>`;   // a game over has no line
-  }
+    if (t && ei) t.innerHTML = `Engine, depth ${r.d}: <b>${esc(ei.txt)}</b>${evNum(ei)}`;
+    else if (t && r && r.over) t.innerHTML = `<b>${won ? `Checkmate: ${won} wins` : r.over === 'stalemate' ? 'Stalemate: a draw' : 'A draw'}</b>`;   // a game over has no line
+  },
+  // the height each bar last showed (White's share), so a bar drawn again starts there and moves only as far as the new
+  // verdict takes it, never from the middle at every step
+  last: {},
+  barAt(id, flip){ const p = this.last[id] === undefined ? 50 : this.last[id]; return (flip ? 100 - p : p).toFixed(1); }
 };
 function engineCardHTML(r, h){
   const head = (right) => `<div class="ehead"><span class="kicker">Engine</span><span class="edepth">${right}</span></div>`;
@@ -8885,7 +9021,7 @@ function engineCardHTML(r, h){
   const spin = !r || !r.done ? '<i class="spin" aria-hidden="true"></i>' : '';
   const said = !!(h.text && document.getElementById(h.text));        // the verdict and the depth are under the board already
   const depth = said ? spin : `${spin}${r && r.d ? `depth ${r.d}` : 'starting…'}`;
-  let h2 = said ? '' : !ei ? `<p class="eeval wait">Thinking…</p>` : `<p class="eeval"><b>${esc(ei.txt)}</b>${ei.num ? ` <span class="tnum" title="${NUMHINT}">${ei.num}</span>` : ''}</p>`;
+  let h2 = said ? '' : !ei ? `<p class="eeval wait">Thinking…</p>` : `<p class="eeval"><b>${esc(ei.txt)}</b>${evNum(ei)}</p>`;
   // a position your book goes on from, on your move: what your book plays here, in its own words, whatever the engine
   // ranks first (its favourite is often another good move: the Ruy Lopez bishop where your book plays the Italian one).
   // It depends on the position alone, so every search's card of a position has it or doesn't: the card keeps its shape
@@ -9035,7 +9171,8 @@ const ICO = {
   prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
   next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
   last: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5v14M6 6l8 6-8 6V6z"/></svg>',
-  flip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.500 11a7.600 7.600 0 0 1 13.400-4L20 9.200M20 4.200v5h-5M19.500 13a7.600 7.600 0 0 1-13.400 4L4 14.800M4 19.800v-5h5"/></svg>',
+  // a little board, its squares in two colours, with the two arrows that turn it round about it (the arrows alone read as Refresh)
+  flip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6.5" width="11" height="11" rx="1.8" stroke-width="1.6"/><path d="M7.3 7.3H12V12H7.3zM12 12h4.7v4.7H12z" fill="currentColor" stroke="none"/><path d="M9.6 2.6A9.6 9.6 0 0 1 21.4 9.6M14.4 21.4A9.6 9.6 0 0 1 2.6 14.4"/><path d="M18.6 9.2 21.6 10.4 22.6 7.3M5.4 14.8 2.4 13.6 1.4 16.7"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>', pause: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>'
 };
 function renderExplore(){
@@ -9050,17 +9187,17 @@ function renderExplore(){
   view.innerHTML = `<div class="sgrid hasup">
     <div class="upbar">${upBtn(bw ? `Back to ${bw}` : 'Back', 'id="exBack"', esc(sub))}</div>
     <div class="bcol">
-      <div class="mat top in"></div><div class="board-wrap"><div class="evalbar ${X.flip ? 'flip' : ''}" id="xbar" aria-hidden="true"><div class="fill" style="height:50%"></div><div class="mid"></div></div><div class="board ${X.busy || X.auto ? '' : 'input'}" id="xb"></div></div><div class="mat bot in"></div>
+      <div class="mat top in"></div><div class="board-wrap"><div class="evalbar ${X.flip ? 'flip' : ''}" id="xbar" aria-hidden="true"><div class="fill" style="height:${EngineUI.barAt('xbar', X.flip)}%"></div><div class="mid"></div></div><div class="board ${X.busy || X.auto ? '' : 'input'}" id="xb"></div></div><div class="mat bot in"></div>
       <div class="controls">
-        <button class="ctl" id="xFirst" aria-label="Back to the start of the game" ${X.i === 0 ? 'disabled' : ''}>${ICO.first}</button>
-        <button class="ctl" id="xPrev" aria-label="Back one move" ${X.i === 0 ? 'disabled' : ''}>${ICO.prev}</button>
-        <button class="ctl play" id="xPlay" aria-label="${X.auto ? 'Stop' : 'Play the moves forward'}" aria-pressed="${!!X.auto}" ${X.i >= n && !X.auto ? 'disabled' : ''}>${X.auto ? ICO.pause : ICO.play}</button>
-        <button class="ctl" id="xNext" aria-label="Forward one move" ${X.i >= n ? 'disabled' : ''}>${ICO.next}</button>
-        <button class="ctl" id="xLast" aria-label="To the last move" ${X.i >= n ? 'disabled' : ''}>${ICO.last}</button>
-        <button class="ctl" id="xFlip" aria-label="Flip the board" title="Flip the board">${ICO.flip}</button>
+        <button class="ctl" id="xFirst" aria-label="First move" data-key="Home" ${X.i === 0 ? 'disabled' : ''}>${ICO.first}</button>
+        <button class="ctl" id="xPrev" aria-label="Back one move" data-key="←" ${X.i === 0 ? 'disabled' : ''}>${ICO.prev}</button>
+        <button class="ctl play" id="xPlay" aria-label="${X.auto ? 'Pause' : 'Play the moves'}" aria-pressed="${!!X.auto}" ${X.i >= n && !X.auto ? 'disabled' : ''}>${X.auto ? ICO.pause : ICO.play}</button>
+        <button class="ctl" id="xNext" aria-label="Forward one move" data-key="→" ${X.i >= n ? 'disabled' : ''}>${ICO.next}</button>
+        <button class="ctl" id="xLast" aria-label="Last move" data-key="End" ${X.i >= n ? 'disabled' : ''}>${ICO.last}</button>
+        <button class="ctl flip" id="xFlip" aria-label="Flip the board" data-key="F">${ICO.flip}</button>
       </div>
-      ${B && X.moves.length >= B ? `<div class="xcame" ${X.i !== B ? '' : 'style="visibility:hidden"'}><button class="btn small" id="xCame" ${X.i !== B ? '' : 'tabindex="-1" aria-hidden="true"'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Back to where you started</button></div>` : ''}
       <p class="evaltext" id="xeval">&nbsp;</p>
+      ${B && X.moves.length >= B ? `<div class="xcame" ${X.i !== B ? '' : 'style="visibility:hidden"'}><button class="btn small" id="xCame" ${X.i !== B ? '' : 'tabindex="-1" aria-hidden="true"'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Back to where you started</button></div>` : ''}
     </div>
     <div class="ccol">
       <div class="dpanel">${opnHTML(Openings.ofMoves(X.moves.slice(0, X.i), X.start))}
@@ -9595,7 +9732,7 @@ const Product = {
       <ol class="steps3">${li(1, 'Make an account')}${li(2, 'Connect your chess account')}${li(3, 'Pick your lines')}<\/ol>`;
   },
   locked(tab){
-    const T = {course: ['Your course'], drill: ['Drill'], games: ['Your games'], shop: ['Shop']}[tab] || ['This section'];
+    const T = {course: ['Your course'], drill: ['Train'], games: ['Your games'], shop: ['Shop']}[tab] || ['This section'];
     const out = this.signedOut(), idx = [LINES[DATA.lessons[0].lines[0]].n.slice(-1)[0], LINES[DATA.lessons[1].lines[0]].n.slice(-1)[0], LINES[DATA.lessons[2].lines[0]].n.slice(-1)[0]];
     view.innerHTML = `<div class="pv"><section class="plocked"><div class="lk">${ICON.lock}<\/div><h3>${T[0]}<\/h3><p>Opens once your games are in.<\/p>
       <div class="cta">${out ? `<button class="btn primary" data-acct="signup">Create your account<\/button>` : `<button class="btn primary" data-pgo="setup">Connect your account<\/button>`}<button class="btn" data-view="sandbox">Open the sandbox<\/button><\/div>
@@ -10288,7 +10425,7 @@ const Coach = {
       endings: ['Pick the endings you want', 'Then win them against the engine'],
       course: 'The big button is always your next step.',
       learn: 'Tap a lesson to step through it.',
-      drill: ['Five lines a day keep your streak', 'Miss twice and the arrow shows it'],
+      drill: S.tr ? ['Follow their replies down the tree', 'Train from here takes every branch below'] : ['I pick the spots you slip on', 'Or pick one in an opening'],
       games: ['Every game you have played, in numbers', 'My read is on top'],
       study: ['Step through with the arrows', 'Move a piece to try something else'],
       explore: ['Move for either side', 'The engine answers'],
@@ -10329,10 +10466,10 @@ const Coach = {
     if (this.holdNote()) return;                                                       // a streak on hold: today's five win it back
     // (not on Your games: the dots on its Recap and Games parts say both, and a bubble there would cover the numbers)
     if (v !== 'games' && Recap.announce()) return;                                     // a finished month's recap that hasn't been opened yet
-    if (v !== 'games' && Review.announce()) return;                                    // a game that left the book: the line to drill
+    if (v !== 'games' && !(v === 'drill' && !S.drill) && Review.announce()) return;     // a game that left the book: the line to drill (Train's page has it as a card)
     const tab = ['course', 'learn', 'drill', 'games', 'sandbox', 'endings', 'shop', 'study', 'explore'].includes(v) ? v : null;
     // a part of Your games has its own first word
-    const part = v === 'games' && S.gseg === 'games' ? 'games-last' : v === 'games' && (S.gseg === 'recap' || S.gseg === 'open') ? 'games-' + S.gseg : tab;
+    const part = v === 'games' && S.gseg === 'games' ? 'games-last' : v === 'games' && (S.gseg === 'recap' || S.gseg === 'open') ? 'games-' + S.gseg : v === 'drill' && !S.drill ? (S.tr ? 'train-tree' : 'train') : tab;      // (Train's page and an opening's tree are places of their own)
     if (part && this.once('tab-' + part, this.tip())) return;
     const n = tab && this.news(tab); if (n && this.today('news-' + tab, n)) return;
     this.hush();
@@ -10924,17 +11061,7 @@ const Review = {
     const a = document.getElementById('rvAgain'); if (a) a.onclick = () => this.drill(D.rid, D.part);
     const b = document.getElementById('rvBack'); if (b) b.onclick = () => this.back();
   },
-  back(){ S.drill = S.drillState = null; S.gseg = 'games'; go('games'); },
-  // on the Drill page: the spots the last games left to drill, when there are any
-  drillCard(){
-    if (!this.on()) return '';
-    const L = this.list().filter(R => this.todo(R)); if (!L.length) return '';
-    const n = L.reduce((a, R) => { const d = R.d || {}; return a + ((R.by === 'opp' || R.by === 'me') && !(d.o && d.o[1]) ? 1 : 0) + (R.mk && !(d.m && d.m[1]) ? 1 : 0); }, 0), R = L[0];
-    const lf = this.left()[0];
-    if (lf){ const w = this.leftWords(lf);
-      return `<section class="dpanel rvcue"><div><p class="kicker">You left your book in a game<\/p><p class="tline">${esc(w[0])}.<\/p>${w[1] ? `<p class="rvsub">${esc(w[1])}.<\/p>` : ''}<\/div><div class="lesson-actions"><button class="btn primary" type="button" id="rvDrillB" data-id="${esc(lf.id)}">Drill the line<\/button><button class="btn" type="button" id="rvLast">${n > 1 ? `All ${n} spots` : 'See the game'}<\/button><\/div><\/section>`; }
-    return `<section class="dpanel rvcue"><div><p class="kicker">From your last games<\/p><p class="tline">${plural(n, 'spot')} to drill<\/p><\/div><div class="lesson-actions"><button class="btn" type="button" id="rvLast">See them<\/button><\/div><\/section>`;
-  }
+  back(){ S.drill = S.drillState = null; S.gseg = 'games'; go('games'); }
 };
 // a position the Sandbox can start from, in either book
 function sbCanFromIn(s, idx){ return s === SIDE ? sbCanFrom(idx) : idx !== 0 && (BOOKS[s].nodes[idx].k || []).some(c => Review.inBook(s).has(c)); }
@@ -11503,7 +11630,7 @@ const Dash = {
     // far under the rest, with another answer in the library: the switch, and the drill beside it
     const far = rows.find(r => r.alt && r.t[0] >= DASH_FAR && r.gap >= DASH_FAR && r.v <= 42);
     if (far) out.push({tone: 'bad', id: 'far:' + far.s + ':' + far.C.id, h: `${nm(far)}: you score ${far.v}%`, p: `${games(far.t[0])}. Your other ${col(far.s)} openings score ${sc(T.col[far.s])}%. The library has another answer: ${lc(far.alt.name)}.`,
-      go: [[`switch:${far.alt.slot}:${far.alt.id}`, 'Try the other line', 1], [`drillch:${far.s}:${far.C.id}`, 'Drill this one']]});
+      go: [[`switch:${far.alt.slot}:${far.alt.id}`, 'Try the other line', 1], [`drillch:${far.s}:${far.C.id}`, 'Train this one']]});
     // the biggest leak outside the openings (the clock, a kind of endgame, a piece up and not won, after two losses)
     const deep = this.adviceDeep(T); if (deep[0]) out.push(deep[0]);
     // the kind of game that suits the player, when an opening in play goes the other way and the library has one that doesn't
@@ -11514,7 +11641,7 @@ const Dash = {
         go: [[`switch:${hit.a.slot}:${hit.a.id}`, 'Try that line', 1]]}); }
     // lacking: the lines to drill
     for (const r of rows){ if (out.length >= 3 || out.filter(o => o.id.startsWith('low:')).length >= 2 || r === far || r.gap < DASH_GAP) continue;
-      out.push({tone: 'warn', id: 'low:' + r.s + ':' + r.C.id, h: `${nm(r)}: you score ${r.v}%`, p: `${games(r.t[0])}, ${r.gap} points under your ${col(r.s)} average.${known(r)}`, go: [[`drillch:${r.s}:${r.C.id}`, 'Drill these lines', 1], [`open:${r.s}:${r.C.id}`, 'Open it']]}); }
+      out.push({tone: 'warn', id: 'low:' + r.s + ':' + r.C.id, h: `${nm(r)}: you score ${r.v}%`, p: `${games(r.t[0])}, ${r.gap} points under your ${col(r.s)} average.${known(r)}`, go: [[`drillch:${r.s}:${r.C.id}`, 'Train these lines', 1], [`open:${r.s}:${r.C.id}`, 'Open it']]}); }
     // one line that costs points
     const line = this.lines(T, -1)[0];
     if (line && out.length < 3 && !out.some(o => o.id.endsWith(':' + line.s + ':' + line.ch))) out.push({tone: 'warn', id: 'line:' + line.id, h: `${line.title}: you score ${line.v}%`, p: `${line.chName} with ${col(line.s)}, ${games(line.t[0])}.`, go: [[`line:${line.s}:${line.main}`, 'Drill the line', 1]]});
@@ -11523,7 +11650,7 @@ const Dash = {
     const L = T.leaks[0]; if (L && L.n >= 3 && out.length < 3) out.push({tone: 'info', id: 'leak', h: 'Where you leave your book most', leak: L});
     // and what goes well
     const best = rows.slice().sort((a, b) => a.gap - b.gap)[0]; if (best && best.gap <= -DASH_GAP && out.length < 3) out.push({tone: 'good', id: 'best', h: `Your best: ${nm(best)}, where you score ${best.v}%`, p: `${games(best.t[0])}, ${-best.gap} points over your ${col(best.s)} average.`, go: [[`open:${best.s}:${best.C.id}`, 'Open it']]});
-    if (!out.length) out.push({tone: 'good', id: 'even', h: 'Nothing stands out', p: 'No opening is far under the others. Keep the daily five going.', go: [['drill', 'Go to Drill']]});
+    if (!out.length) out.push({tone: 'good', id: 'even', h: 'Nothing stands out', p: 'No opening is far under the others. Keep the daily five going.', go: [['drill', 'Go to Train']]});
     return out.slice(0, 3);
   },
   // what the deeper numbers say needs work, the costliest first: each card's cost is the points it loses in a hundred games
@@ -11532,7 +11659,7 @@ const Dash = {
     const out = [], N = X.n, avg = this.score(T.all), sc = t => this.score(t), at = (k, b) => this.at(X, k, b), games = n => plural(n, 'game');
     const tY = at('tt', 'yes'), tN = at('tt', 'no'), C = X.tb[0];
     if (C >= 20 && tY[0] >= 10 && tY[0] / C >= 0.15 && sc(tN) - sc(tY) >= 10)
-      out.push({cost: (sc(tN) - sc(tY)) * tY[0] / N, tone: 'warn', id: 'x:tt', h: `Short of time in ${this.pct(tY[0], C)}% of your games`, p: `You score ${sc(tY)}% when your clock falls under a tenth, ${sc(tN)}% when it doesn't. Moves you know cost no time: the drill makes your book quick.`, go: [['drill', 'Drill your book', 1]]});
+      out.push({cost: (sc(tN) - sc(tY)) * tY[0] / N, tone: 'warn', id: 'x:tt', h: `Short of time in ${this.pct(tY[0], C)}% of your games`, p: `You score ${sc(tY)}% when your clock falls under a tenth, ${sc(tN)}% when it doesn't. Moves you know cost no time: the drill makes your book quick.`, go: [['drill', 'Train your book', 1]]});
     const up = at('mat', 'up'); if (up[0] >= 10 && sc(up) <= 78)
       out.push({cost: (90 - sc(up)) * up[0] / N, tone: 'warn', id: 'x:conv', h: `A piece up: you score ${sc(up)}%`, p: `${games(up[0])} where you got a piece ahead and never fell one behind: ${up[1]} won. Trade pieces, not pawns, and take it into an ending.`, go: [['endings', 'Practise endings', 1]]});
     for (const [b, unit, name] of [['rook', 'eg-rook', 'Rook endings'], ['pawn', 'eg-kp', 'King and pawn endings'], ['rm', 'eg-rook', 'Rooks with minor pieces'], ['minor', '', 'Bishop and knight endings'], ['queen', '', 'Queen endings']]){
@@ -11841,7 +11968,7 @@ const Dash = {
     if (k === 'egunit'){ if (EG.unit(x)) return EG.openUnit(x); return go('endings'); }
     if (k === 'open'){ useSide(x); return setChapter(y, true); }
     if (k === 'line'){ useSide(x); if (LINES[y]) startDrillLine(y); return; }
-    if (k === 'drillch'){ useSide(x); S.dfilter.ch = x + ':' + y; S.dmore = true; const nx = nextSmart(); if (nx) return startSmart(nx); return go('drill'); }
+    if (k === 'drillch') return Train.openChapter(x, y);       // the opening opened in Train, a spot at a time
   },
 
   /* ---- the same numbers on an opening's own page: its record under the hero's buttons, each lesson's on its card */
@@ -11857,6 +11984,393 @@ const Dash = {
     const T = this.fold('all'), t = T.ls[s + ':' + id]; if (!t || !t[0]) return '';
     const v = this.score(t), gap = t[0] >= DASH_LINE ? this.score(T.col[s]) - v : 0;
     return `<span class="lrec ${gap >= 15 ? 'dn' : gap <= -15 ? 'up' : ''}">${plural(t[0], 'game')} · ${v}%<\/span>`;
+  }
+};
+
+/* Help: the sheet behind the ? beside Settings and the account (on a phone with no room for it in the corner, the first
+   row of Settings opens it). Short answers to the questions players ask, the way chess.com's and lichess's help pages
+   are laid out (a search, then the questions by subject, then the keys the boards answer to), folded so that only the
+   question that is opened says more. Its words follow the house rules: plain words, "your book", no notation. */
+const Help = {
+  q: '', at: null,
+  sw: c => `<i class="hsw" style="--c:var(--arr-${c})" aria-hidden="true"><\/i>`,
+  // [id, heading, [[question, [answer lines]]]]: an answer is a few short lines, never a paragraph
+  sections(){
+    const sw = this.sw, mk = k => typeof markChip === 'function' ? markChip(k) : '';
+    return [
+      ['start', 'Getting started', [
+        ['What is mychessprep.com?', ['It teaches you a set of openings to play with White and with Black: your book.', 'The lines are the ones players at your level really meet, so what you learn comes up in your games.']],
+        ['Where do I start?', ['Home. Each unit teaches one opening a step at a time: watch a step, then play it from memory.', 'After the steps: drill the unit\'s lines, play its practice games, then pass its checkpoint.']],
+        ['What is each tab for?', ['<b>Home<\/b>: the course, unit by unit, with the endings under it.', '<b>Train<\/b>: pick any spot in your book and learn every branch from it, or let the coach pick the spots you slip on.',
+          '<b>Sandbox<\/b>: practice games where the other side plays what real players choose.', '<b>Endings<\/b>: the endgames every player needs.', '<b>Your games<\/b>: how you score, and where your games leave your book.', '<b>Shop<\/b>: outfits for your coach, paid for with tokens.']]
+      ]],
+      ['board', 'On the board', [
+        ['How do I move a piece?', ['Drag it, or tap it and then tap the square.', 'On a phone the piece grows under your finger, and a soft disc marks the square it will land on.']],
+        ['What do the arrows mean?', [`${sw('g')}<b>Green<\/b>: your book's move.`, `${sw('r')}<b>Red<\/b>: the move you played when it wasn't your book's, or a threat to watch.`,
+          `${sw('e')}<b>Purple<\/b>: the engine's best moves, the boldest first.`, `${sw('b')}<b>Blue<\/b>: another idea a lesson points out.`]],
+        ['What do the signs on the moves mean?', [`${mk('key')} the move that punishes a mistake.`, `${mk('slip')}, ${mk('mistake')} and ${mk('blunder')}: how much a move gives away.`, 'They show in lessons, and on the board as you play a line or a practice game. A checkpoint shows none: it asks for the move.']],
+        ['What are the numbers on my pieces?', ['The order your moves brought them out. A purple number is a move this line plays in another order than the main line.', 'The Move numbers switch beside the board turns them off.']],
+        ['What does the bar beside the board show?', ['Who is better: the white part grows as White gets better, and fills the bar at checkmate.', 'The number is in pawns: plus means White is better, minus means Black is, whichever colour you play.']],
+        ['When can I see the engine?', ['In a lesson (the Engine switch), on the board with the engine, and as soon as a line, a practice game or a checkpoint is over.', 'Never while you are being asked for a move.']],
+        ['Can I try a move of my own?', ['Yes. On a lesson\'s board move any piece: a move your book plays opens its line, any other opens the board with the engine.']]
+      ]],
+      ['learn', 'Learning your book', [
+        ['How does Train work?', ['<b>For you<\/b>: spots picked from where you slip and where your games leave your book.', '<b>Your openings<\/b>: open an opening, follow the replies and stop at any spot.',
+          '<b>Learn<\/b> shows each branch from the spot move by move, with the reason for every move, then you play it from memory.', '<b>From memory<\/b> asks for every branch with no arrows. A branch you slip on comes round again.']],
+        ['When does a line come back?', ['Play it clean and it comes back after a day, then after 2, 4, 8 and 16 days.', 'A slip starts it again: it is due at once.']],
+        ['What happens when I play a wrong move?', ['The move goes back. The coach says why it isn\'t your book\'s move and what your book plays: play the green arrow to carry on.', 'A slip counts once, before anything is said.']],
+        ['What are today\'s five?', ['Five lines a day, picked for you: what you slipped on, what is due, then new lines from lessons you have studied.', 'Five lines on a day keep your streak going.']],
+        ['What is the Sandbox for?', ['Practice games. The other side plays the moves real players choose; you play your book.', 'A game ends where your book does. Clean games in a row make your run.']]
+      ]],
+      ['progress', 'Streaks, levels and the shop', [
+        ['How does the streak work?', ['A day with five lines played counts: today\'s five, or any five.', 'Miss up to three days in a row and the streak is on hold, not lost: play five lines and it carries on.']],
+        ['How do I earn points?', ['Lessons, steps, clean lines, practice games, checkpoints and finished days all give points.', 'Each level needs a few more points than the one before.']],
+        ['How do I get tokens?', ['One for each badge, one for every third day in a row, and one for each level from 5 on.', 'The shop opens at level 5, with a new shelf every day.']]
+      ]],
+      ['games', 'Your games', [
+        ['Where do my games come from?', ['Your chess.com or Lichess username, given when you start: your book is built around the openings you already play.', 'On the website your newest games are read again for the monthly recap and the check on your last games.']],
+        ['What is on Your games?', ['<b>Overview<\/b>: how you score, by kind of game.', '<b>Openings<\/b>: each opening of your book, and where your games leave it.', '<b>Games<\/b>: your last three games, checked against your book.', '<b>Recap<\/b>: each month in numbers.']]
+      ]],
+      ['account', 'Account and devices', [
+        ['Do I need an account?', ['No: your progress is kept in this browser.', 'Sign in to have it on every device. What each device has done is joined up, never written over.']],
+        ['Can I use it as an app?', ['Yes: Settings, then Install as an app. After the first visit it opens with no connection.']],
+        ['How do I change my openings?', ['Settings, then Advanced settings: pick another line for a slot and type your username to confirm.']],
+        ['How do I start again?', ['Settings, then Advanced settings, then Reset account. It asks for your username first.']]
+      ]]
+    ];
+  },
+  KEYS: [['← →', 'Back or forward one move'], ['Home End', 'The first or the last move'], ['F', 'Flip the board (the board with the engine)'], ['Enter', 'The next practice game (Sandbox)'], ['Esc', 'Close a sheet'], ['?', 'This help']],
+  sheet(){ return document.getElementById('helpSheet'); },
+  isOpen(){ const h = this.sheet(); return !!h && !h.hidden; },
+  open(at){
+    if (!document.getElementById('setSheet').hidden) Settings.close();
+    if (typeof Acct !== 'undefined' && !document.getElementById('acctSheet').hidden) Acct.close();
+    this.q = ''; this.at = at || null; this.sheet().hidden = false; this.render();
+    const P = document.getElementById('helpPanel'), t = at && P.querySelector(`[data-hsec="${at}"]`);
+    if (t){ t.scrollIntoView({block: 'start'}); }
+    // the search is the first thing a keyboard gets; on a touch screen the close button, so no keyboard comes up unasked
+    (matchMedia('(hover:hover)').matches ? P.querySelector('#helpQ') : P.querySelector('.x')).focus({preventScroll: true});
+  },
+  close(){ const h = this.sheet(); if (!h || h.hidden) return; h.hidden = true; const b = document.getElementById('helpBtn'); (b && b.offsetParent ? b : document.getElementById('setBtn').offsetParent ? document.getElementById('setBtn') : document.getElementById('acctBtn')).focus({preventScroll: true}); },
+  // the words to search in a question: its own and its answer's, without the markup
+  plain: x => String(x).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase(),
+  render(){
+    const P = document.getElementById('helpPanel'); if (!P) return;
+    P.innerHTML = `<button class="x" type="button" aria-label="Close" data-key="Esc" data-helpx>×<\/button>
+      <div><h2 id="helpTitle">Help<\/h2><\/div>
+      <label class="hsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/><\/svg><input id="helpQ" type="search" placeholder="Search help" autocomplete="off" enterkeyhint="search" aria-label="Search help"><\/label>
+      <div class="hquick">${typeof Tour !== 'undefined' && PERSONA !== 'new' ? '<button type="button" class="btn small" data-helptour>Take the tour again<\/button>' : ''}<button type="button" class="btn small hkeysbtn" data-helpgo="keys">Keyboard shortcuts<\/button><\/div>
+      <div id="helpBody"><\/div>`;
+    const q = P.querySelector('#helpQ'); q.value = this.q;
+    q.oninput = () => { this.q = q.value; this.body(); };
+    this.body();
+  },
+  body(){
+    const B = document.getElementById('helpBody'); if (!B) return;
+    const q = this.plain(this.q), words = q ? q.split(' ').filter(Boolean) : [], hit = s => words.every(w => s.includes(w));
+    let n = 0;
+    const secs = this.sections().map(([id, h, items]) => {
+      const shown = items.filter(([qq, a]) => !words.length || hit(this.plain(qq + ' ' + a.join(' '))));
+      n += shown.length; if (!shown.length) return '';
+      return `<section class="hsec" data-hsec="${id}"><p class="kicker">${h}<\/p>${shown.map(([qq, a]) => `<details class="hq" ${words.length ? 'open' : ''}><summary>${qq}<\/summary><ul>${a.map(x => `<li>${x}<\/li>`).join('')}<\/ul><\/details>`).join('')}<\/section>`;
+    }).join('');
+    const keysHit = !words.length || hit(this.plain('keyboard shortcuts keys ' + this.KEYS.map(k => k.join(' ')).join(' ')));
+    const keys = keysHit ? `<section class="hsec hkeys" data-hsec="keys"><p class="kicker">Keyboard shortcuts<\/p><dl>${this.KEYS.map(([k, t]) => `<div><dt>${k.split(' ').map(x => `<kbd>${x}<\/kbd>`).join('')}<\/dt><dd>${t}<\/dd><\/div>`).join('')}<\/dl><\/section>` : '';
+    B.innerHTML = secs + keys + (n || keys ? '' : `<p class="hnone">Nothing in the help mentions “${esc(this.q.trim())}”.<\/p>`);
+  }
+};
+document.getElementById('helpBtn').addEventListener('click', () => Help.open());
+document.getElementById('helpSheet').addEventListener('click', e => {
+  if (e.target.id === 'helpSheet' || e.target.closest('[data-helpx]')){ Help.close(); return; }
+  if (e.target.closest('[data-helptour]')){ Help.close(); Tour.start(true); return; }
+  const g = e.target.closest('[data-helpgo]'); if (g){ const t = document.querySelector(`#helpPanel [data-hsec="${g.dataset.helpgo}"]`); if (t) t.scrollIntoView({block: 'start', behavior: reduced ? 'auto' : 'smooth'}); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && Help.isOpen()){ e.preventDefault(); Help.close(); return; }
+  // ? opens it from anywhere but a field (lichess's key for its shortcuts)
+  if (e.key === '?' && !Help.isOpen() && !(e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) && !(typeof Acct !== 'undefined' && Acct.mode)){ e.preventDefault(); Help.open(); }
+});
+new MutationObserver(() => { if (Nav.on && !Nav.busy) setHash(); }).observe(document.getElementById('helpSheet'), {attributes: true, attributeFilter: ['hidden']});
+
+/* Train: the tab that was Drill (the view keeps its old name, `drill`, as Home keeps `course`). Not a list of lines to
+   pick from (that was sent back as an old copy of the Sandbox) but a place to work on your book:
+   - the Train page: today's five, the spots the coach picks for you (where your slips come, where your games leave
+     your book, your last game, what is due, new lines from lessons you have studied) and your openings, White's then
+     Black's, each with how well you know its lines;
+   - an opening opened: its tree, a spot at a time. The board at the spot, your book's move there with its reason, the
+     other side's replies with how often each comes and how well you know what follows, the moves that led here, and
+     Train from here;
+   - a session: the branches from a spot, one after the other on the drill board. Learn plays each branch along, the
+     reason with every move, and then asks for it from memory; From memory asks for each with no arrows. A branch you
+     slip on comes round again at the end, and the end says which held.
+   What you know is read from the line records (Prog.rec): nothing new is stored, so it follows you to every device. */
+const TR_MAX = 8;           // branches in a session from a spot: the ones that need it most, in the tree's own order
+const TR_PICK = 6;          // and in a session the coach picks
+const Train = {
+  // ---- what is known of a line: new, slipped (its last run had a slip), learning, solid (clean three times running)
+  state(id){ const r = Prog.rec(id); if (!r) return 'new'; if (!r.box) return r.seen ? 'slip' : 'new'; return r.box >= 3 ? 'solid' : 'learn'; },
+  due(id){ const r = Prog.rec(id); return !!r && r.due <= Date.now(); },
+  tally(ids){ const t = {n: ids.length, new: 0, slip: 0, learn: 0, solid: 0, due: 0}; for (const id of ids){ t[this.state(id)]++; if (this.due(id)) t.due++; } return t; },
+  // how much a line needs work: a slip, then due, then new, then still being learnt, then solid
+  need(id){ const r = Prog.rec(id); if (!r) return 2; if (!r.box) return r.seen ? 4 : 2; return r.due <= Date.now() ? 3 : r.box < 3 ? 1 : 0; },
+
+  // ---- the open book's tree
+  through(j){ return (linesByNode.get(j) || []).filter(id => DRILLSET.has(id)); },
+  mine(j){ return bookKids(j).find(c => isMine(N[c])); },
+  theirs(j){ return j === undefined || j === null ? [] : bookKids(j).filter(c => !isMine(N[c])).sort((a, b) => (N[b].q || 0) - (N[a].q || 0)); },
+  // where the branches that lead to a position part: the nearest position above it where the other side has a choice
+  // in your book, no more than eight moves up (else the move before it), so a session meets the move in its place
+  above(j, floor){
+    let q = j;
+    for (let k = 0; k < 16; k++){ const p = N[q].p; if (p === null || p === undefined || q === floor) break; if (!isMine(N[q]) && this.theirs(p).length > 1) return p; q = p; }
+    const p = N[j].p; return p === null || p === undefined ? j : p;
+  },
+  // the branches from a spot in the tree's order: the likeliest reply first at every choice on the way down
+  order(spot, ids){
+    const key = id => { const n = LINES[id].n, out = []; for (let i = Math.max(0, n.indexOf(spot)) + 1; i < n.length; i++){ const c = n[i]; if (!isMine(N[c])) out.push(this.theirs(N[c].p).indexOf(c)); } return out; };
+    const K = new Map(ids.map(id => [id, key(id)])); return ids.slice().sort((a, b) => cmpArr(K.get(a), K.get(b)));
+  },
+  // the lines a session takes from a spot: those through `focus` first (the move it is about), then the ones that need
+  // it most, the likeliest first; then in the tree's order
+  pick(spot, max, focus){
+    const ids = this.through(spot), on = new Set(focus !== undefined ? this.through(focus) : []);
+    const by = ids.slice().sort((a, b) => (on.has(b) - on.has(a)) || (this.need(b) - this.need(a)) || (lineReach(b) - lineReach(a)));
+    return this.order(spot, by.slice(0, max));
+  },
+  // the deepest position every one of these lines goes through
+  meet(ids){ if (!ids.length) return 0; const ns = ids.map(id => LINES[id].n); let k = 0; while (ns.every(n => n[k] !== undefined && n[k] === ns[0][k])) k++; return ns[0][Math.max(0, k - 1)]; },
+  branchName(id){ const l = LINES[id], L = lessonOf(id); return l.main && L ? L.title : l.title; },
+  chapterAt(j){ for (const C of DATA.chapters) for (const r of (C.roots || [])){ let i = j; while (i !== null && i !== undefined){ if (i === r) return C; i = N[i].p; } } return null; },
+  // the words for a move that is not in the book, from the position it was played in
+  wordsAt(j, uci){
+    const ch = new Chess(); let prev = null; for (const i of pathTo(j).slice(1)) prev = ch.move(uciObj(N[i].u));
+    const mv = ch.move(uciObj(uci)); if (!mv) return 'another move'; ch.undo(); return moveWords(ch, mv, prev);
+  },
+  pic(j, arrows){ return `<div class="thumb">${boardSVG(N[j].f, {mini: true, coords: false, flip: FLIP, arrows: arrows || []})}<\/div>`; },
+
+  // ---- the Train page
+  // At most three spots, from what the record and the games say, the freshest first and no two alike at one spot.
+  forYou(){
+    const C = [], add = c => { if (c && c.ids.length) C.push(c); };
+    for (const s of ['w', 'b']) withBook(s, () => {
+      // where slips come: the positions of the moves the line records say were missed, while they still need work
+      const at = new Map();
+      for (const id of DRILLABLE){ const r = Prog.rec(id); if (!r || !r.sl || r.box >= 3) continue;
+        for (const [i, c] of Object.entries(r.sl)){ const m = LINES[id].n[+i]; if (m === undefined || !isMine(N[m])) continue; const P = N[m].p; if (P === null || P === undefined) continue;
+          const e = at.get(P) || {P, m, n: 0, w: 0, last: 0}; e.n += c; e.w += c * (r.box ? 1 : 2); e.last = Math.max(e.last, r.last || 0); at.set(P, e); } }
+      for (const e of at.values()){ const spot = this.above(e.P), name = Openings.ofNode(e.P);
+        add({kind: 'slip', s, spot, focus: e.m, at: e.P, ids: this.pick(spot, TR_PICK, e.m), mode: 'learn', rank: 1 + 1 / (1 + e.w), when: e.last,
+          kick: 'Where you slip', title: name ? nameParts(name).pop() : this.branchName(this.through(e.m)[0]), why: `${e.n === 1 ? 'A slip' : e.n + ' slips'} on ${lc(N[e.m].l)}`, arrows: [N[e.m].u.slice(0, 4) + 'g']}); }
+      // due for review: the opening with the most lines due, from where they all meet
+      const due = DRILLABLE.filter(id => this.due(id)), byCh = {};
+      for (const id of due){ const L = lessonOf(id), Ch = L && chapterOf(L); if (Ch) (byCh[Ch.id] = byCh[Ch.id] || []).push(id); }
+      const top = Object.entries(byCh).sort((a, b) => b[1].length - a[1].length)[0];
+      if (top){ const ids = this.order(0, top[1].sort((a, b) => lineReach(b) - lineReach(a)).slice(0, TR_MAX)), spot = this.meet(ids);
+        add({kind: 'due', s, spot, at: spot, ids, mode: 'recall', rank: 4, when: 0, kick: 'Due for review', title: CHAPTERS[top[0]].name, why: `${plural(top[1].length, 'line')} due`}); }
+      // new lines from a lesson already studied: the lesson with the most, from where its new lines meet
+      const fresh = {}; for (const id of DRILLABLE){ if (Prog.rec(id)) continue; const L = lessonOf(id); if (L && lessonSeen(s, L.id)) (fresh[L.id] = fresh[L.id] || []).push(id); }
+      const fl = Object.entries(fresh).sort((a, b) => b[1].length - a[1].length)[0];
+      if (fl){ const ids = this.order(0, fl[1].sort((a, b) => lineReach(b) - lineReach(a)).slice(0, TR_PICK)), spot = this.meet(ids);
+        add({kind: 'new', s, spot, at: spot, ids, mode: 'learn', rank: 5, when: 0, kick: 'New lines', title: LESSONS[fl[0]].title, why: `${plural(fl[1].length, 'line')} from a lesson you studied`}); }
+    });
+    // where your games leave your book: the places your own move left it in two games or more
+    let T = null; try { T = typeof Dash !== 'undefined' ? Dash.fold('all') : null; } catch(e){}
+    for (const L of ((T && T.leaks) || []).filter(L => L.n >= 2).slice(0, 3)) withBook(L.side, () => {
+      if (!N[L.node]) return; const bk = this.mine(L.node); if (bk === undefined) return; const spot = this.above(L.node);
+      add({kind: 'games', s: L.side, spot, focus: bk, at: L.node, ids: this.pick(spot, TR_PICK, bk), mode: 'learn', rank: 2 + 1 / (1 + L.n), when: 0,
+        kick: 'From your games', title: (n => n ? nameParts(n).pop() : 'Your book')(Openings.ofNode(L.node)), why: `${plural(L.n, 'game')}: you played ${lc(this.wordsAt(L.node, L.uci))}`, arrows: [L.uci.slice(0, 4) + 'r', N[bk].u.slice(0, 4) + 'g']});
+    });
+    // your last game, where your own move left the book (until its line is drilled clean)
+    const R = typeof Review !== 'undefined' && Review.on() ? Review.left()[0] : null, B = R && Review.bookLine(R);
+    if (B) withBook(R.me, () => { const P = N[B.bk].p; if (P === null || P === undefined) return; const spot = this.above(P), w = Review.leftWords(R);
+      add({kind: 'last', s: R.me, spot, focus: B.bk, at: P, ids: this.pick(spot, TR_PICK, B.bk), mode: 'learn', rank: 0, when: R.added || 0, rv: R.id,
+        kick: 'Your last game', title: (n => n ? nameParts(n).pop() : 'Your book')(Openings.ofNode(P)), why: w[0], arrows: [N[B.bk].u.slice(0, 4) + 'g']}); });
+    C.sort((a, b) => a.rank - b.rank || b.when - a.when);
+    const out = [], seen = new Set(), kinds = {};
+    for (const c of C){ const k = c.s + ':' + c.spot + ':' + c.mode; if (seen.has(k) || (kinds[c.kind] || 0) >= 2) continue; seen.add(k); kinds[c.kind] = (kinds[c.kind] || 0) + 1; out.push(c); if (out.length === 3) break; }
+    // nothing to go on yet: the first opening of your book, from its start
+    if (!out.length) withBook('w', () => { const Ch = DATA.chapters[0], r = Ch && (Ch.roots || [])[0]; if (r === undefined) return;
+      out.push({kind: 'start', s: 'w', spot: r, at: r, ids: this.pick(r, TR_PICK), mode: 'learn', kick: 'Start here', title: Ch.name, why: 'The first opening of your book', arrows: []}); });
+    return out;
+  },
+  // how well a set of lines is known: one bar, the numbers in words beside it
+  meterHTML(t, words){
+    const seg = [['solid', 'solid'], ['learn', 'learning'], ['slip', 'slipped'], ['new', 'new']].filter(([k]) => t[k]);
+    const say = seg.map(([k, w]) => `${t[k]} ${w}`).join(' · ');
+    return `<span class="trnmeter" role="img" aria-label="${say}">${seg.map(([k]) => `<i class="m-${k}" style="flex:${t[k]}"><\/i>`).join('')}<\/span>${words ? `<span class="trnsay">${say}<\/span>` : ''}`;
+  },
+  cardHTML(c, k){
+    const t = this.tally(c.ids);
+    return `<button type="button" class="trncard k-${c.kind}" data-trsug="${k}" data-bk="${c.s}">${withBook(c.s, () => this.pic(c.at !== undefined ? c.at : c.spot, c.arrows))}
+      <span class="trncx"><span class="kicker">${esc(c.kick)}<\/span><b class="trnt">${esc(c.title)}<\/b><span class="trnwhy">${esc(c.why)}<\/span>
+        <span class="trnmeta">${this.meterHTML(t)}<span class="trngo">${c.mode === 'learn' ? 'Learn' : 'From memory'} · ${c.ids.length} ${c.ids.length === 1 ? 'branch' : 'branches'}<i aria-hidden="true">›<\/i><\/span><\/span><\/span><\/button>`;
+  },
+  bookHTML(s){
+    return withBook(s, () => {
+      const lines = bookLines(s), rows = DATA.chapters.map(Ch => { const ids = lines.filter(x => x.ch === Ch.id).map(x => x.id); if (!ids.length || !(Ch.roots || []).length) return '';
+        const t = this.tally(ids);
+        return `<button type="button" class="trnrow" data-trch="${s}:${Ch.id}"><span class="trnn"><b>${esc(Ch.name)}<\/b>${t.due ? `<i class="due now">${t.due} due<\/i>` : ''}<i class="trnchev" aria-hidden="true">›<\/i><\/span>${this.meterHTML(t, true)}<\/button>`; }).join('');
+      return rows ? `<div class="trnbook" data-bk="${s}">${colHead(s)}${rows}<\/div>` : '';
+    });
+  },
+  renderHome(){
+    this.cards = this.forYou();
+    // the spots the review of the last games has to drill (the other side's new move, the first costly move), besides
+    // the one a card already has: they are drilled from Your games
+    const RV = typeof Review !== 'undefined' && Review.on() ? Review.list().filter(R => Review.todo(R)) : [], card = this.cards.find(c => c.rv);
+    const rvn = RV.reduce((a, R) => { const d = R.d || {}; return a + ((R.by === 'opp' || (R.by === 'me' && !(card && card.rv === R.id))) && !(d.o && d.o[1]) ? 1 : 0) + (R.mk && !(d.m && d.m[1]) ? 1 : 0); }, 0);
+    view.innerHTML = `<div class="trnpage">
+      ${todayHTML()}
+      ${this.cards.length || rvn ? `<section class="trnsec" aria-label="For you"><p class="kicker">For you<\/p>${this.cards.length ? `<div class="trncards">${this.cards.map((c, k) => this.cardHTML(c, k)).join('')}<\/div>` : ''}
+        ${rvn ? `<button type="button" class="trnrv" id="trRv"><span><b>Your last games<\/b> · ${plural(rvn, 'spot')} to drill<\/span><i class="trnchev" aria-hidden="true">›<\/i><\/button>` : ''}<\/section>` : ''}
+      <section class="trnsec" aria-label="Your openings"><p class="kicker">Your openings<\/p><div class="trnbooks">${this.bookHTML('w')}${this.bookHTML('b')}<\/div><\/section><\/div>`;
+    const dg = document.getElementById('dailyGo'); if (dg) dg.onclick = dailyGo;
+    view.querySelectorAll('[data-trsug]').forEach(b => b.onclick = () => { const c = this.cards[+b.dataset.trsug]; if (c) this.start(Object.assign({from: 'home', title: c.title}, c)); });
+    view.querySelectorAll('[data-trch]').forEach(b => b.onclick = () => { const [s, ch] = b.dataset.trch.split(':'); this.openChapter(s, ch); });
+    const rv = document.getElementById('trRv'); if (rv) rv.onclick = () => { S.gseg = 'games'; go('games'); };
+  },
+
+  // ---- an opening opened: a spot at a time
+  openChapter(s, ch){ useSide(s); const Ch = CHAPTERS[ch]; if (!Ch || !(Ch.roots || []).length) return; this.openAt(s, Ch.roots[0], ch); },
+  openAt(s, j, ch){
+    if (s !== SIDE) useSide(s);
+    const Ch = ch ? CHAPTERS[ch] : this.chapterAt(j);
+    S.tr = {s, at: j, ch: Ch ? Ch.id : null}; S.trs = null; S.drill = S.drillState = null;
+    if (S.view !== 'drill'){ S.view = 'drill'; render(); setHash(); pageTo(0); } else { render(); setHash(); }
+  },
+  // a step back up the tree: to the position before the other side's last choice (never above the opening's start)
+  up(){ const X = S.tr, Ch = CHAPTERS[X.ch], root = Ch ? Ch.roots[0] : 0, path = pathTo(X.at), k = Math.max(0, path.indexOf(root)); if (path.length - 1 <= k) return;
+    this.openAt(X.s, path[Math.max(k, path.length - 3)], X.ch); },
+  renderTree(){
+    const X = S.tr; if (X.s !== SIDE) useSide(X.s);
+    const at = X.at, Ch = CHAPTERS[X.ch] || this.chapterAt(at), root = Ch ? Ch.roots[0] : 0, my = myTurnAt(at), mv = my ? this.mine(at) : undefined;
+    const reps = this.theirs(my ? mv : at), ids = this.through(at), t = this.tally(ids), name = Openings.ofNode(at);
+    const path = pathTo(at), k0 = Math.max(0, path.indexOf(root)), steps = path.slice(k0 + 1), last = N[at].u;
+    const say = mv !== undefined ? sayAfter(walkNote(moveWhy(mv, 1)[0], 2), N[mv].l) : '';
+    const rep = c => { const tt = this.tally(this.through(c)), nm = (x => x && sayNorm(x) !== sayNorm(N[c].l) ? x : '')(nameStart(c));      // (no chip that only says the label again)
+      return `<button type="button" class="trnrep" data-trgo="${c}"><span class="trnpc">${pieceIcon(N[c].pc, N[c].w === 1)}<\/span>
+        <span class="trnl"><b>${esc(N[c].l)}<\/b>${nm ? `<span class="chip named">${esc(nm)}<\/span>` : ''}<span class="trnsub">${plural(tt.n, 'line')}<\/span><\/span>
+        <span class="trnpct tnum">${N[c].q ? pctTxt(N[c].q) : ''}<\/span>${this.meterHTML(tt)}<i class="trnchev" aria-hidden="true">›<\/i><\/button>`; };
+    const end = !reps.length && mv === undefined;
+    const pl = end ? (id => id ? planOf(id) : null)(ids.find(id => LINES[id].n[LINES[id].n.length - 1] === at)) : null;
+    const many = ids.length > TR_MAX, learnFirst = t.new + t.slip > 0;
+    const timeline = steps.length ? `<div class="trnway"><p class="kicker">The moves here<\/p><ol class="timeline">${[root].concat(steps).map((j, i) => { if (!i) return `<li><button class="trow trnroot ${at === root ? 'cur' : ''}" data-trgo="${root}"><span class="lbl">${esc(Ch ? Ch.name : 'The start')}<\/span><\/button><\/li>`;
+      const nd = N[j], no = Math.floor((ply(j) - 1) / 2) + 1; return `<li><button class="trow ${nd.w === ME ? 'you' : 'blk'} ${j === at ? 'cur' : ''}" data-trgo="${j}"><span class="n">${no}${nd.w ? '' : '…'}<\/span>${pieceIcon(nd.pc, nd.w === 1)}<span class="lbl">${esc(nd.l)}<\/span><\/button><\/li>`; }).join('')}<\/ol><\/div>` : '';
+    view.innerHTML = `<div class="sgrid hasup trntree">
+      <div class="upbar">${upBtn('Train', 'id="trUp"', esc(Ch ? Ch.name : ''))}<\/div>
+      <div class="bcol"><div class="board" id="trb">${this.boardHTML(at, mv)}<\/div>
+        <div class="controls"><button class="ctl" id="trTop" aria-label="The opening's first position" data-key="Home" ${at === root ? 'disabled' : ''}>${ICO.first}<\/button><button class="ctl" id="trBk" aria-label="Back up the tree" data-key="←" ${at === root ? 'disabled' : ''}>${ICO.prev}<\/button><\/div><\/div>
+      <div class="ccol">
+        <div class="dpanel trnhere">${opnHTML(name) || `<h3>${esc(Ch ? Ch.name : '')}<\/h3>`}
+          ${ids.length ? `<div class="trnfrom"><p class="trnfh"><b>${plural(ids.length, 'line')} from here<\/b>${t.due ? `<i class="due now">${t.due} due<\/i>` : ''}<\/p>${this.meterHTML(t, true)}
+            <div class="lesson-actions"><button class="btn ${learnFirst ? 'primary' : ''}" id="trLearn">Learn<\/button><button class="btn ${learnFirst ? '' : 'primary'}" id="trTest">From memory<\/button><\/div>
+            ${many ? `<p class="trnnote">The ${TR_MAX} that need it most, in the tree's order.<\/p>` : ''}<\/div>` : ''}<\/div>
+        ${mv !== undefined ? `<div class="trnmine"><p class="kicker">Your book here<\/p><p class="trnmv">${pieceIcon(N[mv].pc, N[mv].w === 1)}<b>${esc(N[mv].l)}<\/b><\/p>${say ? `<p class="trnsay2">${esc(say)}<\/p>` : ''}<\/div>` : ''}
+        ${reps.length ? `<div class="trnreps"><p class="kicker">${mv !== undefined ? `Then ${OPP} plays` : `${OPP} plays`}<\/p>${reps.map(rep).join('')}<\/div>` : ''}
+        ${end ? `<div class="dpanel"><p class="trnend">Your book ends here.<\/p><\/div>${planCardHTML(pl)}` : ''}
+        ${timeline}
+      <\/div><\/div>`;
+    this.wireTree(at, mv);
+  },
+  boardHTML(at, mv, extra){ const u = N[at].u, ar = []; if (mv !== undefined) ar.push(N[mv].u.slice(0, 4) + 'g'); if (extra) ar.push(extra);
+    return boardSVG(N[at].f, {coords: true, flip: FLIP, arrows: ar, last: u ? [u.slice(0, 2), u.slice(2, 4)] : null, aria: 'The spot in your book'}); },
+  wireTree(at, mv){
+    const X = S.tr, b = document.getElementById('trb');
+    document.getElementById('trUp').onclick = () => { Nav.back = performance.now(); S.tr = null; render(); setHash(); };
+    const top = document.getElementById('trTop'); if (top) top.onclick = () => { const Ch = CHAPTERS[X.ch]; if (Ch) this.openAt(X.s, Ch.roots[0], X.ch); };
+    const bk = document.getElementById('trBk'); if (bk) bk.onclick = () => this.up();
+    view.querySelectorAll('[data-trgo]').forEach(e => { e.onclick = () => this.openAt(X.s, +e.dataset.trgo, X.ch);
+      // a reply under the pointer is drawn on the board, in blue
+      if (e.classList.contains('trnrep')){ const c = +e.dataset.trgo, show = on => { if (b) b.innerHTML = this.boardHTML(at, mv, on ? N[c].u.slice(0, 4) + 'b' : null); };
+        e.onmouseenter = () => show(true); e.onmouseleave = () => show(false); e.onfocus = () => show(true); e.onblur = () => show(false); } });
+    const go = mode => { const ids = this.pick(at, TR_MAX); if (ids.length) this.start({s: X.s, spot: at, ids, mode, from: 'tree', title: (n => n ? nameParts(n).pop() : '')(Openings.ofNode(at))}); };
+    const l = document.getElementById('trLearn'); if (l) l.onclick = () => go('learn');
+    const m = document.getElementById('trTest'); if (m) m.onclick = () => go('recall');
+  },
+  render(){ if (S.tr && S.tr.at !== undefined && BOOKS[S.tr.s]) return this.renderTree(); S.tr = null; this.renderHome(); },
+  // the place's address: the tab, or an opening's spot by the moves that reach it (node numbers change with a build)
+  token(){ const X = S.tr; if (!X) return 'drill'; return withBook(X.s, () => ['drill', X.s].concat(pathTo(X.at).slice(1).map(i => N[i].u)).join('.')); },
+  // and back: the spot an address names, if the book still has it
+  fromToken(h){
+    const p = h.split('.'); if (p[0] !== 'drill' || !BOOKS[p[1]]) return false;
+    return withBook(p[1], () => { let j = 0; for (const u of p.slice(2)){ const c = (N[j].k || []).find(x => N[x].u === u); if (c === undefined) return false; j = c; }
+      S.tr = {s: p[1], at: j, ch: (this.chapterAt(j) || {}).id || null}; return true; });
+  },
+
+  // ---- a session: the branches from a spot, one after the other
+  start(o){
+    if (o.s !== SIDE) useSide(o.s);
+    if (o.from === 'tree') S.tr = {s: o.s, at: o.spot, ch: (S.tr && S.tr.ch) || (this.chapterAt(o.spot) || {}).id || null}; else S.tr = null;
+    S.trs = {s: o.s, spot: o.spot, ids: o.ids.slice(), mode: o.mode, k: 0, phase: o.mode === 'learn' ? 'watch' : 'try', res: {}, out: [], back: {}, from: o.from || 'home', title: o.title || '', rv: o.rv || null};
+    this.run();
+  },
+  run(){
+    const T = S.trs, id = T.ids[T.k], s0 = Math.max(0, LINES[id].n.indexOf(T.spot)), watch = T.phase === 'watch';
+    S.drill = S.drillState = {kind: 'line', side: SIDE, tr: true, guided: watch, id, i: s0, s0, mistakes: 0, tries: 0, sel: null, busy: false, msg: '', state: 'play', hint: null, flash: null, unit: null, daily: false, said: null, tour: false, rv: watch ? null : T.rv};
+    if (!watch) Why.warm();
+    S.view = 'drill'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
+    setTimeout(drillAdvance, PACE.start);
+  },
+  // a branch is over: watched, or played from memory (which counts, as any line does)
+  finish(D){
+    D.state = 'done'; D.busy = false; D.hint = null;
+    const T = S.trs; if (!T){ render(); return; }
+    const r = T.res[D.id] || (T.res[D.id] = {});
+    if (D.guided) r.w = 1;
+    else { Prog.record(D.id, D.mistakes === 0, D.slipAt); r.c = D.mistakes === 0; T.out[T.k] = r.c; if (r.first === undefined) r.first = r.c; if (D.mistakes) r.m = (r.m || 0) + D.mistakes; else Sound.play('done'); }
+    render();
+  },
+  // what comes after a branch: the same branch from memory (after watching it), the next branch, or the end. A branch
+  // slipped on goes round once more at the end of the session.
+  next(){
+    const T = S.trs, id = T.ids[T.k], r = T.res[id] || {};
+    if (T.phase === 'watch'){ T.phase = 'try'; return this.run(); }
+    if (r.c === false && !T.back[id]){ T.back[id] = 1; T.ids.push(id); }
+    if (T.k + 1 < T.ids.length){ T.k++; T.phase = T.mode === 'learn' && !T.res[T.ids[T.k]] ? 'watch' : 'try'; return this.run(); }
+    T.k = T.ids.length; render();
+  },
+  again(phase){ const T = S.trs; T.phase = phase || 'try'; this.run(); },
+  // a new session on the branches that slipped
+  redo(mode){ const T = S.trs, ids = [...new Set(T.ids)].filter(id => T.res[id] && T.res[id].first === false); if (ids.length) this.start({s: T.s, spot: T.spot, ids, mode, from: T.from, title: T.title, rv: T.rv}); },
+  leave(){ const T = S.trs; Nav.back = performance.now(); S.trs = null; S.drill = S.drillState = null; if (!(T && T.from === 'tree')) S.tr = null; render(); setHash(); pageTo(0); },
+  done(){ const T = S.trs; return !!T && T.k >= T.ids.length; },
+  crumbsHTML(){ const T = S.trs; return `<div class="crumbs"><button class="btn up" id="trLeave"><i class="upi" aria-hidden="true"><\/i><b>${T.from === 'tree' && T.title ? esc(T.title) : 'Train'}<\/b><\/button><span class="where">${T.mode === 'learn' ? 'Learn' : 'From memory'}<\/span><\/div>`; },
+  panelHTML(D){
+    const T = S.trs, id = D.id, n = LINES[id].n, watch = !!D.guided, of = T.ids.length, k = Math.min(T.k, of - 1);
+    const dots = T.ids.map((x, i) => `<i class="${i === T.k ? 'cur' : ''} ${T.out[i] === true ? 'ok' : T.out[i] === false ? 'bad' : ''}"><\/i>`).join('');
+    const mineN = n.slice(D.s0 + 1).filter(i => isMine(N[i])).length, doneN = n.slice(D.s0 + 1, D.i + 1).filter(i => isMine(N[i])).length;
+    const name = Openings.ofNode(dNode());
+    const head = `<div class="trnhead"><p class="kicker">${watch ? 'Learn' : 'From memory'} · branch ${k + 1} of ${of}<\/p><span class="trndots" aria-hidden="true">${dots}<\/span><\/div>
+      <h3>${esc(this.branchName(id))}<\/h3>${name ? `<p class="wopn">${esc(name)}<\/p>` : ''}<div class="progressbar" aria-hidden="true"><i style="width:${D.state === 'done' ? 100 : Math.round(doneN / Math.max(1, mineN) * 100)}%"><\/i><\/div>`;
+    if (D.state === 'done'){
+      if (this.done()) return `<div class="dpanel wpanel"><div class="trnhead"><p class="kicker">${T.mode === 'learn' ? 'Learn' : 'From memory'} · the end<\/p><span class="trndots" aria-hidden="true">${dots}<\/span><\/div><h3>${esc(T.title || this.branchName(id))}<\/h3>${this.sumHTML()}<\/div>`;
+      if (watch) return `<div class="dpanel wpanel">${head}<div class="donebox"><h4>Now you<\/h4><p class="egsub">The same moves, without the arrow.<\/p>
+        <div class="lesson-actions"><button class="btn primary" id="trNext">Your turn<\/button><button class="btn" id="trWatch">Watch it again<\/button><\/div><\/div><\/div>`;
+      const last = T.k + 1 >= T.ids.length && !(D.mistakes && !T.back[id]);
+      return `<div class="dpanel wpanel">${head}<div class="donebox ${D.mistakes ? 'bad' : ''}"><h4>${D.mistakes ? `${D.mistakes} ${D.mistakes === 1 ? 'slip' : 'slips'}` : 'Clean'}<\/h4>
+        ${D.mistakes && !T.back[id] ? '<p class="egsub">It comes round again at the end.<\/p>' : ''}
+        <div class="lesson-actions"><button class="btn primary" id="trNext">${last ? 'See how it went' : 'Next branch'}<\/button>${D.mistakes ? `<button class="btn" id="trAgain">Again<\/button><button class="btn" id="trWatch">Watch it<\/button>` : ''}<\/div><\/div><\/div>`;
+    }
+    if (watch) return `<div class="dpanel wpanel">${head}${alongCardHTML(D, ni => sayAfter(walkNote(moveWhy(ni, 1)[0], 2), N[ni].l))}<\/div>`;
+    return `<div class="dpanel wpanel">${head}<div class="status ${D.busy ? 'wait' : ''} ${D.tries ? 'bad' : ''}"><span class="bub"><\/span>Your move<\/div>
+      ${D.why ? Why.html(D.why) : `<p class="feedback">${D.msg || (D.feed && D.feed.length ? D.feed.join('') : '&nbsp;')}<\/p>`}<\/div>`;
+  },
+  // the end of a session: how each branch went the first time, and what to do with the ones that slipped
+  sumHTML(){
+    const T = S.trs, ids = [...new Set(T.ids)], bad = ids.filter(id => T.res[id] && T.res[id].first === false), ok = ids.length - bad.length;
+    return `<div class="donebox ${bad.length ? 'bad' : ''} trnsum"><h4>${ok} of ${ids.length} clean<\/h4>
+      <ul class="trnlist">${ids.map(id => { const r = T.res[id] || {}; return `<li class="${r.first === false ? 'bad' : 'ok'}"><i aria-hidden="true">${r.first === false ? '!' : ICON.check}<\/i><span>${esc(this.branchName(id))}<\/span>${r.first === false ? `<em>${r.c ? 'held the second time' : 'slipped again'}<\/em>` : ''}<\/li>`; }).join('')}<\/ul>
+      <div class="lesson-actions">${bad.length ? `<button class="btn primary" id="trRedoL">Learn the ${bad.length === 1 ? 'one' : bad.length} that slipped<\/button><button class="btn" id="trRedoM">From memory again<\/button>` : ''}<button class="btn ${bad.length ? '' : 'primary'}" id="trDone">${T.from === 'tree' ? 'Back to the spot' : 'Back to Train'}<\/button><\/div><\/div>`;
+  },
+  wirePanel(D){
+    const b = id => document.getElementById(id);
+    if (b('trNext')) b('trNext').onclick = () => this.next();
+    if (b('trAgain')) b('trAgain').onclick = () => this.again('try');
+    if (b('trWatch')) b('trWatch').onclick = () => this.again('watch');
+    if (b('trRedoL')) b('trRedoL').onclick = () => this.redo('learn');
+    if (b('trRedoM')) b('trRedoM').onclick = () => this.redo('recall');
+    if (b('trDone')) b('trDone').onclick = () => this.leave();
+    const ws = b('whyShow'); if (ws) ws.onclick = () => Why.show(renderDrillPanel);
   }
 };
 
@@ -12461,9 +12975,9 @@ const EG = {
     const s = U.slides[S.egSlide], u = this.rd().u[U.id] || {}, a = u.a || {}, st = this.steps(U), nx = st.find(x => !x.done), act = this.unitNext(U);
     const idea = `<div class="idea"><div class="board" id="ideaBoard">${this.slideBoard(s)}<\/div>
       <div class="ideacap"><p class="kicker">The idea · ${S.egSlide + 1} of ${n}<\/p><h3>${esc(s.h)}<\/h3>${bullets(s.t)}
-        <div class="ideanav"><button class="ctl" id="iPrev" aria-label="Previous picture" ${S.egSlide === 0 ? 'disabled' : ''}>${ICON.prev}<\/button>
+        <div class="ideanav"><button class="ctl" id="iPrev" aria-label="Previous picture" data-key="←" ${S.egSlide === 0 ? 'disabled' : ''}>${ICON.prev}<\/button>
           <span class="dots" aria-hidden="true">${U.slides.map((_, j) => `<i class="${j === S.egSlide ? 'cur' : (u.l || j < S.egSlide) ? 'on' : ''}"><\/i>`).join('')}<\/span>
-          <button class="ctl" id="iNext" aria-label="Next picture" ${S.egSlide >= n - 1 ? 'disabled' : ''}>${ICON.next}<\/button><\/div><\/div><\/div>`;
+          <button class="ctl" id="iNext" aria-label="Next picture" data-key="→" ${S.egSlide >= n - 1 ? 'disabled' : ''}>${ICON.next}<\/button><\/div><\/div><\/div>`;
     const head = (t, cnt) => `<h3>${esc(t)}${cnt ? ` <span class="cnt">${cnt}<\/span>` : ''}<\/h3>`;
     const step = (x, j) => {
       const prim = x === nx ? 'primary' : '';
@@ -12498,7 +13012,7 @@ const EG = {
     if (I){
       const i = S.egIdea.i = Math.max(0, Math.min(S.egIdea.i || 0, I.length - 1)), sl = I[i];
       return `<div class="dpanel egtop"><p class="kicker">${esc(K.name)} · The idea<\/p><h3>${esc(sl.h)}<\/h3>${bullets(sl.t)}
-        ${I.length > 1 ? `<div class="ideanav"><button class="ctl" id="eiPrev" aria-label="Previous picture" ${i === 0 ? 'disabled' : ''}>${ICON.prev}<\/button><span class="dots" aria-hidden="true">${I.map((_, j) => `<i class="${j === i ? 'cur' : j < i ? 'on' : ''}"><\/i>`).join('')}<\/span><button class="ctl" id="eiNext" aria-label="Next picture" ${i >= I.length - 1 ? 'disabled' : ''}>${ICON.next}<\/button><\/div>` : ''}
+        ${I.length > 1 ? `<div class="ideanav"><button class="ctl" id="eiPrev" aria-label="Previous picture" data-key="←" ${i === 0 ? 'disabled' : ''}>${ICON.prev}<\/button><span class="dots" aria-hidden="true">${I.map((_, j) => `<i class="${j === i ? 'cur' : j < i ? 'on' : ''}"><\/i>`).join('')}<\/span><button class="ctl" id="eiNext" aria-label="Next picture" data-key="→" ${i >= I.length - 1 ? 'disabled' : ''}>${ICON.next}<\/button><\/div>` : ''}
         <div class="lesson-actions"><button class="btn primary" id="egStart">Start<\/button><button class="btn" id="eiBack">Back<\/button><\/div><\/div>`;
     }
     const who = it.src ? 'vs ' + it.src.split(' ').slice(1).join(' ') : K.name;
@@ -12618,12 +13132,13 @@ function start(saved){
   else if (h.startsWith('learn.') && CHAPTERS[h.slice(6)]){ S.chapter = h.slice(6); S.view = 'learn'; }
   else if (h.startsWith('egunit.') && EG.unit(h.slice(7))){ S.egUnit = h.slice(7); S.view = 'egunit'; }
   else if (h === 'egcourse'){ S.courseAt = 'end'; S.view = 'course'; }
+  else if (h.startsWith('drill.') && Train.fromToken(h)){ S.view = 'drill'; }      // an opening's spot in Train
   else if (h === 'explore' && exLoad()){ if (S.ex.side && BOOKS[S.ex.side] && S.ex.side !== SIDE){ loadBook(S.ex.side); S.chapter = savedChapter(SIDE); } S.view = 'explore'; }
   else if (VIEWS.includes(h) || h === 'learn') S.view = h;   // #learn: the openings, now under Your games
   else if (h === 'cheat'){ S.view = 'learn'; S.lview = 'glance'; }   // the old cheat sheet: an opening's page, at a glance
   Product.landing(h);
   render();
-  if (Route.paths) setHash();      // an old # link, or an address that names no place: the address bar gets the place's own path
+  if (Route.paths || /^#(drill|course)(?=\.|$)/.test(location.hash)) setHash();      // an old # link (#drill, #course), or an address that names no place: the address bar gets the place's own name
   Prog.connect(); renderAcct();
   if (typeof Tour !== 'undefined') Tour.boot();
   try { window.claude && window.claude.hot && window.claude.hot.snapshot && window.claude.hot.snapshot(() => ({side: SIDE, view: S.view, unit: S.unit, slide: S.slide, line: S.line, i: S.i, studyFrom: S.studyFrom, chapter: S.chapter, deep: S.deep, coursePath: S.coursePath})); } catch(e){}

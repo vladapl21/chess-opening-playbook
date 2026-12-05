@@ -118,11 +118,11 @@ if __name__ == '__main__':
         # mid-game screenshot
         pg.evaluate("S.sbMenu || document.getElementById('sbOpt').click()"); pg.click('[data-sbf="scope:all"]'); pg.click('[data-sbf="side:w"]'); pg.click('#sbAgain'); pg.wait_for_timeout(2600)
         pg.screenshot(path=out + 'v2_sb_mid.png')
-        # drill by chapter
+        # Train: an opening opened, and its lines from memory from its first position
         pg.click('.tabs button[data-view="drill"]'); pg.wait_for_timeout(300)
-        pg.click('.dmore > summary'); pg.wait_for_timeout(200)   # picking lines yourself is folded under today's five
-        pg.click('[data-f="ch|w:sic"]'); pg.wait_for_timeout(200)
-        pg.click('#smart'); pg.wait_for_timeout(900)
+        pg.click('.trnrow[data-trch="w:sic"]'); pg.wait_for_timeout(400)
+        pg.click('#trTest'); pg.wait_for_timeout(900)
+        assert pg.evaluate("chapterOf(lessonOf(S.drill.id)).id") == 'sic' and pg.evaluate('S.drill.tr')
         print('drill line:', pg.evaluate('S.drill.id'))
         for _ in range(40):
             st = pg.evaluate('({state:S.drill.state,busy:S.drill.busy})')

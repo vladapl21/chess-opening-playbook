@@ -18,9 +18,17 @@
   .tabs button .ti{display:grid;place-items:center} .tabs button .ti svg{width:18px;height:18px}
   .tabs button .todo{margin-left:0}
 }
+/* A board beside its panel with the header over the page (981px up to the sidebar): as tall as the screen allows once the
+   header (--hdr, measured by fitBrand) is taken off, so the buttons under it and the engine's line are on the screen
+   with it. A board as wide as its column ran the engine's line off the foot of a laptop's screen. */
+@media (min-width:981px) and (max-width:1179.98px){
+  :root{--bd:clamp(300px,calc(100dvh - 196px - var(--hdr,114px)),540px)}
+  .sgrid{grid-template-columns:minmax(0,var(--bd)) minmax(0,1fr)}
+  .sgrid.study{--bd:clamp(300px,calc(100dvh - 262px - var(--hdr,114px)),540px)}
+}
 
 @media (min-width:1180px){
-  :root{--side-w:232px;--page-w:1520px;--bd:clamp(520px,calc(100dvh - 196px),820px)}
+  :root{--side-w:232px;--page-w:1520px;--bd:clamp(360px,calc(100dvh - 196px),820px)}
   .app{max-width:none;margin:0;padding-left:calc(var(--side-w) + clamp(24px,2.6vw,44px));padding-right:clamp(24px,2.6vw,44px);padding-block:24px 20px}
   .app > main{width:100%;max-width:var(--page-w);margin-inline:auto}
   .app > footer.foot{width:100%;max-width:var(--page-w);margin:36px auto 0}
@@ -76,7 +84,7 @@
 
   /* ---- the page: a board as tall as the screen allows, with its panel beside it */
   .sgrid{grid-template-columns:minmax(0,var(--bd)) minmax(420px,1fr);gap:clamp(24px,2.4vw,40px)}
-  .sgrid.study{--bd:clamp(440px,calc(100dvh - 262px),820px)}      /* a lesson has the way back above its board and the engine's row under it */
+  .sgrid.study{--bd:clamp(340px,calc(100dvh - 262px),820px)}      /* a lesson has the way back above its board and the engine's row under it */
   .ugrid{grid-template-columns:minmax(0,clamp(460px,calc(100dvh - 320px),600px)) minmax(0,1fr);gap:clamp(28px,2.6vw,44px)}
 }
 /* Home: the openings down the left and the endings down the right, each a list of its own, so the page is half as

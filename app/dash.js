@@ -251,7 +251,7 @@ const Dash = {
     // far under the rest, with another answer in the library: the switch, and the drill beside it
     const far = rows.find(r => r.alt && r.t[0] >= DASH_FAR && r.gap >= DASH_FAR && r.v <= 42);
     if (far) out.push({tone: 'bad', id: 'far:' + far.s + ':' + far.C.id, h: `${nm(far)}: you score ${far.v}%`, p: `${games(far.t[0])}. Your other ${col(far.s)} openings score ${sc(T.col[far.s])}%. The library has another answer: ${lc(far.alt.name)}.`,
-      go: [[`switch:${far.alt.slot}:${far.alt.id}`, 'Try the other line', 1], [`drillch:${far.s}:${far.C.id}`, 'Drill this one']]});
+      go: [[`switch:${far.alt.slot}:${far.alt.id}`, 'Try the other line', 1], [`drillch:${far.s}:${far.C.id}`, 'Train this one']]});
     // the biggest leak outside the openings (the clock, a kind of endgame, a piece up and not won, after two losses)
     const deep = this.adviceDeep(T); if (deep[0]) out.push(deep[0]);
     // the kind of game that suits the player, when an opening in play goes the other way and the library has one that doesn't
@@ -262,7 +262,7 @@ const Dash = {
         go: [[`switch:${hit.a.slot}:${hit.a.id}`, 'Try that line', 1]]}); }
     // lacking: the lines to drill
     for (const r of rows){ if (out.length >= 3 || out.filter(o => o.id.startsWith('low:')).length >= 2 || r === far || r.gap < DASH_GAP) continue;
-      out.push({tone: 'warn', id: 'low:' + r.s + ':' + r.C.id, h: `${nm(r)}: you score ${r.v}%`, p: `${games(r.t[0])}, ${r.gap} points under your ${col(r.s)} average.${known(r)}`, go: [[`drillch:${r.s}:${r.C.id}`, 'Drill these lines', 1], [`open:${r.s}:${r.C.id}`, 'Open it']]}); }
+      out.push({tone: 'warn', id: 'low:' + r.s + ':' + r.C.id, h: `${nm(r)}: you score ${r.v}%`, p: `${games(r.t[0])}, ${r.gap} points under your ${col(r.s)} average.${known(r)}`, go: [[`drillch:${r.s}:${r.C.id}`, 'Train these lines', 1], [`open:${r.s}:${r.C.id}`, 'Open it']]}); }
     // one line that costs points
     const line = this.lines(T, -1)[0];
     if (line && out.length < 3 && !out.some(o => o.id.endsWith(':' + line.s + ':' + line.ch))) out.push({tone: 'warn', id: 'line:' + line.id, h: `${line.title}: you score ${line.v}%`, p: `${line.chName} with ${col(line.s)}, ${games(line.t[0])}.`, go: [[`line:${line.s}:${line.main}`, 'Drill the line', 1]]});
@@ -271,7 +271,7 @@ const Dash = {
     const L = T.leaks[0]; if (L && L.n >= 3 && out.length < 3) out.push({tone: 'info', id: 'leak', h: 'Where you leave your book most', leak: L});
     // and what goes well
     const best = rows.slice().sort((a, b) => a.gap - b.gap)[0]; if (best && best.gap <= -DASH_GAP && out.length < 3) out.push({tone: 'good', id: 'best', h: `Your best: ${nm(best)}, where you score ${best.v}%`, p: `${games(best.t[0])}, ${-best.gap} points over your ${col(best.s)} average.`, go: [[`open:${best.s}:${best.C.id}`, 'Open it']]});
-    if (!out.length) out.push({tone: 'good', id: 'even', h: 'Nothing stands out', p: 'No opening is far under the others. Keep the daily five going.', go: [['drill', 'Go to Drill']]});
+    if (!out.length) out.push({tone: 'good', id: 'even', h: 'Nothing stands out', p: 'No opening is far under the others. Keep the daily five going.', go: [['drill', 'Go to Train']]});
     return out.slice(0, 3);
   },
   // what the deeper numbers say needs work, the costliest first: each card's cost is the points it loses in a hundred games
@@ -280,7 +280,7 @@ const Dash = {
     const out = [], N = X.n, avg = this.score(T.all), sc = t => this.score(t), at = (k, b) => this.at(X, k, b), games = n => plural(n, 'game');
     const tY = at('tt', 'yes'), tN = at('tt', 'no'), C = X.tb[0];
     if (C >= 20 && tY[0] >= 10 && tY[0] / C >= 0.15 && sc(tN) - sc(tY) >= 10)
-      out.push({cost: (sc(tN) - sc(tY)) * tY[0] / N, tone: 'warn', id: 'x:tt', h: `Short of time in ${this.pct(tY[0], C)}% of your games`, p: `You score ${sc(tY)}% when your clock falls under a tenth, ${sc(tN)}% when it doesn't. Moves you know cost no time: the drill makes your book quick.`, go: [['drill', 'Drill your book', 1]]});
+      out.push({cost: (sc(tN) - sc(tY)) * tY[0] / N, tone: 'warn', id: 'x:tt', h: `Short of time in ${this.pct(tY[0], C)}% of your games`, p: `You score ${sc(tY)}% when your clock falls under a tenth, ${sc(tN)}% when it doesn't. Moves you know cost no time: the drill makes your book quick.`, go: [['drill', 'Train your book', 1]]});
     const up = at('mat', 'up'); if (up[0] >= 10 && sc(up) <= 78)
       out.push({cost: (90 - sc(up)) * up[0] / N, tone: 'warn', id: 'x:conv', h: `A piece up: you score ${sc(up)}%`, p: `${games(up[0])} where you got a piece ahead and never fell one behind: ${up[1]} won. Trade pieces, not pawns, and take it into an ending.`, go: [['endings', 'Practise endings', 1]]});
     for (const [b, unit, name] of [['rook', 'eg-rook', 'Rook endings'], ['pawn', 'eg-kp', 'King and pawn endings'], ['rm', 'eg-rook', 'Rooks with minor pieces'], ['minor', '', 'Bishop and knight endings'], ['queen', '', 'Queen endings']]){
@@ -589,7 +589,7 @@ const Dash = {
     if (k === 'egunit'){ if (EG.unit(x)) return EG.openUnit(x); return go('endings'); }
     if (k === 'open'){ useSide(x); return setChapter(y, true); }
     if (k === 'line'){ useSide(x); if (LINES[y]) startDrillLine(y); return; }
-    if (k === 'drillch'){ useSide(x); S.dfilter.ch = x + ':' + y; S.dmore = true; const nx = nextSmart(); if (nx) return startSmart(nx); return go('drill'); }
+    if (k === 'drillch') return Train.openChapter(x, y);       // the opening opened in Train, a spot at a time
   },
 
   /* ---- the same numbers on an opening's own page: its record under the hero's buttons, each lesson's on its card */

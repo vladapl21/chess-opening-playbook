@@ -598,9 +598,9 @@ const EG = {
     const s = U.slides[S.egSlide], u = this.rd().u[U.id] || {}, a = u.a || {}, st = this.steps(U), nx = st.find(x => !x.done), act = this.unitNext(U);
     const idea = `<div class="idea"><div class="board" id="ideaBoard">${this.slideBoard(s)}</div>
       <div class="ideacap"><p class="kicker">The idea · ${S.egSlide + 1} of ${n}</p><h3>${esc(s.h)}</h3>${bullets(s.t)}
-        <div class="ideanav"><button class="ctl" id="iPrev" aria-label="Previous picture" ${S.egSlide === 0 ? 'disabled' : ''}>${ICON.prev}</button>
+        <div class="ideanav"><button class="ctl" id="iPrev" aria-label="Previous picture" data-key="←" ${S.egSlide === 0 ? 'disabled' : ''}>${ICON.prev}</button>
           <span class="dots" aria-hidden="true">${U.slides.map((_, j) => `<i class="${j === S.egSlide ? 'cur' : (u.l || j < S.egSlide) ? 'on' : ''}"></i>`).join('')}</span>
-          <button class="ctl" id="iNext" aria-label="Next picture" ${S.egSlide >= n - 1 ? 'disabled' : ''}>${ICON.next}</button></div></div></div>`;
+          <button class="ctl" id="iNext" aria-label="Next picture" data-key="→" ${S.egSlide >= n - 1 ? 'disabled' : ''}>${ICON.next}</button></div></div></div>`;
     const head = (t, cnt) => `<h3>${esc(t)}${cnt ? ` <span class="cnt">${cnt}</span>` : ''}</h3>`;
     const step = (x, j) => {
       const prim = x === nx ? 'primary' : '';
@@ -635,7 +635,7 @@ const EG = {
     if (I){
       const i = S.egIdea.i = Math.max(0, Math.min(S.egIdea.i || 0, I.length - 1)), sl = I[i];
       return `<div class="dpanel egtop"><p class="kicker">${esc(K.name)} · The idea</p><h3>${esc(sl.h)}</h3>${bullets(sl.t)}
-        ${I.length > 1 ? `<div class="ideanav"><button class="ctl" id="eiPrev" aria-label="Previous picture" ${i === 0 ? 'disabled' : ''}>${ICON.prev}</button><span class="dots" aria-hidden="true">${I.map((_, j) => `<i class="${j === i ? 'cur' : j < i ? 'on' : ''}"></i>`).join('')}</span><button class="ctl" id="eiNext" aria-label="Next picture" ${i >= I.length - 1 ? 'disabled' : ''}>${ICON.next}</button></div>` : ''}
+        ${I.length > 1 ? `<div class="ideanav"><button class="ctl" id="eiPrev" aria-label="Previous picture" data-key="←" ${i === 0 ? 'disabled' : ''}>${ICON.prev}</button><span class="dots" aria-hidden="true">${I.map((_, j) => `<i class="${j === i ? 'cur' : j < i ? 'on' : ''}"></i>`).join('')}</span><button class="ctl" id="eiNext" aria-label="Next picture" data-key="→" ${i >= I.length - 1 ? 'disabled' : ''}>${ICON.next}</button></div>` : ''}
         <div class="lesson-actions"><button class="btn primary" id="egStart">Start</button><button class="btn" id="eiBack">Back</button></div></div>`;
     }
     const who = it.src ? 'vs ' + it.src.split(' ').slice(1).join(' ') : K.name;

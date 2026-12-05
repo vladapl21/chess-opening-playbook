@@ -36,9 +36,18 @@ try:
     pg.go_back(); pg.wait_for_timeout(600)
     assert where() == ['course', '/home', 0], ('Back from a unit: Home', where())
     # another tab's first page: Back goes Home
-    pg.click('.tabs [data-view="drill"]'); pg.wait_for_timeout(300); assert where() == ['drill', '/drill', 1], where()
+    pg.click('.tabs [data-view="drill"]'); pg.wait_for_timeout(300); assert where() == ['drill', '/train', 1], where()      # the Train tab is the view drill
+    # an opening's tree in Train: a place with a way back, its address the moves that reach the spot; Back goes up to Train
+    pg.click('.trnrow'); pg.wait_for_timeout(400); st = where(); assert st[0] == 'drill' and st[1].startswith('/train/w/') and st[2] == 2, st
+    pg.click('.trnrep'); pg.wait_for_timeout(400); st2 = where(); assert st2[1].startswith(st[1] + '/') and st2[2] == 2, ('deeper in the tree: the same depth', st2)
+    pg.go_back(); pg.wait_for_timeout(500); assert where() == ['drill', '/train', 1] and pg.evaluate('!S.tr'), ('Back from the tree: Train', where())
     pg.click('.tabs [data-view="games"]'); pg.wait_for_timeout(300); assert where() == ['games', '/games', 1], 'tab to tab stays one deep'
     pg.go_back(); pg.wait_for_timeout(500); assert where() == ['course', '/home', 0], where()
+    # an old /drill address opens Train
+    od = c.new_page(); od.goto(URL + 'drill'); od.wait_for_timeout(1000); assert od.evaluate("[S.view, location.pathname]") == ['drill', '/train'], od.evaluate("[S.view, location.pathname]"); od.close()
+    # Help is a sheet like Settings: Back closes it
+    pg.click('#helpBtn'); pg.wait_for_timeout(300); assert pg.evaluate("[!document.getElementById('helpSheet').hidden, Nav.d]") == [True, 1]
+    pg.go_back(); pg.wait_for_timeout(500); assert pg.evaluate("[document.getElementById('helpSheet').hidden, S.view, Nav.d]") == [True, 'course', 0], 'Back closes Help'
     # an open sheet: Back closes it and the page stays
     pg.click('#setBtn'); pg.wait_for_timeout(300); assert pg.evaluate("[!document.getElementById('setSheet').hidden, Nav.d]") == [True, 1]
     pg.go_back(); pg.wait_for_timeout(500)
