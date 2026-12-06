@@ -149,6 +149,12 @@ with sync_playwright() as p:
     a.evaluate("Prog.d.rt.o['2026-12-01'] = [1180, 1700000002000]; Prog.d.rvx = [2, 2]; Prog.save()"); a.wait_for_timeout(1200)
     got = bp.evaluate("[Prog.d.rt.o['2026-12-01'], Prog.d.rvx]"); print('ratings and review points on the other device:', got)
     assert got == [[1180, 1700000002000], [3, 2]] and stored()['rvx'] == [3, 2], got
+    # ---- a Train session left half-way waits on the other device too; finished, it goes from both
+    a.evaluate("(() => { (Prog.d.trs = Prog.d.trs || {})['w:twodev'] = {s: SIDE, path: '', ids: [DRILLABLE[0], DRILLABLE[1]], k: 1, res: {}, out: [true], back: {}, from: 'home', title: 'Two devices', t0: Date.now(), t: Date.now(), done: 0}; Prog.save(); })()"); a.wait_for_timeout(1200)
+    got = bp.evaluate("(() => { const e = (Prog.d.trs || {})['w:twodev']; return e ? [e.title, e.k, !!e.done] : null; })()"); print('a session left half-way, on the other device:', got)
+    assert got == ['Two devices', 1, False] and stored()['trs']['w:twodev']['k'] == 1, got
+    bp.evaluate("Prog.d.trs['w:twodev'].done = Date.now(); Prog.d.trs['w:twodev'].t = Date.now(); Prog.save()"); bp.wait_for_timeout(1200)
+    assert a.evaluate("!!(Prog.d.trs['w:twodev'] || {}).done"), 'finished on one device: finished on the other'
     # ---- the Sandbox's run of clean games: the newest copy stands on both devices, and the best run is the higher
     bp.evaluate("Prog.d.sb = Object.assign({games: 0, clean: 0, slips: 0, seen: {}}, Prog.d.sb, {run: [4, 1700000004000], best: 4}); Prog.save()"); bp.wait_for_timeout(1200)
     assert a.evaluate("[Prog.d.sb.run, Prog.d.sb.best]") == [[4, 1700000004000], 4]

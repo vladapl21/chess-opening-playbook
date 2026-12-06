@@ -24,13 +24,14 @@
    Fit in the template) is the most the board can be with everything in its column on the screen at once: only the
    panel beside it scrolls. A drill whose taken pieces were cut off at the foot of the screen was sent back. */
 @media (min-width:981px) and (max-width:1179.98px){
-  :root{--bd:clamp(260px,var(--fit,calc(100dvh - 196px - var(--hdr,114px))),540px)}
+  :root{--bd:clamp(200px,var(--fit,calc(100dvh - 196px - var(--hdr,114px))),540px)}
   .sgrid{grid-template-columns:minmax(0,var(--bd)) minmax(0,1fr)}
-  .sgrid.study{--bd:clamp(260px,var(--fit,calc(100dvh - 262px - var(--hdr,114px))),540px)}
+  .sgrid.study{--bd:clamp(200px,var(--fit,calc(100dvh - 262px - var(--hdr,114px))),540px)}
+  .ugrid{grid-template-columns:minmax(0,clamp(320px,38vw,460px)) minmax(0,1fr)}
 }
 
 @media (min-width:1180px){
-  :root{--side-w:232px;--page-w:1520px;--bd:clamp(280px,var(--fit,calc(100dvh - 160px)),820px)}
+  :root{--side-w:232px;--page-w:1520px;--bd:clamp(200px,var(--fit,calc(100dvh - 160px)),820px)}
   .app{max-width:none;margin:0;padding-left:calc(var(--side-w) + clamp(24px,2.6vw,44px));padding-right:clamp(24px,2.6vw,44px);padding-block:24px 20px}
   .app > main{width:100%;max-width:var(--page-w);margin-inline:auto}
   .app > footer.foot{width:100%;max-width:var(--page-w);margin:36px auto 0}
@@ -86,8 +87,58 @@
 
   /* ---- the page: a board as tall as the screen allows, with its panel beside it */
   .sgrid{grid-template-columns:minmax(0,var(--bd)) minmax(420px,1fr);gap:clamp(24px,2.4vw,40px)}
-  .sgrid.study{--bd:clamp(280px,var(--fit,calc(100dvh - 262px)),820px)}      /* a lesson has the way back above its board and the engine's row under it */
-  .ugrid{grid-template-columns:minmax(0,clamp(460px,calc(100dvh - 320px),600px)) minmax(0,1fr);gap:clamp(28px,2.6vw,44px)}
+  .sgrid.study{--bd:clamp(200px,var(--fit,calc(100dvh - 262px)),820px)}      /* a lesson has the way back above its board and the engine's row under it */
+  .ugrid{grid-template-columns:minmax(0,clamp(340px,34vw,600px)) minmax(0,1fr);gap:clamp(28px,2.6vw,44px)}
+}
+/* ---- A page with a board is the screen (981px and up, where the panel sits beside the board). The page itself never
+   scrolls there: the board's column stands still and whole (Fit in the template makes the board as big as the room the
+   page leaves it, less the rows over and under it), and the column beside it, the pane, scrolls by itself under its way
+   back (Stage keeps the pane's place when it is drawn again). A board that moved with a scroll of a few pixels, its last
+   rank on the foot of the screen, was sent back. The footer steps aside meanwhile, and the coach keeps the corner under
+   the pane. html.nostage is a window too short for even the smallest board and its rows: there the page scrolls. */
+@media (min-width:981px){
+  html:not(.nostage):has(#view > :is(.sgrid,.ugrid) > .bcol){overflow:hidden}
+  html:not(.nostage) .app:has(> #view > :is(.sgrid,.ugrid) > .bcol){height:100vh;height:100dvh;min-height:0;box-sizing:border-box}
+  html:not(.nostage) .app:has(> #view > :is(.sgrid,.ugrid) > .bcol) > footer.foot{display:none}
+  html:not(.nostage) .app > #view:has(> :is(.sgrid,.ugrid) > .bcol){flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  html:not(.nostage) #view:has(> :is(.sgrid,.ugrid) > .bcol) > *{flex:none}
+  html:not(.nostage) #view > :is(.sgrid,.ugrid):has(> .bcol){flex:1 1 0;min-height:0;margin-bottom:0;grid-template-rows:minmax(0,1fr)}
+  html:not(.nostage) #view > .sgrid:is(.hasup,.study):has(> .bcol){grid-template-rows:auto minmax(0,1fr)}
+  html:not(.nostage) #view > :is(.sgrid,.ugrid):has(> .bcol) > :is(.ccol,.ucol){align-self:stretch;align-content:start;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none;
+    scrollbar-width:thin;scrollbar-gutter:stable;padding:6px 10px 16px;margin:-6px -10px 0}
+  html:not(.nostage) #view > :is(.sgrid,.ugrid):has(> .bcol) > .ccol > *{flex-shrink:0}
+  /* more of the pane below what is on the screen: its foot fades (not under the Sandbox's Play, which has its own) */
+  html:not(.nostage) #view > :is(.sgrid,.ugrid):has(> .bcol) > :is(.ccol,.ucol).more:not(:has(> #sbpanel:not(:empty))){-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent)}
+  html:not(.nostage) body:has(#coach:not([hidden])) #view > :is(.sgrid,.ugrid):has(> .bcol) > :is(.ccol,.ucol){margin-bottom:84px}
+  /* the engine's word under a board keeps two lines of its own, filled or not, so the board never changes size as it reads */
+  .engrow .evaltext{flex:1 0 100%}
+  .engrow .evaltext,#xeval{min-height:3em} .engrow .evaltext:not([hidden]),#xeval:not([hidden]){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+  /* the way back over the pane is as wide as the pane's cards: it keeps the pane's room round it and the same gutter for
+     a scrollbar (the gutter takes the same width as the pane's on every system, none where scrollbars float) */
+  html:not(.nostage) #view > .sgrid.hasup:has(> .bcol) > .upbar{margin-inline:-10px;padding-inline:10px;overflow:hidden;scrollbar-width:thin;scrollbar-gutter:stable}
+  html:not(.nostage) #view > .sgrid.hasup:has(> .bcol) > .upbar::after{left:10px;right:10px}
+  /* the Sandbox's Play stays at the foot of the pane, however long the menu above it */
+  html:not(.nostage) #view > .sbg.menu > .ccol > #sbpanel{position:sticky;bottom:-16px;z-index:5;padding:12px 0 16px;margin-top:-12px;background:linear-gradient(transparent,var(--bg) 12px)}
+}
+/* A short window with the header over the page (981 to 1179px wide, up to 760px tall): while a board is in play the header
+   steps aside, as it does on a phone (html.inplay, set only with a way back on the page, which is then the first thing
+   on the screen), so the board and its rows fit the screen */
+@media (min-width:981px) and (max-width:1179.98px) and (max-height:760px){ html.inplay header.top{display:none} }
+/* One column (641 to 980px): the board's column whole on the screen where the page starts; the panel is under it */
+@media (min-width:641px) and (max-width:980.98px){
+  .bcol{max-width:clamp(200px,var(--fit,560px),560px)}
+  .ugrid .bcol{max-width:520px}
+}
+/* A unit's pictures: the column keeps its width for the words under the board, and the board in it is the size Fit
+   gives it (were the board the column's width, a narrower board would wrap the words taller and shrink it again) */
+@media (min-width:641px){ .ugrid > .bcol .idea > .board{width:min(100%,var(--fit,100%));justify-self:center} }
+/* The Endings tab's Learn part: the unit up next down the left, where it stays while the course scrolls by on the right */
+@media (min-width:981px){
+  #view:has(> ol.egpath){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);column-gap:clamp(28px,2.6vw,44px);align-items:start;align-content:start}
+  #view:has(> ol.egpath) > *{grid-column:1 / -1;min-width:0}
+  #view:has(> ol.egpath) > .chero{grid-column:1;grid-template-columns:minmax(0,1fr);gap:18px;margin-bottom:0;position:sticky;top:16px}
+  #view:has(> ol.egpath) > .chero > .board{width:min(100%,400px,max(220px,calc(100vh - 480px)))}
+  #view:has(> ol.egpath) > ol.egpath{grid-column:2;margin-top:0}
 }
 /* Home: the openings down the left and the endings down the right, each a list of its own, so the page is half as
    long and neither list is a row of empty cards. Everything but the endings is the left column. */

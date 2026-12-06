@@ -125,6 +125,11 @@ try:
     d = drawn(); print('drawn:', d)
     assert d == [['do', 'dg'], ['r', 'b'], True], ('an orange arrow, a green one, a red square and a blue one, the squares under the pieces', d)
     assert pg.evaluate("S.ssel") is None, 'the right button picks no piece up'
+    # a knight's move is drawn the way the knight goes: two squares straight, then the one to the side (a corner in the path)
+    legs = pg.evaluate("[...document.querySelectorAll('#sb svg g.udraw .uarr')].map(g => [g.getAttribute('class').split(' ')[1], (g.querySelector('path').getAttribute('d').match(/L/g) || []).length])")
+    assert sorted(legs) == [['dg', 1], ['do', 2]], ('the knight\'s arrow turns a corner, the bishop\'s goes straight', legs)
+    corner = pg.evaluate("(() => { const d = document.querySelector('#sb svg g.udraw .uarr.do path').getAttribute('d').match(/-?[\\d.]+/g).map(Number); return [d[0] === d[2], d[3] === d[5]]; })()")
+    assert corner == [True, True], ('up the file first, then across the rank', corner)
     pg.screenshot(path=out + 'b_draw.png')
     right('g1', 'f3'); right('d5'); assert drawn()[:2] == [['dg'], ['b']], 'the same again takes it off'
     pg.evaluate("renderStudy()"); pg.wait_for_timeout(150); assert drawn()[:2] == [['dg'], ['b']], 'drawn again with the board: the same position keeps it'

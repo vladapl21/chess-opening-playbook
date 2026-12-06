@@ -130,8 +130,9 @@ with sync_playwright() as p:
     else: pg.evaluate("SB_STATE.w.scope = 'all'; SB_STATE.b.scope = 'none'; sbSave(); renderSbSide()")
     allc = pg.evaluate("[document.querySelector('#sbside .queue div:nth-child(3) small').innerText, DRILLABLE.length, DATA.lines.filter(l => LESSONS[l.lesson] && !l.n.some(i => (N[i].g || []).includes('warn') && isMine(N[i]))).length, SIDE]")
     print('every White opening:', allc); assert allc[0] == '/' + str(allc[1]) and allc[1] == allc[2] and allc[1] > 300 and allc[3] == 'w', 'every drillable line of the book in play'
-    # the start position is the last row of the menu, over Play: nothing sits under an empty board
-    where = pg.evaluate("(() => { const R = e => e.getBoundingClientRect(), m = R(document.querySelector('#sbside .sbmenu')), w = R(document.getElementById('sbwhere')), g = R(document.getElementById('sbGo')), b = R(document.getElementById('db')); return [w.top >= m.top && w.bottom <= m.bottom + 1, g.top >= m.bottom, document.getElementById('sbctl').getBoundingClientRect().height === 0, g.left > b.right, document.getElementById('sbwhere').innerText, document.getElementById('sbGo').innerText.trim()]; })()")
+    # the start position is the last row of the menu, over Play: nothing sits under an empty board (Play sticks to the
+    # foot of the panel while the menu scrolls under it, so it is measured with the panel scrolled to its end)
+    where = pg.evaluate("(() => { const p = Stage.pane(); if (p) p.scrollTop = p.scrollHeight; const R = e => e.getBoundingClientRect(), m = R(document.querySelector('#sbside .sbmenu')), w = R(document.getElementById('sbwhere')), g = R(document.getElementById('sbGo')), b = R(document.getElementById('db')); const r = [w.top >= m.top && w.bottom <= m.bottom + 1, g.top >= m.bottom, document.getElementById('sbctl').getBoundingClientRect().height === 0, g.left > b.right, document.getElementById('sbwhere').innerText, document.getElementById('sbGo').innerText.trim()]; if (p) p.scrollTop = 0; return r; })()")
     print('in the menu, over Play:', where[:4], ' '.join(where[4].split())[:90], '|', where[5]); assert where[:4] == [True, True, True, True] and 'Set up a position' in where[4] and where[5] == 'Play' and pg.locator('#sbwhere .thumb').count() == 0, where
     # the score over the menu: clean games in a row, the best run, the lines met
     sc = pg.evaluate("[...document.querySelectorAll('#sbside .sbscore > div')].map(d => d.querySelector('span').innerText)"); assert sc == ['clean in a row', 'best run', 'lines met'], sc
@@ -226,10 +227,10 @@ with sync_playwright() as p:
 
     # ---- a game of its own: the menu, the players beside the board, the result and its run of clean games
     pg.evaluate("useSide('w'); sbSetFrom(null); SB_STATE.w.scope = SB_STATE.b.scope = 'all'; SB_STATE.w.odds = SB_STATE.b.odds = 'real'; S.drill = S.sbState = null; Prog.d.sb.run = [0, 1]; Prog.d.sb.best = 2; Prog.save(); go('sandbox')"); pg.wait_for_timeout(400)
-    menu = pg.evaluate("""(() => { const R = e => e.getBoundingClientRect();
-      return {mode: document.getElementById('sbg').className, modes: [...document.querySelectorAll('.sbmode')].map(b => [b.dataset.sbf, b.getAttribute('aria-pressed'), !!b.querySelector('svg')]), hint: document.querySelector('.sbhint').innerText,
+    menu = pg.evaluate("""(() => { const R = e => e.getBoundingClientRect(), p = Stage.pane(); if (p) p.scrollTop = p.scrollHeight;   // Play sticks to the panel's foot: measured at its end
+      const r = {mode: document.getElementById('sbg').className, modes: [...document.querySelectorAll('.sbmode')].map(b => [b.dataset.sbf, b.getAttribute('aria-pressed'), !!b.querySelector('svg')]), hint: document.querySelector('.sbhint').innerText,
         score: [...document.querySelectorAll('#sbside .sbscore b')].map(b => b.childNodes[0].textContent), over: R(document.getElementById('sbside')).bottom <= R(document.getElementById('sbGo')).top, name: document.querySelector('.plyr.top').innerText.trim(),
-        go: [document.getElementById('sbGo').innerText.trim(), R(document.getElementById('sbGo')).height >= 50]}; })()""")
+        go: [document.getElementById('sbGo').innerText.trim(), R(document.getElementById('sbGo')).height >= 50]}; if (p) p.scrollTop = 0; return r; })()""")
     print('the menu:', menu)
     assert 'menu' in menu['mode'] and menu['modes'] == [['odds:real', 'true', True], ['odds:even', 'false', True], ['odds:weak', 'false', True]] and menu['over'] and menu['go'] == ['Play', True] and menu['score'][:2] == ['0', '2'] and menu['name'] == 'Practice games', menu
     pg.click('[data-sbf="odds:weak"]'); assert 'slip' in pg.inner_text('.sbhint') and pg.inner_text('.sbhint') != menu['hint'], 'each way of playing has its own line'

@@ -14,7 +14,7 @@ const Help = {
         ['Where do I start?', ['Home. Each unit teaches one opening a step at a time: watch a step, then play it from memory.', 'Then win a game down each of the unit\'s lines, without a slip. That passes the unit and opens the next.']],
         ['How does a unit end?', ['With games, not a quiz: the other side picks one of the unit\'s lines the way players do, and a game won without a slip wins that line.', 'Win every line and the unit is passed. An endings unit ends the same way: its whole line alone, with no arrow, then new positions of the same kind.']],
         ['What is each tab for?', ['<b>Home</b>: the course, unit by unit, with the endings under it.', '<b>Train</b>: pick any spot in your book and learn every branch from it, or let the coach pick the spots you slip on.',
-          '<b>Sandbox</b>: practice games where the other side plays what real players choose.', '<b>Endings</b>: the endgames every player needs.', '<b>Your games</b>: how you score, and where your games leave your book.', '<b>Social</b>: your ratings on the leaderboard.', '<b>Shop</b>: outfits for your coach, paid for with tokens.']]
+          '<b>Sandbox</b>: practice games where the other side plays what real players choose.', '<b>Endings</b>: learn the endings every player needs a step at a time, then practise them.', '<b>Your games</b>: how you score, and where your games leave your book.', '<b>Social</b>: your ratings on the leaderboard.', '<b>Shop</b>: outfits for your coach, paid for with tokens.']]
       ]],
       ['board', 'On the board', [
         ['How do I move a piece?', ['Drag it, or tap it and then tap the square.', 'On a phone the piece grows under your finger, and a soft disc marks the square it will land on.']],
@@ -29,7 +29,7 @@ const Help = {
       ]],
       ['learn', 'Learning your book', [
         ['How does Train work?', ['<b>For you</b>: spots picked from where you slip and where your games leave your book, each with how long it takes.', '<b>Your openings</b>: open an opening, follow the replies and stop at any spot.',
-          '<b>Learn</b> shows each branch from the spot move by move, with the reason for every move, then you play it from memory.', '<b>From memory</b> asks for every branch with no arrows. A branch you slip on comes round again.']],
+          '<b>Train from here</b> asks for every branch from the spot, from memory. A move you have never played right, or keep slipping on, is shown first, and its branch comes round again at the end with no help.', 'A session you leave half-way waits on the page until you finish it.']],
         ['What does Train this mean?', ['The openings that need you most. Each weighs by how much of your games it holds that you would not play from memory today: how often you meet its lines, times how well you know them now.', 'Where your games say so it also weighs how you score there against your average, and where your own move left your book.']],
         ['How long does a session take?', ['The time on a card counts your moves in each branch, slower for lines that are new or slipped, with the slips you are likely to make.', 'It learns your own pace as you play.']],
         ['When does a line come back?', ['Play it clean and it comes back after a day, then after 2, 4, 8 and 16 days.', 'A slip starts it again: it is due at once.']],
@@ -37,12 +37,18 @@ const Help = {
         ['What are today\'s five?', ['Five lines a day, picked for you: what you slipped on, what is due, then new lines from lessons you have studied.', 'Five lines on a day keep your streak going.']],
         ['What is the Sandbox for?', ['Practice games. The other side plays the moves real players choose; you play your book.', 'A game ends where your book does. Clean games in a row make your run.']]
       ]],
+      ['endings', 'Endings', [
+        ['How are the endings taught?', ['On the Endings tab, under Learn: eight endings, each a step at a time. Watch a step, then play it yourself with no arrow.', 'A move as good as the step\'s is fine: the step\'s own move is played in its place. Then win the ending alone, from the start, and new positions of it.']],
+        ['Can I get a hint?', ['Yes, in any ending: the first hint says which piece to move, the second shows the move.', 'A step or an ending played with a hint doesn\'t count: play it once more without one.']],
+        ['What is Practise?', ['Every kind of ending at your level: pick the ones you want, or Everything. Easier and Harder move the level.']]
+      ]],
       ['progress', 'Streaks, levels, ratings and the shop', [
         ['How does the streak work?', ['A day with five lines played counts: today\'s five, or any five.', 'Miss up to three days in a row and the streak is on hold, not lost: play five lines and it carries on.']],
         ['How do I earn points?', ['Everything played on a board: lessons, steps, clean lines, practice games, endings, practice sets, missed shots, your last games drilled, units passed and finished days.', 'Each level needs a few more points than the one before.']],
-        ['What is my opening rating?', ['How much of your book you would play from memory today, on a scale that starts at 1000. The lines you meet most count most.', 'Clean lines move it up; a slip, or a line left past its review, moves it down. It is on Train and on Social.']],
-        ['What is my ending rating?', ['It starts at 1000 and goes up as you win endings rated near or above it, and down as they get away.', 'It is on the Endings tab and on Social.']],
-        ['Who is on the leaderboard?', ['You, the players of the website who are signed in, and bots. Bots and coaches are marked: their ratings move a little every day.', 'Settings, Show me on the leaderboard, takes you off it.']],
+        ['What is my opening rating?', ['A rating like a chess rating: every line you play from memory is a game against that line. Clean wins it, a slip loses it, and a long line or a rare one is rated higher.', 'You are rated after ten lines. The first games move it a long way, later ones less. A line left past its review counts for less each day.']],
+        ['What is my ending rating?', ['Every ending you play is a game against its rating: won or held without a slip wins it.', 'It is on the Endings tab and on Social.']],
+        ['Who is on the leaderboard?', ['You, the players of the website who are signed in, the three coaches and practice rivals. The coaches and the rivals play a little every day.', 'Settings, Show me on the leaderboard, takes you off it.']],
+        ['When do I get a rating badge?', ['Every hundred points from 1,100, for each rating. Your profile shows the ones you have and the next.']],
         ['How do I get tokens?', ['One for each badge, one for every third day in a row, and one for each level from 5 on.', 'The shop opens at level 5, with a new shelf every day.']]
       ]],
       ['games', 'Your games', [

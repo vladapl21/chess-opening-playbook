@@ -46,6 +46,7 @@ test: build
 	$(PY) tests/e2e_train.py
 	$(PY) tests/e2e_help.py
 	$(PY) tests/e2e_board.py
+	$(PY) tests/e2e_fit.py
 	$(PY) tests/e2e_social.py
 	node tests/analyze_check.js
 	node tests/insight_check.js

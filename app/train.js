@@ -6,10 +6,12 @@
    - an opening opened: its tree, a spot at a time. The board at the spot, your book's move there with its reason, the
      other side's replies with how often each comes and how well you know what follows, the moves that led here, and
      Train from here;
-   - a session: the branches from a spot, one after the other on the drill board. Learn plays each branch along, the
-     reason with every move, and then asks for it from memory; From memory asks for each with no arrows. A branch you
-     slip on comes round again at the end, and the end says which held.
-   What you know is read from the line records (Prog.rec): nothing new is stored, so it follows you to every device. */
+   - a session: the branches from a spot, one after the other on the drill board, from memory. A move you have never
+     played right, or keep slipping on, is shown before it is yours (the arrow and its reason), and its branch comes
+     round again at the end with no help, as a branch you slip on does; the end says which held. Learn (every branch
+     played along first) was sent back as slow and of no use for lines already known.
+   What you know is read from the line records (Prog.rec). A session left half-way is kept with the progress (d.trs) and
+   waits on the page until it is finished or a week has gone by. */
 const TR_MAX = 8;           // branches in a session from a spot: the ones that need it most, in the tree's own order
 const TR_PICK = 6;          // and in a session the coach picks
 const Train = {
@@ -65,45 +67,47 @@ const Train = {
         for (const [i, c] of Object.entries(r.sl)){ const m = LINES[id].n[+i]; if (m === undefined || !isMine(N[m])) continue; const P = N[m].p; if (P === null || P === undefined) continue;
           const e = at.get(P) || {P, m, n: 0, w: 0, last: 0}; e.n += c; e.w += c * (r.box ? 1 : 2); e.last = Math.max(e.last, r.last || 0); at.set(P, e); } }
       for (const e of at.values()){ const spot = this.above(e.P), name = Openings.ofNode(e.P);
-        add({kind: 'slip', s, spot, focus: e.m, at: e.P, ids: this.pick(spot, TR_PICK, e.m), mode: 'learn', rank: 1 + 1 / (1 + e.w), when: e.last,
+        add({kind: 'slip', s, spot, focus: e.m, at: e.P, ids: this.pick(spot, TR_PICK, e.m), rank: 1 + 1 / (1 + e.w), when: e.last,
           kick: 'Where you slip', title: name ? nameParts(name).pop() : this.branchName(this.through(e.m)[0]), why: `${e.n === 1 ? 'A slip' : e.n + ' slips'} on ${lc(N[e.m].l)}`, arrows: [N[e.m].u.slice(0, 4) + 'g']}); }
       // due for review: the opening with the most lines due, from where they all meet
       const due = DRILLABLE.filter(id => this.due(id)), byCh = {};
       for (const id of due){ const L = lessonOf(id), Ch = L && chapterOf(L); if (Ch) (byCh[Ch.id] = byCh[Ch.id] || []).push(id); }
       const top = Object.entries(byCh).sort((a, b) => b[1].length - a[1].length)[0];
       if (top){ const ids = this.order(0, top[1].sort((a, b) => lineReach(b) - lineReach(a)).slice(0, TR_MAX)), spot = this.meet(ids);
-        add({kind: 'due', s, spot, at: spot, ids, mode: 'recall', rank: 4, when: 0, kick: 'Due for review', title: CHAPTERS[top[0]].name, why: `${plural(top[1].length, 'line')} due`}); }
+        add({kind: 'due', s, spot, at: spot, ids, rank: 4, when: 0, kick: 'Due for review', title: CHAPTERS[top[0]].name, why: `${plural(top[1].length, 'line')} due`}); }
       // new lines from a lesson already studied: the lesson with the most, from where its new lines meet
       const fresh = {}; for (const id of DRILLABLE){ if (Prog.rec(id)) continue; const L = lessonOf(id); if (L && lessonSeen(s, L.id)) (fresh[L.id] = fresh[L.id] || []).push(id); }
       const fl = Object.entries(fresh).sort((a, b) => b[1].length - a[1].length)[0];
       if (fl){ const ids = this.order(0, fl[1].sort((a, b) => lineReach(b) - lineReach(a)).slice(0, TR_PICK)), spot = this.meet(ids);
-        add({kind: 'new', s, spot, at: spot, ids, mode: 'learn', rank: 5, when: 0, kick: 'New lines', title: LESSONS[fl[0]].title, why: `${plural(fl[1].length, 'line')} from a lesson you studied`}); }
+        add({kind: 'new', s, spot, at: spot, ids, rank: 5, when: 0, kick: 'New lines', title: LESSONS[fl[0]].title, why: `${plural(fl[1].length, 'line')} from a lesson you studied`}); }
     });
     // where your games leave your book: the places your own move left it in two games or more
     let T = null; try { T = typeof Dash !== 'undefined' ? Dash.fold('all') : null; } catch(e){}
     for (const L of ((T && T.leaks) || []).filter(L => L.n >= 2).slice(0, 3)) withBook(L.side, () => {
       if (!N[L.node]) return; const bk = this.mine(L.node); if (bk === undefined) return; const spot = this.above(L.node);
-      add({kind: 'games', s: L.side, spot, focus: bk, at: L.node, ids: this.pick(spot, TR_PICK, bk), mode: 'learn', rank: 2 + 1 / (1 + L.n), when: 0,
+      add({kind: 'games', s: L.side, spot, focus: bk, at: L.node, ids: this.pick(spot, TR_PICK, bk), rank: 2 + 1 / (1 + L.n), when: 0,
         kick: 'From your games', title: (n => n ? nameParts(n).pop() : 'Your book')(Openings.ofNode(L.node)), why: `${plural(L.n, 'game')}: you played ${lc(this.wordsAt(L.node, L.uci))}`, arrows: [L.uci.slice(0, 4) + 'r', N[bk].u.slice(0, 4) + 'g']});
     });
     // your last game, where your own move left the book (until its line is drilled clean)
     const R = typeof Review !== 'undefined' && Review.on() ? Review.left()[0] : null, B = R && Review.bookLine(R);
     if (B) withBook(R.me, () => { const P = N[B.bk].p; if (P === null || P === undefined) return; const spot = this.above(P), w = Review.leftWords(R);
-      add({kind: 'last', s: R.me, spot, focus: B.bk, at: P, ids: this.pick(spot, TR_PICK, B.bk), mode: 'learn', rank: 0, when: R.added || 0, rv: R.id,
+      add({kind: 'last', s: R.me, spot, focus: B.bk, at: P, ids: this.pick(spot, TR_PICK, B.bk), rank: 0, when: R.added || 0, rv: R.id,
         kick: 'Your last game', title: (n => n ? nameParts(n).pop() : 'Your book')(Openings.ofNode(P)), why: w[0], arrows: [N[B.bk].u.slice(0, 4) + 'g']}); });
     C.sort((a, b) => a.rank - b.rank || b.when - a.when);
-    const out = [], seen = new Set(), kinds = {};
-    for (const c of C){ const k = c.s + ':' + c.spot + ':' + c.mode; if (seen.has(k) || (kinds[c.kind] || 0) >= 2) continue; seen.add(k); kinds[c.kind] = (kinds[c.kind] || 0) + 1; out.push(c); if (out.length === 3) break; }
+    // a session left half-way comes first, whatever has been read since, until it is finished or a week has gone by
+    const out = this.waiting().slice(0, 1).map(e => ({kind: 'cont', key: e.key, s: e.s, spot: e.spot, at: e.spot, ids: e.ids.slice(e.k), k: e.k, of: e.ids.length, kick: 'Carry on',
+      title: e.title || withBook(e.s, () => this.branchName(e.ids[e.k])), why: `Branch ${e.k + 1} of ${e.ids.length} · left ${this.ago(e.t)}`, arrows: []})), seen = new Set(out.map(c => c.s + ':' + c.spot)), kinds = {};
+    for (const c of C){ const k = c.s + ':' + c.spot; if (seen.has(k) || (kinds[c.kind] || 0) >= 2) continue; seen.add(k); kinds[c.kind] = (kinds[c.kind] || 0) + 1; out.push(c); if (out.length === 3) break; }
     // nothing to go on yet: the first opening of your book, from its start
     if (!out.length) withBook('w', () => { const Ch = DATA.chapters[0], r = Ch && (Ch.roots || [])[0]; if (r === undefined) return;
-      out.push({kind: 'start', s: 'w', spot: r, at: r, ids: this.pick(r, TR_PICK), mode: 'learn', kick: 'Start here', title: Ch.name, why: 'The first opening of your book', arrows: []}); });
+      out.push({kind: 'start', s: 'w', spot: r, at: r, ids: this.pick(r, TR_PICK), kick: 'Start here', title: Ch.name, why: 'The first opening of your book', arrows: []}); });
     return out;
   },
-  // ---- how long a session takes. Each branch is your moves from the spot, at a pace for watching (the move with the
-  // coach's card read beside it) and one for playing from memory, slower for a line that is new or slipped and quicker
-  // for a solid one; a branch you are likely to slip on costs the coach's word and its second round at the end; and a
-  // few seconds between branches. The paces start from these and become the player's own as sessions are timed (kept
-  // on this device: a measure of the device's player, not progress).
+  // ---- how long a session takes. Each branch is your moves from the spot at your pace from memory, slower for a line
+  // that is new or slipped and quicker for a solid one; a move shown before it is yours costs the reading of its card
+  // (the pace kept as w) and its branch a second round at the end; a branch you are likely to slip on costs the coach's
+  // word and its second round; and a few seconds between branches. The paces start from these and become the player's
+  // own as sessions are timed (kept on this device: a measure of the device's player, not progress).
   PACE_S: {w: 6.5, m: 3.2},
   pace(){ try { const p = JSON.parse(localStorage.getItem('playbook-pace') || 'null'); if (p && p.w > 0 && p.m > 0) return p; } catch(e){} return Object.assign({}, this.PACE_S); },
   timed(kind, secs, moves){
@@ -113,12 +117,12 @@ const Train = {
     try { localStorage.setItem('playbook-pace', JSON.stringify(p)); } catch(e){}
   },
   // (the card's own book must be on the page: its lines' moves are read from it)
-  secs(ids, mode, spot){
+  secs(ids, spot){
     const P = this.pace(); let t = 0;
     for (const id of ids){
-      const n = LINES[id].n, m = n.slice(Math.max(0, n.indexOf(spot)) + 1).filter(i => isMine(N[i])).length, st = this.state(id);
-      const mem = m * P.m * {new: 1.35, slip: 1.2, learn: 1, solid: .75}[st], miss = {new: .5, slip: .45, learn: .2, solid: .06}[st];
-      t += 5 + (mode === 'learn' ? m * P.w : 0) + mem + miss * (14 + mem);
+      const n = LINES[id].n, s0 = Math.max(0, n.indexOf(spot)), m = n.slice(s0 + 1).filter(i => isMine(N[i])).length, st = this.state(id), sh = this.teach(id, s0).size;
+      const mem = m * P.m * {new: 1.35, slip: 1.2, learn: 1, solid: .75}[st], miss = sh ? 0 : {new: .5, slip: .45, learn: .2, solid: .06}[st];
+      t += 5 + mem + sh * P.w + (sh ? 5 + m * P.m : 0) + miss * (14 + mem);
     }
     return t;
   },
@@ -133,8 +137,8 @@ const Train = {
     const t = this.tally(c.ids);
     return `<button type="button" class="trncard k-${c.kind}" data-trsug="${k}" data-bk="${c.s}">${withBook(c.s, () => this.pic(c.at !== undefined ? c.at : c.spot, c.arrows))}
       <span class="trncx"><span class="kicker">${esc(c.kick)}</span><b class="trnt">${esc(c.title)}</b><span class="trnwhy">${esc(c.why)}</span>
-        <span class="trnmeta">${this.meterHTML(t)}<span class="trngo">${c.mode === 'learn' ? 'Learn' : 'From memory'} · ${c.ids.length} ${c.ids.length === 1 ? 'branch' : 'branches'}<i aria-hidden="true">›</i></span></span>
-        <span class="trntime">${PIC.clock || ''}${this.timeWords(withBook(c.s, () => this.secs(c.ids, c.mode, c.spot)))}</span></span></button>`;
+        <span class="trnmeta">${this.meterHTML(t)}<span class="trngo">${c.kind === 'cont' ? 'Carry on' : `${c.ids.length} ${c.ids.length === 1 ? 'branch' : 'branches'}`}<i aria-hidden="true">›</i></span></span>
+        <span class="trntime">${PIC.clock || ''}${this.timeWords(withBook(c.s, () => this.secs(c.ids, c.spot)))}${c.kind === 'cont' ? ' left' : ''}</span></span></button>${c.kind === 'cont' ? `<button type="button" class="trndrop" data-trdrop="${c.key}" aria-label="Drop this session">×</button>` : ''}`;
   },
   /* ---- the openings that need you most, marked in Your openings. What spaced repetition says to study first is what
      you are about to forget; what opening coaches say to study first is what you meet most. So an opening weighs by the
@@ -190,11 +194,12 @@ const Train = {
     view.innerHTML = `<div class="trnpage">
       ${Rating.cardHTML('o')}
       ${todayHTML()}
-      ${this.cards.length || rvn ? `<section class="trnsec" aria-label="For you"><p class="kicker">For you</p>${this.cards.length ? `<div class="trncards">${this.cards.map((c, k) => this.cardHTML(c, k)).join('')}</div>` : ''}
+      ${this.cards.length || rvn ? `<section class="trnsec" aria-label="For you"><p class="kicker">For you</p>${this.cards.length ? `<div class="trncards">${this.cards.map((c, k) => `<div class="trncell">${this.cardHTML(c, k)}</div>`).join('')}</div>` : ''}
         ${rvn ? `<button type="button" class="trnrv" id="trRv"><span><b>Your last games</b> · ${plural(rvn, 'spot')} to drill</span><i class="trnchev" aria-hidden="true">›</i></button>` : ''}</section>` : ''}
       <section class="trnsec" aria-label="Your openings"><p class="kicker">Your openings</p><div class="trnbooks">${this.bookHTML('w', W)}${this.bookHTML('b', W)}</div></section></div>`;
     const dg = document.getElementById('dailyGo'); if (dg) dg.onclick = dailyGo;
-    view.querySelectorAll('[data-trsug]').forEach(b => b.onclick = () => { const c = this.cards[+b.dataset.trsug]; if (c) this.start(Object.assign({from: 'home', title: c.title}, c)); });
+    view.querySelectorAll('[data-trsug]').forEach(b => b.onclick = () => { const c = this.cards[+b.dataset.trsug]; if (!c) return; if (c.kind === 'cont') return this.resume(c.key); this.start(Object.assign({from: 'home', title: c.title}, c)); });
+    view.querySelectorAll('[data-trdrop]').forEach(b => b.onclick = () => { this.drop(b.dataset.trdrop); this.renderHome(); });
     view.querySelectorAll('[data-trch]').forEach(b => b.onclick = () => { const [s, ch] = b.dataset.trch.split(':'); this.openChapter(s, ch); });
     const rv = document.getElementById('trRv'); if (rv) rv.onclick = () => { S.gseg = 'games'; go('games'); };
   },
@@ -222,7 +227,7 @@ const Train = {
         <span class="trnpct tnum">${N[c].q ? pctTxt(N[c].q) : ''}</span>${this.meterHTML(tt)}<i class="trnchev" aria-hidden="true">›</i></button>`; };
     const end = !reps.length && mv === undefined;
     const pl = end ? (id => id ? planOf(id) : null)(ids.find(id => LINES[id].n[LINES[id].n.length - 1] === at)) : null;
-    const many = ids.length > TR_MAX, learnFirst = t.new + t.slip > 0;
+    const many = ids.length > TR_MAX, wait = this.waiting().find(e => e.s === X.s && e.spot === at);
     const timeline = steps.length ? `<div class="trnway"><p class="kicker">The moves here</p><ol class="timeline">${[root].concat(steps).map((j, i) => { if (!i) return `<li><button class="trow trnroot ${at === root ? 'cur' : ''}" data-trgo="${root}"><span class="lbl">${esc(Ch ? Ch.name : 'The start')}</span></button></li>`;
       const nd = N[j], no = Math.floor((ply(j) - 1) / 2) + 1; return `<li><button class="trow ${nd.w === ME ? 'you' : 'blk'} ${j === at ? 'cur' : ''}" data-trgo="${j}"><span class="n">${no}${nd.w ? '' : '…'}</span>${pieceIcon(nd.pc, nd.w === 1)}<span class="lbl">${esc(nd.l)}</span></button></li>`; }).join('')}</ol></div>` : '';
     view.innerHTML = `<div class="sgrid hasup trntree">
@@ -232,7 +237,7 @@ const Train = {
       <div class="ccol">
         <div class="dpanel trnhere">${opnHTML(name) || `<h3>${esc(Ch ? Ch.name : '')}</h3>`}
           ${ids.length ? `<div class="trnfrom"><p class="trnfh"><b>${plural(ids.length, 'line')} from here</b>${t.due ? `<i class="due now">${t.due} due</i>` : ''}</p>${this.meterHTML(t, true)}
-            <div class="lesson-actions"><button class="btn ${learnFirst ? 'primary' : ''}" id="trLearn">Learn</button><button class="btn ${learnFirst ? '' : 'primary'}" id="trTest">From memory</button></div>
+            <div class="lesson-actions">${wait ? `<button class="btn primary" id="trCont" data-key="${wait.key}">Carry on · branch ${wait.k + 1} of ${wait.ids.length}</button><button class="btn" id="trTest">Start again</button>` : '<button class="btn primary" id="trTest">Train from here</button>'}</div>
             ${many ? `<p class="trnnote">The ${TR_MAX} that need it most, in the tree's order.</p>` : ''}</div>` : ''}</div>
         ${mv !== undefined ? `<div class="trnmine"><p class="kicker">Your book here</p><p class="trnmv">${pieceIcon(N[mv].pc, N[mv].w === 1)}<b>${esc(N[mv].l)}</b></p>${say ? `<p class="trnsay2">${esc(say)}</p>` : ''}</div>` : ''}
         ${reps.length ? `<div class="trnreps"><p class="kicker">${mv !== undefined ? `Then ${OPP} plays` : `${OPP} plays`}</p>${reps.map(rep).join('')}</div>` : ''}
@@ -252,9 +257,9 @@ const Train = {
       // a reply under the pointer is drawn on the board, in blue
       if (e.classList.contains('trnrep')){ const c = +e.dataset.trgo, show = on => { if (b) b.innerHTML = this.boardHTML(at, mv, on ? N[c].u.slice(0, 4) + 'b' : null); };
         e.onmouseenter = () => show(true); e.onmouseleave = () => show(false); e.onfocus = () => show(true); e.onblur = () => show(false); } });
-    const go = mode => { const ids = this.pick(at, TR_MAX); if (ids.length) this.start({s: X.s, spot: at, ids, mode, from: 'tree', title: (n => n ? nameParts(n).pop() : '')(Openings.ofNode(at))}); };
-    const l = document.getElementById('trLearn'); if (l) l.onclick = () => go('learn');
-    const m = document.getElementById('trTest'); if (m) m.onclick = () => go('recall');
+    const go = () => { const ids = this.pick(at, TR_MAX); if (ids.length) this.start({s: X.s, spot: at, ids, from: 'tree', title: (n => n ? nameParts(n).pop() : '')(Openings.ofNode(at))}); };
+    const m = document.getElementById('trTest'); if (m) m.onclick = () => { const w = this.waiting().find(e => e.s === X.s && e.spot === at); if (w) this.drop(w.key); go(); };
+    const c = document.getElementById('trCont'); if (c) c.onclick = () => this.resume(c.dataset.key);
   },
   render(){ if (S.tr && S.tr.at !== undefined && BOOKS[S.tr.s]) return this.renderTree(); S.tr = null; this.renderHome(); },
   // the place's address: the tab, or an opening's spot by the moves that reach it (node numbers change with a build)
@@ -266,82 +271,142 @@ const Train = {
       S.tr = {s: p[1], at: j, ch: (this.chapterAt(j) || {}).id || null}; return true; });
   },
 
-  // ---- a session: the branches from a spot, one after the other
+  // ---- a session: the branches from a spot, one after the other, from memory. Where you need it, and only there, a move
+  // is shown before it is yours to play: one you have never played right (in any line, or in a unit's step played from
+  // memory: nothing to recall yet) and one you keep slipping on (two slips or more, the last of them more recent than any
+  // line through it clean three times running), with the arrow and its reason, at the game's own pace. A branch that had such a move is not
+  // counted that time and comes round again at the end with no help; so does a branch you slip on. The session is kept
+  // with the progress (d.trs) as it goes, so one left half-way waits on Train's page, on every device, until it is
+  // finished or a week has gone by.
+  HOLD: 7 * 864e5,
+  known(){
+    // the moves of yours played right in a unit's step from memory (a step's own record, not a line's)
+    const k = `${Prog.d.updated || 0}:${Rating._v || 0}`; if (this._kn && this._kn.k === k) return this._kn.s;
+    const set = new Set();
+    try { for (const U of Object.values(UNIT)){ if (!U.walk || !U.walk.length) continue; const p = up(U.id); U.walk.forEach((w, n) => { if (p['d' + n]) for (const i of walkNodes(w)) set.add(i); }); } } catch(e){}
+    this._kn = {k, s: set}; return set;
+  },
+  teach(id, s0){
+    const n = LINES[id].n, out = new Map(), K = this.known();
+    for (let i = s0 + 1; i < n.length; i++){ const m = n[i]; if (!isMine(N[m])) continue;
+      let played = K.has(m), slips = 0, slipAt = 0, solidAt = 0;
+      for (const L of (linesByNode.get(m) || [])){ const r = Prog.rec(L); if (!r || !r.seen) continue; const sl = (r.sl && r.sl[LINES[L].n.indexOf(m)]) || 0;
+        slips += sl; if (r.seen > sl) played = true;
+        if (sl && !r.box) slipAt = Math.max(slipAt, r.last || 1);            // a line whose last run slipped, with slips here
+        if ((r.box || 0) >= 3) solidAt = Math.max(solidAt, r.last || 1); }    // a line through here clean three times running
+      if (!played) out.set(m, 'new'); else if (slips >= 2 && slipAt > solidAt) out.set(m, 'slip');
+    }
+    return out;
+  },
+  hash(t){ let h = 2166136261; for (let i = 0; i < t.length; i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); },
+  pathOf(s, j){ return withBook(s, () => pathTo(j).slice(1).map(i => N[i].u).join('.')); },
+  nodeAt(s, path){ return withBook(s, () => { let j = 0; for (const u of (path ? path.split('.') : [])){ const c = (N[j].k || []).find(x => N[x].u === u); if (c === undefined) return null; j = c; } return j; }); },
   start(o){
     if (o.s !== SIDE) useSide(o.s);
     if (o.from === 'tree') S.tr = {s: o.s, at: o.spot, ch: (S.tr && S.tr.ch) || (this.chapterAt(o.spot) || {}).id || null}; else S.tr = null;
-    S.trs = {s: o.s, spot: o.spot, ids: o.ids.slice(), mode: o.mode, k: 0, phase: o.mode === 'learn' ? 'watch' : 'try', res: {}, out: [], back: {}, from: o.from || 'home', title: o.title || '', rv: o.rv || null, r0: Rating.now().o};
+    const path = this.pathOf(o.s, o.spot);
+    S.trs = {key: o.s + ':' + this.hash(path + '|' + o.ids.join(',')), s: o.s, spot: o.spot, path, ids: o.ids.slice(), k: 0, res: {}, out: [], back: {}, from: o.from || 'home', title: o.title || '', rv: o.rv || null, r0: Rating.now().o, t0: Date.now()};
     this.run();
   },
   run(){
-    const T = S.trs, id = T.ids[T.k], s0 = Math.max(0, LINES[id].n.indexOf(T.spot)), watch = T.phase === 'watch';
-    S.drill = S.drillState = {kind: 'line', side: SIDE, tr: true, guided: watch, id, i: s0, s0, mistakes: 0, tries: 0, sel: null, busy: false, msg: '', state: 'play', hint: null, flash: null, unit: null, daily: false, said: null, tour: false, rv: watch ? null : T.rv, t0: Date.now()};
-    if (!watch) Why.warm();
+    const T = S.trs, id = T.ids[T.k], s0 = Math.max(0, LINES[id].n.indexOf(T.spot)), again = T.ids.indexOf(id) < T.k;
+    S.drill = S.drillState = {kind: 'line', side: SIDE, tr: true, guided: false, id, i: s0, s0, mistakes: 0, tries: 0, sel: null, busy: false, msg: '', state: 'play', hint: null, flash: null, unit: null, daily: false, said: null, tour: false, rv: T.rv,
+      teach: again ? new Map() : this.teach(id, s0), taught: null, tn: 0, t0: Date.now()};
+    Why.warm(); this.keep(T.k);
     S.view = 'drill'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
     setTimeout(drillAdvance, PACE.start);
   },
-  // a branch is over: watched, or played from memory (which counts, as any line does)
+  // a branch is over: counted as any line played from memory is, unless a move was shown in it (then it comes again)
   finish(D){
-    D.state = 'done'; D.busy = false; D.hint = null;
+    D.state = 'done'; D.busy = false; D.hint = null; D.taught = null;
     const T = S.trs; if (!T){ render(); return; }
-    const r = T.res[D.id] || (T.res[D.id] = {});
-    this.timed(D.guided ? 'watch' : 'mem', (Date.now() - (D.t0 || Date.now())) / 1000, LINES[D.id].n.slice(D.s0 + 1).filter(i => isMine(N[i])).length);
-    if (D.guided) r.w = 1;
-    else { Prog.record(D.id, D.mistakes === 0, D.slipAt); r.c = D.mistakes === 0; T.out[T.k] = r.c; if (r.first === undefined) r.first = r.c; if (D.mistakes) r.m = (r.m || 0) + D.mistakes; else Sound.play('done'); }
-    render();
+    const r = T.res[D.id] || (T.res[D.id] = {}), mine = LINES[D.id].n.slice(D.s0 + 1).filter(i => isMine(N[i])).length;
+    if (D.tn){ r.t = (r.t || 0) + 1; T.out[T.k] = 't'; if (!T.back[D.id]){ T.back[D.id] = 1; T.ids.push(D.id); } }
+    else { this.timed('mem', (Date.now() - (D.t0 || Date.now())) / 1000, mine);
+      Prog.record(D.id, D.mistakes === 0, D.slipAt); r.c = D.mistakes === 0; T.out[T.k] = r.c; if (r.first === undefined) r.first = r.c; if (D.mistakes) r.m = (r.m || 0) + D.mistakes; else Sound.play('done');
+      if (r.c === false && !T.back[D.id]){ T.back[D.id] = 1; T.ids.push(D.id); } }
+    this.keep(T.k + 1); render();
   },
-  // what comes after a branch: the same branch from memory (after watching it), the next branch, or the end. A branch
-  // slipped on goes round once more at the end of the session.
   next(){
-    const T = S.trs, id = T.ids[T.k], r = T.res[id] || {};
-    if (T.phase === 'watch'){ T.phase = 'try'; return this.run(); }
-    if (r.c === false && !T.back[id]){ T.back[id] = 1; T.ids.push(id); }
-    if (T.k + 1 < T.ids.length){ T.k++; T.phase = T.mode === 'learn' && !T.res[T.ids[T.k]] ? 'watch' : 'try'; return this.run(); }
-    T.k = T.ids.length; render();
+    const T = S.trs;
+    if (T.k + 1 < T.ids.length){ T.k++; return this.run(); }
+    T.k = T.ids.length; this.keep(T.k); render();
   },
-  again(phase){ const T = S.trs; T.phase = phase || 'try'; this.run(); },
+  again(){ this.run(); },
   // a new session on the branches that slipped
-  redo(mode){ const T = S.trs, ids = [...new Set(T.ids)].filter(id => T.res[id] && T.res[id].first === false); if (ids.length) this.start({s: T.s, spot: T.spot, ids, mode, from: T.from, title: T.title, rv: T.rv}); },
+  redo(){ const T = S.trs, ids = [...new Set(T.ids)].filter(id => T.res[id] && T.res[id].first === false); if (ids.length) this.start({s: T.s, spot: T.spot, ids, from: T.from, title: T.title, rv: T.rv}); },
   leave(){ const T = S.trs; Nav.back = performance.now(); S.trs = null; S.drill = S.drillState = null; if (!(T && T.from === 'tree')) S.tr = null; render(); setHash(); pageTo(0); },
   done(){ const T = S.trs; return !!T && T.k >= T.ids.length; },
-  upHTML(){ const T = S.trs; return upBtn(T.from === 'tree' && T.title ? esc(T.title) : 'Train', 'id="trLeave"', T.mode === 'learn' ? 'Learn' : 'From memory'); },
+  // the session as it stands, with the progress: k is the next branch to play; a finished one is marked done, and one
+  // done or untouched for a week goes
+  keep(k){
+    const T = S.trs; if (!T) return;
+    const d = Prog.d.trs || (Prog.d.trs = {}), now = Date.now(), fin = k >= T.ids.length;
+    d[T.key] = {s: T.s, path: T.path, ids: T.ids, k: Math.min(k, T.ids.length), res: T.res, out: T.out, back: T.back, from: T.from, title: T.title, rv: T.rv, t0: T.t0, t: now, done: fin ? now : 0};
+    this.prune(d); Prog.save();
+  },
+  prune(d){ const now = Date.now(); for (const key of Object.keys(d)){ const e = d[key]; if (!e || now - (e.done || e.t || 0) > this.HOLD) delete d[key]; } },
+  // the sessions left half-way, newest first, whose spot and branches the book still has
+  waiting(){
+    const d = Prog.d.trs || {}, now = Date.now(), out = [];
+    for (const [key, e] of Object.entries(d)){ if (!e || e.done || now - (e.t || 0) > this.HOLD || !BOOKS[e.s]) continue;
+      const spot = this.nodeAt(e.s, e.path); if (spot === null) continue;
+      const ok = withBook(e.s, () => e.ids.every(id => LINES[id] && DRILLSET.has(id))); if (!ok || e.k >= e.ids.length) continue;
+      out.push(Object.assign({key, spot}, e)); }
+    return out.sort((a, b) => b.t - a.t);
+  },
+  resume(key){
+    const e = this.waiting().find(x => x.key === key); if (!e) return;
+    if (e.s !== SIDE) useSide(e.s);
+    S.tr = e.from === 'tree' ? {s: e.s, at: e.spot, ch: (this.chapterAt(e.spot) || {}).id || null} : null;
+    S.trs = {key, s: e.s, spot: e.spot, path: e.path, ids: e.ids.slice(), k: e.k, res: e.res || {}, out: e.out || [], back: e.back || {}, from: e.from, title: e.title, rv: e.rv, r0: Rating.now().o, t0: e.t0};
+    this.run();
+  },
+  // a session left half-way, given up from its card
+  drop(key){ const d = Prog.d.trs || {}; if (d[key]){ d[key].done = Date.now(); Prog.save(); } },
+  ago(t){ const m = (Date.now() - t) / 6e4; return m < 60 ? 'earlier today' : m < 1440 ? `${Math.round(m / 60)} ${Math.round(m / 60) === 1 ? 'hour' : 'hours'} ago` : `${Math.round(m / 1440)} ${Math.round(m / 1440) === 1 ? 'day' : 'days'} ago`; },
+  upHTML(){ const T = S.trs; return upBtn(T.from === 'tree' && T.title ? esc(T.title) : 'Train', 'id="trLeave"', T.title && T.from !== 'tree' ? esc(T.title) : ''); },
+  // a move shown before it is yours to play: why it is shown, the move, and its reason
+  teachHTML(D){
+    const m = D.taught, nx = N[m], why = sayAfter(walkNote(moveWhy(m, 1)[0], 2), nx.l);
+    const face = typeof knightSVG === 'function' && SET.coach ? `<span class="cnface">${knightSVG('think')}</span>` : '';
+    return `<div class="coachnote gcoach trnteach" role="status">${face}<div class="cntx"><p class="kicker">${D.teach.get(m) === 'slip' ? 'You slip here' : 'A new move'}</p>
+      <p class="gmove">${pieceIcon(nx.pc, nx.w === 1)}${esc(nx.l)}</p>${why ? `<p class="gwhy">${esc(why)}</p>` : ''}${D.flash && !D.flash.ok && D.msg ? `<p class="gwarn">${esc(D.msg)}</p>` : ''}</div></div>`;
+  },
   panelHTML(D){
-    const T = S.trs, id = D.id, n = LINES[id].n, watch = !!D.guided, of = T.ids.length, k = Math.min(T.k, of - 1);
-    const dots = T.ids.map((x, i) => `<i class="${i === T.k ? 'cur' : ''} ${T.out[i] === true ? 'ok' : T.out[i] === false ? 'bad' : ''}"></i>`).join('');
+    const T = S.trs, id = D.id, n = LINES[id].n, of = T.ids.length, k = Math.min(T.k, of - 1);
+    const dots = T.ids.map((x, i) => `<i class="${i === T.k ? 'cur' : ''} ${T.out[i] === true ? 'ok' : T.out[i] === false ? 'bad' : T.out[i] === 't' ? 'tau' : ''}"></i>`).join('');
     const mineN = n.slice(D.s0 + 1).filter(i => isMine(N[i])).length, doneN = n.slice(D.s0 + 1, D.i + 1).filter(i => isMine(N[i])).length;
-    const name = Openings.ofNode(dNode());
-    const head = `<div class="trnhead"><p class="kicker">${watch ? 'Learn' : 'From memory'} · branch ${k + 1} of ${of}</p><span class="trndots" aria-hidden="true">${dots}</span></div>
+    const name = Openings.ofNode(dNode()), again = T.ids.indexOf(id) < T.k;
+    const head = `<div class="trnhead"><p class="kicker">${again ? 'Again' : 'Branch'} · ${k + 1} of ${of}</p><span class="trndots" aria-hidden="true">${dots}</span></div>
       <h3>${esc(this.branchName(id))}</h3>${name ? `<p class="wopn">${esc(name)}</p>` : ''}<div class="progressbar" aria-hidden="true"><i style="width:${D.state === 'done' ? 100 : Math.round(doneN / Math.max(1, mineN) * 100)}%"></i></div>`;
     if (D.state === 'done'){
       // a branch that is over has the engine on, its card under the buttons and its line under the board (drillOver):
       // step back through the branch, try a move of your own, or play the engine's line on the explore board
-      if (this.done()) return `<div class="dpanel wpanel"><div class="trnhead"><p class="kicker">${T.mode === 'learn' ? 'Learn' : 'From memory'} · the end</p><span class="trndots" aria-hidden="true">${dots}</span></div><h3>${esc(T.title || this.branchName(id))}</h3>${this.sumHTML()}<div id="pastwhy"></div><div id="deng"></div></div>`;
-      if (watch) return `<div class="dpanel wpanel">${head}<div class="donebox"><h4>Now you</h4><p class="egsub">The same moves, without the arrow.</p>
-        <div class="lesson-actions"><button class="btn primary" id="trNext">Your turn</button><button class="btn" id="trWatch">Watch it again</button></div><div id="deng"></div></div></div>`;
-      const last = T.k + 1 >= T.ids.length && !(D.mistakes && !T.back[id]);
-      return `<div class="dpanel wpanel">${head}<div id="pastwhy"></div><div class="donebox ${D.mistakes ? 'bad' : ''}"><h4>${D.mistakes ? `${D.mistakes} ${D.mistakes === 1 ? 'slip' : 'slips'}` : 'Clean'}</h4>
-        ${D.mistakes && !T.back[id] ? '<p class="egsub">It comes round again at the end.</p>' : ''}
-        <div class="lesson-actions"><button class="btn primary" id="trNext">${last ? 'See how it went' : 'Next branch'}</button>${D.mistakes ? `<button class="btn" id="trAgain">Again</button><button class="btn" id="trWatch">Watch it</button>` : ''}</div><div id="deng"></div></div></div>`;
+      if (this.done()) return `<div class="dpanel wpanel"><div class="trnhead"><p class="kicker">The end</p><span class="trndots" aria-hidden="true">${dots}</span></div><h3>${esc(T.title || this.branchName(id))}</h3>${this.sumHTML()}<div id="pastwhy"></div><div id="deng"></div></div>`;
+      const last = T.k + 1 >= T.ids.length;
+      const h = D.tn ? `${D.tn === 1 ? 'A move' : D.tn + ' moves'} shown` : D.mistakes ? `${D.mistakes} ${D.mistakes === 1 ? 'slip' : 'slips'}` : 'Clean';
+      const sub = (D.tn || D.mistakes) && T.ids.indexOf(id) === T.k && T.ids.lastIndexOf(id) > T.k ? '<p class="egsub">It comes round again at the end, from memory.</p>' : '';
+      return `<div class="dpanel wpanel">${head}<div id="pastwhy"></div><div class="donebox ${D.mistakes ? 'bad' : ''}"><h4>${h}</h4>${sub}
+        <div class="lesson-actions"><button class="btn primary" id="trNext">${last ? 'See how it went' : 'Next branch'}</button>${D.mistakes ? '<button class="btn" id="trAgain">Again</button>' : ''}</div><div id="deng"></div></div></div>`;
     }
-    if (watch) return `<div class="dpanel wpanel">${head}${alongCardHTML(D, ni => sayAfter(walkNote(moveWhy(ni, 1)[0], 2), N[ni].l))}</div>`;
+    if (D.taught !== null && D.taught !== undefined) return `<div class="dpanel wpanel">${head}${this.teachHTML(D)}${D.feed && D.feed.length > 1 ? `<p class="feedback">${D.feed[1]}</p>` : ''}</div>`;
     return `<div class="dpanel wpanel">${head}<div class="status ${D.busy ? 'wait' : ''} ${D.tries ? 'bad' : ''}"><span class="bub"></span>Your move</div>
       ${D.why ? Why.html(D.why) : `<p class="feedback">${D.msg || (D.feed && D.feed.length ? D.feed.join('') : '&nbsp;')}</p>`}</div>`;
   },
-  // the end of a session: how each branch went the first time, and what to do with the ones that slipped
+  // the end of a session: how each branch went (the first time it counted), and the ones that slipped again
   sumHTML(){
     const T = S.trs, ids = [...new Set(T.ids)], bad = ids.filter(id => T.res[id] && T.res[id].first === false), ok = ids.length - bad.length;
-    const dr = Rating.now().o - (T.r0 || Rating.now().o);
+    const dr = Rating.rated('o') ? Rating.now().o - (T.r0 || Rating.now().o) : 0;
     return `<div class="donebox ${bad.length ? 'bad' : ''} trnsum"><h4>${ok} of ${ids.length} clean</h4>${dr ? `<p class="trnrt">Opening rating <b class="tnum">${Rating.fmt(Rating.now().o)}</b> ${Rating.deltaHTML(dr)}</p>` : ''}
-      <ul class="trnlist">${ids.map(id => { const r = T.res[id] || {}; return `<li class="${r.first === false ? 'bad' : 'ok'}"><i aria-hidden="true">${r.first === false ? '!' : ICON.check}</i><span>${esc(this.branchName(id))}</span>${r.first === false ? `<em>${r.c ? 'held the second time' : 'slipped again'}</em>` : ''}</li>`; }).join('')}</ul>
-      <div class="lesson-actions">${bad.length ? `<button class="btn primary" id="trRedoL">Learn the ${bad.length === 1 ? 'one' : bad.length} that slipped</button><button class="btn" id="trRedoM">From memory again</button>` : ''}<button class="btn ${bad.length ? '' : 'primary'}" id="trDone">${T.from === 'tree' ? 'Back to the spot' : 'Back to Train'}</button></div></div>`;
+      <ul class="trnlist">${ids.map(id => { const r = T.res[id] || {}; return `<li class="${r.first === false ? 'bad' : 'ok'}"><i aria-hidden="true">${r.first === false ? '!' : ICON.check}</i><span>${esc(this.branchName(id))}</span>${r.first === false ? `<em>${r.c ? 'held the second time' : 'slipped again'}</em>` : r.t ? '<em>learnt today</em>' : ''}</li>`; }).join('')}</ul>
+      <div class="lesson-actions">${bad.length ? `<button class="btn primary" id="trRedo">The ${bad.length === 1 ? 'one' : bad.length} that slipped, again</button>` : ''}<button class="btn ${bad.length ? '' : 'primary'}" id="trDone">${T.from === 'tree' ? 'Back to the spot' : 'Back to Train'}</button></div></div>`;
   },
   wirePanel(D){
     const b = id => document.getElementById(id);
     if (b('trNext')) b('trNext').onclick = () => this.next();
-    if (b('trAgain')) b('trAgain').onclick = () => this.again('try');
-    if (b('trWatch')) b('trWatch').onclick = () => this.again('watch');
-    if (b('trRedoL')) b('trRedoL').onclick = () => this.redo('learn');
-    if (b('trRedoM')) b('trRedoM').onclick = () => this.redo('recall');
+    if (b('trAgain')) b('trAgain').onclick = () => this.again();
+    if (b('trRedo')) b('trRedo').onclick = () => this.redo();
     if (b('trDone')) b('trDone').onclick = () => this.leave();
     const ws = b('whyShow'); if (ws) ws.onclick = () => Why.show(renderDrillPanel);
   }

@@ -1,6 +1,7 @@
 -- mychessprep: the leaderboard on the Social tab (app/rating.js).
 -- Paste this whole file into the Supabase SQL editor (Project → SQL Editor → New query) and press Run.
--- It is safe to run more than once. Until it has run, the Social tab shows the bots and the player alone.
+-- It is safe to run more than once. Until it has run, the Social tab shows the player, the coaches and the practice
+-- rivals, and no other players.
 
 -- One row per player who is on the board: the name it shows (the chess account the player linked, or a short id),
 -- the two ratings, and when they last changed. The page writes it as the signed-in player; Settings → Show me on the
@@ -31,6 +32,13 @@ revoke all on public.leaderboard from anon;
 create index if not exists leaderboard_opening on public.leaderboard (opening desc);
 create index if not exists leaderboard_ending on public.leaderboard (ending desc);
 
--- updated_at: the same trigger function as the other tables (schema.sql)
+-- updated_at: the same trigger function as the other tables (schema.sql; made again here, the same, so this file runs by itself)
+create or replace function public.touch_updated_at() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  new.updated_at := now();
+  return new;
+end;
+$$;
 drop trigger if exists leaderboard_touch on public.leaderboard;
 create trigger leaderboard_touch before insert or update on public.leaderboard for each row execute function public.touch_updated_at();

@@ -37,3 +37,21 @@ details.egg > .seg{padding:0 12px 12px}
 .gcage{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:13.5px;color:var(--muted)} .gcage b{color:var(--ink);font-weight:700}
 .gcage i{flex:none;width:14px;height:14px;border-radius:4px;background:var(--cage);box-shadow:inset 0 0 0 1.5px var(--cage-line)}
 .gcagebtn{margin-top:10px;min-height:40px} .gcagebtn[aria-pressed="true"]{border-color:var(--cage-line)}
+
+/* a hint (the first says which piece and the step's rule, the second is the arrow), beside their king's squares */
+.egacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px} .egacts:empty{display:none}
+.egacts .gcagebtn{margin-top:0}
+.eghint{min-height:40px}
+.eghtext{margin:10px 0 0;padding:9px 12px;border-radius:var(--r-2);background:var(--accent-soft);color:var(--ink);font-size:14px;line-height:1.45}
+.gcoach .eghtext{margin:8px 0 0}
+.gcoach .gnote{margin:0 0 6px;font-weight:600;color:var(--ink)}
+.gcoach .gok{display:flex;gap:8px;align-items:flex-start;margin:0 0 6px;font-size:14.5px;line-height:1.45;color:var(--ink)} .gcoach .gok svg{flex:none;width:16px;height:16px;margin-top:2px;color:var(--accent)}
+
+/* a step on the unit's page: watch it (the row), or play it alone (Your turn) */
+.lrowp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.lrowp > .btn{white-space:nowrap}
+
+/* the Endings tab's Learn part: the switch, the unit up next, then the course */
+.eghero .egwhy{font-size:15px;margin-top:0}
+.eghero .ministeps{margin:16px 0}
+.eghero .cta{display:flex;flex-wrap:wrap;gap:8px}

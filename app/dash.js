@@ -585,8 +585,8 @@ const Dash = {
     if (k === 'switch') return this.offer(x, y);
     if (k === 'drill') return go('drill');
     if (k === 'daily') return dailyGo();
-    if (k === 'endings') return go('endings');
-    if (k === 'egunit'){ if (EG.unit(x)) return EG.openUnit(x); return go('endings'); }
+    if (k === 'endings'){ S.egTab = 'prac'; return go('endings'); }
+    if (k === 'egunit'){ if (EG.unit(x)) return EG.openUnit(x, 'home'); return go('endings'); }
     if (k === 'open'){ useSide(x); return setChapter(y, true); }
     if (k === 'line'){ useSide(x); if (LINES[y]) startDrillLine(y); return; }
     if (k === 'drillch') return Train.openChapter(x, y);       // the opening opened in Train, a spot at a time

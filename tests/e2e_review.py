@@ -124,8 +124,8 @@ with sync_playwright() as p:
     assert 'left your book' not in coach, 'the card says it: the coach does not'
     pg.evaluate("Coach.hush()")
     pg.click('.trncard.k-last'); pg.wait_for_timeout(900)
-    st = pg.evaluate("[S.view, !!S.drill.tr, S.trs.rv, S.trs.mode, S.drill.guided, SIDE]"); print('the card starts a session:', st)
-    assert st == ['drill', True, kid, 'learn', True, 'w'], st
+    st = pg.evaluate("[S.view, !!S.drill.tr, S.trs.rv, S.trs.mode === undefined, !!S.drill.guided, SIDE]"); print('the card starts a session:', st)
+    assert st == ['drill', True, kid, True, False, 'w'], st     # from memory: no Learn, only a move that needs it is shown first
     bk = pg.evaluate("Review.bookLine(Review.get(S.trs.rv)).bk")
     assert pg.evaluate(f"Train.through({bk}).includes(S.trs.ids[0])"), 'it starts with a branch through the move the game missed'
     pg.evaluate("Train.leave()"); pg.wait_for_timeout(300)

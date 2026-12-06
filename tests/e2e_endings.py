@@ -1,6 +1,7 @@
 """End-to-end checks for the Endings tab and the endings course (app/endings.js), over local HTTP with the real engine.
 
-The house player sees the tab; a new visitor doesn't. The kinds fold by group; the card above them names the next
+The house player sees the tab, which opens on its Learn part (the unit up next and the course; a unit opened there goes
+back to it and stays under the tab), with Practise beside it; a new visitor doesn't see the tab. The kinds fold by group; the card above them names the next
 ending and opens its idea picture by picture; a named mate takes back a move that lets the mate go. A rook mate is won with the exact table's moves (stars, the
 record, the points, the engine on the board afterwards); a queen move that throws the win away is taken back with the
 answer that punishes it, and the second miss shows the arrow; a king and pawn draw is held against the table's trickiest
@@ -12,8 +13,10 @@ playing its solution through, with the game's own replies. Show me how plays a l
 to par, and Try it yourself starts the game; with no line it plays the engine's moves. Every way back works (a unit's
 ← Home, the units either side, a unit game's crumb, ← Endings), and a player with a playbook of their own gets the
 basics at their level and none of the house player's own. The course: no switch on the Home tab, a unit's pictures
-(not a step), its steps (a line and the step's own questions each), and then the endings to win alone: its whole line
-from the start with no arrow, then new positions of its kinds, until the unit is passed. There is no checkpoint. Then
+(not a step), its steps (each watched, then played alone with no arrow: a slip answered and taken back, the second one
+showing the arrow, a move as good as the step's replaced by the step's own, a hint that keeps it from counting), and
+then the endings to win alone: its whole line from the start with no arrow, then new positions of its kinds, until the
+unit is passed; a game won with a hint doesn't count. There is no checkpoint. Then
 the phone at 390px in the dark, the deep links, the merge of two copies of the record, and no notation anywhere the
 player reads."""
 import re, sys
@@ -69,9 +72,21 @@ try:
         b = launch(p)
         ctx = b.new_context(viewport={'width': 1280, 'height': 900}); pg = ctx.new_page(); hook(pg, 'desktop')
 
-        # ---- the tab: the house player's, with the kinds to pick from
+        # ---- the tab: the house player's. It opens on Learn while the course isn't passed: the unit up next (its steps,
+        # its button), then the course. A unit opened there goes back to it, and stays under the tab.
         pg.goto(APP + '#endings'); pg.wait_for_timeout(1200)
         assert pg.evaluate('S.view') == 'endings' and pg.locator('.tabs [data-view="endings"]').is_visible()
+        learn = pg.evaluate("""[EG.tab(), document.querySelector('[data-egtab="eglearn"]').getAttribute('aria-selected'), document.querySelectorAll('ol.egpath .urow').length,
+          document.querySelector('.eghero h3').innerText, document.getElementById('egLGo').innerText, document.querySelectorAll('.eghero .ministeps li').length]""")
+        print('Learn:', learn)
+        assert learn[:4] == ['learn', 'true', 8, 'The queen mate'] and learn[4] == "Step 1: a knight's jump away" and learn[5] == 4, learn
+        pg.screenshot(path=out + 'eg_learn.png'); clean(pg, 'learn')
+        pg.click('ol.egpath [data-egunit="eg-rook"]'); pg.wait_for_timeout(400)
+        assert pg.evaluate("[S.view, S.egFrom, document.querySelector('#egBack b').innerText, document.querySelector('.tabs [aria-selected=\"true\"]').dataset.view]") == ['egunit', 'tab', 'Endings', 'endings']
+        pg.click('#egBack'); pg.wait_for_timeout(400)
+        assert pg.evaluate("[S.view, EG.tab(), !!document.querySelector('ol.egpath')]") == ['endings', 'learn', True]
+        pg.click('[data-egtab="egprac"]'); pg.wait_for_timeout(400)
+        assert pg.evaluate('EG.tab()') == 'prac' and pg.locator('[data-egk]').count() > 0
         assert pg.locator('[data-egk="all"][aria-pressed="true"]').count() == 1 and pg.locator('[data-egk]').count() >= 45
         # the kinds fold by group: only the group names show until one is opened
         assert pg.locator('details.egg').count() == 7 and pg.locator('details.egg[open]').count() == 0 and not pg.locator('[data-egk="r"]').is_visible()
@@ -147,6 +162,19 @@ try:
         print('the slip, stepped back to:', back); assert back[0] == 0 and ' '.join(re.sub('<[^>]+>', '', msg).split())[:30] in ' '.join(back[1].split()) and back[2] == 1 and back[3] == 0, back
         pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(300); assert pg.locator('#pastwhy .pastsaid').count() == 0 and pg.locator('#db .arr.r:not(.threat)').count() == 0
         pg.keyboard.press('End'); pg.wait_for_timeout(200)
+
+        # ---- a hint in a game: first which piece, then the arrow (the position's line while it is followed, else the
+        # table's move); won with it, it is played but not clean
+        pg.evaluate("EG.start('r-2')"); pg.wait_for_timeout(500)
+        assert pg.inner_text('#egHint') == 'Hint'
+        pg.click('#egHint'); pg.wait_for_timeout(300)
+        h = pg.evaluate("[S.drill.htext, S.drill.hinted, !!S.drill.hint, document.querySelector('#dpanel .eghtext').innerText]"); print('a hint in a game:', h)
+        assert re.match(r'Move your (rook|king)\.', h[0]) and h[1:3] == [True, False] and h[3] == h[0], h
+        pg.click('#egHint'); pg.wait_for_timeout(300)
+        assert pg.evaluate("S.drill.hint === (S.drill.it.sol ? S.drill.it.sol[0] : EGTB.best(EG.fen(S.drill)))") and pg.locator('#egHint').count() == 0
+        pg.screenshot(path=out + 'eg_hint.png'); clean(pg, 'a hint')
+        st = play(pg, 'S.drill.hint || EGTB.best(EG.fen(S.drill))'); print('won with a hint:', st)
+        assert st[1] == 'won' and st[3] == 0 and st[4] == 0 and pg.evaluate("EG.rd().p['r-2']")[:2] == [1, 0] and 'With a hint' in pg.inner_text('#dpanel .donebox'), st
 
         # ---- hold a king and pawn draw against the table's trickiest tries
         pg.evaluate("EG.start('kpd-1')"); pg.wait_for_timeout(500)
@@ -247,7 +275,7 @@ try:
         # ---- every way back: a unit's ← Home (the player's own and the basics), the units either side, a unit game's
         # crumb, the tab's ← Endings
         for uid in ('eg-kp', 'eg-opp'):
-            pg.evaluate(f"EG.openUnit('{uid}')"); pg.wait_for_timeout(300)
+            pg.evaluate(f"EG.openUnit('{uid}', 'home')"); pg.wait_for_timeout(300)
             pg.click('#egBack'); pg.wait_for_timeout(700)
             # back on the one Course page, at the endings (they are under the openings: no second page, no switch)
             assert pg.evaluate("[S.view, document.querySelectorAll('[data-cseg]').length]") == ['course', 0] and pg.locator('#egsec .path .urow').count() > 7, uid
@@ -285,9 +313,9 @@ try:
         assert order, 'the endings come after the openings'
         assert pg.locator('#egsec .path').count() == 1 and pg.locator('#egsec .path .urow').count() == nlib == 8 and pg.locator('#egsec .egk').count() == 0 and pg.url.endswith('#home')
         assert pg.inner_text('#egsec .eglib h3').lower() == 'endings'
-        # eight endings, every one taught a step at a time: steps with a rule, a reason for every move of yours and
-        # questions of their own; then the endings to win alone, the first the whole line from its start
-        walks = pg.evaluate("EG.units().map(U => [U.id, EG.walk(U), U.along.length, U.along.every(l => l.step && l.rule && l.tries.length && l.say.length === Math.ceil(l.moves.length / 2)), EG.finalName(U, EG.whole(U)), EG.steps(U).map(s => s.key).join()])")
+        # eight endings, every one taught a step at a time: steps with a rule, a reason for every move of yours and a
+        # practice of their own (at least two moves of yours); then the endings to win alone, the first the whole line
+        walks = pg.evaluate("EG.units().map(U => [U.id, EG.walk(U), U.along.length, U.along.every(l => l.step && l.rule && l.prac && l.prac.asks.length >= 2 && l.prac.say.length === l.prac.asks.length && l.say.length === Math.ceil(l.moves.length / 2)), EG.finalName(U, EG.whole(U)), EG.steps(U).map(s => s.key).join()])")
         print('the course:', walks)
         assert [w[0] for w in walks] == ['eg-q', 'eg-r', 'eg-kp', 'eg-opp', 'eg-rook', 'eg-phi', 'eg-2b', 'eg-bnm'] and all(w[1] and w[2] >= 2 and w[3] and w[5] == 'along,prac' for w in walks), walks
         assert [w[4] for w in walks] == ['The whole mate, alone', 'The whole mate, alone', 'The whole win, alone', 'The whole draw, alone', 'The whole win, alone', 'The whole draw, alone', 'The whole mate, alone', 'The whole mate, alone']
@@ -316,17 +344,18 @@ try:
             pg.click('#iNext'); pg.wait_for_timeout(120)
         assert pg.evaluate("!!EG.rd().u['eg-r'].l") and pg.evaluate("EG.steps(EG.unit('eg-r')).map(s => s.done)") == [False, False], 'the pictures are seen (their points), and they are not a step'
         pg.screenshot(path=out + 'eg_unit.png', full_page=True); clean(pg, 'unit')
-        # ---- a mate taught a step at a time: the unit lists its steps by name; a step is its
-        # line to play along (its name, its rule, a reason written for every move, the squares their king can reach
-        # drawn on the board and counted) and then its own questions, where a wrong move is answered and tried again;
-        # it counts when the questions are answered. The engine stays off between a step's line and its questions.
+        # ---- a mate taught a step at a time: the unit lists its steps by name; a step is its line to play along (its
+        # name, its rule, a reason written for every move, the squares their king can reach drawn on the board and
+        # counted), and then the same step played alone with no arrow: a slip is answered and taken back, the second one
+        # on a move shows the arrow; a move as good as the step's is no slip, and the step's own is played in its place;
+        # a hint (which piece, then the arrow) keeps the step from counting; played without one, the step is done. The
+        # engine stays off between a step's line and its practice.
         U = pg.evaluate("""(() => { const U = EG.unit('eg-r'), rows = [...document.querySelectorAll('[data-egalong]')].map(b => b.querySelector('b').innerText);
-          return {walk: EG.walk(U), n: U.along.length, rows, title: document.querySelector('[data-skey="eg-r:along"] h3').innerText, cta: document.getElementById('uGo').innerText,
-            lines: U.along.map(l => [l.name, l.moves.length, l.say.length, (l.tries || []).length, !!l.step]), plain: U.along.every(l => l.say.every(t => !/\\b[KQRBN]?[a-h][1-8]\\b|[+#]/.test(t.replace(/f[27]/g, ''))))}; })()""")
+          return {walk: EG.walk(U), n: U.along.length, rows, title: document.querySelector('[data-skey="eg-r:along"] h3').innerText, cta: document.getElementById('uGo').innerText, turns: document.querySelectorAll('[data-egprac]').length,
+            lines: U.along.map(l => [l.name, l.moves.length, l.say.length, l.prac.asks.length, !!l.step]), plain: U.along.every(l => l.say.every(t => !/\\b[KQRBN]?[a-h][1-8]\\b|[+#]/.test(t.replace(/f[27]/g, ''))))}; })()""")
         print('the rook mate, step by step:', U)
-        assert U['walk'] and U['n'] == 3 and U['rows'] == ['1. The box', '2. Rook and king take turns', '3. Mate on the edge'] and 'Step by step' in U['title'] and U['cta'] == 'Step 1: the box', U
-        assert all(n and say == (n + 1) // 2 for _, n, say, _, _ in U['lines']) and all(t >= 1 and st for _, _, _, t, st in U['lines']) and U['plain'], ('a reason for every move, questions after every step, no notation', U)
-        asked = 0
+        assert U['walk'] and U['n'] == 3 and U['rows'] == ['1. The box', '2. Rook and king take turns', '3. Mate on the edge'] and 'Step by step' in U['title'] and U['cta'] == 'Step 1: the box' and U['turns'] == 3, U
+        assert all(n and say == (n + 1) // 2 for _, n, say, _, _ in U['lines']) and all(a >= 2 and st for _, _, _, a, st in U['lines']) and U['plain'], ('a reason for every move, a practice after every step, no notation', U)
         for k in range(3):
             pg.click(f'[data-egalong="{k}"]'); pg.wait_for_timeout(500)
             assert pg.evaluate('S.drill.guided') and pg.evaluate('S.drill.hint')
@@ -342,33 +371,49 @@ try:
             assert L['n'] == L['drawn'] == L['cg'] > 0, ('the cage is drawn, counted, and the build\'s', L)
             if k == 0: pg.screenshot(path=out + 'eg_along.png'); clean(pg, 'along')
             st = play(pg, 'S.drill.hint', 60)
-            assert st[1] == 'along' and not pg.evaluate(f"!!(EG.rd().u['eg-r'].a || {{}})[EG.unit('eg-r').along[{k}].id]"), 'a step does not count before its questions'
-            now = pg.evaluate("[document.querySelector('#dpanel .donebox h4').innerText, !!document.getElementById('egTries'), drillOver(S.drill), !!(EngineUI.host && EngineUI.host.board === 'db'), document.querySelectorAll('#db .cagesq').length]")
-            assert now == ['Now you', True, False, False, 0], ('the line is over: its questions next, and no engine', now)
-            pg.click('#egTries'); pg.wait_for_timeout(400)
-            n = pg.evaluate('S.drill.items.length'); assert pg.evaluate('S.drill.kind') == 'egq' and pg.evaluate('S.drill.tries') and n >= 1
-            for j in range(n):
-                q = pg.evaluate("[document.querySelector('#dpanel h3').innerText, S.drill.items[S.drill.k].ask, document.querySelector('#dpanel .kicker').innerText, document.querySelectorAll('#db .cagesq').length]")
-                assert q[0] == q[1] and 'your turn' in q[2].lower() and q[3] > 0, q
-                if not asked:
-                    # a wrong move first: what it runs into, the answer not shown yet, Try again; a second miss shows it
-                    bad = pg.evaluate("Object.keys(S.drill.items[S.drill.k].bad)[0]")
-                    pg.evaluate(f"tryMove('{bad[:2]}', '{bad[2:4]}')"); pg.wait_for_timeout(200)
-                    w = pg.evaluate("[S.drill.arrows.map(a => a[4]), !!document.getElementById('egRetry'), !!document.getElementById('egQNext'), document.querySelector('#dpanel .feedback').innerText.length > 5]")
-                    assert w == [['r'], True, False, True], ('a wrong move in a step\'s question', w)
-                    pg.screenshot(path=out + 'eg_step_wrong.png')
-                    pg.click('#egRetry'); pg.wait_for_timeout(150)
-                    pg.evaluate(f"tryMove('{bad[:2]}', '{bad[2:4]}')"); pg.wait_for_timeout(200)
-                    assert pg.evaluate("S.drill.arrows.map(a => a[4])") == ['r', 'g'], 'the second miss shows the move'
-                    pg.click('#egRetry'); pg.wait_for_timeout(150)
-                asked += 1
-                u = pg.evaluate('S.drill.items[S.drill.k].ok[0]')
-                pg.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); pg.wait_for_timeout(200)
-                assert pg.evaluate("S.drill.answered") == 'ok' and pg.evaluate("!document.getElementById('egRetry')")
-                pg.click('#egQNext'); pg.wait_for_timeout(250)
-            d = pg.evaluate(f"[document.querySelector('#dpanel .donebox h4').innerText, !!(EG.rd().u['eg-r'].a || {{}})[EG.unit('eg-r').along[{k}].id], (document.getElementById('egUnitNext') || {{}}).innerText]")
+            assert st[1] == 'along' and not pg.evaluate(f"!!(EG.rd().u['eg-r'].a || {{}})[EG.unit('eg-r').along[{k}].id]"), 'a step does not count when it is watched'
+            now = pg.evaluate("[document.querySelector('#dpanel .donebox h4').innerText, !!document.getElementById('egPrac'), drillOver(S.drill), !!(EngineUI.host && EngineUI.host.board === 'db'), document.querySelectorAll('#db .cagesq').length, EG.unitNext(EG.unit('eg-r')).cta]")
+            assert now[:5] == ['Now you', True, False, False, 0] and now[5].startswith('Your turn: '), ('the line is over: the step alone next, and no engine', now)
+            pg.click('#egPrac'); pg.wait_for_timeout(400)
+            n = pg.evaluate('S.drill.P.asks.length')
+            assert pg.evaluate("[S.drill.prac, S.drill.guided, S.drill.hint, document.querySelectorAll('#db .cagesq').length]") == [True, None, None, 0] and n >= 2, 'alone: no arrow, and the cage only when asked for'
+            assert pg.evaluate("document.querySelector('#dpanel .kicker').innerText").lower() == f'step {k + 1} of 3 · your turn'
+            if k == 0:
+                # a slip: what it runs into, taken back; the second one on the move shows the arrow, and the step played with
+                # it doesn't count
+                bad = pg.evaluate("(() => { const a = S.drill.P.asks[0], k = u => ({draw: 0, stale: 1, out: 2, slower: 3})[a[u][1]]; return Object.keys(a).filter(u => k(u) !== undefined).sort((x, y) => k(x) - k(y))[0]; })()")
+                pg.evaluate(f"tryMove('{bad[:2]}', '{bad[2:4]}')"); pg.wait_for_timeout(250)
+                w = pg.evaluate("[S.drill.moves.length, S.drill.slips, !!S.drill.hint, document.querySelector('#dpanel .gwarn').innerText]"); print('  a slip alone:', w)
+                assert w[:3] == [0, 1, False] and len(w[3]) > 8 and not notation(w[3]), w
+                pg.screenshot(path=out + 'eg_step_wrong.png'); clean(pg, 'a slip alone')
+                pg.evaluate(f"tryMove('{bad[:2]}', '{bad[2:4]}')"); pg.wait_for_timeout(250)
+                assert pg.evaluate("[S.drill.slips, S.drill.hint === S.drill.line[0], S.drill.hinted]") == [1, True, True], 'the second miss shows the arrow'
+                play(pg, 'S.drill.line[S.drill.moves.length]', 20)
+                d = pg.evaluate(f"[document.querySelector('#dpanel .donebox h4').innerText, !!(EG.rd().u['eg-r'].a || {{}})['eg-r-s1'], !!document.getElementById('egPracAgain')]")
+                assert d == ['Played with a hint', False, True], ('with the arrow shown it doesn\'t count', d)
+                pg.click('#egPracAgain'); pg.wait_for_timeout(400)
+                # a move as good as the step's: no slip, and the step's own is played in its place
+                less = pg.evaluate("(() => { const a = S.drill.P.asks[0]; return Object.keys(a).find(u => a[u][1] === 'less'); })()")
+                pg.evaluate(f"tryMove('{less[:2]}', '{less[2:4]}')"); pg.wait_for_timeout(300)
+                w = pg.evaluate("[S.drill.slips, S.drill.moves[0] === S.drill.line[0], S.drill.msg, document.querySelector('#dpanel .gnote').innerText]"); print('  as good:', w)
+                assert w[0] == 0 and w[1] and w[2].startswith('That works too.') and w[3] == w[2], w
+                idle(pg)
+            if k == 1:
+                # a hint: which piece and the step's rule; a second one is the arrow. Played with it, the step doesn't count.
+                pg.click('#egHint'); pg.wait_for_timeout(200)
+                h = pg.evaluate("[S.drill.htext, S.drill.hinted, !!S.drill.hint, document.getElementById('egHint').innerText, document.querySelector('#dpanel .eghtext').innerText]"); print('  a hint:', h)
+                assert h[0].startswith('Move your ') and pg.evaluate('S.drill.L.rule') in h[0] and h[1:4] == [True, False, 'Show the move'] and h[4] == h[0], h
+                pg.click('#egHint'); pg.wait_for_timeout(200)
+                assert pg.evaluate("[S.drill.hint === S.drill.line[S.drill.moves.length], !document.getElementById('egHint')]") == [True, True]
+                pg.screenshot(path=out + 'eg_step_hint.png'); clean(pg, 'a hint')
+                play(pg, 'S.drill.line[S.drill.moves.length]', 20)
+                assert pg.evaluate("[document.querySelector('#dpanel .donebox h4').innerText, !!(EG.rd().u['eg-r'].a || {})['eg-r-s2']]") == ['Played with a hint', False]
+                pg.click('#egPracAgain'); pg.wait_for_timeout(400)
+            st = play(pg, 'S.drill.line[S.drill.moves.length]', 20)
+            d = pg.evaluate(f"[document.querySelector('#dpanel .donebox h4').innerText, !!(EG.rd().u['eg-r'].a || {{}})[EG.unit('eg-r').along[{k}].id], (document.getElementById('egUnitNext') || {{}}).innerText, S.drill.mine]")
             print('   done:', d)
-            assert d[0] == 'Step done' and d[1] and d[2] == ('Step 2: rook and king take turns', 'Step 3: mate on the edge', 'The whole mate, alone')[k], d
+            assert d[0] == 'Step done' and d[1] and d[2] == ('Step 2: rook and king take turns', 'Step 3: mate on the edge', 'The whole mate, alone')[k] and d[3] == n, d
+            if k == 0: pg.screenshot(path=out + 'eg_step_done.png'); clean(pg, 'a step done')
             pg.evaluate("EG.openUnit('eg-r')"); pg.wait_for_timeout(300)
         # the rook mate won from the tab earlier counts here too (each position won alone, wherever it was played); a
         # player new to the unit's endings from here on
@@ -398,8 +443,8 @@ try:
         assert 'Passed' in pg.inner_text('.uhead')
         pg.screenshot(path=out + 'eg_unit_passed.png', full_page=True)
 
-        # ---- a draw to hold, a step at a time: you play the lone king; a step's line, its questions (a move that
-        # also holds is not wrong, it is not the step's move), and the whole draw alone
+        # ---- a draw to hold, a step at a time: you play the lone king; a step's line, the step alone (where every other
+        # move loses; and in the Philidor position a move that also holds is no slip), and the whole draw alone
         pg.evaluate("EG.openUnit('eg-opp')"); pg.wait_for_timeout(400)
         assert 'Unit 4 of 8' in pg.inner_text('.crumbs') and 'The basics' not in pg.inner_text('.crumbs') and pg.evaluate("EG.unit('eg-opp').slides.length") >= 5
         pg.screenshot(path=out + 'eg_lib_unit.png', full_page=True); clean(pg, 'library unit')
@@ -407,16 +452,17 @@ try:
         assert pg.evaluate("[S.drill.me, S.drill.L.goal, S.drill.cage]") == ['b', 'hold', False] and 'STEP 3 OF 3' in pg.inner_text('#dpanel').upper() and pg.locator('#dpanel .gcage').count() == 0
         st = play(pg, 'S.drill.hint', 10); print('the last row, played along:', st)
         assert st[1] == 'along' and pg.evaluate("new Chess(EG.fen(S.drill)).in_stalemate()") and 'Now you' in pg.inner_text('#dpanel')
-        pg.click('#egTries'); pg.wait_for_timeout(400)
-        t = pg.evaluate("S.drill.items.map(i => [i.fen.split(' ')[1], i.ok.length, Object.values(i.bad).every(r => r[1] === 'lose')])"); assert t == [['b', 1, True], ['b', 1, True]], t
-        for k in range(2):
-            u = pg.evaluate('S.drill.items[S.drill.k].ok[0]')
-            pg.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); pg.wait_for_timeout(150); pg.click('#egQNext'); pg.wait_for_timeout(200)
-        assert pg.evaluate("!!EG.rd().u['eg-opp'].a['eg-opp-s3']")
-        # the Philidor position: a rook move that also holds is answered as that, and asked again
-        pg.evaluate("EG.tries('eg-phi', 1)"); pg.wait_for_timeout(400)
-        less = pg.evaluate("(() => { const it = S.drill.items[0], u = Object.keys(it.bad).find(m => it.bad[m][1] === 'less'); tryMove(u.slice(0, 2), u.slice(2, 4)); return [u, S.drill.msg, S.drill.answered, it.ok]; })()"); print('a move that also holds:', less)
-        assert less[1] == "That still holds, but it is not this step's move." and less[3] == ['h6h1']
+        pg.click('#egPrac'); pg.wait_for_timeout(400)
+        t = pg.evaluate("[S.drill.me, S.drill.P.asks.length, S.drill.P.asks.every(a => Object.values(a).every(r => r[1] === 'lose'))]"); assert t == ['b', 3, True], t
+        play(pg, 'S.drill.line[S.drill.moves.length]', 10)
+        assert pg.evaluate("[S.drill.res, new Chess(EG.fen(S.drill)).in_stalemate(), !!EG.rd().u['eg-opp'].a['eg-opp-s3']]") == ['done', True, True]
+        # the Philidor position alone: a rook move that also holds is no slip, and the step's own is played in its place
+        pg.evaluate("EG.practice('eg-phi', 1)"); pg.wait_for_timeout(400)
+        less = pg.evaluate("""(async () => { const D = S.drill, j = D.P.asks.findIndex(a => Object.values(a).some(r => r[1] === 'less'));
+          for (let i = 0; i < 2 * j; i += 2){ tryMove(D.line[i].slice(0, 2), D.line[i].slice(2, 4)); await new Promise(r => setTimeout(r, 700)); }
+          const a = D.P.asks[j], u = Object.keys(a).find(m => a[m][1] === 'less'); tryMove(u.slice(0, 2), u.slice(2, 4));
+          return [u, D.msg, D.slips, D.moves[2 * j], D.line[2 * j], j]; })()"""); print('a move that also holds:', less)
+        assert less[1].startswith('That works too.') and less[2] == 0 and less[3] == less[4] != less[0]
         pg.evaluate("EG.start('eg-kp-whole', {unit: 'eg-kp'})"); pg.wait_for_timeout(500)
         assert 'Queen the pawn' in pg.inner_text('#dpanel')
         st = play(pg, 'EGTB.best(EG.fen(S.drill))', 20); print('king and pawn, the whole win alone:', st)
@@ -445,6 +491,9 @@ try:
         for h, shot in (('#endings', 'eg_phone_home'), ('#egcourse', 'eg_phone_course'), ('#egunit.eg-rook', 'eg_phone_unit')):
             q.goto(APP + h); q.reload(); q.wait_for_timeout(900)
             if h == '#endings':
+                assert q.evaluate('document.documentElement.scrollWidth') <= 390 and q.evaluate('EG.tab()') == 'learn'
+                q.screenshot(path=out + 'eg_phone_learn.png', full_page=True)
+                q.click('[data-egtab="egprac"]'); q.wait_for_timeout(300)
                 q.click('details.egg[data-eggrp="Mating patterns"] summary'); q.wait_for_timeout(200)
             assert q.evaluate('document.documentElement.scrollWidth') <= 390, h
             q.screenshot(path=out + shot + '.png', full_page=True)

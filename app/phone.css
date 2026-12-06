@@ -31,7 +31,7 @@
   .sheet .x{width:44px;height:44px;top:10px;right:10px;font-size:22px} .lvup .x{width:44px;height:44px}
   /* what folds open */
   .xmore > summary,.how summary,.pxp summary,.libmore summary,.rvpaste summary,.notemore > summary{padding-block:11px;font-size:14px}
-  .repdet > summary,details.egg > summary{min-height:48px}
+  .repdet > summary,details.egg > summary{min-height:48px} .bmore > summary{min-height:44px;min-width:88px} .trndrop{width:44px;height:44px;top:2px;right:2px}
   .mrow{min-height:46px;font-size:14.5px} .lrow{min-height:56px} .trow,.timeline .collapsed{min-height:46px}
   .tickrow{min-height:44px;align-items:center} .tickrow input{width:20px;height:20px;margin-top:0}
   .linkish{padding-block:8px} .linkbtn{min-height:40px}
@@ -52,6 +52,7 @@
   html.inplay .dpanel{padding:9px 14px 12px;gap:9px} html.inplay .dpanel .opn{margin:0} html.inplay .oname{font-size:21px} html.inplay .otrail{font-size:10.5px}
   html.inplay .dline > .kicker,html.inplay .dline > .status{display:none}      /* a line from memory: the opening's name, how far along, and the word on the last moves */
   html.inplay .dpanel > .gcoach{order:-1;margin:0}      /* playing along: the move to make and why come first, the lesson's name after */
+  html.inplay .dpanel:has(> .egacts) > :is(.feedback,.eghtext,.egacts){order:-1}      /* an ending: what was just said, then the hint, straight under the board */
   html.inplay .sbopt{display:none}      /* the next game's settings are on the menu, one tap away at the top */
   /* a finished game or line: the row under the board is the steps, the result and the button that leads on (doneBar),
      on the screen with the board. The box under it keeps the rest: the panel is the box, its own heading and that

@@ -680,15 +680,10 @@ const BADGES = [
   {id: 'm10', did: 'Ten lines clean on four reviews in a row.', group: 'Practice', name: 'Solid ten', need: 'Ten lines clean on four reviews in a row.', tier: 'silver', glyph: 'star', n: x => x.solid, at: 10},
   {id: 'm50', did: 'Fifty lines clean on four reviews in a row.', group: 'Practice', name: 'Solid fifty', need: 'Fifty lines clean on four reviews in a row.', tier: 'gold', glyph: 'star', n: x => x.solid, at: 50},
   {id: 'g10', did: 'Ten practice games in the Sandbox.', group: 'Practice', name: 'Sparring partner', need: 'Ten practice games in the Sandbox.', tier: 'bronze', glyph: 'board', n: x => x.spar, at: 10},
-  {id: 'ro12', did: 'An opening rating of 1,200.', group: 'Ratings', name: 'Opening 1,200', need: 'Reach an opening rating of 1,200.', tier: 'bronze', glyph: '12', n: x => x.ro, at: 1200},
-  {id: 'ro14', did: 'An opening rating of 1,400.', group: 'Ratings', name: 'Opening 1,400', need: 'Reach an opening rating of 1,400.', tier: 'silver', glyph: '14', n: x => x.ro, at: 1400},
-  {id: 'ro16', did: 'An opening rating of 1,600.', group: 'Ratings', name: 'Opening 1,600', need: 'Reach an opening rating of 1,600.', tier: 'silver', glyph: '16', n: x => x.ro, at: 1600},
-  {id: 'ro18', did: 'An opening rating of 1,800.', group: 'Ratings', name: 'Opening 1,800', need: 'Reach an opening rating of 1,800.', tier: 'gold', glyph: '18', n: x => x.ro, at: 1800},
-  {id: 'ro20', did: 'An opening rating of 2,000.', group: 'Ratings', name: 'Opening 2,000', need: 'Reach an opening rating of 2,000.', tier: 'gold', glyph: 'crown', n: x => x.ro, at: 2000},
-  {id: 're12', did: 'An ending rating of 1,200.', group: 'Ratings', name: 'Ending 1,200', need: 'Reach an ending rating of 1,200.', tier: 'bronze', glyph: '12', n: x => x.re, at: 1200},
-  {id: 're14', did: 'An ending rating of 1,400.', group: 'Ratings', name: 'Ending 1,400', need: 'Reach an ending rating of 1,400.', tier: 'silver', glyph: '14', n: x => x.re, at: 1400},
-  {id: 're16', did: 'An ending rating of 1,600.', group: 'Ratings', name: 'Ending 1,600', need: 'Reach an ending rating of 1,600.', tier: 'gold', glyph: '16', n: x => x.re, at: 1600},
-  {id: 'rtop', did: 'Top of a leaderboard, bots and all.', group: 'Ratings', name: 'Top of the board', need: 'Top a leaderboard on the Social tab.', tier: 'gold', glyph: 'crown', n: x => x.top, at: 1}
+  // a badge every hundred from 1,100, for each rating (the opening rating's only once a player is rated: ten lines)
+  ...[['o', 'Opening', 'opening'], ['e', 'Ending', 'ending']].flatMap(([k, Nm, nm]) => Array.from({length: 15}, (_, i) => { const at = 1100 + i * 100, t = at.toLocaleString('en-US');
+    return {id: `r${k}${at / 100}`, did: `An ${nm} rating of ${t}.`, group: `${Nm} rating`, name: `${Nm} ${t}`, need: `Reach an ${nm} rating of ${t}.`, tier: at < 1500 ? 'bronze' : at < 2000 ? 'silver' : 'gold', glyph: at === 2500 ? 'crown' : String(at / 100), n: x => x['r' + k], at}; })),
+  {id: 'rtop', did: 'Top of a leaderboard.', group: 'Leaderboard', name: 'Top of the board', need: 'Top a leaderboard on the Social tab.', tier: 'gold', glyph: 'crown', n: x => x.top, at: 1}
 ];
 const badgeNeed = (B, x) => typeof B.at === 'function' ? B.at(x) : B.at;
 function badgeStats(){
@@ -696,7 +691,7 @@ function badgeStats(){
   const open = COURSE.filter(U => !U.soon);
   const rt = typeof Rating !== 'undefined', top = rt && typeof Lead !== 'undefined' && ['o', 'e'].some(k => Lead.list(k)[0].you) ? 1 : 0;
   return {clean, solid, best: Daily.best(), units: open.filter(unitPassed).length, open: Math.max(1, open.length), spar: (Prog.d.sb || {}).games || 0, deep: DEEP.filter(deepDone).length,
-    ro: rt ? Rating.best('o') : 1000, re: rt ? Rating.best('e') : 1000, top};
+    ro: rt ? Rating.best('o') : 0, re: rt ? Rating.best('e') : 0, top};
 }
 // a medal: two ribbons and a struck disc; the glyph is a number or a small picture. Locked ones are drawn in grey.
 function medalSVG(tier, glyph){
@@ -753,7 +748,10 @@ function profileHTML(){
       <span class="lvbar wide" aria-hidden="true"><i style="width:${pct}%"></i></span>
       <details class="pxp"><summary>How points add up</summary><ul>${pts.map(([t, n]) => `<li><span>${t}</span><b class="tnum">+${n}</b></li>`).join('')}</ul></details>
     </section>
-    <div class="bdgs"><div class="bhd"><h3>Badges</h3><span class="tnum">${got} of ${BADGES.length}</span></div>${groups.map(g => `<div><p class="bgh">${esc(g)}</p><ul class="bgrid">${BADGES.filter(B => B.group === g).map(one).join('')}</ul></div>`).join('')}</div></div>`;
+    <div class="bdgs"><div class="bhd"><h3>Badges</h3><span class="tnum">${got} of ${BADGES.length}</span></div>${groups.map(g => { const bs = BADGES.filter(B => B.group === g);
+      // a long ladder (a rating's hundreds): what is earned and the next two, the rest folded
+      const k = bs.length > 8 ? bs.reduce((m, B, i) => have[B.id] ? i + 1 : m, 0) + 2 : bs.length, more = bs.slice(k);
+      return `<div><p class="bgh">${esc(g)}</p><ul class="bgrid">${bs.slice(0, k).map(one).join('')}</ul>${more.length ? `<details class="bmore"><summary>${more.length} more</summary><ul class="bgrid">${more.map(one).join('')}</ul></details>` : ''}</div>`; }).join('')}</div></div>`;
 }
 
 /* ---- the shop. Tokens are worked out from the progress (badges earned, days in a row, levels) minus what has been
@@ -1167,7 +1165,7 @@ const Coach = {
   tip(){
     const T = {start: 'Connect your chess account and I\'ll build your course around your games.', setup: 'A username is the quickest way. I only read your public games.',
       sandbox: ['Practice games', 'The other side plays what club players play'],
-      endings: ['Pick the endings you want', 'Then win them against the engine'],
+      endings: S.view === 'endings' && !S.drill && typeof EG !== 'undefined' && EG.tab() === 'learn' ? ['Each ending a step at a time', 'Watch a step, then play it yourself'] : ['Pick the endings you want', 'Then win them against the engine'],
       course: 'The big button is always your next step.',
       learn: 'Tap a lesson to step through it.',
       drill: S.tr ? ['Follow their replies down the tree', 'Train from here takes every branch below'] : ['I pick the spots you slip on', 'Openings marked Train this need you most'],

@@ -73,8 +73,9 @@ try:
     pg.evaluate(f"openUnit('{U}')"); pg.wait_for_timeout(300)
     bar = lambda q: q.evaluate("(() => { const c = document.querySelector('#view > .crumbs'), b = c.querySelector('button'), r = c.getBoundingClientRect(), rb = b.getBoundingClientRect(); return [Math.round(r.top), c.classList.contains('stuck'), Math.round(rb.height), Math.round(rb.width), getComputedStyle(c).position]; })()")
     b0 = bar(pg); assert b0[1] is False and b0[4] == 'sticky' and b0[2] >= 40, b0
-    pg.evaluate("pageTo(600, 'auto')"); pg.wait_for_timeout(250); b1 = bar(pg)
-    assert b1[0] == 0 and b1[1] is True and b1[2] >= 40, ('scrolled: the bar is at the top, with its line', b1)
+    # (a page with a board is the screen on a wide one: the page does not scroll, the pane beside the board does)
+    pg.evaluate("Stage.pane().scrollTop = 600"); pg.wait_for_timeout(250); b1 = bar(pg)
+    assert b1[0] == b0[0] and b1[1] is True and b1[2] >= 40 and pg.evaluate("pageY()") == 0, ('the pane scrolled: the bar where it was, with its line', b0, b1)
     brd = pg.evaluate("(() => { const c = document.querySelector('#view > .crumbs').getBoundingClientRect(), b = document.querySelector('.bcol'); return b ? [getComputedStyle(b).position, Math.round(b.getBoundingClientRect().top - c.bottom)] : null; })()")
     print('the bar:', b0, '->', b1, '| the board column under it:', brd); assert brd is None or brd[0] != 'sticky' or brd[1] >= 0, brd
 
@@ -82,8 +83,9 @@ try:
     # A Sandbox game is a place deeper than the menu, so the browser's Back leaves it; the board with the engine goes
     # back to the game it was opened from.
     pg.evaluate("S.drill = S.sbState = null; go('sandbox')"); pg.wait_for_timeout(300); d0 = pg.evaluate("[Nav.depth(), !!Nav.crumb()]")
-    over = """(() => { const R = e => e.getBoundingClientRect(), b = Nav.crumb(), r = R(b), g = b.closest('.sgrid'), p = R(g.querySelector('.ccol')), bc = R(g.querySelector('.bcol'));
-      return {text: b.innerText.trim().split('\\n')[0], id: b.id, h: Math.round(r.height), wide: Math.abs(r.left - p.left) < 2 && Math.abs(r.right - p.right) < 2, beside: r.left > bc.right, top: Math.round(r.top - bc.top), over: r.bottom <= p.top + 1,
+    over = """(() => { const R = e => e.getBoundingClientRect(), b = Nav.crumb(), r = R(b), g = b.closest('.sgrid'), cc = g.querySelector('.ccol'), cs = getComputedStyle(cc), p = R(cc), bc = R(g.querySelector('.bcol'));
+      const pl = p.left + cc.clientLeft + parseFloat(cs.paddingLeft), pr = p.left + cc.clientLeft + cc.clientWidth - parseFloat(cs.paddingRight);   // (the panel's own width: a pane that scrolls keeps room round it for its cards' shadows, and a gutter for its scrollbar)
+      return {text: b.innerText.trim().split('\\n')[0], id: b.id, h: Math.round(r.height), wide: Math.abs(r.left - pl) < 2 && Math.abs(r.right - pr) < 2, beside: r.left > bc.right, top: Math.round(r.top - bc.top), over: r.bottom <= p.top + parseFloat(cs.paddingTop) + 1,
         pic: !!b.querySelector('.upi'), depth: Nav.depth(), d: Nav.d, path: location.pathname, crumbs: document.querySelectorAll('#view > .crumbs').length}; })()"""
     pg.evaluate("sbStart()"); pg.wait_for_timeout(900); g = pg.evaluate(over); print('a game:', g)
     assert d0 == [1, False] and g['text'] == 'Leave the game' and g['id'] == 'sbQuit' and g['h'] >= 48 and g['wide'] and g['beside'] and abs(g['top']) <= 2 and g['over'] and g['pic'] and g['depth'] == 2 and g['d'] == 2 and g['path'] == '/sandbox', g
@@ -95,9 +97,10 @@ try:
     assert x['text'] == 'Back to your game' and x['id'] == 'exBack' and x['h'] >= 48 and x['wide'] and x['beside'] and abs(x['top']) <= 2 and x['over'] and x['crumbs'] == 0 and x['depth'] == 2, x
     line = pg.evaluate("(() => { const m = document.querySelector('#view .mat.top'); return [getComputedStyle(m).borderBottomWidth, getComputedStyle(document.querySelector('header.top')).position]; })()")
     assert line[0] == '0px', ('no line over the board: the header\'s rules are the header\'s alone', line)
-    pg.evaluate("pageTo(500, 'auto')"); pg.wait_for_timeout(250)
+    up0 = pg.evaluate("Math.round(document.querySelector('#view .upbar').getBoundingClientRect().top)")
+    pg.evaluate("Stage.pane().scrollTop = 500"); pg.wait_for_timeout(250)
     st = pg.evaluate("(() => { const u = document.querySelector('#view .upbar'), r = u.getBoundingClientRect(); return [Math.round(r.top), u.classList.contains('stuck'), getComputedStyle(u).position]; })()")
-    assert st == [0, True, 'sticky'], ('scrolled: the bar stays at the top of the panel', st)
+    assert st == [up0, True, 'sticky'], ('the panel scrolled: the bar stays over it, with its line', up0, st)
     pg.click('#exBack'); pg.wait_for_timeout(600); assert pg.evaluate("[S.view, !!S.drill, S.drill && S.drill.state]") == ['sandbox', True, 'done'], 'back on the finished game'
     pg.evaluate("S.drill = S.sbState = null; go('course')"); pg.wait_for_timeout(400)
 
