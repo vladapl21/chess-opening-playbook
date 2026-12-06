@@ -290,11 +290,19 @@ with sync_playwright() as p:
     bp.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); bp.wait_for_timeout(900)
     got = bp.evaluate("[Prog.d.rt.o['2026-12-01'], Prog.d.rvx]"); print('ratings and review points on the other device:', got)
     assert got == [[1180, 1700000002000], [3, 2]], got
+    # a Train session left half-way waits on the other device too, at the branch it was left at; finished, it goes from both
+    a.evaluate("(() => { const id = DRILLABLE[0]; (Prog.d.trs = Prog.d.trs || {})['w:twodev'] = {s: SIDE, path: '', ids: [id, DRILLABLE[1]], k: 1, res: {}, out: [true], back: {}, from: 'home', title: 'Two devices', t0: Date.now(), t: Date.now(), done: 0}; Prog.save(); })()"); a.wait_for_timeout(1800)
+    bp.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); bp.wait_for_timeout(900)
+    got = bp.evaluate("(() => { const e = (Prog.d.trs || {})['w:twodev']; return e ? [e.title, e.k, !!e.done] : null; })()"); print('a session left half-way, on the other device:', got)
+    assert got == ['Two devices', 1, False], got
+    bp.evaluate("Prog.d.trs['w:twodev'].done = Date.now(); Prog.d.trs['w:twodev'].t = Date.now(); Prog.save()"); bp.wait_for_timeout(1800)
+    a.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); a.wait_for_timeout(900)
+    assert a.evaluate("!!(Prog.d.trs['w:twodev'] || {}).done"), 'finished on one device: finished on the other'
     # ---- the leaderboard (supabase/leaderboard.sql): this player's row written as them, the other players read and shown
     # unmarked beside the bots, and the row taken off when the switch in Settings goes off (a setting: it follows the account)
     S.board['u-other'] = {'user_id': 'u-other', 'name': 'someone_else', 'opening': 1234, 'ending': 1111}
     a.evaluate("Lead.push(true)"); a.wait_for_timeout(600)
-    assert S.board.get(uid, {}).get('opening') == a.evaluate("Rating.now().o") and S.board[uid]['name'], S.board.get(uid)
+    assert S.board.get(uid, {}).get('opening') == a.evaluate("Rating.rated('o') ? Rating.now().o : 1000") and S.board[uid]['name'], S.board.get(uid)      # (rated after ten lines: 1000 till then)
     a.evaluate("go('social')"); a.wait_for_timeout(900)
     other = a.evaluate("[...document.querySelectorAll('.socrow')].filter(r => r.querySelector('.sname b').innerText === 'someone_else').map(r => [r.querySelector('.srat').innerText, !!r.querySelector('.sname .chip')])")
     print('another player on the board:', other); assert other == [['1,234', False]], other

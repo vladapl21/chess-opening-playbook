@@ -4,6 +4,13 @@
 .trnsec > .kicker{margin:0}
 /* For you: a card a spot, the position it is about beside what it is and why */
 .trncards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.trncell{position:relative;display:grid;min-width:0} .trncell > .trncard{height:100%}
+/* a session left half-way: its card carries on, and the × in its corner drops it */
+.trndrop{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
+@media (hover:hover){ .trndrop:hover{background:var(--surface-2);color:var(--ink)} }
+.trncard.k-cont{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)} .trncard.k-cont .trncx{padding-right:30px}
+/* a move shown before it is yours: the coach's card, its why at the top */
+.trnteach .kicker{margin:0 0 4px;color:var(--accent)} .trnteach .gmove{display:flex;align-items:center;gap:8px} .trnteach .gmove .pico{width:24px;height:24px}
 .trncard{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:var(--r-3);background:var(--surface);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:border-color .12s ease,transform .12s ease}
 .trncard:active{transform:scale(.99)}
 @media (hover:hover){ .trncard:hover{border-color:var(--accent)} .trnrow:hover{border-color:var(--accent)} .trnrep:hover{background:var(--surface-2)} }
@@ -61,7 +68,7 @@
 .trnhead .kicker{margin:0}
 .trndots{display:flex;flex-wrap:wrap;gap:4px}
 .trndots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
-.trndots i.ok{background:var(--accent)} .trndots i.bad{background:var(--flame)}
+.trndots i.ok{background:var(--accent)} .trndots i.bad{background:var(--flame)} .trndots i.tau{background:var(--arr-g);opacity:.55}
 .trndots i.cur{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--accent)}
 .trnsum h4{margin-bottom:8px}
 .trnlist{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}

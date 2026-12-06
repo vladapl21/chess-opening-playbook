@@ -215,7 +215,7 @@ g.fx,.fx-ghost{pointer-events:none} .fx-ring{fill:none;stroke:var(--accent);stro
 .coord.on-l{fill:var(--sq-dark)} .coord.on-d{fill:var(--sq-light)}
 .hl{fill:var(--hl)} .selsq{fill:var(--sel)} .cagesq{fill:var(--cage);stroke:var(--cage-line);stroke-width:3}
 .flash-ok{fill:rgba(17,132,63,.45)} .flash-bad{fill:rgba(210,48,42,.45)}
-.arr path{fill:none;stroke-linecap:round} .arr{opacity:.82}
+.arr path{fill:none;stroke-linecap:round;stroke-linejoin:round} .arr{opacity:.82}
 .arr.g path{stroke:var(--arr-g)} .arr.g polygon{fill:var(--arr-g)}
 .arr.r path{stroke:var(--arr-r)} .arr.r polygon{fill:var(--arr-r)}
 .arr.b path{stroke:var(--arr-b)} .arr.b polygon{fill:var(--arr-b)}
@@ -596,7 +596,7 @@ g.udraw{pointer-events:none} .usq.o{fill:var(--dr-sq-o)} .usq.g{fill:var(--dr-sq
 @keyframes sbvs{0%{opacity:0;transform:translate(-50%,-50%) scale(.82)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}20%{transform:translate(-50%,-50%) scale(1)}72%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
 /* under the board: one row, the steps on the left and the engine's word on the right */
 .sbtool{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:6px}
-@media (min-width:981px){ .sgrid > .bcol .sbtool{min-height:40px} .sgrid > .bcol .sbtool .evaltext{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} }      /* the row keeps its room before the steps come, so the board's column never changes height in a game (Fit) */
+@media (min-width:981px){ .sgrid > .bcol .sbtool{min-height:40px} .sgrid > .bcol .sbtool .evaltext:not([hidden]){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden} }      /* the row keeps its room before the steps come, and the engine's word takes two lines inside it at most, so the board's column never changes height in a game (Fit) */
 .sbtool .controls{margin:0;flex-wrap:nowrap;flex:none} .sbtool .evaltext{margin:0;text-align:right;font-size:13px;line-height:1.35;min-width:0}
 /* the menu: the score, then what the next game is made of, then Play */
 .sbg.menu .ccol > #sbpanel{order:2} #sbpanel,#sbside{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0} #sbpanel:empty,#sbside:empty{display:none}
@@ -712,6 +712,7 @@ g.udraw{pointer-events:none} .usq.o{fill:var(--dr-sq-o)} .usq.g{fill:var(--dr-sq
 .idea{display:grid;gap:12px}
 .ideacap{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:6px}
 .ideacap h3{font-family:var(--f-display);font-size:24px;font-weight:700;line-height:1.15}
+.icaps{display:grid;min-width:0} .icaps > .icap{grid-area:1 / 1;display:grid;gap:6px;align-content:start;min-width:0} .icaps > .icap:not(.cur){visibility:hidden}
 .ideacap p{color:var(--muted)}
 .ideanav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
 .dots{display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap}
@@ -1172,6 +1173,10 @@ function stickTop(){
 // `see` (the button that leads on) into view. The page moves only when it has to, and never past the top of `top`.
 function pageSettle(top, see){
   requestAnimationFrame(() => {
+    const p = Stage.pane();
+    if (p){ const b = see && document.getElementById(see); if (!b || !p.contains(b)) return;      // the board is on the screen already: bring `see` up in the pane
+      const r = b.getBoundingClientRect(), q = p.getBoundingClientRect(), d = r.bottom > q.bottom - 12 ? Math.min(r.bottom - q.bottom + 16, r.top - q.top - 8) : r.top < q.top ? r.top - q.top - 8 : 0;
+      if (Math.abs(d) > 4) p.scrollTo({top: p.scrollTop + d, behavior: reduced ? 'auto' : 'smooth'}); return; }
     const a = document.getElementById(top); if (!a) return;
     const pg = pager(), vh = pg === document.getElementById('app') ? pg.clientHeight : innerHeight;
     const low = vh - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 0) - 10, hi = stickTop() + 8;
@@ -1218,12 +1223,18 @@ const PIECE_NAME = {p:'pawn', n:'knight', b:'bishop', r:'rook', q:'queen', k:'ki
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ------------------------------------------------------------------ board rendering */
+// An arrow from one square to another. A knight's move (two squares one way and one the other) is drawn the way the
+// knight goes, as chess.com draws it: the two squares straight, then a turn for the one, the head on the short leg. That
+// holds for every arrow, the book's, the engine's and one drawn by hand.
 function arrowSVG(a, b, col, w = 17, extra = ''){
-  const [x1, y1] = sqxy(sqi(a)).map(v => v + 50), [x2, y2] = sqxy(sqi(b)).map(v => v + 50);
-  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+  const ia = sqi(a), ib = sqi(b), df = ib % 8 - ia % 8, dr = Math.floor(ib / 8) - Math.floor(ia / 8), at = i => sqxy(i).map(v => v + 50);
+  const [x1, y1] = at(ia), [x2, y2] = at(ib), kn = df * dr !== 0 && Math.abs(df) + Math.abs(dr) === 3;
+  const [cx, cy] = kn ? at(Math.abs(dr) === 2 ? ia + dr * 8 : ia + df) : [x1, y1];      // the corner: where the long leg ends
+  const unit = (x, y, X, Y) => { const L = Math.hypot(X - x, Y - y) || 1; return [(X - x) / L, (Y - y) / L]; };
+  const [ux, uy] = kn ? unit(cx, cy, x2, y2) : unit(x1, y1, x2, y2), [vx, vy] = kn ? unit(x1, y1, cx, cy) : [ux, uy];
   const head = w * 2.3, hw = w * 1.55, ex = x2 - ux * 18, ey = y2 - uy * 18, bx = ex - ux * head, by = ey - uy * head, px = -uy, py = ux;
-  const sx = x1 + ux * 26, sy = y1 + uy * 26;
-  return `<g class="arr ${col} ${extra}"><path d="M${sx.toFixed(1)},${sy.toFixed(1)} L${bx.toFixed(1)},${by.toFixed(1)}" stroke-width="${w}"/><polygon points="${ex.toFixed(1)},${ey.toFixed(1)} ${(bx+px*hw).toFixed(1)},${(by+py*hw).toFixed(1)} ${(bx-px*hw).toFixed(1)},${(by-py*hw).toFixed(1)}"/></g>`;
+  const sx = x1 + vx * 26, sy = y1 + vy * 26, f = v => v.toFixed(1);
+  return `<g class="arr ${col} ${extra}"><path d="M${f(sx)},${f(sy)}${kn ? ` L${f(cx)},${f(cy)}` : ''} L${f(bx)},${f(by)}" stroke-width="${w}"/><polygon points="${f(ex)},${f(ey)} ${f(bx + px * hw)},${f(by + py * hw)} ${f(bx - px * hw)},${f(by - py * hw)}"/></g>`;
 }
 function boardSVG(fen, o = {}){
   if (o.coords && !SET.coords) o = Object.assign({}, o, {coords: false});
@@ -1773,7 +1784,7 @@ const SITE = /*__SITE__*/null;
 const canon = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((a, x) => (a[x] = v[x], a), {}) : v);
 const newer = (x, y) => !x ? y : !y ? x : (y.v || 1) !== (x.v || 1) ? ((y.v || 1) > (x.v || 1) ? y : x) : (y.last || 0) > (x.last || 0) ? y : x;
 // two copies of the progress object -> one: newest record per line and puzzle, best of everything else
-const KNOWN = new Set(['lines', 'puz', 'sb', 'course', 'days', 'updated', 'packs', 'set', 'prefs', 'mail', 'badges', 'tz', 'me', 'owner', 'shop', 'lvl', 'recap', 'tour', 'rg', 'reset', 'end', 'sw', 'rt', 'rvx']);
+const KNOWN = new Set(['lines', 'puz', 'sb', 'course', 'days', 'updated', 'packs', 'set', 'prefs', 'mail', 'badges', 'tz', 'me', 'owner', 'shop', 'lvl', 'recap', 'tour', 'rg', 'reset', 'end', 'sw', 'rt', 'rvx', 'trs']);
 function mergeProg(a, b){
   // an account that was reset (Settings, Advanced settings): the copy with the later reset stands whole, and what an
   // older copy still holds from before it is gone
@@ -1831,6 +1842,11 @@ function mergeProg(a, b){
     for (const k of ['o', 'e']){ const m = Object.assign({}, x[k]); for (const d in (y[k] || {})) if (!m[d] || (y[k][d][1] || 0) > (m[d][1] || 0)) m[d] = y[k][d].slice(); rt[k] = m; }
     o.rt = rt; }
   if (o.rvx || r.rvx){ const x = o.rvx || [0, 0], y = r.rvx || [0, 0]; o.rvx = [Math.max(x[0] || 0, y[0] || 0), Math.max(x[1] || 0, y[1] || 0)]; }      // review drills run and run clean (the points)
+  if (o.trs || r.trs){ const x = o.trs || {}, y = r.trs || {}, t = {}, now = Date.now();      // Train's sessions left half-way (app/train.js): per session, the newer copy; a finished one stays finished
+    for (const k of new Set([...Object.keys(x), ...Object.keys(y)])){ const p = x[k], q = y[k], e = !p ? q : !q ? p : (q.t || 0) > (p.t || 0) ? q : p;
+      if (!e) continue; const done = Math.max((p && p.done) || 0, (q && q.done) || 0); if (now - (done || e.t || 0) > 7 * 864e5) continue;
+      t[k] = JSON.parse(JSON.stringify(Object.assign({}, e, done ? {done} : {}))); }
+    o.trs = t; }
   for (const k in r) if (!KNOWN.has(k) && (!(k in o) || (r.updated || 0) > (a.updated || 0))) o[k] = r[k];
   const me = mergeMe(a, r); if (me) o.me = JSON.parse(JSON.stringify(me)); else delete o.me;   // whose playbook this is (app/product.js)
   return o;
@@ -2251,7 +2267,8 @@ const tabOf = (v, from) => CVIEWS.includes(v) || (v === 'study' && from === 'uni
 function setTab(v){
   const b = v === 'explore' && S.ex && S.ex.back; if (b){ v = b.view === 'explore' ? 'course' : b.view; }
   const from = b ? b.studyFrom : S.studyFrom;
-  const t = (v === 'drill' || v === 'endings') && S.drill && (S.drill.unit || (S.drill.guided && !S.drill.show && !S.drill.tr)) ? 'course' : tabOf(v, from);   // a course's drills and play-alongs stay under Course (an ending's Show me how and Train's Learn are their tabs' own)
+  const eg = S.egFrom === 'tab';      // an endings unit opened from the Endings tab's Learn part stays under that tab, with its games and steps
+  const t = (v === 'drill' || v === 'endings') && S.drill && (S.drill.unit || (S.drill.guided && !S.drill.show && !S.drill.tr)) ? (v === 'endings' && eg ? 'endings' : 'course') : v === 'egunit' && eg ? 'endings' : tabOf(v, from);   // a course's drills and play-alongs stay under Course (an ending's Show me how and Train's Learn are their tabs' own)
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === t)));
 }
 function placeToken(){
@@ -2287,7 +2304,7 @@ const Tip = {
 };
 document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = Tip.pick(e.target); if (b && (b === Tip.at || b === Tip.wait)) return; Tip.wait = b; Tip.over(b); });      // (over one of the button's own parts: still the same button)
 document.addEventListener('pointerout', e => { const b = Tip.pick(e.target); if (b && !(e.relatedTarget && b.contains(e.relatedTarget))){ if (Tip.at === b || Tip.wait === b){ Tip.wait = null; Tip.hide(); } } });
-['pointerdown', 'keydown', 'wheel'].forEach(k => document.addEventListener(k, () => { Tip.wait = null; Tip.hide(); }, true));
+['pointerdown', 'keydown', 'wheel'].forEach(k => document.addEventListener(k, () => { Tip.wait = null; Tip.hide(); }, {capture: true, passive: true}));      // (passive: a wheel scrolls at once, whatever is drawn again under it meanwhile)
 addEventListener('scroll', () => Tip.hide(), true); addEventListener('resize', () => Tip.hide());
 document.addEventListener('focusin', e => { const b = Tip.pick(e.target); if (b && b.matches(':focus-visible')){ Tip.hide(); Tip.show(b); } });
 document.addEventListener('focusout', () => Tip.hide());
@@ -2309,12 +2326,13 @@ const Nav = {
   boot(){ if (!this.on) return; try { history.scrollRestoration = 'manual'; } catch(e){}      // where a page lands is ours to say (see go): the browser would put its own guess back after a step in the history
     const h = history.state; if (h && typeof h.pb === 'number'){ this.d = h.pb; this.base = Math.min(h.pbb || 0, h.pb); } else this.d = this.base = -1; window.addEventListener('popstate', e => this.pop(e)); },
   // the page is about to change: remember where this one was left
-  leave(){ if (this.t !== null && placeToken() !== this.t) this.pos[this.t] = pageY(); },
+  leave(){ if (this.t !== null && placeToken() !== this.t){ const p = Stage.pane(); this.pos[this.t] = [pageY(), p ? p.scrollTop : 0]; } },
   go(h){
     const moved = h !== this.t, was = this.t; this.t = h;
     if (moved && was !== null){
-      const back = performance.now() - this.back < 600, y = back ? this.pos[h] : 0; this.back = 0;
-      pageTo(y || 0, 'auto'); if (!reduced){ view.classList.remove('vin'); void view.offsetWidth; view.classList.add('vin'); }
+      const back = performance.now() - this.back < 600, y = (back && this.pos[h]) || [0, 0]; this.back = 0;
+      pageTo(y[0], 'auto'); const p = Stage.pane(); if (p){ p.scrollTop = y[1]; Stage.mark(); }
+      if (!reduced){ view.classList.remove('vin'); void view.offsetWidth; view.classList.add('vin'); }
     }
     Nav.stuck();
     if (!this.on){ Route.write(h); return; }
@@ -2347,7 +2365,8 @@ const Nav = {
     setHash();
   },
   // the bar with the way back draws its line once the page has scrolled under it
-  stuck(){ const c = this.bar(); if (c) c.classList.toggle('stuck', pageY() > 6 && c.getBoundingClientRect().top > view.getBoundingClientRect().top + (parseFloat(getComputedStyle(c).marginTop) || 0) + .5); }      // lower than the place it has in the page
+  stuck(){ const c = this.bar(); if (!c) return; const p = Stage.pane(); if (p) return void c.classList.toggle('stuck', p.scrollTop > 6);      // the pane has scrolled under it
+    c.classList.toggle('stuck', pageY() > 6 && c.getBoundingClientRect().top > view.getBoundingClientRect().top + (parseFloat(getComputedStyle(c).marginTop) || 0) + .5); }      // lower than the place it has in the page
 };
 Nav.boot();
 document.addEventListener('click', e => { const c = Nav.crumb(); if (c && e.target.closest && e.target.closest('button') === c) Nav.back = performance.now(); }, true);
@@ -2355,6 +2374,37 @@ window.addEventListener('scroll', () => Nav.stuck(), {passive: true});
 document.getElementById('app').addEventListener('scroll', () => Nav.stuck(), {passive: true});
 new MutationObserver(() => { if (Nav.on && !Nav.busy) setHash(); }).observe(document.getElementById('acctSheet'), {attributes: true, attributeFilter: ['hidden']});
 new MutationObserver(() => { if (Nav.on && !Nav.busy) setHash(); }).observe(document.getElementById('setSheet'), {attributes: true, attributeFilter: ['hidden']});
+/* ---- A page with a board is the screen on a wide one (981px and up; desk.css has its rules). The page never scrolls
+   there: the board's column stands still and whole (Fit), and the column beside it, the pane, scrolls by itself. The
+   pane keeps its place when it is drawn again on the same place and the same game, line or position, starts at its
+   top on a new one, and comes back to where it was left on the way back (Nav). */
+const Stage = {
+  wide: matchMedia('(min-width: 981px)'), key: null, sub: null, el: null, y: 0, want: null, own: null,
+  on(){ return this.wide.matches && !document.documentElement.classList.contains('nostage') && !!document.querySelector('#view > :is(.sgrid,.ugrid) > .bcol'); },
+  pane(){ return this.on() ? document.querySelector('#view > :is(.sgrid,.ugrid) > :is(.ccol,.ucol)') : null; },
+  // after anything under #view is drawn: a pane drawn again is put where the last one was
+  hold(){
+    try {
+      const p = this.pane(); if (!p){ this.el = null; return; }
+      const k = placeToken(), sub = Still.subject();
+      if (k !== this.key || sub !== this.sub){ this.key = k; this.sub = sub; this.el = p; this.y = p.scrollTop; this.want = null; Nav.stuck(); this.more(p); return; }
+      if (p !== this.el){ this.el = p; this.want = this.y; }
+      // (a pane drawn shorter for a moment holds the place it should have until it is tall enough, or the player scrolls)
+      if (this.want !== null && Math.abs(p.scrollTop - this.want) > .5){ p.scrollTop = this.want; this.own = p.scrollTop; if (Math.abs(this.own - this.want) <= .5) this.want = null; }
+      this.more(p); Nav.stuck();
+    } catch(e){}
+  },
+  // the pane's foot fades while there is more of it below
+  more(p){ p.classList.toggle('more', p.scrollTop + p.clientHeight < p.scrollHeight - 2); },
+  scrolled(e){
+    const p = this.el; if (!p || e.target !== p) return;
+    if (this.own !== null && Math.abs(p.scrollTop - this.own) < .5){ this.own = null; this.more(p); return; }      // the scroll that put it back
+    this.own = null; this.want = null; this.y = p.scrollTop; Nav.stuck(); this.more(p);
+  },
+  // a scroll of the page's own (Nav's way back, pageSettle): where the pane is from now on
+  mark(){ const p = this.pane(); if (p){ this.el = p; this.y = p.scrollTop; this.want = null; } }
+};
+document.addEventListener('scroll', e => Stage.scrolled(e), {capture: true, passive: true});
 /* ---- The board stays still. Nothing moves the big board on the screen but the player's own scrolling and a new place:
    not a card that grows or shrinks beside it (the engine's, the coach's word on a slip, a done box), not a step back
    through a finished game, not the engine's next depth. Two things see to it. The board's grid never gets shorter while
@@ -2374,6 +2424,7 @@ const Still = {
   scrolled(){ if (this.own !== null && Math.abs(pageY() - this.own) < .5){ this.sy = pageY(); return; } this.own = null; this.mark(); },
   hold(){
     try {
+      if (Stage.on()){ this.key = null; this.y = null; return; }        // the page does not scroll: nothing to hold
       const k = placeToken(), sub = this.subject();
       if (k !== this.key || sub !== this.sub){ this.key = k; this.sub = sub; this.reset(); }       // a new place, or a new game on it
       const b = this.board(); if (!b){ this.y = null; return; }
@@ -2473,28 +2524,44 @@ document.addEventListener('pointerup', e => {
   Draw.paint(C.svg);
 }, true);
 new MutationObserver(() => { if (Object.keys(Draw.st).length) Draw.sync(); }).observe(document.body, {childList: true, subtree: true});
-/* ---- The board's column fits the screen, where the board has its panel beside it (981px and up): the board is as
-   big as it can be with everything in its column (the rows over and under it, the steps, the engine's line) on the
-   screen at once, so only the panel scrolls. --fit is the room: the screen's height, less where the column starts on
-   the page, less what in the column is not the board, less a margin at the foot; desk.css takes the smaller of it and
-   the board's own size. It is measured when a page or a game is drawn and on a resize; the rows round a board keep
-   their room whether filled or not, so nothing in a game changes it. */
+/* ---- The board's column fits the screen. Beside its panel (981px and up) the board is as big as it can be with
+   everything in its column (the rows over and under it, the steps, the engine's line, a picture's words) inside the room
+   the page leaves it, which never scrolls (Stage); in one column (641 to 980px) the column is whole on the screen where
+   the page starts. --fit is the board's size; desk.css takes it within the board's own least and most. It is measured
+   whenever anything under #view is drawn, before the screen is, and on a resize. Whatever else a column holds keeps its
+   room (the rows round a board, a unit's pictures' words: capsHTML), so the board does not change size in a game or
+   from one picture to the next. */
 const Fit = {
-  v: 0, raf: 0,
+  v: 0, raf: 0, key: null, MIN: 200,
   run(){
     try {
-      const root = document.documentElement;
-      if (!matchMedia('(min-width: 981px)').matches){ if (this.v){ root.style.removeProperty('--fit'); this.v = 0; } return; }
-      const col = document.querySelector('#view .sgrid > .bcol'), b = col && col.querySelector('.board');
+      const root = document.documentElement, wide = Stage.wide.matches, one = !wide && !PHONE.matches;
+      const k = placeToken(); if (k !== this.key){ this.key = k; root.classList.remove('nostage'); }
+      if (!wide && !one){ if (this.v){ root.style.removeProperty('--fit'); this.v = 0; } root.classList.remove('nostage'); return; }
+      const col = document.querySelector('#view > :is(.sgrid,.ugrid) > .bcol'), b = col && col.querySelector('.board');
       if (!col || !b || !b.offsetHeight) return;
-      const extra = col.offsetHeight - b.offsetHeight, top = col.parentElement.getBoundingClientRect().top + pageY();
-      const fit = Math.max(260, Math.floor(innerHeight - Math.max(12, top) - extra - 16));
-      if (Math.abs(fit - this.v) > 1){ this.v = fit; root.style.setProperty('--fit', fit + 'px'); }
+      const g = col.parentElement, stage = Stage.on(), R = e => e.getBoundingClientRect();
+      for (let n = 0; n < 6; n++){
+        const bh = R(b).height, ex = R(col).height - bh;
+        const room = stage ? g.clientHeight : innerHeight - Math.max(12, R(col).top + pageY()) - 16;
+        const d = Math.max(this.MIN, Math.floor(room - ex)) - bh;
+        if (Math.abs(d) <= 1) break;
+        // --fit is the size the board (or the column it fills) is given: move it by what the board must change, from what
+        // it gives now (where the width holds the board, from the width: a size that holds nothing is not added to)
+        const base = this.v && this.v <= R(col).width + 1 ? this.v : R(col).width, next = Math.max(this.MIN, Math.round(base + d));
+        if (next === this.v) break;
+        this.v = next; root.style.setProperty('--fit', next + 'px');
+        if (Math.abs(R(b).height - bh) < .5) break;            // the width holds the board here, not the height
+      }
+      // the smallest board and its rows still taller than the room (a very short window): the page scrolls after all
+      if (stage && R(col).height > g.clientHeight + 1) root.classList.add('nostage');
     } catch(e){}
   },
   soon(){ cancelAnimationFrame(this.raf); this.raf = requestAnimationFrame(() => this.run()); }
 };
-window.addEventListener('resize', () => Fit.soon());
+window.addEventListener('resize', () => { document.documentElement.classList.remove('nostage'); Fit.soon(); requestAnimationFrame(() => { const p = Stage.pane(); if (p) Stage.more(p); }); });
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => Fit.soon());
+new MutationObserver(() => { Fit.run(); Stage.hold(); }).observe(view, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['open', 'hidden', 'class']});
 function go(v, opts = {}){
   stopPlay();
   const prevView = S.view;
@@ -3015,7 +3082,10 @@ function drillAdvance(){
       else { const w = moveWhy(n[D.i], 1)[0], said = nx.l.toLowerCase().startsWith(OPP.toLowerCase()) ? nx.l : `${OPP}: ${lc(nx.l)}`;
         D.feed = (D.feed || []).slice(0, 1).concat([`<span class="ofeed">${(q => q ? markChipIn(q) : '')(markOf(n[D.i]))}<b>${esc(said)}.</b> ${esc(w || '')}</span>`]); }
       renderDrillBoard({u: nx.u, meta: nx}); renderDrillPanel(); drillAdvance(); }, D.guided ? PACE.along : PACE.opp);
-  } else { D.busy = false; D.tries = 0; if (D.guided){ D.hint = nx.u; renderDrillBoard(); } renderDrillPanel(); }
+  } else { D.busy = false; D.tries = 0; if (D.guided){ D.hint = nx.u; renderDrillBoard(); }
+    // a Train session: a move you have not played right yet, or keep slipping on, is shown before it is yours (Train.teach)
+    else if (D.teach && D.teach.has(n[D.i + 1])){ D.hint = nx.u; D.taught = n[D.i + 1]; D.tn = (D.tn || 0) + 1; renderDrillBoard(); }
+    renderDrillPanel(); }
 }
 function expectedMove(){ const D = S.drill; if (D.kind === 'rv') return [D.moves[D.i]]; if (D.kind === 'puz') return DATA.puzzles[D.k].ok; if (D.kind === 'q'){ const it = D.items[D.k]; return it.ok || it.safe; } if (D.kind === 'sb') return sbMyKids(sbAt(D)).map(c => N[c].u); return [N[LINES[D.id].n[D.i + 1]].u]; }
 function legalFor(){ const D = S.drill; if (sbOver(D) || drillOver(D)) return new Chess(sbOver(D) ? nodeFen(dNode()) : drillAt(D).fen).moves({verbose: true}).map(m => m.from + m.to + (m.promotion || '')); if (D.kind === 'rv') return Review.legal(D); if (D.kind === 'eg' || D.kind === 'egq') return EG.legal(D); if (D.kind === 'sbset') return sbLegal(D.node); if (D.kind === 'sb' && D.jump && D.jump[0] === D.node) return DATA.legal[String(D.jump[1])] || sbLegal(D.node); if (D.kind === 'puz') return DATA.puzzles[D.k].legal; if (D.kind === 'q'){ const it = D.items[D.k]; return it.legal || DATA.legal[String(it.node)] || []; } return DATA.legal[String(dNode())] || []; }
@@ -3051,12 +3121,12 @@ function tryMove(from, to){
       D.after = {fen, u}; D.flash = {sq: to, ok: true}; D.msg = '';
       renderDrillBoard(); renderDrillPanel(); return;
     }
-    D.i++; D.flash = {sq: u.slice(2, 4), ok: true}; D.hint = null; D.said = null; D.why = null; Why.cur = null;
+    D.i++; D.flash = {sq: u.slice(2, 4), ok: true}; D.hint = null; D.said = null; D.why = null; Why.cur = null; D.taught = null;
     const ni = LINES[D.id].n[D.i], nd = N[ni];
     D.msg = ''; D.feed = [`<span class="mfeed">${markOf(ni) === 'key' && !D.guided ? markChipIn('key') : ''}<b>${esc(nd.l)}</b></span>`];
     renderDrillBoard(); renderDrillPanel();                    // your own move snaps into place; only the other side's slides
     D.busy = true; setTimeout(() => { if (S.drill === D){ D.flash = null; drillAdvance(); } }, D.guided ? PACE.along : PACE.own);
-  } else if (D.guided){
+  } else if (D.guided || (D.taught !== null && D.taught !== undefined)){      // (a move shown in a Train session is not a test yet)
     D.flash = {sq: to, ok: false}; D.msg = 'Follow the green arrow.';
     renderDrillBoard(); renderDrillPanel();
     setTimeout(() => { if (S.drill === D && D.flash && !D.flash.ok){ D.flash = null; renderDrillBoard(); } }, 650);
@@ -3117,7 +3187,7 @@ function renderDrillBoard(anim){
   else if (D.kind === 'puz' && D.after){ fen = D.after.fen; o = {coords: true, last: [D.after.u.slice(0,2), D.after.u.slice(2,4)]}; }
   else if (D.kind === 'rv'){ fen = dFen(); o = {coords: true}; const lu = Review.lastU(D); if (lu) o.last = [lu.slice(0, 2), lu.slice(2, 4)]; }
   else if (D.kind === 'eg' || D.kind === 'egq'){ fen = EG.fen(D); o = {coords: true}; const lu = EG.lastU(D); if (lu) o.last = [lu.slice(0, 2), lu.slice(2, 4)]; if (D.arrows) o.arrows = D.arrows.slice();
-    if ((D.cage || (S.egCage && D.kind === 'eg' && !D.guided && EGC.fits(D.k))) && D.state !== 'done') o.cage = EGC.of(fen, D.me); }
+    if ((D.cage || (S.egCage && D.kind === 'eg' && !D.guided && (D.prac ? D.pcage : EGC.fits(D.k)))) && D.state !== 'done') o.cage = EGC.of(fen, D.me); }
   else { const idx = dNode(); fen = N[idx].f; o = {coords: true}; if (N[idx].u) o.last = [N[idx].u.slice(0, 2), N[idx].u.slice(2, 4)];
     // the word comes with the move and goes again: a board drawn a second time for the same move (a piece picked up) has the signs only
     if (D.kind === 'sb' || D.kind === 'line'){ o.marks = liveMarks(idx, D.mkAt !== idx); D.mkAt = idx; } }
@@ -4188,7 +4258,7 @@ const PIC = {
   hanger: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.600V7.500a2 2 0 1 0-2-2"/><path d="M12 8.600 4.300 14.800a1.300 1.300 0 0 0 .8 2.300h13.800a1.300 1.300 0 0 0 .8-2.300z"/></svg>'};
 // a picture for each step of a unit and each part of a page with a switch, so a list of names reads at a glance
 const STEP_PIC = {idea: 'idea', walk: 'play', learn: 'play', along: 'play', games: 'crown', prac: 'crown', s1: 'stack', s2: 'stack'};
-const SEG_PIC = {over: 'odds', open: 'book', games: 'list', recap: 'cal', lessons: 'book', glance: 'grid', shop: 'bag', locker: 'hanger', lbo: 'book', lbe: 'crown'};
+const SEG_PIC = {over: 'odds', open: 'book', games: 'list', recap: 'cal', lessons: 'book', glance: 'grid', shop: 'bag', locker: 'hanger', lbo: 'book', lbe: 'crown', eglearn: 'book', egprac: 'target'};
 const stepPic = key => PIC[STEP_PIC[key]] || '';
 const cprog = () => Prog.d.course || {u: {}, seen: {}};
 const up = id => (cprog().u || {})[id] || {};
@@ -4396,6 +4466,10 @@ function wireSteps(){
   view.querySelectorAll('.step[data-skey]').forEach(li => { const h = li.querySelector('h3'); if (!h || !li.querySelector('.sx')) return;
     h.onclick = () => { S.stepOpen = S.stepOpen === li.dataset.skey ? null : li.dataset.skey; view.querySelectorAll('.step[data-skey]').forEach(x => x.classList.toggle('open', x.dataset.skey === S.stepOpen)); }; });
 }
+// A picture's words: every picture's are stacked in one place, so the box is as tall as the longest and the board over it
+// never changes size from one picture to the next (Fit). The one shown comes first.
+function capsHTML(n, cur, of){ const ks = [cur].concat([...Array(n).keys()].filter(k => k !== cur));
+  return `<div class="icaps">${ks.map(k => `<div class="icap${k === cur ? ' cur' : ''}"${k === cur ? '' : ' aria-hidden="true"'}>${of(k)}</div>`).join('')}</div>`; }
 function renderUnit(){
   const U = UNIT[S.unit]; if (!U || U.soon){ go('course'); return; }
   const open = unitOpen(U), passed = unitPassed(U), steps = unitSteps(U), nx = steps.find(s => !s.done), L = listOf(U), X = U.deep ? DEEPOF[U.deep] : null;
@@ -4409,7 +4483,7 @@ function renderUnit(){
   const crumbs = `<div class="crumbs">${back}<span class="where">${X ? 'Deep dive · ' : ''}${unitNo(U)} of ${L.length} · ${U.kind === 'skill' ? 'Skill' : U.side === 'w' ? 'White' : 'Black'}</span><span class="spacer"></span>
     ${prevOpen ? `<button class="btn small unav" data-unit="${prevOpen.id}" aria-label="Previous ${uword(U)}">‹<span class="navtxt"> ${unitNo(prevOpen)}</span></button>` : ''}${nextU && unitOpen(nextU) ? `<button class="btn small unav" data-unit="${nextU.id}" aria-label="Next ${uword(U)}"><span class="navtxt">${unitNo(nextU)} </span>›</button>` : ''}</div>`;
   const idea = `<div class="idea"><div class="board" id="ideaBoard">${slideSVG(U, s)}</div>
-    <div class="ideacap"><p class="kicker">${W ? 'Step' : U.kind === 'skill' ? 'The habit ·' : 'The idea ·'} ${S.slide + 1} of ${cards.length}${s.game ? ' · ' + esc(s.game) : ''}</p><h3>${esc(s.h)}</h3>${W ? bullets(s.t) : bullets(firstOf(s.t))}
+    <div class="ideacap"><p class="kicker">${W ? 'Step' : U.kind === 'skill' ? 'The habit ·' : 'The idea ·'} ${S.slide + 1} of ${cards.length}${s.game ? ' · ' + esc(s.game) : ''}</p>${capsHTML(cards.length, S.slide, k => { const c = W ? cards[k] : slideOf(U, U.idea[k]); return `<h3>${esc(c.h)}</h3>${W ? bullets(c.t) : bullets(firstOf(c.t))}`; })}
       <div class="ideanav"><button class="ctl" id="iPrev" aria-label="Previous picture" data-key="←" ${S.slide === 0 ? 'disabled' : ''}>${ICON.prev}</button>
         <span class="dots" aria-hidden="true">${cards.map((_, k) => `<i class="${k === S.slide ? 'cur' : W ? (up(U.id)['d' + k] ? 'on' : '') : (seenIdea || k < S.slide) ? 'on' : ''}"></i>`).join('')}</span>
         <button class="ctl" id="iNext" aria-label="Next picture" data-key="→" ${S.slide >= cards.length - 1 ? 'disabled' : ''}>${ICON.next}</button>${W && open ? `<button class="btn small" id="iWatch" type="button">Watch this step</button>` : ''}</div></div></div>`;

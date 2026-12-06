@@ -247,12 +247,16 @@ with sync_playwright() as p:
     pg.evaluate("Train.openChapter('w', 'italian')"); pg.wait_for_timeout(400)
     pg.evaluate("document.querySelector('.trnrep').click()"); pg.wait_for_timeout(500); pg.evaluate("Coach.hush(); pageTo(0, 'auto')"); settle(pg)
     save(pg.screenshot(), 'train-tree.png')
-    # Learn from that spot: a move in, the next one as the green arrow with the coach's card
-    pg.click('#trLearn'); pg.wait_for_timeout(900)
-    for _ in range(2):
-        idle(pg); u = pg.evaluate("expectedMove()[0]"); pg.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); pg.wait_for_timeout(900)
-    idle(pg); pg.evaluate("Coach.hush(); pageTo(0, 'auto')"); settle(pg)
-    save(pg.screenshot(), 'train-learn.png')
+    # Train from that spot: from memory, until a move new to you is shown first, the arrow and its reason
+    pg.click('#trTest'); pg.wait_for_timeout(900)
+    for _ in range(40):
+        idle(pg)
+        if pg.evaluate("!!(S.drill && S.drill.taught !== null && S.drill.taught !== undefined)"): break
+        if pg.evaluate("S.drill.state === 'done'"): pg.evaluate("document.getElementById('trNext').click()"); pg.wait_for_timeout(900); continue
+        u = pg.evaluate("expectedMove()[0]"); pg.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); pg.wait_for_timeout(700)
+    assert pg.evaluate("S.drill.taught !== null && S.drill.taught !== undefined"), 'a move shown first'
+    pg.evaluate("Coach.hush(); pageTo(0, 'auto')"); settle(pg)
+    save(pg.screenshot(), 'train-teach.png')
     pg.evaluate("Train.leave(); S.tr = null; useSide('b')"); pg.wait_for_timeout(300)
     pg.evaluate("Acct.open('me')"); pg.wait_for_timeout(400); settle(pg)
     box = pg.evaluate("(() => { const r = document.getElementById('acctPanel').getBoundingClientRect(); return [r.left, r.top, r.right, Math.min(r.bottom, innerHeight)]; })()")
@@ -466,7 +470,10 @@ with sync_playwright() as p:
         # kinds folded by group and the level they are picked at; Show me how at the opposition; a unit's manual
         c = b.new_context(viewport={'width': 1280, 'height': 860}, device_scale_factor=2); local_fonts(c)
         q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(app + '#endings'); q.wait_for_timeout(900)
-        q.evaluate("EG.pick = ['pzz']; EG.peek = null; S.egOpen = new Set(['Pawn endings']); EG.render()"); q.wait_for_timeout(300)
+        # the tab opens on Learn: the unit up next, its steps and its button, then the course
+        q.evaluate("window.scrollTo(0, 0); Coach.hush()"); settle(q, 500)
+        save(q.screenshot(), 'endings-learn.png')
+        q.evaluate("S.egTab = 'prac'; EG.pick = ['pzz']; EG.peek = null; S.egOpen = new Set(['Pawn endings']); EG.render()"); q.wait_for_timeout(300)
         q.evaluate("window.scrollTo(0, 0); Coach.hush()"); settle(q, 500)
         bottom = q.evaluate("Math.max(document.getElementById('egside').getBoundingClientRect().bottom, document.getElementById('db').parentElement.getBoundingClientRect().bottom) + scrollY + 28")
         full = q.screenshot(full_page=True); w, h = Image.open(io.BytesIO(full)).size
@@ -500,6 +507,15 @@ with sync_playwright() as p:
         bottom = q.evaluate("Math.max(document.getElementById('dpanel').getBoundingClientRect().bottom, document.getElementById('db').parentElement.getBoundingClientRect().bottom) + scrollY + 28")
         full = q.screenshot(full_page=True); w, h = Image.open(io.BytesIO(full)).size
         save(full, 'endings-hold.png', crop=(0, 0, w, min(h, round(bottom * 2))))
+        # a step played alone: bishop and knight driving the king to the edge, two moves in, with the first hint
+        q.evaluate("S.drill = S.egState = null; EG.practice('eg-bnm', 1)"); q.wait_for_timeout(700)
+        for _ in range(2):
+            q.wait_for_function("S.drill && !S.drill.busy", timeout=15000)
+            q.evaluate("(() => { const u = S.drill.line[S.drill.moves.length]; EG.tryMove(u, u.slice(2, 4)); })()"); q.wait_for_timeout(300)
+        q.wait_for_function("S.drill && !S.drill.busy", timeout=15000); q.wait_for_timeout(500)
+        q.evaluate("document.getElementById('egHint').click()"); q.wait_for_timeout(300)
+        q.evaluate("window.scrollTo(0, 0); Coach.hush()"); settle(q, 500)
+        save(q.screenshot(), 'endings-alone.png')
         c.close()
 
         # A piece under a finger, on a phone: held, it grows on its square; on its way, it rides above the finger with

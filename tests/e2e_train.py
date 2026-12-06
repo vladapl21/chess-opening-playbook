@@ -1,7 +1,9 @@
 """Train, the tab that was Drill: its page (today's five, the spots picked for you, your openings with how well each is
-known), an opening opened a spot at a time, and a session over the branches from a spot, explained first (Learn) or
-from memory, with a slipped branch coming round again and the end saying how each went. Over local HTTP, the website's
-own page."""
+known), an opening opened a spot at a time, and a session over the branches from a spot, from memory: a move never
+played right or slipped on again and again is shown before it is due (the arrow and its reason), its branch not counted
+and played again at the end with no help, as a slipped branch is; the end says how each went. A session left half-way
+waits on the page (and on another device: tests/e2e_accounts.py) until it is finished, dropped or a week old. Over local
+HTTP, the website's own page."""
 import re, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -30,11 +32,11 @@ SEED = """(() => { const now = Date.now(), D = 864e5;
   BOOKS.w.drillable.slice(40, 52).forEach((id, k) => Prog.d.lines[id] = Prog.d.lines[id] || {box: 3 + (k % 3), seen: 4, clean: 4, last: now - 3 * D, due: now + 5 * D, v: VER[id] || 1});
   BOOKS.w.drillable.slice(52, 58).forEach(id => Prog.d.lines[id] = Prog.d.lines[id] || {box: 1, seen: 1, clean: 1, last: now - 2 * D, due: now - 1, v: VER[id] || 1});
   Prog.d.lvl = 99; Prog.save(); Badges.queue = []; return two; })()"""
-STATE = "({s: S.drill && S.drill.state, busy: S.drill && S.drill.busy, g: S.drill && S.drill.guided, k: S.trs && S.trs.k, n: S.trs && S.trs.ids.length, done: Train.done(), tr: !!(S.drill && S.drill.tr)})"
+STATE = "({s: S.drill && S.drill.state, busy: S.drill && S.drill.busy, g: S.drill && (S.drill.taught !== null && S.drill.taught !== undefined), k: S.trs && S.trs.k, n: S.trs && S.trs.ids.length, done: Train.done(), tr: !!(S.drill && S.drill.tr)})"
 
 
 def play_session(pg, slip_at=None, cap=600):
-    """Play a session to its end: watch and from memory, a wrong move once in the from-memory run of branch slip_at."""
+    """Play a session to its end, a wrong move once in branch slip_at (never at a move that is being shown)."""
     slipped = False
     for _ in range(cap):
         st = pg.evaluate(STATE)
@@ -63,8 +65,8 @@ try:
     cards = pg.evaluate("[...document.querySelectorAll('.trncard')].map(c => [c.className.match(/k-(\\w+)/)[1], c.innerText.replace(/\\s+/g, ' ')])"); print('for you:', cards)
     kinds = [c[0] for c in cards]
     assert 1 <= len(cards) <= 3 and kinds[0] == 'slip' and 'due' in kinds and len(set(c[1] for c in cards)) == len(cards), cards
-    assert 'slips on' in cards[0][1] and 'Learn ·' in cards[0][1] and re.search(r'\d+ branch(es)?', cards[0][1]), cards[0]
-    due = next(c for c in cards if c[0] == 'due'); assert 'lines due' in due[1] and 'From memory' in due[1], due
+    assert 'slips on' in cards[0][1] and 'Learn' not in cards[0][1] and re.search(r'\d+ branch(es)?', cards[0][1]), cards[0]
+    due = next(c for c in cards if c[0] == 'due'); assert 'lines due' in due[1] and 'From memory' not in due[1], due
     books = pg.evaluate("[...document.querySelectorAll('.trnbook')].map(e => [e.dataset.bk, e.querySelectorAll('.trnrow').length])"); print('your openings:', books)
     assert [x[0] for x in books] == ['w', 'b'] and all(x[1] > 3 for x in books), 'White first, then Black'
     # the numbers in a row are counted and add up to its lines
@@ -74,8 +76,8 @@ try:
     # every card says how long it takes, from its branches' moves and how well they are known
     times = pg.evaluate("[...document.querySelectorAll('.trncard .trntime')].map(e => e.innerText)"); print('times:', times)
     assert len(times) == len(cards) and all(re.match(r'(about \d+ min|under a minute)$', t) for t in times), times
-    sec = pg.evaluate("(() => { const c = Train.cards[0]; return [Train.secs(c.ids, 'learn', c.spot), Train.secs(c.ids, 'recall', c.spot)]; })()")
-    assert sec[0] > sec[1] > 0, ('learning a branch takes longer than playing it from memory', sec)
+    sec = pg.evaluate("(() => { const c = Train.cards[0], t = withBook(c.s, () => Train.secs(c.ids, c.spot)), f = Train.teach; Train.teach = () => new Map(); const u = withBook(c.s, () => Train.secs(c.ids, c.spot)); Train.teach = f; return [t, u]; })()")
+    assert sec[0] > sec[1] > 0, ('a move shown costs its reading and a second round', sec)
     # the openings that need training most are marked, with the reason that weighs most
     hot = pg.evaluate("[...document.querySelectorAll('.trnrow.hot')].map(r => [r.dataset.trch, r.querySelector('.trnhot').innerText])"); print('marked:', hot)
     W = pg.evaluate("Train.weak().all.slice(0, 2).map(o => o.s + ':' + o.ch)")
@@ -86,8 +88,8 @@ try:
 
     # ---- a card: the session it names, from Train's page and back to it
     pg.evaluate("Coach.hush && Coach.hush()"); pg.click('.trncard.k-slip'); pg.wait_for_timeout(700)
-    c1 = pg.evaluate("[S.trs.from, S.trs.mode, Train.through(S.trs.spot).length >= S.trs.ids.length, S.trs.ids.some(id => " + str(two).replace("'", '"') + ".includes(id))]")
-    assert c1 == ['home', 'learn', True, True], ('a slip card: learn the branches the slips are in', c1)
+    c1 = pg.evaluate("[S.trs.from, Train.through(S.trs.spot).length >= S.trs.ids.length, S.trs.ids.some(id => " + str(two).replace("'", '"') + ".includes(id)), S.drill.guided]")
+    assert c1 == ['home', True, True, False], ('a slip card: the branches the slips are in, from memory', c1)
     pg.click('#trLeave'); pg.wait_for_timeout(400); assert pg.locator('.trnpage').count() == 1
 
     # ---- an opening opened: its first spot, its address, the lines from here, their replies by how often they come
@@ -117,47 +119,79 @@ try:
     assert not notation(pg.inner_text('#view')), notation(pg.inner_text('#view'))
     pg.screenshot(path=out + 't_tree.png', full_page=True)
 
-    # ---- Learn from here: each branch played along with the reasons, then from memory; a slip comes round again
+    # ---- Train from here: from memory, a move shown only where it is needed
     spot = pg.evaluate('S.tr.at')
-    pg.click('#trLearn'); pg.wait_for_timeout(800)
-    s0 = pg.evaluate("[S.trs.mode, S.trs.ids.length, S.trs.ids.every(id => Train.through(S.trs.spot).includes(id)), S.drill.guided, LINES[S.drill.id].n[S.drill.i] === S.trs.spot, document.querySelector('.tabs [aria-selected=\"true\"]').dataset.view]")
-    print('a session:', s0); assert s0[0] == 'learn' and 1 <= s0[1] <= 8 and s0[2:] == [True, True, True, 'drill'], s0
-    assert pg.locator('#dpanel .gcoach').count() == 1 and pg.locator('.upbar #trLeave').count() == 1, 'the coach\'s card, and the way back to the spot over the panel'
-    pg.wait_for_function("!!S.drill.hint && !S.drill.busy", timeout=5000)
-    assert pg.evaluate("!!document.querySelector('#db svg .arr.g')"), 'the move to make is the green arrow'
-    pg.screenshot(path=out + 't_learn.png')
-    k0 = pg.evaluate('S.trs.ids.length')
-    slipped = play_session(pg, slip_at=1 if k0 > 1 else 0)
-    end = pg.evaluate("[S.trs.ids.length, [...document.querySelectorAll('.trnlist li')].map(l => l.className), document.querySelector('#dpanel .trnsum h4').innerText]"); print('the end:', end)
-    assert slipped and end[0] == k0 + 1 and len(end[1]) == k0 and end[1].count('bad') == 1 and end[2] == f'{k0 - 1} of {k0} clean', ('the slipped branch came round again, and the end says so', end)
-    assert pg.evaluate("Object.values(S.trs.res).filter(r => r.first === false).length") == 1 and pg.locator('#trRedoL').count() == 1
-    pg.screenshot(path=out + 't_end.png')
-    # the ones that slipped, learnt again: a new session of just those
-    pg.click('#trRedoL'); pg.wait_for_timeout(600); assert pg.evaluate("[S.trs.ids.length, S.trs.mode, S.drill.guided]") == [1, 'learn', True]
-    pg.click('#trLeave'); pg.wait_for_timeout(500)
-    assert pg.evaluate("[S.view, !S.drill, S.tr && S.tr.at]") == ['drill', True, spot], 'the way back: the spot'
-
-    # ---- From memory: no arrows, and every branch counts as a line played
+    assert pg.locator('#trLearn').count() == 0 and pg.inner_text('#trTest') == 'Train from here', 'one way to train: no Learn'
     seen0 = pg.evaluate("Object.values(Prog.d.lines).reduce((a, r) => a + (r.seen || 0), 0)")
-    pg.click('#trTest'); pg.wait_for_timeout(700)
-    assert pg.evaluate("[S.trs.mode, S.drill.guided, !!S.drill.hint]") == ['recall', False, False]
-    kk = pg.evaluate('S.trs.ids.length')
-    # the first branch from memory, played to its end: the engine is on at once, its line under the board and the steps back
+    pg.click('#trTest'); pg.wait_for_timeout(800)
+    s0 = pg.evaluate("[S.trs.ids.length, S.trs.ids.every(id => Train.through(S.trs.spot).includes(id)), S.drill.guided, LINES[S.drill.id].n[S.drill.i] === S.trs.spot, document.querySelector('.tabs [aria-selected=\"true\"]').dataset.view]")
+    print('a session:', s0); assert 1 <= s0[0] <= 8 and s0[1:] == [True, False, True, 'drill'], s0
+    assert pg.locator('.upbar #trLeave').count() == 1, 'the way back to the spot over the panel'
+    # what is shown: a move never played right in any line, or one slipped on twice with no line through it solid since
+    tc = pg.evaluate("""(() => { const out = []; for (const id of S.trs.ids){ const s0 = Math.max(0, LINES[id].n.indexOf(S.trs.spot)); for (const [m, w] of Train.teach(id, s0)){
+      const ls = (linesByNode.get(m) || []).map(L => Prog.rec(L)).filter(r => r && r.seen); out.push([w, ls.length, ls.some(r => (r.box || 0) >= 3)]); } } return out; })()""")
+    assert all(w in ('new', 'slip') for w, n, solid in tc), tc
+    pg.wait_for_function("!S.drill.busy", timeout=5000)
+    # play the first branch: at a move shown, the arrow and the card; a wrong move there is no slip
+    shown = 0
     for _ in range(80):
-        d = pg.evaluate("({s: S.drill.state, b: S.drill.busy})")
+        d = pg.evaluate("({s: S.drill.state, b: S.drill.busy, t: S.drill.taught !== null && S.drill.taught !== undefined, m: S.drill.mistakes})")
         if d['s'] == 'done': break
-        if not d['b']: pg.evaluate("(u => tryMove(u.slice(0, 2), u.slice(2, 4)))(expectedMove()[0])")
-        pg.wait_for_timeout(200)
+        if d['b']: pg.wait_for_timeout(120); continue
+        if d['t']:
+            shown += 1
+            assert pg.locator('#dpanel .trnteach').count() == 1 and pg.evaluate("!!document.querySelector('#db svg .arr.g')"), 'a move shown: its card and the green arrow'
+            if shown == 1:
+                pg.screenshot(path=out + 't_shown.png')
+                bad = pg.evaluate("(() => { const ex = expectedMove()[0]; return legalFor().find(u => u !== ex && u.slice(0, 2) !== ex.slice(0, 2)); })()")
+                pg.evaluate(f"tryMove('{bad[:2]}', '{bad[2:4]}')"); pg.wait_for_timeout(500)
+                assert pg.evaluate("S.drill.mistakes") == 0 and 'green arrow' in pg.inner_text('#dpanel .trnteach'), 'a wrong move at a move shown: no slip, the arrow again'
+        pg.evaluate("(u => tryMove(u.slice(0, 2), u.slice(2, 4)))(expectedMove()[0])"); pg.wait_for_timeout(220)
     pg.wait_for_timeout(1500)
     eng = pg.evaluate("[drillOver(S.drill), !!(EngineUI.host && EngineUI.host.board === 'db'), !document.getElementById('deval').hidden, document.querySelectorAll('#dctl .ctl').length, !!document.querySelector('#dpanel #deng')]"); print('a branch over, the engine:', eng)
     assert eng == [True, True, True, 4, True], eng
+    first = pg.evaluate("[S.trs.ids.length, S.drill.tn, Object.values(Prog.d.lines).reduce((a, r) => a + (r.seen || 0), 0)]"); print('the first branch, moves shown:', first)
+    k0 = s0[0]
+    if first[1]: assert first[0] == k0 + 1 and first[2] == seen0 and 'comes round again' in pg.inner_text('#dpanel .donebox'), ('a branch with a move shown is not counted, and comes again at the end', first)
     pg.screenshot(path=out + 't_branch_engine.png')
     pg.click('#trNext'); pg.wait_for_timeout(500)
-    if kk > 1: assert pg.evaluate("!(EngineUI.host && EngineUI.host.board === 'db')") and pg.evaluate("S.drill.state") == 'play', 'the next branch: the engine is off again'
-    play_session(pg)
-    assert pg.evaluate("Object.values(Prog.d.lines).reduce((a, r) => a + (r.seen || 0), 0)") == seen0 + kk, 'every branch from memory is a line played'
-    assert 'opening rating' in pg.inner_text('.trnsum').lower() or pg.evaluate("Rating.now().o === S.trs.r0"), 'the end says what the session did to the opening rating'
-    assert pg.locator('#trRedoL').count() == 0 and 'clean' in pg.inner_text('.trnsum h4')
+    if pg.evaluate("S.trs.k < S.trs.ids.length"): assert pg.evaluate("!(EngineUI.host && EngineUI.host.board === 'db')") and pg.evaluate("S.drill.state") == 'play', 'the next branch: the engine is off again'
+    # ---- left half-way: the card waits on the page, whatever is read meanwhile, until it is finished or dropped
+    k1 = pg.evaluate("S.trs.k"); pg.click('#trLeave'); pg.wait_for_timeout(500); pg.click('#trUp'); pg.wait_for_timeout(500)
+    cont = pg.evaluate("[...document.querySelectorAll('.trncard')].map(c => [c.className.match(/k-(\\w+)/)[1], c.innerText.replace(/\\s+/g, ' ')])"); print('half-way:', cont[0])
+    assert cont[0][0] == 'cont' and f'Branch {k1 + 1} of' in cont[0][1] and 'left earlier today' in cont[0][1], cont
+    pg.evaluate("(() => { const g = (Prog.d.rg = Prog.d.rg || {g: []}).g; g.unshift({id: 'new-game', added: Date.now(), u: [], at: 0, by: 'end', me: 'w', opp: 'someone', d: {}}); Prog.save(); render(); })()"); pg.wait_for_timeout(400)
+    assert pg.evaluate("document.querySelector('.trncard').classList.contains('k-cont')"), 'a new game read: the session left half-way is still the first card'
+    pg.evaluate("(() => { Prog.d.rg.g.shift(); Prog.save(); })()")
+    pg.click('.trncard.k-cont'); pg.wait_for_timeout(800)
+    assert pg.evaluate("[S.trs.k, S.view, !!S.drill && S.drill.tr]") == [k1, 'drill', True], 'carry on: the branch it was left at'
+    slipped = play_session(pg, slip_at=k1 if pg.evaluate("S.trs.ids.length") > k1 else None)
+    end = pg.evaluate("[S.trs.ids.length, [...document.querySelectorAll('.trnlist li')].map(l => l.className), document.querySelector('#dpanel .trnsum h4').innerText, !!Prog.d.trs[S.trs.key].done, Train.waiting().some(e => e.key === S.trs.key)]"); print('the end:', end)
+    assert end[3] and not end[4], 'a session finished is not waiting any more'
+    assert end[1].count('bad') <= (1 if slipped else 0) and end[2] == f'{len(end[1]) - end[1].count("bad")} of {len(end[1])} clean', end      # (a slip in a branch that had a move shown is not counted: that branch comes again)
+    assert pg.evaluate("Object.values(Prog.d.lines).reduce((a, r) => a + (r.seen || 0), 0)") > seen0, 'branches from memory are lines played'
+    if end[1].count('bad'): assert pg.locator('#trRedo').count() == 1
+    assert pg.locator('#trRedoL, #trWatch').count() == 0
+    pg.screenshot(path=out + 't_end.png')
+    if end[1].count('bad'):
+        pg.click('#trRedo'); pg.wait_for_timeout(600); assert pg.evaluate("[S.trs.ids.length, S.drill.guided]") == [1, False]
+    pg.click('#trLeave'); pg.wait_for_timeout(500)
+    assert pg.evaluate("[S.view, !S.drill, S.tr && S.tr.at]") == ['drill', True, spot], 'the way back: the spot'
+    # the × drops a session left half-way, and a week untouched does too
+    pg.click('#trTest'); pg.wait_for_timeout(700); pg.click('#trLeave'); pg.wait_for_timeout(400); pg.click('#trUp'); pg.wait_for_timeout(400)
+    assert pg.locator('.trncard.k-cont').count() == 1
+    key = pg.get_attribute('.trndrop', 'data-trdrop'); pg.click('.trndrop'); pg.wait_for_timeout(400)
+    assert pg.evaluate(f"!Train.waiting().some(e => e.key === '{key}') && !document.querySelector('[data-trdrop=\"{key}\"]')"), 'dropped'
+    while pg.locator('.trndrop').count(): pg.click('.trndrop'); pg.wait_for_timeout(300)      # (and the one the slip card began earlier)
+    assert pg.locator('.trncard.k-cont').count() == 0
+    pg.click('.trnrow[data-trch="w:italian"]'); pg.wait_for_timeout(400); pg.click('#trTest'); pg.wait_for_timeout(700); pg.click('#trLeave'); pg.wait_for_timeout(400)
+    assert pg.inner_text('#trCont').startswith('Carry on'), 'the spot itself offers to carry on'
+    pg.evaluate("(() => { for (const e of Object.values(Prog.d.trs)) e.t = Date.now() - 8 * 864e5; Prog.save(); })()"); pg.click('#trUp'); pg.wait_for_timeout(400)
+    assert pg.locator('.trncard.k-cont').count() == 0, 'a week untouched: gone'
+    # two copies of the record: per session the newer copy, and a finished one stays finished
+    mg = pg.evaluate("""(() => { const now = Date.now(), a = {trs: {x: {k: 1, t: now - 5000, done: 0}, y: {k: 2, t: now - 9000, done: now - 8000}}}, b = {trs: {x: {k: 3, t: now - 1000, done: 0}, y: {k: 2, t: now - 4000, done: 0}, z: {k: 0, t: now - 9 * 864e5}}};
+      const o = mergeProg(a, b); return [o.trs.x.k, !!o.trs.y.done, 'z' in o.trs]; })()""")
+    assert mg == [3, True, False], mg
     # the tab opens on its own page, not on a session that is over
     pg.click('.tabs [data-view="games"]'); pg.wait_for_timeout(300); pg.click('.tabs [data-view="drill"]'); pg.wait_for_timeout(500)
     assert pg.evaluate("[S.view, !S.drill, !S.tr]") == ['drill', True, True] and pg.locator('.trnpage').count() == 1

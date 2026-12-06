@@ -31,7 +31,7 @@ try:
     assert rows.index('helpBtn') == rows.index('setBtn') + 1 and pg.inner_text('#helpBtn').strip() == 'Help', rows
     pg.click('#helpBtn'); pg.wait_for_timeout(400)
     st = pg.evaluate(f"[{OPEN}, document.activeElement.id, [...document.querySelectorAll('#helpPanel .hsec')].map(s => s.dataset.hsec), document.querySelectorAll('#helpPanel .hq').length]"); print('open:', st)
-    assert st[0] and st[1] == 'helpQ' and st[2] == ['start', 'board', 'learn', 'progress', 'games', 'account', 'keys'] and st[3] >= 20, st
+    assert st[0] and st[1] == 'helpQ' and st[2] == ['start', 'board', 'learn', 'endings', 'progress', 'games', 'account', 'keys'] and st[3] >= 20, st
     text = pg.inner_text('#helpPanel'); assert not notation(text) and 'your book' in text.lower() and 'admin' not in text.lower() and 'Drill' not in text, notation(text)
     # a question opens to its answer: short lines, the arrows in their colours, the signs as the board draws them
     pg.click('#helpPanel .hq:has-text("What do the arrows mean?") > summary'); pg.wait_for_timeout(200)
