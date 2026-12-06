@@ -99,6 +99,30 @@ const Train = {
       out.push({kind: 'start', s: 'w', spot: r, at: r, ids: this.pick(r, TR_PICK), mode: 'learn', kick: 'Start here', title: Ch.name, why: 'The first opening of your book', arrows: []}); });
     return out;
   },
+  // ---- how long a session takes. Each branch is your moves from the spot, at a pace for watching (the move with the
+  // coach's card read beside it) and one for playing from memory, slower for a line that is new or slipped and quicker
+  // for a solid one; a branch you are likely to slip on costs the coach's word and its second round at the end; and a
+  // few seconds between branches. The paces start from these and become the player's own as sessions are timed (kept
+  // on this device: a measure of the device's player, not progress).
+  PACE_S: {w: 6.5, m: 3.2},
+  pace(){ try { const p = JSON.parse(localStorage.getItem('playbook-pace') || 'null'); if (p && p.w > 0 && p.m > 0) return p; } catch(e){} return Object.assign({}, this.PACE_S); },
+  timed(kind, secs, moves){
+    if (!moves || secs <= 0) return; const per = secs / moves; if (per > 40) return;      // walked away: not a pace
+    const p = this.pace(), k = kind === 'watch' ? 'w' : 'm', lo = k === 'w' ? 2 : 1.2, hi = k === 'w' ? 20 : 12;
+    p[k] = Math.round((p[k] * .7 + Math.max(lo, Math.min(hi, per)) * .3) * 100) / 100;
+    try { localStorage.setItem('playbook-pace', JSON.stringify(p)); } catch(e){}
+  },
+  // (the card's own book must be on the page: its lines' moves are read from it)
+  secs(ids, mode, spot){
+    const P = this.pace(); let t = 0;
+    for (const id of ids){
+      const n = LINES[id].n, m = n.slice(Math.max(0, n.indexOf(spot)) + 1).filter(i => isMine(N[i])).length, st = this.state(id);
+      const mem = m * P.m * {new: 1.35, slip: 1.2, learn: 1, solid: .75}[st], miss = {new: .5, slip: .45, learn: .2, solid: .06}[st];
+      t += 5 + (mode === 'learn' ? m * P.w : 0) + mem + miss * (14 + mem);
+    }
+    return t;
+  },
+  timeWords(t){ return t < 45 ? 'under a minute' : `about ${Math.max(1, Math.round(t / 60))} min`; },
   // how well a set of lines is known: one bar, the numbers in words beside it
   meterHTML(t, words){
     const seg = [['solid', 'solid'], ['learn', 'learning'], ['slip', 'slipped'], ['new', 'new']].filter(([k]) => t[k]);
@@ -109,13 +133,50 @@ const Train = {
     const t = this.tally(c.ids);
     return `<button type="button" class="trncard k-${c.kind}" data-trsug="${k}" data-bk="${c.s}">${withBook(c.s, () => this.pic(c.at !== undefined ? c.at : c.spot, c.arrows))}
       <span class="trncx"><span class="kicker">${esc(c.kick)}</span><b class="trnt">${esc(c.title)}</b><span class="trnwhy">${esc(c.why)}</span>
-        <span class="trnmeta">${this.meterHTML(t)}<span class="trngo">${c.mode === 'learn' ? 'Learn' : 'From memory'} · ${c.ids.length} ${c.ids.length === 1 ? 'branch' : 'branches'}<i aria-hidden="true">›</i></span></span></span></button>`;
+        <span class="trnmeta">${this.meterHTML(t)}<span class="trngo">${c.mode === 'learn' ? 'Learn' : 'From memory'} · ${c.ids.length} ${c.ids.length === 1 ? 'branch' : 'branches'}<i aria-hidden="true">›</i></span></span>
+        <span class="trntime">${PIC.clock || ''}${this.timeWords(withBook(c.s, () => this.secs(c.ids, c.mode, c.spot)))}</span></span></button>`;
   },
-  bookHTML(s){
+  /* ---- the openings that need you most, marked in Your openings. What spaced repetition says to study first is what
+     you are about to forget; what opening coaches say to study first is what you meet most. So an opening weighs by the
+     part of your games with that colour it holds that you would not get through from memory today: each line counts by
+     how often a game goes down it (the other side's moves as players play them) times what is not known of it (the
+     ratings' model: its box, faded once it is overdue). On top of that, where your own games say so: how you score in
+     the opening against how you score with that colour (from ten games, drawn toward your average so a few games don't
+     decide it), and the places your own move left your book there. The two that weigh most are marked Train this, with
+     the reason that weighs most for each. */
+  weak(){
+    const now = Date.now(), out = [];
+    let T = null; try { T = typeof Dash !== 'undefined' ? Dash.fold('all') : null; } catch(e){}
+    const sc = t => t && t[0] ? (t[1] + t[3] / 2) / t[0] : null;
+    for (const s of ['w', 'b']) withBook(s, () => {
+      const by = {}; let W = 0;
+      for (const x of bookLines(s)){ const w = Math.max(lineReach(x.id), .0005); W += w; (by[x.ch] = by[x.ch] || []).push([x.id, w]); }
+      const avg = T && T.col ? sc(T.col[s]) : null;
+      for (const ch in by){
+        if (!CHAPTERS[ch] || !(CHAPTERS[ch].roots || []).length) continue;
+        let w = 0, gap = 0; const st = {new: 0, slip: 0, due: 0, n: by[ch].length};
+        for (const [id, lw] of by[ch]){ w += lw; gap += lw * (1 - Rating.know(Prog.rec(id), now)); const k = this.state(id); if (k === 'new') st.new++; else if (k === 'slip') st.slip++; if (this.due(id)) st.due++; }
+        const miss = W ? gap / W : 0, share = W ? w / W : 0, rec = T && T.ch ? T.ch[s + ':' + ch] : null, n = rec ? rec[0] : 0;
+        const adj = avg !== null && n >= 10 ? (rec[1] + rec[3] / 2 + 10 * avg) / (n + 10) : null, low = adj !== null ? Math.max(0, avg - adj) : 0;
+        const leak = ((T && T.leaks) || []).filter(L => L.side === s && L.n >= 2 && this.chapterAt(L.node) === CHAPTERS[ch]).reduce((a, L) => a + L.n, 0);
+        const pts = miss * 100 + low * 60 + Math.min(4, leak) * 1.5;
+        // the reason: what weighs most
+        const part = [miss * 100, low * 60, Math.min(4, leak) * 1.5], top = part.indexOf(Math.max(...part));
+        const know = st.slip ? `${st.slip} slipped` : st.due ? `${st.due} due` : st.new ? `${st.new} new` : 'fading';
+        const why = top === 1 ? `you score ${Math.round(sc(rec) * 100)}% here, ${Math.round(avg * 100)}% with ${s === 'w' ? 'White' : 'Black'}` : top === 2 ? `your games leave your book here ${leak === 1 ? 'once' : leak + ' times'}` : `${oneIn(share)} · ${know}`;
+        out.push({s, ch, pts, miss, share, why});
+      }
+    });
+    out.sort((a, b) => b.pts - a.pts);
+    // marked: the two that weigh most, if they weigh enough to say so (a few points of your games, or a score well under)
+    const hot = out.filter(o => o.pts >= 2.5).slice(0, 2);
+    return {all: out, hot: new Map(hot.map((o, k) => [o.s + ':' + o.ch, Object.assign({k}, o)]))};
+  },
+  bookHTML(s, W){
     return withBook(s, () => {
       const lines = bookLines(s), rows = DATA.chapters.map(Ch => { const ids = lines.filter(x => x.ch === Ch.id).map(x => x.id); if (!ids.length || !(Ch.roots || []).length) return '';
-        const t = this.tally(ids);
-        return `<button type="button" class="trnrow" data-trch="${s}:${Ch.id}"><span class="trnn"><b>${esc(Ch.name)}</b>${t.due ? `<i class="due now">${t.due} due</i>` : ''}<i class="trnchev" aria-hidden="true">›</i></span>${this.meterHTML(t, true)}</button>`; }).join('');
+        const t = this.tally(ids), h = W && W.hot.get(s + ':' + Ch.id);
+        return `<button type="button" class="trnrow ${h ? 'hot' : ''}" data-trch="${s}:${Ch.id}">${h ? `<span class="trnhot"><b>Train this</b>${esc(h.why)}</span>` : ''}<span class="trnn"><b>${esc(Ch.name)}</b>${t.due ? `<i class="due now">${t.due} due</i>` : ''}<i class="trnchev" aria-hidden="true">›</i></span>${this.meterHTML(t, true)}</button>`; }).join('');
       return rows ? `<div class="trnbook" data-bk="${s}">${colHead(s)}${rows}</div>` : '';
     });
   },
@@ -125,11 +186,13 @@ const Train = {
     // the one a card already has: they are drilled from Your games
     const RV = typeof Review !== 'undefined' && Review.on() ? Review.list().filter(R => Review.todo(R)) : [], card = this.cards.find(c => c.rv);
     const rvn = RV.reduce((a, R) => { const d = R.d || {}; return a + ((R.by === 'opp' || (R.by === 'me' && !(card && card.rv === R.id))) && !(d.o && d.o[1]) ? 1 : 0) + (R.mk && !(d.m && d.m[1]) ? 1 : 0); }, 0);
+    const W = this.weak();
     view.innerHTML = `<div class="trnpage">
+      ${Rating.cardHTML('o')}
       ${todayHTML()}
       ${this.cards.length || rvn ? `<section class="trnsec" aria-label="For you"><p class="kicker">For you</p>${this.cards.length ? `<div class="trncards">${this.cards.map((c, k) => this.cardHTML(c, k)).join('')}</div>` : ''}
         ${rvn ? `<button type="button" class="trnrv" id="trRv"><span><b>Your last games</b> · ${plural(rvn, 'spot')} to drill</span><i class="trnchev" aria-hidden="true">›</i></button>` : ''}</section>` : ''}
-      <section class="trnsec" aria-label="Your openings"><p class="kicker">Your openings</p><div class="trnbooks">${this.bookHTML('w')}${this.bookHTML('b')}</div></section></div>`;
+      <section class="trnsec" aria-label="Your openings"><p class="kicker">Your openings</p><div class="trnbooks">${this.bookHTML('w', W)}${this.bookHTML('b', W)}</div></section></div>`;
     const dg = document.getElementById('dailyGo'); if (dg) dg.onclick = dailyGo;
     view.querySelectorAll('[data-trsug]').forEach(b => b.onclick = () => { const c = this.cards[+b.dataset.trsug]; if (c) this.start(Object.assign({from: 'home', title: c.title}, c)); });
     view.querySelectorAll('[data-trch]').forEach(b => b.onclick = () => { const [s, ch] = b.dataset.trch.split(':'); this.openChapter(s, ch); });
@@ -207,12 +270,12 @@ const Train = {
   start(o){
     if (o.s !== SIDE) useSide(o.s);
     if (o.from === 'tree') S.tr = {s: o.s, at: o.spot, ch: (S.tr && S.tr.ch) || (this.chapterAt(o.spot) || {}).id || null}; else S.tr = null;
-    S.trs = {s: o.s, spot: o.spot, ids: o.ids.slice(), mode: o.mode, k: 0, phase: o.mode === 'learn' ? 'watch' : 'try', res: {}, out: [], back: {}, from: o.from || 'home', title: o.title || '', rv: o.rv || null};
+    S.trs = {s: o.s, spot: o.spot, ids: o.ids.slice(), mode: o.mode, k: 0, phase: o.mode === 'learn' ? 'watch' : 'try', res: {}, out: [], back: {}, from: o.from || 'home', title: o.title || '', rv: o.rv || null, r0: Rating.now().o};
     this.run();
   },
   run(){
     const T = S.trs, id = T.ids[T.k], s0 = Math.max(0, LINES[id].n.indexOf(T.spot)), watch = T.phase === 'watch';
-    S.drill = S.drillState = {kind: 'line', side: SIDE, tr: true, guided: watch, id, i: s0, s0, mistakes: 0, tries: 0, sel: null, busy: false, msg: '', state: 'play', hint: null, flash: null, unit: null, daily: false, said: null, tour: false, rv: watch ? null : T.rv};
+    S.drill = S.drillState = {kind: 'line', side: SIDE, tr: true, guided: watch, id, i: s0, s0, mistakes: 0, tries: 0, sel: null, busy: false, msg: '', state: 'play', hint: null, flash: null, unit: null, daily: false, said: null, tour: false, rv: watch ? null : T.rv, t0: Date.now()};
     if (!watch) Why.warm();
     S.view = 'drill'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
     setTimeout(drillAdvance, PACE.start);
@@ -222,6 +285,7 @@ const Train = {
     D.state = 'done'; D.busy = false; D.hint = null;
     const T = S.trs; if (!T){ render(); return; }
     const r = T.res[D.id] || (T.res[D.id] = {});
+    this.timed(D.guided ? 'watch' : 'mem', (Date.now() - (D.t0 || Date.now())) / 1000, LINES[D.id].n.slice(D.s0 + 1).filter(i => isMine(N[i])).length);
     if (D.guided) r.w = 1;
     else { Prog.record(D.id, D.mistakes === 0, D.slipAt); r.c = D.mistakes === 0; T.out[T.k] = r.c; if (r.first === undefined) r.first = r.c; if (D.mistakes) r.m = (r.m || 0) + D.mistakes; else Sound.play('done'); }
     render();
@@ -240,7 +304,7 @@ const Train = {
   redo(mode){ const T = S.trs, ids = [...new Set(T.ids)].filter(id => T.res[id] && T.res[id].first === false); if (ids.length) this.start({s: T.s, spot: T.spot, ids, mode, from: T.from, title: T.title, rv: T.rv}); },
   leave(){ const T = S.trs; Nav.back = performance.now(); S.trs = null; S.drill = S.drillState = null; if (!(T && T.from === 'tree')) S.tr = null; render(); setHash(); pageTo(0); },
   done(){ const T = S.trs; return !!T && T.k >= T.ids.length; },
-  crumbsHTML(){ const T = S.trs; return `<div class="crumbs"><button class="btn up" id="trLeave"><i class="upi" aria-hidden="true"></i><b>${T.from === 'tree' && T.title ? esc(T.title) : 'Train'}</b></button><span class="where">${T.mode === 'learn' ? 'Learn' : 'From memory'}</span></div>`; },
+  upHTML(){ const T = S.trs; return upBtn(T.from === 'tree' && T.title ? esc(T.title) : 'Train', 'id="trLeave"', T.mode === 'learn' ? 'Learn' : 'From memory'); },
   panelHTML(D){
     const T = S.trs, id = D.id, n = LINES[id].n, watch = !!D.guided, of = T.ids.length, k = Math.min(T.k, of - 1);
     const dots = T.ids.map((x, i) => `<i class="${i === T.k ? 'cur' : ''} ${T.out[i] === true ? 'ok' : T.out[i] === false ? 'bad' : ''}"></i>`).join('');
@@ -249,13 +313,15 @@ const Train = {
     const head = `<div class="trnhead"><p class="kicker">${watch ? 'Learn' : 'From memory'} · branch ${k + 1} of ${of}</p><span class="trndots" aria-hidden="true">${dots}</span></div>
       <h3>${esc(this.branchName(id))}</h3>${name ? `<p class="wopn">${esc(name)}</p>` : ''}<div class="progressbar" aria-hidden="true"><i style="width:${D.state === 'done' ? 100 : Math.round(doneN / Math.max(1, mineN) * 100)}%"></i></div>`;
     if (D.state === 'done'){
-      if (this.done()) return `<div class="dpanel wpanel"><div class="trnhead"><p class="kicker">${T.mode === 'learn' ? 'Learn' : 'From memory'} · the end</p><span class="trndots" aria-hidden="true">${dots}</span></div><h3>${esc(T.title || this.branchName(id))}</h3>${this.sumHTML()}</div>`;
+      // a branch that is over has the engine on, its card under the buttons and its line under the board (drillOver):
+      // step back through the branch, try a move of your own, or play the engine's line on the explore board
+      if (this.done()) return `<div class="dpanel wpanel"><div class="trnhead"><p class="kicker">${T.mode === 'learn' ? 'Learn' : 'From memory'} · the end</p><span class="trndots" aria-hidden="true">${dots}</span></div><h3>${esc(T.title || this.branchName(id))}</h3>${this.sumHTML()}<div id="pastwhy"></div><div id="deng"></div></div>`;
       if (watch) return `<div class="dpanel wpanel">${head}<div class="donebox"><h4>Now you</h4><p class="egsub">The same moves, without the arrow.</p>
-        <div class="lesson-actions"><button class="btn primary" id="trNext">Your turn</button><button class="btn" id="trWatch">Watch it again</button></div></div></div>`;
+        <div class="lesson-actions"><button class="btn primary" id="trNext">Your turn</button><button class="btn" id="trWatch">Watch it again</button></div><div id="deng"></div></div></div>`;
       const last = T.k + 1 >= T.ids.length && !(D.mistakes && !T.back[id]);
-      return `<div class="dpanel wpanel">${head}<div class="donebox ${D.mistakes ? 'bad' : ''}"><h4>${D.mistakes ? `${D.mistakes} ${D.mistakes === 1 ? 'slip' : 'slips'}` : 'Clean'}</h4>
+      return `<div class="dpanel wpanel">${head}<div id="pastwhy"></div><div class="donebox ${D.mistakes ? 'bad' : ''}"><h4>${D.mistakes ? `${D.mistakes} ${D.mistakes === 1 ? 'slip' : 'slips'}` : 'Clean'}</h4>
         ${D.mistakes && !T.back[id] ? '<p class="egsub">It comes round again at the end.</p>' : ''}
-        <div class="lesson-actions"><button class="btn primary" id="trNext">${last ? 'See how it went' : 'Next branch'}</button>${D.mistakes ? `<button class="btn" id="trAgain">Again</button><button class="btn" id="trWatch">Watch it</button>` : ''}</div></div></div>`;
+        <div class="lesson-actions"><button class="btn primary" id="trNext">${last ? 'See how it went' : 'Next branch'}</button>${D.mistakes ? `<button class="btn" id="trAgain">Again</button><button class="btn" id="trWatch">Watch it</button>` : ''}</div><div id="deng"></div></div></div>`;
     }
     if (watch) return `<div class="dpanel wpanel">${head}${alongCardHTML(D, ni => sayAfter(walkNote(moveWhy(ni, 1)[0], 2), N[ni].l))}</div>`;
     return `<div class="dpanel wpanel">${head}<div class="status ${D.busy ? 'wait' : ''} ${D.tries ? 'bad' : ''}"><span class="bub"></span>Your move</div>
@@ -264,7 +330,8 @@ const Train = {
   // the end of a session: how each branch went the first time, and what to do with the ones that slipped
   sumHTML(){
     const T = S.trs, ids = [...new Set(T.ids)], bad = ids.filter(id => T.res[id] && T.res[id].first === false), ok = ids.length - bad.length;
-    return `<div class="donebox ${bad.length ? 'bad' : ''} trnsum"><h4>${ok} of ${ids.length} clean</h4>
+    const dr = Rating.now().o - (T.r0 || Rating.now().o);
+    return `<div class="donebox ${bad.length ? 'bad' : ''} trnsum"><h4>${ok} of ${ids.length} clean</h4>${dr ? `<p class="trnrt">Opening rating <b class="tnum">${Rating.fmt(Rating.now().o)}</b> ${Rating.deltaHTML(dr)}</p>` : ''}
       <ul class="trnlist">${ids.map(id => { const r = T.res[id] || {}; return `<li class="${r.first === false ? 'bad' : 'ok'}"><i aria-hidden="true">${r.first === false ? '!' : ICON.check}</i><span>${esc(this.branchName(id))}</span>${r.first === false ? `<em>${r.c ? 'held the second time' : 'slipped again'}</em>` : ''}</li>`; }).join('')}</ul>
       <div class="lesson-actions">${bad.length ? `<button class="btn primary" id="trRedoL">Learn the ${bad.length === 1 ? 'one' : bad.length} that slipped</button><button class="btn" id="trRedoM">From memory again</button>` : ''}<button class="btn ${bad.length ? '' : 'primary'}" id="trDone">${T.from === 'tree' ? 'Back to the spot' : 'Back to Train'}</button></div></div>`;
   },

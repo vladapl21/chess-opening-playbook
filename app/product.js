@@ -471,7 +471,7 @@ const Product = {
       <ol class="steps3">${li(1, 'Make an account')}${li(2, 'Connect your chess account')}${li(3, 'Pick your lines')}</ol>`;
   },
   locked(tab){
-    const T = {course: ['Your course'], drill: ['Train'], games: ['Your games'], shop: ['Shop']}[tab] || ['This section'];
+    const T = {course: ['Your course'], drill: ['Train'], games: ['Your games'], social: ['Social'], shop: ['Shop']}[tab] || ['This section'];
     const out = this.signedOut(), idx = [LINES[DATA.lessons[0].lines[0]].n.slice(-1)[0], LINES[DATA.lessons[1].lines[0]].n.slice(-1)[0], LINES[DATA.lessons[2].lines[0]].n.slice(-1)[0]];
     view.innerHTML = `<div class="pv"><section class="plocked"><div class="lk">${ICON.lock}</div><h3>${T[0]}</h3><p>Opens once your games are in.</p>
       <div class="cta">${out ? `<button class="btn primary" data-acct="signup">Create your account</button>` : `<button class="btn primary" data-pgo="setup">Connect your account</button>`}<button class="btn" data-view="sandbox">Open the sandbox</button></div>
@@ -672,20 +672,31 @@ const BADGES = [
   {id: 's7', did: 'Five lines a day for a whole week.', group: 'Streak', name: 'A full week', need: 'Five lines a day for a week.', tier: 'silver', glyph: 'flame', n: x => x.best, at: 7},
   {id: 's30', did: 'Five lines a day for thirty days.', group: 'Streak', name: 'A month', need: 'Five lines a day for thirty days.', tier: 'gold', glyph: 'flame', n: x => x.best, at: 30},
   {id: 's100', did: 'Five lines a day for a hundred days.', group: 'Streak', name: 'A hundred days', need: 'Five lines a day for a hundred days.', tier: 'gold', glyph: 'crown', n: x => x.best, at: 100},
-  {id: 'u1', did: 'You passed your first checkpoint.', group: 'Course', name: 'First checkpoint', need: 'Pass a unit\'s checkpoint.', tier: 'bronze', glyph: 'flag', n: x => x.units, at: 1},
+  {id: 'u1', did: 'You passed your first unit.', group: 'Course', name: 'First unit', need: 'Pass a unit of your course.', tier: 'bronze', glyph: 'flag', n: x => x.units, at: 1},
   {id: 'u5', did: 'You passed five units of your course.', group: 'Course', name: 'Five units', need: 'Pass five units of your course.', tier: 'silver', glyph: 'flag', n: x => x.units, at: 5},
   {id: 'uall', did: 'You passed every open unit of your course.', group: 'Course', name: 'Course complete', need: 'Pass every open unit of your course.', tier: 'gold', glyph: 'star', n: x => x.units, at: x => x.open},
   {id: 'x1', did: 'You finished your first deep dive.', group: 'Course', name: 'Deep diver', need: 'Finish a deep dive.', tier: 'silver', glyph: 'flag', n: x => x.deep, at: 1},
   {id: 'x3', did: 'You finished three deep dives.', group: 'Course', name: 'Three deep dives', need: 'Finish three deep dives.', tier: 'gold', glyph: 'crown', n: x => x.deep, at: 3},
   {id: 'm10', did: 'Ten lines clean on four reviews in a row.', group: 'Practice', name: 'Solid ten', need: 'Ten lines clean on four reviews in a row.', tier: 'silver', glyph: 'star', n: x => x.solid, at: 10},
   {id: 'm50', did: 'Fifty lines clean on four reviews in a row.', group: 'Practice', name: 'Solid fifty', need: 'Fifty lines clean on four reviews in a row.', tier: 'gold', glyph: 'star', n: x => x.solid, at: 50},
-  {id: 'g10', did: 'Ten practice games in the Sandbox.', group: 'Practice', name: 'Sparring partner', need: 'Ten practice games in the Sandbox.', tier: 'bronze', glyph: 'board', n: x => x.spar, at: 10}
+  {id: 'g10', did: 'Ten practice games in the Sandbox.', group: 'Practice', name: 'Sparring partner', need: 'Ten practice games in the Sandbox.', tier: 'bronze', glyph: 'board', n: x => x.spar, at: 10},
+  {id: 'ro12', did: 'An opening rating of 1,200.', group: 'Ratings', name: 'Opening 1,200', need: 'Reach an opening rating of 1,200.', tier: 'bronze', glyph: '12', n: x => x.ro, at: 1200},
+  {id: 'ro14', did: 'An opening rating of 1,400.', group: 'Ratings', name: 'Opening 1,400', need: 'Reach an opening rating of 1,400.', tier: 'silver', glyph: '14', n: x => x.ro, at: 1400},
+  {id: 'ro16', did: 'An opening rating of 1,600.', group: 'Ratings', name: 'Opening 1,600', need: 'Reach an opening rating of 1,600.', tier: 'silver', glyph: '16', n: x => x.ro, at: 1600},
+  {id: 'ro18', did: 'An opening rating of 1,800.', group: 'Ratings', name: 'Opening 1,800', need: 'Reach an opening rating of 1,800.', tier: 'gold', glyph: '18', n: x => x.ro, at: 1800},
+  {id: 'ro20', did: 'An opening rating of 2,000.', group: 'Ratings', name: 'Opening 2,000', need: 'Reach an opening rating of 2,000.', tier: 'gold', glyph: 'crown', n: x => x.ro, at: 2000},
+  {id: 're12', did: 'An ending rating of 1,200.', group: 'Ratings', name: 'Ending 1,200', need: 'Reach an ending rating of 1,200.', tier: 'bronze', glyph: '12', n: x => x.re, at: 1200},
+  {id: 're14', did: 'An ending rating of 1,400.', group: 'Ratings', name: 'Ending 1,400', need: 'Reach an ending rating of 1,400.', tier: 'silver', glyph: '14', n: x => x.re, at: 1400},
+  {id: 're16', did: 'An ending rating of 1,600.', group: 'Ratings', name: 'Ending 1,600', need: 'Reach an ending rating of 1,600.', tier: 'gold', glyph: '16', n: x => x.re, at: 1600},
+  {id: 'rtop', did: 'Top of a leaderboard, bots and all.', group: 'Ratings', name: 'Top of the board', need: 'Top a leaderboard on the Social tab.', tier: 'gold', glyph: 'crown', n: x => x.top, at: 1}
 ];
 const badgeNeed = (B, x) => typeof B.at === 'function' ? B.at(x) : B.at;
 function badgeStats(){
   let clean = 0, solid = 0; for (const id in (Prog.d.lines || {})){ const r = Prog.rec(id); if (!r) continue; if (r.clean) clean++; if ((r.box || 0) >= 4) solid++; }
   const open = COURSE.filter(U => !U.soon);
-  return {clean, solid, best: Daily.best(), units: open.filter(unitPassed).length, open: Math.max(1, open.length), spar: (Prog.d.sb || {}).games || 0, deep: DEEP.filter(deepDone).length};
+  const rt = typeof Rating !== 'undefined', top = rt && typeof Lead !== 'undefined' && ['o', 'e'].some(k => Lead.list(k)[0].you) ? 1 : 0;
+  return {clean, solid, best: Daily.best(), units: open.filter(unitPassed).length, open: Math.max(1, open.length), spar: (Prog.d.sb || {}).games || 0, deep: DEEP.filter(deepDone).length,
+    ro: rt ? Rating.best('o') : 1000, re: rt ? Rating.best('e') : 1000, top};
 }
 // a medal: two ribbons and a struck disc; the glyph is a number or a small picture. Locked ones are drawn in grey.
 function medalSVG(tier, glyph){
@@ -728,7 +739,7 @@ function profileHTML(){
   const week = weekHTML();
   const one = B => { const at = have[B.id], need = badgeNeed(B, x), cur = Math.min(need, B.n(x));
     return `<li class="bdg ${at ? 'got' : 'lock'}" title="${esc(B.need)}">${medalSVG(at ? B.tier : 'locked', B.glyph)}<b>${esc(B.name)}</b>${at ? '' : `<span>${esc(B.need)}</span>`}${at ? '' : `<i class="bprog" aria-hidden="true"><i style="width:${Math.round(cur / need * 100)}%"></i></i>`}</li>`; };
-  const L = Level.of(), pts = [['A line without a slip', XP.clean], ['A line with a slip', XP.slip], ['A lesson studied', XP.lesson], ['A practice game', XP.game], ['Today\'s five', XP.day], ['A checkpoint passed', XP.pass]];
+  const L = Level.of(), pts = [['A line without a slip', XP.clean], ['A line with a slip', XP.slip], ['A lesson studied', XP.lesson], ['A practice game', XP.game], ['Today\'s five', XP.day], ['A unit passed', XP.pass]];
   const ft = flameTier(st), from = FLAMES[ft.k][0], pct = Math.round(L.into / L.need * 100);
   // two boxes built the same way: a picture, a number with its words, one thing on the right, a bar or a row under them
   return `<div class="prof">
@@ -1002,8 +1013,8 @@ setInterval(() => {
 }, 30000);
 
 /* ---- after the first course: the big moment, then a library. The coach picks three deep dives for each player: the
-   openings they meet most, weighed by how the course went there (slips in drills and practice games, the checkpoint,
-   the results in those games). The reason shown is the strongest of them. */
+   openings they meet most, weighed by how the course went there (slips in its lines and in its games, the results in
+   those games). The reason shown is the strongest of them. */
 const libOn = () => S.view === 'course' && !!gradAt() && !S.coursePath && !(S.deep && DEEPOF[S.deep]);
 const shareWords = s => s >= .45 ? 'Nearly half' : s >= .3 ? 'About a third' : s >= .22 ? 'About a quarter' : s >= .17 ? 'About one in five'
   : s >= .12 ? 'About one in eight' : s >= .07 ? 'About one in twelve' : s >= .02 ? 'A few' : '';
@@ -1022,19 +1033,18 @@ function deepRank(){
     const tot = (D.stats && D.stats.total) || D.chapters.reduce((a, C) => a + ((C.stats || {}).n || 0), 0);
     let seen = 0, slips = 0;
     for (const id of unitAllLines(B)){ const r = Prog.d.lines[id]; if (r){ seen += r.seen || 0; slips += Math.max(0, (r.seen || 0) - (r.clean || 0)); } }
-    const p = up(B.id), games = p.sparGames || 0, bad = Math.max(0, games - (p.spar || 0)), of = B.quiz ? B.quiz.length : 6, cp = Math.min(of, p.cp || 0), share = tot ? t.n / tot : 0;
-    const weak = .4 * (seen ? slips / seen : 0) + .25 * (games ? bad / games : 0) + .2 * Math.min(1, 3 * (of - cp) / of) + .15 * (t.n ? 1 - scoreOf(t) : .5);
-    rows.push({X, B, t, share, seen, slips, games, bad, cp, of, need: (share + .03) * (.5 + weak), done: deepDone(X), touched: deepTouched(X), cur: deepCur(X)});
+    const p = up(B.id), games = p.sparGames || 0, bad = Math.max(0, games - (p.spar || 0)), share = tot ? t.n / tot : 0;
+    const weak = .45 * (seen ? slips / seen : 0) + .35 * (games ? bad / games : 0) + .2 * (t.n ? 1 - scoreOf(t) : .5);
+    rows.push({X, B, t, share, seen, slips, games, bad, need: (share + .03) * (.5 + weak), done: deepDone(X), touched: deepTouched(X), cur: deepCur(X)});
   }
-  const most = Math.max(0, ...rows.map(o => o.slips)), low = Math.min(1, ...rows.map(o => o.cp ? o.cp / o.of : 1));
-  for (const o of rows) o.why = deepWhy(o, most, low);
+  const most = Math.max(0, ...rows.map(o => o.slips));
+  for (const o of rows) o.why = deepWhy(o, most);
   return rows.sort((a, b) => b.need - a.need);
 }
-function deepWhy(o, most, low){
+function deepWhy(o, most){
   const a = shareWords(o.share), side = o.X.side === 'w' ? 'White' : 'Black';
   const b = o.slips >= 3 && o.slips === most ? 'you slipped on its lines more than anywhere else in your course'
-    : o.cp && o.cp < o.of && o.cp / o.of === low ? `its checkpoint was your lowest, ${o.cp} of ${o.of}`
-    : o.bad >= 2 ? `${o.bad} of your practice games there had a slip`
+    : o.bad >= 2 ? `${o.bad} of your games there had a slip`
     : o.slips >= 3 ? `you slipped on its lines ${o.slips} times`
     : o.t.n >= 5 && o.t.l > o.t.w ? 'you lose more of those games than you win' : '';
   return a && b ? `${a} of your ${side} games go this way, and ${b}.` : a ? `${a} of your ${side} games go this way.` : b ? `${b[0].toUpperCase()}${b.slice(1)}.` : 'More lines from an opening in your course.';
@@ -1096,9 +1106,7 @@ function renderGrad(){
   if (!gradAt()){ if (stampGrad()) Prog.save(); else { S.view = 'course'; setHash(); return renderCourse(); } }
   const view = document.getElementById('view'), open = COURSE.filter(U => !U.soon), at = gradAt(), fresh = !!S.gradNow && !S.gradSeen && !reduced;
   S.gradSeen = true;                                                                 // the confetti falls once
-  const cpOf = U => U.kind === 'skill' ? U.check.length : U.quiz.length;
-  const cpR = open.reduce((a, U) => a + Math.min(up(U.id).cp || 0, cpOf(U)), 0), cpN = open.reduce((a, U) => a + cpOf(U), 0);
-  const games = open.reduce((a, U) => a + (up(U.id).sparGames || 0), 0), c = Prog.d.course || {};
+  const games = open.reduce((a, U) => a + (up(U.id).sparGames || 0), 0), won = open.reduce((a, U) => a + Math.min(up(U.id).spar || 0, up(U.id).sparGames || 0), 0), c = Prog.d.course || {};
   const stamps = Object.values(c.u || {}).flatMap(p => Object.values(p).filter(v => v > 1e12)).concat(Object.values(c.seen || {}).filter(v => v > 1e12));
   const days = Math.max(1, Math.round((at - Math.min(at, ...stamps)) / DAY));
   const pick = deepRank().find(o => !o.done), look = Object.assign({}, Shop.worn(), {head: 'h-grad'});
@@ -1108,19 +1116,17 @@ function renderGrad(){
   view.innerHTML = `<section class="gradv ${fresh ? 'fresh' : ''}">${conf}
     <div class="grhero"><div class="grstage"><span class="grcoach">${knightSVG('cheer', null, look)}</span><span class="grmedal">${medalSVG('gold', 'star')}</span></div>
       <p class="kicker">${dayFmt(at)}</p><h2>You finished your course.</h2></div>
-    <ul class="grstats">${stat(open.length, 'units passed')}${stat(badgeStats().clean, 'lines played clean')}${stat(`${cpR}<small>/${cpN}</small>`, 'checkpoint answers right')}${stat(games, games === 1 ? 'practice game' : 'practice games')}${stat(days, days === 1 ? 'day' : 'days')}</ul>
+    <ul class="grstats">${stat(open.length, 'units passed')}${stat(badgeStats().clean, 'lines played clean')}${stat(`${won}<small>/${games}</small>`, 'games won without a slip')}${stat(days, days === 1 ? 'day' : 'days')}</ul>
     <div class="grearn"><span class="grbadge">${medalSVG('gold', 'star')}</span><div><b>New badge: Course complete</b><span>+1 shop token</span></div>${Shop.isOpen() && !Shop.owns('h-grad') ? '<button class="btn small" type="button" data-go="shop">Open the shop</button>' : ''}</div>
     ${pick ? `<div class="grnext"><span class="libav">${knightSVG('')}</span><div><p><b>Next: go deeper on ${esc(pick.X.name)}.</b></p>
       <div class="lesson-actions"><button class="btn primary" type="button" data-deep="${pick.X.id}">Start: ${esc(pick.X.title)}</button><button class="btn" type="button" data-lib>See the library</button></div></div></div>` : ''}
-    ${S.quizState && S.quizState.state === 'done' && UNIT[S.quizState.unit] && !UNIT[S.quizState.unit].deep ? '<p class="grback"><button class="linkish" type="button" id="grQuiz">See the last checkpoint</button></p>' : ''}
   </section>`;
-  const q = document.getElementById('grQuiz'); if (q) q.onclick = () => { S.view = 'quiz'; render(); setHash(); };
 }
 
 /* ---- the coach. A few words in a speech bubble, bottom right, or a note in the drill panel when a line ends. It speaks
    when something happened (a line played, today's five, a badge, a new recap, something bought) and, once a day per
    tab, when there is something worth knowing there, always about this player's own lines and games. The first visit
-   to a tab says what the tab is for. Never while a drill, a practice game or a checkpoint is being played, and never
+   to a tab says what the tab is for. Never while a drill, a practice game or a practice set is being played, and never
    a move before the line is over. A tap anywhere else closes the bubble; a tap on the coach brings it back. */
 const lineTitleOf = (s, id) => { const B = BOOKS[s], l = (B.lineMap || (B.lineMap = Object.fromEntries(B.lines.map(x => [x.id, x]))))[id], L = l && LIDX[s][l.lesson];
   return L ? (l.main ? L.title : `${L.title}: ${lc(l.title)}`) : ''; };
@@ -1142,7 +1148,7 @@ const Coach = {
   },
   hush(){ clearTimeout(this.timer); this.mood = null; this.draw(''); },
   // a tap on the coach: closes what is open; otherwise what is worth knowing on this tab, what was last said here, or
-  // what the tab is for. Nothing while a line, a game or a checkpoint is being played.
+  // what the tab is for. Nothing while a line, a game or a practice set is being played.
   tap(){
     if (this.el().querySelector('.cbub')) return this.hush();
     if (S.drill && S.drill.state === 'play') return;
@@ -1164,10 +1170,11 @@ const Coach = {
       endings: ['Pick the endings you want', 'Then win them against the engine'],
       course: 'The big button is always your next step.',
       learn: 'Tap a lesson to step through it.',
-      drill: S.tr ? ['Follow their replies down the tree', 'Train from here takes every branch below'] : ['I pick the spots you slip on', 'Or pick one in an opening'],
+      drill: S.tr ? ['Follow their replies down the tree', 'Train from here takes every branch below'] : ['I pick the spots you slip on', 'Openings marked Train this need you most'],
       games: ['Every game you have played, in numbers', 'My read is on top'],
       study: ['Step through with the arrows', 'Move a piece to try something else'],
       explore: ['Move for either side', 'The engine answers'],
+      social: ['Your ratings beside everyone else\'s', 'Clean lines move you up'],
       shop: Shop.isOpen() ? 'New pieces every midnight.' : 'Every line you play brings it closer.'};
     if (S.view === 'drill' && S.drill && S.drill.guided) return 'Play the green arrow\'s move.';
     if (S.view === 'games' && S.gseg === 'games') return 'Your newest games, and where each left your book.';
@@ -1189,7 +1196,7 @@ const Coach = {
   onView(){
     const v = S.view, e = this.el(), at = v === 'games' ? 'games:' + (S.gseg || 'over') : v;   // a part of Your games is a place of its own
     if (typeof Tour !== 'undefined' && Tour.on){ this.lastView = at; return this.hush(); }   // the tour does the talking
-    if (S.drill && S.drill.state === 'play'){ this.lastView = at; return this.hush(); } // never while a drill, a practice game or a checkpoint is being played
+    if (S.drill && S.drill.state === 'play'){ this.lastView = at; return this.hush(); } // never while a drill, a practice game or a practice set is being played
     if (v === 'grad' || libOn()){ this.lastView = at; return this.hush(); }            // the coach is part of those pages
     if (Badges.queue.length && PERSONA !== 'new') return Badges.show();
     if (e.querySelector('.cbub') && this.lastView === at) return this.draw(e.querySelector('.cbub').outerHTML); this.lastView = at;
@@ -1249,17 +1256,6 @@ const Coach = {
     }
     if (!head) return '';
     return `<div class="coachnote" role="status">${SET.coach ? `<span class="cnface">${knightSVG(mood)}</span>` : ''}<div class="cntx"><p class="cnhead">${esc(head)}</p>${sub ? `<p class="cnsub">${esc(sub)}</p>` : ''}${cta}</div></div>`;
-  },
-  // a checkpoint or practice set is over with misses: which lesson they come from, so the next try starts there
-  quizNote(Q, U){
-    const misses = Q.items.filter((_, k) => !Q.res[k]); if (!misses.length || misses[0].fen) return '';
-    const at = it => { const kid = (N[it.node].k || []).find(c => N[c].u === it.ans), ids = (linesByNode.get(kid !== undefined ? kid : it.node) || []).map(x => LINES[x] && LINES[x].lesson).filter(x => LESSONS[x]);
-      return ids.find(x => (U.lessons || []).includes(x)) || ids[0]; };
-    const by = {}; for (const it of misses){ const lid = at(it); if (lid) by[lid] = (by[lid] || 0) + 1; }
-    const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0]; if (!top) return '';
-    const [lid, k] = top, L = LESSONS[lid], passed = Q.res.filter(Boolean).length >= quizPass(U, Q.set);
-    const head = misses.length === 1 ? `Your miss: ${L.title}` : k === misses.length ? `All ${misses.length} misses: ${L.title}` : `${k} of ${misses.length} misses: ${L.title}`;
-    return `<div class="coachnote" role="status">${SET.coach ? `<span class="cnface">${knightSVG(passed ? 'cheer' : 'think')}</span>` : ''}<div class="cntx"><p class="cnhead">${esc(head)}</p><button class="linkish" type="button" data-guided="${L.lines[0]}@${U.id}">Play it along</button></div></div>`;
   },
 };
 
@@ -1781,7 +1777,10 @@ const Review = {
   },
   finish(){
     const D = S.drill; if (D.state === 'done') return; D.state = 'done'; D.hint = null; D.busy = false;
-    const R = this.get(D.rid); if (R){ const d = R.d || (R.d = {}), x = d[D.part] || [0, 0, 0]; d[D.part] = [x[0] + 1, x[1] + (D.mistakes ? 0 : 1), Date.now()]; Prog.save(); }
+    const R = this.get(D.rid); if (R){ const d = R.d || (R.d = {}), x = d[D.part] || [0, 0, 0]; d[D.part] = [x[0] + 1, x[1] + (D.mistakes ? 0 : 1), Date.now()]; }
+    // the points: a run of a game's moves counts like a line (kept apart, since a game's review leaves when newer ones come)
+    const v = Prog.d.rvx || (Prog.d.rvx = [0, 0]); v[0]++; if (!D.mistakes) v[1]++;
+    Prog.save();
     render();
   },
   panelHTML(D){
@@ -1905,8 +1904,9 @@ const OwnerUI = {
   },
   act(k){
     const t = Date.now(), c = Prog.d.course || (Prog.d.course = {u: {}, seen: {}}); c.u = c.u || {}; c.seen = c.seen || {};
-    const pass = U => { const p = c.u[U.id] || (c.u[U.id] = {}), of = U.kind === 'skill' ? U.check.length : U.quiz.length;
-      Object.assign(p, {idea: p.idea || t, pass: p.pass || t, cp: Math.max(p.cp || 0, of), spar: Math.max(p.spar || 0, SPAR), sparGames: Math.max(p.sparGames || 0, SPAR)});
+    const pass = U => { const p = c.u[U.id] || (c.u[U.id] = {});
+      Object.assign(p, {idea: p.idea || t, pass: p.pass || t});
+      for (const id of (U.lines || [])) p['g:' + id] = p['g:' + id] || t;
       for (const l of (U.lessons || [])) c.seen[l] = c.seen[l] || t; };
     if (k === 'off') return Owner.leave();
     if (k === 'copy') return Owner.reset();

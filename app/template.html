@@ -14,6 +14,7 @@
   --sq-light:#E6ECE2; --sq-dark:#84A390; --hl:rgba(240,201,64,.55); --sel:rgba(13,106,78,.38); --hand:rgba(18,32,26,.2); --hand-sh:rgba(0,0,0,.3); --cage:rgba(72,104,214,.30); --cage-line:rgba(52,84,196,.55);
   --evw:#F4F1E8; --evb:#2B312E;      /* the eval bar's White and Black: the same in both themes, as the pieces are */
   --arr-g:#11843F; --arr-r:#D2302A; --arr-b:#2F63C9; --arr-y:#E3A90E; --arr-e:#7646D6;
+  --dr-o:#F29A11; --dr-g:#3E9B3A; --dr-b:#2F7AD8; --dr-r:#DD4A3B; --dr-sq-o:rgba(242,154,17,.6); --dr-sq-g:rgba(62,155,58,.58); --dr-sq-b:rgba(47,122,216,.52); --dr-sq-r:rgba(221,74,59,.64);      /* what a player draws on a board (Draw) */
   --mk-key:#3E86C7; --mk-slip:#E0A91B; --mk-mis:#E57A2E; --mk-blun:#D2382F; --mk-ink:#FFFFFF; --mk-ink2:#2B2206; --ord:#7B48A8;
   --ph1:#8FADE0; --ph2:#5480CB; --ph3:#2D5DAA;      /* the three phases of a game, one hue from light to dark (Your games) */
   --shadow:0 0 0 1px var(--line),0 2px 0 rgba(18,32,26,.05);
@@ -36,6 +37,7 @@
   --rosso:#F2685B; --rosso-soft:#3D1C18; --oro:#E2B54C; --oro-soft:#3A2F14; --blu:#86AEF2; --blu-soft:#1B2A45; --viola:#B9A2EC; --viola-soft:#2C2342;
   --sq-light:#CFD8CC; --sq-dark:#6F8D7B; --hl:rgba(240,201,64,.5); --sel:rgba(67,192,143,.42); --hand:rgba(18,32,26,.24); --hand-sh:rgba(0,0,0,.4); --cage:rgba(106,138,240,.34); --cage-line:rgba(150,176,255,.6);
   --arr-g:#1FA155; --arr-r:#E8463D; --arr-b:#4F82E6; --arr-y:#F0B92A; --arr-e:#A78BF5;
+  --dr-o:#FFAE2B; --dr-g:#4CB847; --dr-b:#4F8FEA; --dr-r:#EE5A4A; --dr-sq-o:rgba(255,174,43,.6); --dr-sq-g:rgba(76,184,71,.58); --dr-sq-b:rgba(79,143,234,.55); --dr-sq-r:rgba(238,90,74,.64);
   --mk-key:#5BA3E6; --mk-slip:#F2C445; --mk-mis:#F2924D; --mk-blun:#F0574D; --mk-ink:#10201A; --mk-ink2:#10201A; --ord:#B890E4;
   --ph1:#3D5F99; --ph2:#5C86D1; --ph3:#93B7F5;
   --flame:#FF8746; --flame-2:#FFC24A; --flame-ink:#2A1205; --flame-soft:#3B2216;
@@ -53,6 +55,7 @@
   --rosso:#F2685B; --rosso-soft:#3D1C18; --oro:#E2B54C; --oro-soft:#3A2F14; --blu:#86AEF2; --blu-soft:#1B2A45; --viola:#B9A2EC; --viola-soft:#2C2342;
   --sq-light:#CFD8CC; --sq-dark:#6F8D7B; --hl:rgba(240,201,64,.5); --sel:rgba(67,192,143,.42); --hand:rgba(18,32,26,.24); --hand-sh:rgba(0,0,0,.4); --cage:rgba(106,138,240,.34); --cage-line:rgba(150,176,255,.6);
   --arr-g:#1FA155; --arr-r:#E8463D; --arr-b:#4F82E6; --arr-y:#F0B92A; --arr-e:#A78BF5;
+  --dr-o:#FFAE2B; --dr-g:#4CB847; --dr-b:#4F8FEA; --dr-r:#EE5A4A; --dr-sq-o:rgba(255,174,43,.6); --dr-sq-g:rgba(76,184,71,.58); --dr-sq-b:rgba(79,143,234,.55); --dr-sq-r:rgba(238,90,74,.64);
   --mk-key:#5BA3E6; --mk-slip:#F2C445; --mk-mis:#F2924D; --mk-blun:#F0574D; --mk-ink:#10201A; --mk-ink2:#10201A; --ord:#B890E4;
   --ph1:#3D5F99; --ph2:#5C86D1; --ph3:#93B7F5;
   --flame:#FF8746; --flame-2:#FFC24A; --flame-ink:#2A1205; --flame-soft:#3B2216;
@@ -164,6 +167,8 @@ header.top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-a
   .tabs button[aria-selected="true"] .ti{background:var(--accent-soft);color:var(--accent)}
   .tabs button[aria-selected="true"]::before{display:none}
   .tabs button .todo{position:absolute;top:1px;left:calc(50% + 7px);width:15px;height:15px;font-size:10.5px;margin:0;box-shadow:0 0 0 2px var(--surface)}
+  .tabs button .tl{max-width:100%;overflow:hidden;text-overflow:clip}
+  @media (max-width:374.98px){ .tabs button{font-size:9.6px;letter-spacing:-.01em} .tabs button .ti{width:40px} }      /* seven names under seven pictures on the narrowest phones */
   body:has(textarea:focus,input:is([type=text],[type=email],[type=password],[type=search],[type=url],[type=number],:not([type])):focus) .tabs{display:none}
   @media (prefers-reduced-motion:reduce){ .tabs button .ti{transition:none} .tabs button:active .ti{transform:none} }
 }
@@ -215,6 +220,11 @@ g.fx,.fx-ghost{pointer-events:none} .fx-ring{fill:none;stroke:var(--accent);stro
 .arr.r path{stroke:var(--arr-r)} .arr.r polygon{fill:var(--arr-r)}
 .arr.b path{stroke:var(--arr-b)} .arr.b polygon{fill:var(--arr-b)}
 .arr.y path{stroke:var(--arr-y)} .arr.y polygon{fill:var(--arr-y)}
+/* what a player draws with the right button (Draw): its own colours, apart from the app's green, red and blue */
+g.udraw{pointer-events:none} .usq.o{fill:var(--dr-sq-o)} .usq.g{fill:var(--dr-sq-g)} .usq.b{fill:var(--dr-sq-b)} .usq.r{fill:var(--dr-sq-r)}
+.arr.uarr{opacity:.8} .arr.uarr.prev{opacity:.5}
+.arr.do path{stroke:var(--dr-o)} .arr.do polygon{fill:var(--dr-o)} .arr.dg path{stroke:var(--dr-g)} .arr.dg polygon{fill:var(--dr-g)}
+.arr.db path{stroke:var(--dr-b)} .arr.db polygon{fill:var(--dr-b)} .arr.dr path{stroke:var(--dr-r)} .arr.dr polygon{fill:var(--dr-r)}
 .arr.hint{opacity:.55} .board.guided .arr.hint{opacity:.92}
 .arr.e path{stroke:var(--arr-e)} .arr.e polygon{fill:var(--arr-e)}
 .arr.e1{opacity:.9} .arr.e2{opacity:.55} .arr.e3{opacity:.36} .arr.e.dim{opacity:.16} .arr.e.on{opacity:.95}
@@ -436,6 +446,8 @@ g.fx,.fx-ghost{pointer-events:none} .fx-ring{fill:none;stroke:var(--accent);stro
 .mrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 8px;border-radius:var(--r-1);font-size:13.5px;background:none;border:0;text-align:left;cursor:pointer;width:100%}
 @media (hover:hover){ .mrow:hover{background:var(--surface-2)} }
 .mrow .due{font-size:12px;color:var(--muted);font-family:var(--f-body);font-variant-numeric:tabular-nums}
+.mrow.wonrow{grid-template-columns:minmax(0,1fr) auto;cursor:default}
+@media (hover:hover){ .mrow.wonrow:hover{background:none} }
 .mrow .due.now{color:var(--rosso)}
 .donebox{display:grid;gap:12px;padding:14px;border-radius:var(--r-2);background:var(--accent-soft)}
 .donebox.bad{background:var(--oro-soft)}
@@ -584,6 +596,7 @@ g.fx,.fx-ghost{pointer-events:none} .fx-ring{fill:none;stroke:var(--accent);stro
 @keyframes sbvs{0%{opacity:0;transform:translate(-50%,-50%) scale(.82)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}20%{transform:translate(-50%,-50%) scale(1)}72%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
 /* under the board: one row, the steps on the left and the engine's word on the right */
 .sbtool{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:6px}
+@media (min-width:981px){ .sgrid > .bcol .sbtool{min-height:40px} .sgrid > .bcol .sbtool .evaltext{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} }      /* the row keeps its room before the steps come, so the board's column never changes height in a game (Fit) */
 .sbtool .controls{margin:0;flex-wrap:nowrap;flex:none} .sbtool .evaltext{margin:0;text-align:right;font-size:13px;line-height:1.35;min-width:0}
 /* the menu: the score, then what the next game is made of, then Play */
 .sbg.menu .ccol > #sbpanel{order:2} #sbpanel,#sbside{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0} #sbpanel:empty,#sbside:empty{display:none}
@@ -936,6 +949,7 @@ footer.foot .fcopy{margin-left:auto}
 /*__DASH_CSS__*/
 /*__HELP_CSS__*/
 /*__TRAIN_CSS__*/
+/*__SOCIAL_CSS__*/
 /*__ENDINGS_CSS__*/
 /*__DESK_CSS__*/
 /*__PHONE_CSS__*/
@@ -964,6 +978,7 @@ footer.foot .fcopy{margin-left:auto}
       <button role="tab" data-view="endings" aria-selected="false" hidden><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19.5h14M5.6 15.8 4 7.6l4.7 3.5L12 4.8l3.3 6.3L20 7.6l-1.6 8.2z"/></svg></span><span class="tl">Endings</span></button>
       <button role="tab" data-view="drill" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/></svg></span><span class="tl">Train</span><span class="todo" id="drillDot" hidden data-tip="Today's five lines are not done yet">!</span></button>
       <button role="tab" data-view="games" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="11" width="4.2" height="9.4" rx="1.1"/><rect x="9.9" y="3.6" width="4.2" height="16.8" rx="1.1"/><rect x="16.2" y="13.6" width="4.2" height="6.8" rx="1.1"/></svg></span><span class="tl"><span class="lg">Your games</span><span class="sm">Games</span></span></button>
+      <button role="tab" data-view="social" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20.2V18a3.4 3.4 0 0 1 3.4-3.4h3.2A3.4 3.4 0 0 1 17 18v2.2"/><circle cx="12" cy="8.6" r="3.4"/><path d="M3.2 18.6v-1.2a2.8 2.8 0 0 1 2.4-2.8M20.8 18.6v-1.2a2.8 2.8 0 0 0-2.4-2.8M6.4 11.6a2.6 2.6 0 0 1 0-5M17.6 11.6a2.6 2.6 0 0 0 0-5"/></svg></span><span class="tl">Social</span></button>
       <button role="tab" data-view="shop" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 8.6h12.8l1 11h-14.8zM8.8 8.6V7.2a3.2 3.2 0 0 1 6.4 0v1.4"/></svg></span><span class="tl">Shop</span></button>
     </nav>
   </header>
@@ -1056,7 +1071,7 @@ const sbOver = D => !!D && D.kind === 'sb' && D.state === 'done' && !D.tour;
 // a line drill (Play along too), a missed shot, a review drill or an ending that has ended: like a finished game, the
 // engine comes on, the arrows under the board step back and forward through it, and a move for either side plays on
 // from the position on the board on the explore board
-const drillOver = D => !!D && D.state === 'done' && !D.tour && !D.walk && !D.tr && !(D.L && D.L.step) && (D.kind === 'line' || D.kind === 'puz' || D.kind === 'rv' || D.kind === 'eg');      // (a step of a mate taught a step at a time is not a finished game: its questions come next)
+const drillOver = D => !!D && D.state === 'done' && !D.tour && !D.walk && !(D.L && D.L.step) && (D.kind === 'line' || D.kind === 'puz' || D.kind === 'rv' || D.kind === 'eg');      // (a step of a mate taught a step at a time is not a finished game: its questions come next; a branch of a Train session is: the engine comes on as soon as it is over)
 const chapterOf = L => CHAPTERS[PARTS[L.part].ch];
 const pctTxt = q => q >= 0.995 ? '100%' : q >= 0.095 ? Math.round(q * 100) + '%' : q >= 0.01 ? (q * 100).toFixed(q >= 0.05 ? 0 : 1).replace(/\.0$/, '') + '%' : '<1%';
 function lessonOf(lineId){ const l = LINES[lineId]; return LESSONS[l.lesson] || null; }
@@ -1091,7 +1106,7 @@ const pageY = () => pager().scrollTop;
 function pageTo(top, behavior){ const e = pager(); if (e.scrollTo) e.scrollTo({top, behavior: behavior || 'auto'}); else e.scrollTop = top; }
 function pageBy(d, behavior){ pageTo(pageY() + d, behavior); }
 // the height of whatever is stuck to the top of the page (the way back), so nothing is scrolled under it
-// a board is in play: a game, a line, an ending, a checkpoint, a lesson, the board with the engine. On a phone the
+// a board is in play: a game, a line, an ending, a practice set, a lesson, the board with the engine. On a phone the
 // header and the tabs step aside for it (phone.css: html.inplay), so the way back is the first thing on the screen and
 // the board sits under it.
 const inPlay = () => S.view === 'explore' || S.view === 'quiz' || S.view === 'study' || (!!S.drill && !S.drill.tour && (S.view === 'sandbox' || S.view === 'drill' || S.view === 'endings'));
@@ -1102,7 +1117,7 @@ const Cue = {
     const D = S.drill; if (!PHONE.matches || !D || !inPlay()) return null;
     const card = document.querySelector('#view .wycard');
     if (card) return {el: card.querySelector('.wyside') || card, see: card.querySelector('.wyside') || card, own: card.querySelector('.wywhy'), label: 'See why'};
-    // the one button that leads on (the next game or line, the next position of a checkpoint, Practise from here on
+    // the one button that leads on (the next game or line, the next position of a practice set, Practise from here on
     // the set-up board): there is never more than one primary button beside a board
     const b = document.querySelector('#view .dbar .btn') || [...document.querySelectorAll('#view .ccol .btn.primary')].find(x => !x.disabled && x.offsetParent !== null);
     return b ? {el: b, tap: true, label: b.textContent.trim()} : null;
@@ -1217,7 +1232,7 @@ function boardSVG(fen, o = {}){
 }
 function boardSVGInner(fen, o){
   const a = fenArr(fen);
-  let s = `<svg viewBox="0 0 800 800" role="img" aria-label="${esc(o.aria || 'Chess position')}"><rect width="800" height="800" class="sq-l"/>`;
+  let s = `<svg viewBox="0 0 800 800" role="img" aria-label="${esc(o.aria || 'Chess position')}"${o.mini ? '' : ` data-pos="${esc(String(fen).split(' ')[0])}" data-flip="${flipNow() ? 1 : 0}"`}><rect width="800" height="800" class="sq-l"/>`;
   for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if ((r + c) % 2 === 0){ const [x, y] = sqxy(r * 8 + c); s += `<rect x="${x}" y="${y}" width="100" height="100" class="sq-d"/>`; }
   if (o.last){ for (const q of o.last){ const [x, y] = sqxy(sqi(q)); s += `<rect x="${x}" y="${y}" width="100" height="100" class="hl"/>`; } }
   if (o.sel){ const [x, y] = sqxy(sqi(o.sel)); s += `<rect x="${x}" y="${y}" width="100" height="100" class="selsq"/>`; }
@@ -1699,17 +1714,21 @@ const Daily = {
 };
 /* ------------------------------------------------------------------ levels */
 // Experience is worked out from the progress, never stored, so every device shows the same level. A line played to its
-// end is 10 points without a slip and 4 with one; a lesson studied 5; a practice game 5; a checkpoint passed 40; a day
-// with today's five 15. Each level needs 15 more than the one before (45, 60, 75…). Level 5 opens the shop.
+// end is 10 points without a slip and 4 with one; a lesson studied 5; a step played clean from memory 4; a practice game
+// 5; a unit passed 40; a position of a practice set or a missed shot 2 to 4; the endings by egXP; a day with today's five
+// 15. Each level needs 15 more than the one before (45, 60, 75…). Level 5 opens the shop.
 // d.lvl only remembers the highest level already celebrated (merged as the larger), so the moment shows once.
-const XP = {clean: 10, slip: 4, lesson: 5, step: 4, game: 5, pass: 40, day: 15};
+const XP = {clean: 10, slip: 4, lesson: 5, step: 4, game: 5, pass: 40, day: 15, pos: 2};      // pos: a position of a practice set or a missed shot got right
 const Level = {
   xp(d = Prog.d){
     let x = 0;
     for (const r of Object.values(d.lines || {})){ const s = (r.seen || 0) + (r.ps || 0), c = Math.min(s, (r.clean || 0) + (r.pc || 0)); x += c * XP.clean + (s - c) * XP.slip; }
     const c = d.course || {};
     x += Object.keys(c.seen || {}).length * XP.lesson;
-    for (const id in (c.u || {})){ if (c.u[id].pass) x += XP.pass; for (const f in c.u[id]) if (/^d\d+$/.test(f) && c.u[id][f]) x += XP.step; }      // d<k>: a step of a unit played from memory
+    for (const id in (c.u || {})){ const u = c.u[id]; if (u.pass) x += XP.pass; for (const f in u) if (/^d\d+$/.test(f) && u[f]) x += XP.step;      // d<k>: a step of a unit played from memory
+      x += ((u.s1 || 0) + (u.s2 || 0)) * XP.pos; }      // a skill unit's practice sets: the best score of each
+    for (const r of Object.values(d.puz || {})) x += (r.ok || 0) * XP.pos * 2 + Math.max(0, (r.tries || 0) - (r.ok || 0)) * XP.pos / 2;      // the missed shots
+    const rv = d.rvx || [0, 0]; x += (rv[1] || 0) * XP.clean + Math.max(0, (rv[0] || 0) - (rv[1] || 0)) * XP.slip;      // the moves of your last games, drilled
     x += ((d.sb || {}).games || 0) * XP.game;
     for (const k in (d.days || {})){ const v = d.days[k]; if ((Array.isArray(v) ? v.length : v || 0) >= DAILY) x += XP.day; }
     return x + egXP(d) + (d.xpb || 0);
@@ -1754,7 +1773,7 @@ const SITE = /*__SITE__*/null;
 const canon = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((a, x) => (a[x] = v[x], a), {}) : v);
 const newer = (x, y) => !x ? y : !y ? x : (y.v || 1) !== (x.v || 1) ? ((y.v || 1) > (x.v || 1) ? y : x) : (y.last || 0) > (x.last || 0) ? y : x;
 // two copies of the progress object -> one: newest record per line and puzzle, best of everything else
-const KNOWN = new Set(['lines', 'puz', 'sb', 'course', 'days', 'updated', 'packs', 'set', 'prefs', 'mail', 'badges', 'tz', 'me', 'owner', 'shop', 'lvl', 'recap', 'tour', 'rg', 'reset', 'end', 'sw']);
+const KNOWN = new Set(['lines', 'puz', 'sb', 'course', 'days', 'updated', 'packs', 'set', 'prefs', 'mail', 'badges', 'tz', 'me', 'owner', 'shop', 'lvl', 'recap', 'tour', 'rg', 'reset', 'end', 'sw', 'rt', 'rvx']);
 function mergeProg(a, b){
   // an account that was reset (Settings, Advanced settings): the copy with the later reset stands whole, and what an
   // older copy still holds from before it is gone
@@ -1808,6 +1827,10 @@ function mergeProg(a, b){
     for (const f of ['chk', 'seen']){ const m = Math.max(x[f] || 0, y[f] || 0); if (m) o.rg[f] = m; } }
   if (r.tour && r.tour.done) o.tour = {done: o.tour && o.tour.done ? Math.min(o.tour.done, r.tour.done) : r.tour.done};   // the tour (app/product.js): taken once, anywhere
   egMerge(o, r);                                         // the endings (app/endings.js)
+  if (o.rt || r.rt){ const x = o.rt || {}, y = r.rt || {}, rt = {};      // a snapshot a day of each rating (app/rating.js): per day, the newest copy
+    for (const k of ['o', 'e']){ const m = Object.assign({}, x[k]); for (const d in (y[k] || {})) if (!m[d] || (y[k][d][1] || 0) > (m[d][1] || 0)) m[d] = y[k][d].slice(); rt[k] = m; }
+    o.rt = rt; }
+  if (o.rvx || r.rvx){ const x = o.rvx || [0, 0], y = r.rvx || [0, 0]; o.rvx = [Math.max(x[0] || 0, y[0] || 0), Math.max(x[1] || 0, y[1] || 0)]; }      // review drills run and run clean (the points)
   for (const k in r) if (!KNOWN.has(k) && (!(k in o) || (r.updated || 0) > (a.updated || 0))) o[k] = r[k];
   const me = mergeMe(a, r); if (me) o.me = JSON.parse(JSON.stringify(me)); else delete o.me;   // whose playbook this is (app/product.js)
   return o;
@@ -2071,7 +2094,7 @@ function useSide(side){
 }
 /* ------------------------------------------------------------------ settings (kept on this device and with the progress) */
 const SET_KEY = 'playbook-settings', HOST_THEME = document.documentElement.dataset.theme || '';
-const SET_DEF = {theme: 'system', size: 'm', board: 'green', coords: true, coach: true, who: 'knight', nums: true, anim: true, animk: 'medium', snd: true, sndk: 'soft', egl: 0};
+const SET_DEF = {theme: 'system', size: 'm', board: 'green', coords: true, coach: true, who: 'knight', nums: true, anim: true, animk: 'medium', snd: true, sndk: 'soft', egl: 0, lb: true};
 const SET = Object.assign({}, SET_DEF);
 try { Object.assign(SET, JSON.parse(localStorage.getItem(SET_KEY) || '{}')); } catch(e){}
 const SIZES = {s: .92, m: 1, l: 1.08, xl: 1.16};
@@ -2137,8 +2160,8 @@ addEventListener('appinstalled', () => { Install.ev = null; if (!document.getEle
 // the phone never undoes a coach picked on the laptop. A choice made before times were kept counts as very old (time 1)
 // but still beats a device that never chose (time 0). d.set keeps the older one-time-for-all form for pages still open
 // on an earlier version.
-const SET_KEYS = ['theme', 'size', 'board', 'coords', 'coach', 'who', 'nums', 'anim', 'animk', 'snd', 'sndk', 'egl'];
-const SET_BOOL = new Set(['coords', 'coach', 'anim', 'snd']);
+const SET_KEYS = ['theme', 'size', 'board', 'coords', 'coach', 'who', 'nums', 'anim', 'animk', 'snd', 'sndk', 'egl', 'lb'];
+const SET_BOOL = new Set(['coords', 'coach', 'anim', 'snd', 'lb']);
 SET.ts = SET.ts || {};
 for (const k of SET_KEYS) if (SET.ts[k] === undefined) SET.ts[k] = SET.t || (SET[k] !== SET_DEF[k] ? 1 : 0);
 const setLocal = () => { try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch(e){} };
@@ -2181,7 +2204,8 @@ const Settings = {
       ${SET.snd ? `<div class="setrow sndrow"><div class="setseg" role="group" aria-label="Sound theme">${SND_THEMES.map(([v, label]) => `<button type="button" data-set="sndk:${v}" aria-pressed="${SET.sndk === v}">${label}</button>`).join('')}</div>
         <button type="button" class="btn small sndpv" data-sndpv aria-label="Hear a move, a capture and a check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zM16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>Hear it</button></div>` : ''}
       ${sw('coach', 'Coach')}
-      ${typeof coachPickHTML === 'function' ? `<div class="setrow"><b>Your coach</b>${coachPickHTML()}</div>` : ''}${typeof packRowsHTML === 'function' ? packRowsHTML() : ''}
+      ${typeof coachPickHTML === 'function' ? `<div class="setrow"><b>Your coach</b>${coachPickHTML()}</div>` : ''}
+      ${Cloud.sb ? sw('lb', 'Show me on the leaderboard') : ''}${typeof packRowsHTML === 'function' ? packRowsHTML() : ''}
       ${typeof Tour !== 'undefined' && PERSONA !== 'new' ? `<div class="setrow"><b>The tour</b><div class="lesson-actions" style="margin:0"><button type="button" class="btn small" data-tourgo>Take the tour again</button></div></div>` : ''}
       ${Install.rowHTML()}
       ${Owner.can ? `<button type="button" class="switch" role="switch" aria-checked="${Owner.on}" data-own><span><b>Admin mode</b></span><i class="knob" aria-hidden="true"></i></button>` : ''}`;
@@ -2215,12 +2239,13 @@ document.getElementById('setSheet').addEventListener('click', e => {
   const [k, v] = t.dataset.set.split(':'); setSetting(k, SET_BOOL.has(k) ? v === '1' : v);
   Settings.render(); if (k === 'coords') render(); if (k === 'coach' && typeof Coach !== 'undefined') Coach.refresh();
   if (k === 'animk' || (k === 'anim' && SET.anim)) animPreview(); if (k === 'sndk' || (k === 'snd' && SET.snd)) sndPreview();
+  if (k === 'lb' && typeof Lead !== 'undefined'){ Lead.push(true); if (S.view === 'social') render(); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('setSheet').hidden) Settings.close(); });
 applySettings();
 
 const view = document.getElementById('view');
-const VIEWS = ['sandbox', 'endings', 'course', 'drill', 'games', 'shop'];
+const VIEWS = ['sandbox', 'endings', 'course', 'drill', 'games', 'social', 'shop'];
 const CVIEWS = ['course', 'unit', 'quiz', 'grad', 'egunit'];
 const tabOf = (v, from) => CVIEWS.includes(v) || (v === 'study' && from === 'unit') ? 'course' : v === 'study' ? tabOf(from || 'learn') : v === 'learn' ? 'games' : VIEWS.includes(v) ? v : 'course';
 function setTab(v){
@@ -2374,6 +2399,102 @@ new MutationObserver(() => Still.hold()).observe(view, {childList: true, subtree
 window.addEventListener('scroll', () => Still.scrolled(), {passive: true});
 document.getElementById('app').addEventListener('scroll', () => Still.scrolled(), {passive: true});
 window.addEventListener('resize', () => { Still.reset(); Still.mark(); });
+/* ---- Drawing on a board, the way chess.com and lichess do it: the right button dragged from one square to another
+   draws an arrow, the right button on a square marks it, and the same again takes it off. Shift draws in green, Alt
+   (Option) in blue; plain is an orange arrow or a red square. On a Mac, Control with a click is the right button. A
+   left click on the board clears it all. What is drawn belongs to the position: a move clears it, and so does any new
+   position on that board (a flip keeps it). Every big board takes it (a board whose SVG carries data-pos: the lesson's,
+   the drill board, the explore board, the Sandbox, the endings, Train's tree, the pictures), never a thumbnail, and never
+   under a finger (a touch has no right button: a long press is the piece in the hand). The squares go under the
+   pieces, the arrows over them, in colours of their own, apart from the app's green, red and blue. */
+const Draw = {
+  st: {},          // board element id -> {pos, arrows: Map(from+to -> colour), sqs: Map(square -> colour)}
+  cur: null,       // the right button held down: {svg, id, from, to, c}
+  mac: /Mac|iPhone|iPad/.test(navigator.platform || '') || /Mac OS X/.test(navigator.userAgent || ''),
+  svgOf(t){ const svg = t && t.closest ? t.closest('.board > svg[data-pos]') : null; return svg && svg.parentElement.id ? svg : null; },
+  right(e){ return e.button === 2 || (this.mac && e.button === 0 && e.ctrlKey); },
+  colour(e, sq){ return e.shiftKey ? 'g' : e.altKey ? 'b' : sq ? 'r' : 'o'; },
+  sqAt(svg, e){ const r = svg.getBoundingClientRect(); let c = Math.floor((e.clientX - r.left) / r.width * 8), rr = 7 - Math.floor((e.clientY - r.top) / r.height * 8);
+    if (c < 0 || c > 7 || rr < 0 || rr > 7) return null; if (svg.dataset.flip === '1'){ c = 7 - c; rr = 7 - rr; } return FILES[c] + (rr + 1); },
+  of(svg){ const id = svg.parentElement.id, d = this.st[id]; if (d && d.pos === svg.dataset.pos) return d; return (this.st[id] = {pos: svg.dataset.pos, arrows: new Map(), sqs: new Map()}); },
+  any(id){ const d = this.st[id]; return !!d && (d.arrows.size + d.sqs.size) > 0; },
+  paint(svg){
+    svg.querySelectorAll(':scope > g.udraw').forEach(g => g.remove());
+    const d = this.st[svg.parentElement.id], cur = this.cur && this.cur.svg === svg && this.cur.to && this.cur.to !== this.cur.from ? this.cur : null;
+    if ((!d || d.pos !== svg.dataset.pos || !(d.arrows.size + d.sqs.size)) && !cur) return;
+    const prev = FLIPX; FLIPX = svg.dataset.flip === '1';
+    try {
+      let q = '', a = '';
+      if (d && d.pos === svg.dataset.pos){
+        for (const [k, c] of d.sqs){ const [x, y] = sqxy(sqi(k)); q += `<rect x="${x}" y="${y}" width="100" height="100" class="usq ${c}"/>`; }
+        for (const [k, c] of d.arrows) a += arrowSVG(k.slice(0, 2), k.slice(2, 4), 'd' + c, 15, 'uarr');
+      }
+      if (cur) a += arrowSVG(cur.from, cur.to, 'd' + cur.c, 15, 'uarr prev');
+      if (q){ const pc = svg.querySelector(':scope > use'); const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'udraw'); g.innerHTML = q; svg.insertBefore(g, pc || null); }
+      if (a) svg.insertAdjacentHTML('beforeend', `<g class="udraw">${a}</g>`);
+    } finally { FLIPX = prev; }
+  },
+  clear(svg){ const id = svg.parentElement.id; if (!this.any(id)) return; delete this.st[id]; this.paint(svg); },
+  // a board drawn again: what was drawn on it comes back while it shows the same position, and goes with a new one
+  sync(){
+    for (const id of Object.keys(this.st)){
+      const el = document.getElementById(id); if (!el){ delete this.st[id]; continue; }
+      const svg = el.querySelector(':scope > svg[data-pos]'); if (!svg) continue;
+      if (svg.dataset.pos !== this.st[id].pos){ delete this.st[id]; svg.querySelectorAll(':scope > g.udraw').forEach(g => g.remove()); continue; }
+      if (!svg.querySelector(':scope > g.udraw') && this.any(id)) this.paint(svg);
+    }
+  }
+};
+document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.board svg')) e.preventDefault(); }, true);
+document.addEventListener('pointerdown', e => {
+  const svg = Draw.svgOf(e.target); if (!svg) return;
+  if (e.pointerType === 'touch') return;
+  if (Draw.right(e)){
+    e.preventDefault(); e.stopPropagation();       // the board's own handler never sees the right button: no piece is picked up
+    const sq = Draw.sqAt(svg, e); if (!sq) return;
+    Draw.cur = {svg, id: svg.parentElement.id, from: sq, to: sq, c: null, e: {shiftKey: e.shiftKey, altKey: e.altKey}};
+    return;
+  }
+  if (e.button === 0) Draw.clear(svg);
+}, true);
+document.addEventListener('pointermove', e => {
+  const C = Draw.cur; if (!C) return;
+  if (!C.svg.isConnected){ Draw.cur = null; return; }
+  const sq = Draw.sqAt(C.svg, e) || C.to; if (sq === C.to) return;
+  C.to = sq; C.c = Draw.colour(C.e, false); Draw.paint(C.svg);
+}, true);
+document.addEventListener('pointerup', e => {
+  const C = Draw.cur; if (!C) return; Draw.cur = null;
+  if (!C.svg.isConnected) return;
+  e.preventDefault(); e.stopPropagation();
+  const to = Draw.sqAt(C.svg, e) || C.to, d = Draw.of(C.svg);
+  if (to === C.from){ const c = Draw.colour(C.e, true); d.sqs.get(to) === c ? d.sqs.delete(to) : d.sqs.set(to, c); }
+  else { const k = C.from + to, c = Draw.colour(C.e, false); d.arrows.get(k) === c ? d.arrows.delete(k) : d.arrows.set(k, c); }
+  Draw.paint(C.svg);
+}, true);
+new MutationObserver(() => { if (Object.keys(Draw.st).length) Draw.sync(); }).observe(document.body, {childList: true, subtree: true});
+/* ---- The board's column fits the screen, where the board has its panel beside it (981px and up): the board is as
+   big as it can be with everything in its column (the rows over and under it, the steps, the engine's line) on the
+   screen at once, so only the panel scrolls. --fit is the room: the screen's height, less where the column starts on
+   the page, less what in the column is not the board, less a margin at the foot; desk.css takes the smaller of it and
+   the board's own size. It is measured when a page or a game is drawn and on a resize; the rows round a board keep
+   their room whether filled or not, so nothing in a game changes it. */
+const Fit = {
+  v: 0, raf: 0,
+  run(){
+    try {
+      const root = document.documentElement;
+      if (!matchMedia('(min-width: 981px)').matches){ if (this.v){ root.style.removeProperty('--fit'); this.v = 0; } return; }
+      const col = document.querySelector('#view .sgrid > .bcol'), b = col && col.querySelector('.board');
+      if (!col || !b || !b.offsetHeight) return;
+      const extra = col.offsetHeight - b.offsetHeight, top = col.parentElement.getBoundingClientRect().top + pageY();
+      const fit = Math.max(260, Math.floor(innerHeight - Math.max(12, top) - extra - 16));
+      if (Math.abs(fit - this.v) > 1){ this.v = fit; root.style.setProperty('--fit', fit + 'px'); }
+    } catch(e){}
+  },
+  soon(){ cancelAnimationFrame(this.raf); this.raf = requestAnimationFrame(() => this.run()); }
+};
+window.addEventListener('resize', () => Fit.soon());
 function go(v, opts = {}){
   stopPlay();
   const prevView = S.view;
@@ -2423,8 +2544,10 @@ function render(){
   else if (S.view === 'sandbox') renderSandbox();
   else if (S.view === 'games') renderGames();
   else if (S.view === 'shop') renderShop();
+  else if (S.view === 'social') renderSocial();
   else if (S.view === 'grad') renderGrad();
   else if (S.view === 'explore') renderExplore();
+  Fit.soon();
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-go],[data-view],[data-lesson],[data-line],[data-ch],[data-sbch],[data-drillch],[data-unit],[data-soon],[data-deep],[data-lib],[data-cpath],[data-grad],[data-guided]');
@@ -3214,6 +3337,7 @@ function walkFinish(D){
     const at = new Set(walkNodes(U.walk[k]));
     for (const lid of U.lessons){ const n = LINES[LIDX[U.side][lid].lines[0]].n; if (at.has(n[n.length - 1])) markSeen(lid); }
   } else if (!D.mistakes){ p['d' + k] = Date.now(); Sound.play('done'); }      // a step counts once it is played clean from memory
+  unitCheckPass(U);
   Prog.save(); render();
 }
 // a sentence of a note that counts the player's games ("You met it in 14 of your last 25 games") is left out: totals go
@@ -3325,15 +3449,16 @@ function fmtDue(r){ if (!r) return 'new'; const d = r.due - Date.now(); if (d <=
 function renderDrill(){
   const D = S.drill;
   if (!D){ Train.render(); return; }      // the tab's own page: today's five, the spots for you, your openings (app/train.js)
-  // a line played inside a unit (along with the arrows or from memory) keeps a way back to that unit above the board
+  // the way back is the bar over the panel (a line played inside a unit leads back to that unit, a Train session to its
+  // spot, a review to your games), so the board's column starts at the top and fits the screen whole (Fit)
   const UC = D.unit && UNIT[D.unit], RV = D.kind === 'rv';
-  const crumbs = D.tr && S.trs ? Train.crumbsHTML()
-    : UC ? `<div class="crumbs"><button class="btn up" data-unit="${UC.id}"><i class="upi" aria-hidden="true"></i><b>${esc(unitNo(UC))}</b></button><span class="where">${esc(UC.title)}</span></div>`
-    : RV ? `<div class="crumbs"><button class="btn up" id="rvCrumb"><i class="upi" aria-hidden="true"></i><b>Your last games</b></button><span class="where">Your game against ${esc(D.opp)}</span></div>`
-    : D.rv ? `<div class="crumbs"><button class="btn up" id="rvCrumb"><i class="upi" aria-hidden="true"></i><b>Your last games</b></button></div>`
-    : !D.guided && !D.tour ? `<div class="crumbs"><button class="btn up" id="dHome"><i class="upi" aria-hidden="true"></i><b>Train</b></button></div>`
-    : D.guided && !D.tour ? `<div class="crumbs"><button class="btn up" data-line="${D.id}"><i class="upi" aria-hidden="true"></i><b>The lesson</b></button></div>` : '';
-  view.innerHTML = `${crumbs}<div class="sgrid">
+  const up = D.tr && S.trs ? Train.upHTML()
+    : UC ? upBtn(esc(unitNo(UC)), `data-unit="${UC.id}"`, esc(UC.title))
+    : RV ? upBtn('Your last games', 'id="rvCrumb"', `Your game against ${esc(D.opp)}`)
+    : D.rv ? upBtn('Your last games', 'id="rvCrumb"')
+    : !D.guided && !D.tour ? upBtn('Train', 'id="dHome"')
+    : D.guided && !D.tour ? upBtn('The lesson', `data-line="${D.id}"`) : '';
+  view.innerHTML = `<div class="sgrid ${up ? 'hasup' : ''}">${up ? `<div class="upbar">${up}</div>` : ''}
     <div class="bcol"><div class="mat top"></div><div class="board ${D.state === 'play' || drillOver(D) ? 'input' : ''} ${D.guided ? 'guided' : ''}" id="db"></div><div class="mat bot"></div>
       <div class="sbtool"><div id="dctl"></div><p class="evaltext" id="deval" ${drillOver(D) ? '' : 'hidden'}>Engine: thinking…</p></div></div>
     <div class="ccol"><div id="dpanel">${drillPanelHTML()}</div></div></div>`;
@@ -3541,7 +3666,11 @@ function inScopeLine(id, scope){
   const chs = scope === 'all' ? [] : scopeChs(scope); return !chs.length || chs.includes(lineChapter(id));
 }
 const _spar = {};
-function unitSparSet(uid){ return _spar[uid] || (_spar[uid] = new Set((UNIT[uid] && UNIT[uid].spar) || [])); }
+function unitSparSet(uid){
+  if (_spar[uid]) return _spar[uid];
+  const U = UNIT[uid], ls = (U && U.lines) || [], left = ls.filter(id => !up(uid)['g:' + id]);
+  return (_spar[uid] = new Set(left.length ? left : ls));
+}
 function scopeLabel(sc){ if (sc === 'all') return 'Every opening'; if (sc.startsWith('u:')) return 'Course: ' + ((UNIT[sc.slice(2)] || {}).title || '');
   const ns = scopeChs(sc).map(x => CHAPTERS[x].name); return ns.length <= 2 ? ns.join(' and ') : ns.slice(0, -1).join(', ') + ' and ' + ns[ns.length - 1]; }
 function pickWeighted(kids, ws){ const tot = ws.reduce((a, b) => a + b, 0); let r = Math.random() * tot; for (let i = 0; i < kids.length; i++){ r -= ws[i]; if (r <= 0) return kids[i]; } return kids[kids.length - 1]; }
@@ -3549,7 +3678,8 @@ function myTurnAt(idx){ return (ply(idx) % 2 === 0) === (ME === 1); }
 // scope/odds override the chips for one game: a course unit's practice games use 'u:<unit>' and the weak-spot odds
 function sbStart(scope, odds){
   const unit = !!scope && scope.startsWith('u:');
-  // a course unit's practice games stay with the unit's book; every other game takes the next colour in play
+  if (unit) delete _spar[scope.slice(2)];      // the lines still to win, read again for each game
+  // a course unit's games stay with the unit's book; every other game takes the next colour in play
   if (!unit){ const sd = sbNextSide(); if (sd !== SIDE) useSide(sd); SB_LAST = sd; S.view = 'sandbox'; }
   const from = unit ? null : sbFrom();
   const D = {kind: 'sb', side: SIDE, cfg: unit ? '' : sbCfg(), node: from || 0, hist: from ? pathTo(from) : [0], from, slips: [], slipAt: new Set(), tries: 0, busy: false, tick: 0, state: 'play', hint: null, flash: null, sel: null, choices: [], msg: '', scope: from ? 'all' : scope || (SBS.scope === 'none' ? 'all' : SBS.scope), odds: odds || SBS.odds};
@@ -3727,7 +3857,10 @@ function sbFinish(){
   for (const x of D.passed || []) if (x.id !== D.line){ Prog.record(x.id, !D.slips.some(s => D.hist.indexOf(s.at) < x.k)); sb.seen[x.id] = (sb.seen[x.id] || 0) + 1; }
   // the run: clean games in a row, with the time so the newest copy stands on every device; the best is kept beside it
   if (!D.tour){ const was = sb.best || 0, had = (sb.run || [0])[0] || 0, run = clean ? had + 1 : 0; sb.run = [run, Date.now()]; D.run = run; D.top = run > was && run > 1; D.ended = !clean && had > 1 ? had : 0; if (run > was) sb.best = run; }
-  if (D.scope.startsWith('u:') && UNIT[D.scope.slice(2)]){ const p = upW(D.scope.slice(2)); p.sparGames = (p.sparGames || 0) + 1; if (clean) p.spar = (p.spar || 0) + 1; }
+  // a course's game: a clean one wins its line; the last line won passes the unit (and the last unit the course)
+  if (D.scope.startsWith('u:') && UNIT[D.scope.slice(2)]){ const U = UNIT[D.scope.slice(2)], p = upW(U.id); p.sparGames = (p.sparGames || 0) + 1;
+    if (clean){ p.spar = (p.spar || 0) + 1; if (D.line && U.lines.includes(D.line) && !p['g:' + D.line]){ p['g:' + D.line] = Date.now(); D.won = D.line; } }
+    delete _spar[U.id]; D.passedNow = unitCheckPass(U); D.gradNow = D.passedNow && !U.deep && stampGrad(); }
   Prog.save();
   S.sbSession = S.sbSession || {games: 0, clean: 0, slips: 0};
   S.sbSession.games++; if (clean) S.sbSession.clean++; S.sbSession.slips += D.slips.length;
@@ -3759,14 +3892,19 @@ function sbReport(){
     return `<button type="button" class="slipc" data-sbslip="${D.hist.indexOf(s.at)}" aria-label="See this slip on the board">${thumb(s.at, o)}<span><b>${esc(N[good].l)}</b>${s.warn !== undefined ? '<small>You played the move to avoid.</small>' : ''}</span></button>`;
   }).join('');
   const r = lid ? Prog.rec(lid) : null, days = r ? INTERVALS[r.box] : 0;
-  const CU = D.scope.startsWith('u:') ? UNIT[D.scope.slice(2)] : null, cs = CU ? (up(CU.id).spar || 0) : 0;
+  const CU = D.scope.startsWith('u:') ? UNIT[D.scope.slice(2)] : null, cw = CU ? gamesWon(CU) : 0, cAll = CU ? cw >= CU.lines.length : false;
+  const nxt = CU && D.passedNow ? nextUnitAfter(CU) : null, opened = nxt && unitOpen(nxt), fin = CU && D.passedNow && CU.deep && deepDone(DEEPOF[CU.deep]);
+  const cmsg = !CU ? '' : D.gradNow ? 'Unit passed. Course finished.' : D.passedNow ? (opened ? `${uword(CU) === 'part' ? 'Part' : 'Unit'} passed. ${unitNo(nxt)} is open.` : fin ? 'Part passed. Deep dive finished.' : `${uword(CU) === 'part' ? 'Part' : 'Unit'} passed.`)
+    : D.won ? `Line won: ${cw} of ${CU.lines.length}` : n ? 'Not won: a game counts without a slip' : cAll ? 'Every line won' : 'That line is won already';
+  const cacts = !CU ? '' : D.gradNow ? '<button class="btn primary" data-grad>See your course complete</button>' : opened ? `<button class="btn primary" data-unit="${nxt.id}">Go to ${unitNo(nxt).toLowerCase()}</button>` : fin ? '<button class="btn primary" data-lib>Back to the library</button>' : '';
   const where = [C ? C.name : '', L ? L.title : 'Line complete', lid && !LINES[lid].main ? LINES[lid].title : ''].filter(Boolean).map(esc).join(' · ');
   const run = D.run || 0, best = (Prog.d.sb || {}).best || 0;
   return `<div class="donebox sbres ${n ? 'bad' : ''} ${D.fresh ? 'fresh' : ''}">
       <div class="sbreshd"><span class="itile ${n ? 'warn' : 'ok'}">${n ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>' : ICON.check}</span>
         <div class="sbrest"><h4>${n ? `${n} ${n === 1 ? 'slip' : 'slips'}` : 'Clean game'}</h4><p>${where}</p></div>
         ${D.tour || !run ? '' : `<div class="sbrun ${D.top ? 'best' : ''}" title="Clean games in a row"><b class="tnum">${run}</b><span>${D.top ? 'new best' : 'in a row'}</span></div>`}</div>
-      <div class="lesson-actions"><button class="btn ${CU && cs >= SPAR ? '' : 'primary'}" id="sbAgain">Next game</button>${CU ? `<button class="btn ${cs >= SPAR ? 'primary' : ''}" data-unit="${CU.id}">Back to the ${uword(CU)}</button>` : ''}${lid ? `<button class="btn" data-line="${lid}">Study this line</button><button class="btn ghost" id="sbDrill">Drill it</button>` : ''}</div>
+      ${CU ? `<p class="sbcmsg ${D.passedNow ? 'good' : ''}">${esc(cmsg)}</p>` : ''}
+      <div class="lesson-actions">${cacts}<button class="btn ${CU && (cAll || cacts) ? '' : 'primary'}" id="sbAgain">${CU && !cAll ? 'Next game' : CU ? 'Play another game' : 'Next game'}</button>${CU ? `<button class="btn ${cAll && !cacts ? 'primary' : ''}" data-unit="${CU.id}">Back to the ${uword(CU)}</button>` : ''}${lid ? `<button class="btn" data-line="${lid}">Study this line</button>${CU ? '' : '<button class="btn ghost" id="sbDrill">Drill it</button>'}` : ''}</div>
       ${(t => t ? `<p class="sbdue">${t}</p>` : '')([!n && days ? `Back in ${days} ${days === 1 ? 'day' : 'days'}` : '', !n && !D.tour && best > run ? `Best run ${best}` : '', D.ended ? `A run of ${D.ended} ends here` : ''].filter(Boolean).join(' · '))}
       ${n ? `<div class="slips">${slipCards}</div>` : ''}${D.tour ? '' : '<div id="sbeng"></div>'}</div>
       ${lid && planOf(lid) ? planCardHTML(planOf(lid), planKick(lid)) : ''}${lid && !D.tour ? goesOnHTML(lid) : ''}`;
@@ -3817,9 +3955,9 @@ function sbPanelHTML(){
   const black = bnode ? `<div class="mcard"><div class="who"><span class="side blk">${OPP}</span><span class="stepno">${pctTxt(bnode.q || 0)}</span>${bmk ? markChip(bmk) : ''}</div>
       <h3>${pieceIcon(bnode.pc, bnode.w === 1)}<span>${esc(bnode.l)}</span></h3>${bnode.t ? `<p class="note">${esc(noteLine(bnode.t))}</p>` : ''}${(c => c ? `<div class="chips">${c}</div>` : '')(tagChips((bnode.g || []).filter(t => !(bmk && ['mistake', 'blunder'].includes(t)))))}
       ${lastBlack.kids.length > 1 ? `<details class="xmore" id="sbElse" ${S.sbElse ? 'open' : ''}><summary class="kicker">What else ${OPP} plays here</summary><div style="margin-top:8px">${oddsRows(lastBlack)}</div></details>` : ''}</div>` : '';
-  const CU = D.scope.startsWith('u:') ? UNIT[D.scope.slice(2)] : null, cs = CU ? Math.min(up(CU.id).spar || 0, SPAR) : 0;
+  const CU = D.scope.startsWith('u:') ? UNIT[D.scope.slice(2)] : null, cs = CU ? gamesWon(CU) : 0, cn = CU ? CU.lines.length : 0;
   const strip = CU ? `<div class="sbcourse"><div><p class="kicker">${unitNo(CU)} · ${esc(CU.title)}</p>
-      <p class="sbcl"><span class="pdots" aria-hidden="true">${Array.from({length: SPAR}, (_, k) => `<i class="${k < cs ? 'on' : ''}"></i>`).join('')}</span>${cs} of ${SPAR} clean</p></div>
+      <p class="sbcl"><span class="pdots" aria-hidden="true">${CU.lines.map(id => `<i class="${up(CU.id)['g:' + id] ? 'on' : ''}"></i>`).join('')}</span>${cs} of ${cn} lines won</p></div>
       </div>` : '';
   // while a game is on: whose move it is, and the slips so far beside it; once it is over the report has the count
   const kick = D.state !== 'done' && D.slips.length ? `<span class="sbslip tnum">${D.slips.length} ${D.slips.length === 1 ? 'slip' : 'slips'}</span>` : '';
@@ -4000,9 +4138,10 @@ function glanceHTML(C){
 }
 
 /* ------------------------------------------------------------------ COURSE */
-// One path through both books, ordered by how much each system matters in your games. A lesson unit has five steps
-// (idea, learn, drill, practice games, checkpoint); a skill unit has the habit, two practice sets and a checkpoint.
-// Passing a unit's checkpoint opens the next one. Progress lives in Prog.d.course and syncs with everything else.
+// One path through both books, ordered by how much each system matters in your games. An opening unit is its steps and
+// then a game won down each of its lines (a deep dive's part: the idea, its lessons to play along, then its games); a
+// skill unit is the habit and two practice sets. A unit passed opens the next one. Progress lives in Prog.d.course and
+// syncs with everything else.
 const LIDX = {};
 for (const s of ['w', 'b']){ LIDX[s] = {}; BOOKS[s].lessons.forEach(l => LIDX[s][l.id] = l); BOOKS[s].drillSet = new Set(BOOKS[s].drillable); }
 // a unit that holds an opening with a second variation gives that opening's lessons up while the other variation is in
@@ -4022,7 +4161,7 @@ for (const X of (DATA_C.deep || [])){
   X.units = us; us.forEach((U, k) => { U.k = k; UNIT[U.id] = U; });
   DEEP.push(X); DEEPOF[X.id] = X;
 }
-const SPAR = 3;
+const SPAR = 3;      // (practice games of the course before its last step was games to win: kept for the old records)
 const ICON = {
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>',
   lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
@@ -4048,8 +4187,8 @@ const PIC = {
   bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.600 8.600h12.800l1 11h-14.800zM8.800 8.600V7.200a3.200 3.200 0 0 1 6.400 0v1.400"/></svg>',
   hanger: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.600V7.500a2 2 0 1 0-2-2"/><path d="M12 8.600 4.300 14.800a1.300 1.300 0 0 0 .8 2.300h13.800a1.300 1.300 0 0 0 .8-2.300z"/></svg>'};
 // a picture for each step of a unit and each part of a page with a switch, so a list of names reads at a glance
-const STEP_PIC = {idea: 'idea', walk: 'play', learn: 'play', along: 'play', drill: 'target', spar: 'board', prac: 'crown', s1: 'stack', s2: 'stack', cp: 'flag'};
-const SEG_PIC = {over: 'odds', open: 'book', games: 'list', recap: 'cal', lessons: 'book', glance: 'grid', shop: 'bag', locker: 'hanger'};
+const STEP_PIC = {idea: 'idea', walk: 'play', learn: 'play', along: 'play', games: 'crown', prac: 'crown', s1: 'stack', s2: 'stack'};
+const SEG_PIC = {over: 'odds', open: 'book', games: 'list', recap: 'cal', lessons: 'book', glance: 'grid', shop: 'bag', locker: 'hanger', lbo: 'book', lbe: 'crown'};
 const stepPic = key => PIC[STEP_PIC[key]] || '';
 const cprog = () => Prog.d.course || {u: {}, seen: {}};
 const up = id => (cprog().u || {})[id] || {};
@@ -4079,29 +4218,28 @@ const uword = U => U.deep ? 'part' : 'unit';
 const sideChip = U => U.kind === 'skill' ? '<span class="chip skill">Skill</span>' : `<span class="chip sw-${U.side}"><i class="disc" aria-hidden="true"></i>${U.side === 'w' ? 'White' : 'Black'}</span>`;
 function unitAllLines(U){ if (U.soon || !U.lessons) return []; const ds = BOOKS[U.side].drillSet; return U.lessons.concat(U.deeper).flatMap(lid => LIDX[U.side][lid].lines.filter(id => ds.has(id))); }
 function unitDue(U){ const now = Date.now(); return unitAllLines(U).filter(id => { const r = Prog.rec(id); return r && r.due <= now; }).length; }
+// A unit's steps, and the last of them is the test: games to win, one down each line the unit taught, the other side
+// choosing its replies the way players do. There is no checkpoint: its questions were the unit's own positions again,
+// easy straight after the steps and no test of whether the lines hold up in a game. A skill unit (puzzles from real
+// games) ends with its second set.
+const gamesWon = U => (U.lines || []).filter(id => up(U.id)['g:' + id]).length;
 function unitSteps(U){
   const p = up(U.id);
   if (U.kind === 'skill') return [
     {key: 'idea', title: 'The habit', done: !!p.idea},
     {key: 's1', title: 'Practice set 1', done: (p.s1 || 0) >= U.passSet, best: p.s1, of: U.sets[0].length},
-    {key: 's2', title: 'Practice set 2', done: (p.s2 || 0) >= U.passSet, best: p.s2, of: U.sets[1].length},
-    {key: 'cp', title: 'Checkpoint', done: !!p.pass, best: p.cp, of: U.check.length}];
-  const seen = U.lessons.filter(l => lessonSeen(U.side, l)).length, clean = U.lines.filter(lineClean).length;
+    {key: 's2', title: 'Practice set 2', done: (p.s2 || 0) >= U.passSet, best: p.s2, of: U.sets[1].length}];
+  const won = gamesWon(U), games = {key: 'games', title: 'Win the games', done: won >= U.lines.length, n: won, of: U.lines.length};
   // a unit taught a step at a time: its steps in place of the pictures and the lines to play along
-  if (hasWalk(U)){ const dn = walkDoneN(U); return [
-    {key: 'walk', title: 'Step by step', done: dn === U.walk.length, n: dn, of: U.walk.length},
-    {key: 'drill', title: 'Drill', done: clean === U.lines.length, n: clean, of: U.lines.length},
-    {key: 'spar', title: 'Practice games', done: (p.spar || 0) >= SPAR, n: Math.min(SPAR, p.spar || 0), of: SPAR},
-    {key: 'cp', title: 'Checkpoint', done: !!p.pass, best: p.cp, of: U.quiz.length}]; }
-  return [
-    {key: 'idea', title: 'The idea', done: !!p.idea},
-    {key: 'learn', title: 'Play along', done: seen === U.lessons.length, n: seen, of: U.lessons.length},
-    {key: 'drill', title: 'Drill', done: clean === U.lines.length, n: clean, of: U.lines.length},
-    {key: 'spar', title: 'Practice games', done: (p.spar || 0) >= SPAR, n: Math.min(SPAR, p.spar || 0), of: SPAR},
-    {key: 'cp', title: 'Checkpoint', done: !!p.pass, best: p.cp, of: U.quiz.length}];
+  if (hasWalk(U)){ const dn = walkDoneN(U); return [{key: 'walk', title: 'Step by step', done: dn === U.walk.length, n: dn, of: U.walk.length}, games]; }
+  const seen = U.lessons.filter(l => lessonSeen(U.side, l)).length;
+  return [{key: 'idea', title: 'The idea', done: !!p.idea}, {key: 'learn', title: 'Play along', done: seen === U.lessons.length, n: seen, of: U.lessons.length}, games];
 }
-const unitPassed = U => !U.soon && !!up(U.id).pass;
-// the first course is finished when every open unit's checkpoint is passed; the moment is stamped once (and synced)
+// passed: every step done (stamped once, so it stays), or passed before, when the course still ended with a checkpoint
+const unitPassed = U => !U.soon && (!!up(U.id).pass || unitSteps(U).every(s => s.done));
+// stamp a unit passed the moment its last step is done; true when it is new
+function unitCheckPass(U){ if (!U || U.soon) return false; const p = up(U.id); if (p.pass || !unitSteps(U).every(s => s.done)) return false; upW(U.id).pass = Date.now(); return true; }
+// the first course is finished when every open unit is passed; the moment is stamped once (and synced)
 const baseDone = () => { const open = COURSE.filter(U => !U.soon); return open.length > 0 && open.every(unitPassed); };
 const gradAt = () => (Prog.d.course || {}).grad || 0;
 function stampGrad(){ if (gradAt() || !baseDone()) return false; const c = Prog.d.course || (Prog.d.course = {u: {}, seen: {}}); c.grad = Date.now(); S.gradNow = true; return true; }
@@ -4120,39 +4258,36 @@ function unitNextLine(U, exclude){
   const fresh = U.lines.find(id => id !== exclude && !lineClean(id)); if (fresh) return fresh;
   const now = Date.now(); return unitAllLines(U).find(id => id !== exclude && Prog.rec(id) && Prog.rec(id).due <= now) || null;
 }
-// the unit's next thing to do, so one button always leads on: a lesson played along with but not yet clean from
-// memory, then the next lesson to play along with, then the practice games and the checkpoint
+// the unit's next thing to do, so one button always leads on: the next step (watched, then from memory), or in a deep
+// dive's part the next lesson to play along with; then a game down each line not won yet
 function unitNext(U, exclude){
   if (!U || U.kind === 'skill') return null;
-  const p = up(U.id), seen = id => { const L = LIDX[U.side][(LINES[id] || {}).lesson]; return !!L && lessonSeen(U.side, L.id); };
+  const p = up(U.id);
   // step by step first: the next step not yet played from memory, watched first
   if (hasWalk(U)){ const k = U.walk.findIndex((x, j) => !p['d' + j]);
     if (k >= 0){ const st = U.walk[k];
       return p['w' + k] ? {label: `Next: step ${k + 1}, your turn`, cta: `Step ${k + 1}: your turn`, go: () => startWalk(U, k, 'try')}
         : {label: `Next: step ${k + 1} · ${st.h}`, cta: `Step ${k + 1}: ${st.h}`, go: () => startWalk(U, k, 'watch')}; } }
-  const mem = U.lines.find(id => id !== exclude && seen(id) && !lineClean(id));
-  if (mem){ const t = LIDX[U.side][LINES[mem].lesson].title; return {label: `Next: ${t} from memory`, cta: `Play ${t} from memory`, go: () => { useSide(U.side); startDrillLine(mem, '', U.id); }}; }
-  const les = U.lessons.find(l => !lessonSeen(U.side, l) && LIDX[U.side][l].lines[0] !== exclude);
-  if (les){ const t = LIDX[U.side][les].title; return {label: `Next: play along · ${t}`, cta: `Play along: ${t}`, go: () => { useSide(U.side); startGuided(LIDX[U.side][les].lines[0], U.id); }}; }
-  if (U.lines.some(id => !lineClean(id))) return null;
-  if ((p.spar || 0) < SPAR) return {label: 'Next: a practice game', cta: 'Play a practice game', go: () => doStep(U, 'spar')};
-  if (!p.pass) return {label: 'Next: the checkpoint', cta: 'Take the checkpoint', go: () => doStep(U, 'cp')};
+  if (!hasWalk(U)){ const les = U.lessons.find(l => !lessonSeen(U.side, l) && LIDX[U.side][l].lines[0] !== exclude);
+    if (les){ const t = LIDX[U.side][les].title; return {label: `Next: play along · ${t}`, cta: `Play along: ${t}`, go: () => { useSide(U.side); startGuided(LIDX[U.side][les].lines[0], U.id); }}; } }
+  // then the games: one won down each line, the other side picking a line not yet won
+  const won = gamesWon(U), n = U.lines.length;
+  if (won < n) return {label: `Next: win a game · ${won} of ${n}`, cta: won ? `Win the next game · ${won} of ${n}` : 'Win your first game', go: () => doStep(U, 'games')};
   return null;
 }
 function stepCta(U, s){
   if (!s) return `Open the ${uword(U)}`;
   if (s.key === 'learn'){ const lid = U.lessons.find(l => !lessonSeen(U.side, l)); return lid ? `Play along: ${LIDX[U.side][lid].title}` : 'Play along'; }
   if (s.key === 'walk'){ const k = U.walk.findIndex((x, j) => !up(U.id)['d' + j]); return k < 0 ? 'Watch step 1 again' : `Step ${k + 1}: ${U.walk[k].h}`; }
-  return {idea: U.kind === 'skill' ? 'Start with the habit' : 'Start with the idea', drill: 'Drill the next line', spar: 'Play a practice game', cp: 'Take the checkpoint', s1: 'Practice set 1', s2: 'Practice set 2'}[s.key];
+  return {idea: U.kind === 'skill' ? 'Start with the habit' : 'Start with the idea', games: 'Win a game', s1: 'Practice set 1', s2: 'Practice set 2'}[s.key];
 }
 function doStep(U, key){
   if (U.deep){ const p = upW(DEEPOF[U.deep].units[0].id); if (!p.o){ p.o = Date.now(); Prog.save(); } }
   if (key === 'idea'){ S.slide = 0; openUnit(U.id); return; }
   if (key === 'walk'){ const k = U.walk.findIndex((x, j) => !up(U.id)['d' + j]); if (k < 0) return startWalk(U, 0, 'watch'); return startWalk(U, k, up(U.id)['w' + k] ? 'try' : 'watch'); }
   if (key === 'learn'){ useSide(U.side); startGuided(LIDX[U.side][U.lessons.find(l => !lessonSeen(U.side, l)) || U.lessons[0]].lines[0], U.id); return; }
-  if (key === 'drill'){ useSide(U.side); const id = unitNextLine(U) || U.lines[0]; startDrillLine(id, '', U.id); return; }
-  if (key === 'spar'){ useSide(U.side); S.unit = U.id; sbStart('u:' + U.id, 'weak'); return; }
-  startQuiz(U.id, key);
+  if (key === 'games'){ useSide(U.side); S.unit = U.id; sbStart('u:' + U.id, 'real'); return; }
+  if (key === 's1' || key === 's2') startQuiz(U.id, key);
 }
 function openUnit(id){ const U = UNIT[id]; if (!U || U.soon) return; if (U.side && U.kind !== 'skill') useSide(U.side); if (S.unit !== id) S.slide = 0; S.unit = id; go('unit', {top: true}); }
 function openUnitLesson(U, lid){ useSide(U.side); S.unit = U.id; openLine(LIDX[U.side][lid].lines[0], undefined, 'unit'); }
@@ -4235,9 +4370,10 @@ function walkRow(U, w, j){
   const p = up(U.id), nodes = walkNodes(w), end = nodes[nodes.length - 1], d = !!p['d' + j], seen = !!p['w' + j];
   return `<button class="lrow" data-uwalk="${j}">${thumb(end, {coords: false, mini: true, last: N[end].u ? [N[end].u.slice(0, 2), N[end].u.slice(2, 4)] : null})}<span><b>${j + 1}. ${esc(w.h)}</b>${seen && !d ? '<span class="s">Your turn next</span>' : ''}</span><span class="tick ${d ? '' : 'no'}">${d ? ICON.check + 'Done' : ''}</span></button>`;
 }
-function drillRow(U, id){
-  const r = Prog.rec(id), L = lessonOf(id), now = Date.now(), st = !r ? ['no', ''] : r.due <= now ? ['due', r.clean ? 'Review now' : 'Again today'] : r.clean ? ['', 'Clean'] : ['due', 'Again today'];
-  return `<button class="mrow" data-udrill="${id}"><span>${esc(L.title)}</span><span class="pips">${[1,2,3,4,5].map(k => `<i class="${k <= ((r || {}).box || 0) ? 'on' : ''}"></i>`).join('')}</span><span class="tick ${st[0]}">${st[0] === '' ? ICON.check : ''}${st[1]}</span></button>`;
+// a line of the unit in the last step: won in a game, or still to win (the game decides which line comes)
+function unitGameRow(U, id){
+  const L = lessonOf(id), won = !!up(U.id)['g:' + id];
+  return `<div class="mrow wonrow" data-uline="${id}"><span>${esc(L ? L.title : '')}</span><span class="tick ${won ? '' : 'no'}">${won ? ICON.check + 'Won' : ''}</span></div>`;
 }
 function stepHTML(U, s, k, nx, open){
   const isNext = open && s === nx, prim = isNext ? 'primary' : '', dis = open ? '' : 'disabled';
@@ -4247,20 +4383,11 @@ function stepHTML(U, s, k, nx, open){
   if (s.key === 'idea') body = head(U.kind === 'skill' ? 'The habit' : 'The idea');
   else if (s.key === 'walk') body = head('Step by step', `${s.n}/${s.of}`) + '<p class="sp">Watch a step, then play it yourself</p>' + `<div class="sx"><div class="lrows">${U.walk.map((w, j) => walkRow(U, w, j)).join('')}</div></div>`;
   else if (s.key === 'learn') body = head('Play along', `${s.n}/${s.of}`) + `<div class="sx"><div class="lrows">${U.lessons.map(l => lessonRow(U, l)).join('')}</div></div>`;
-  else if (s.key === 'drill'){
-    const nl = unitNextLine(U), due = unitDue(U);
-    body = head('Drill', `${s.n}/${s.of}`) + `<div class="sx"><div class="mtable">${U.lines.map(id => drillRow(U, id)).join('')}</div>
-      <div class="lesson-actions"><button class="btn ${prim}" data-ustep="drill" ${dis || (nl ? '' : 'disabled')}>${s.done ? (due ? `Review ${due} due ${due === 1 ? 'line' : 'lines'}` : 'Nothing due') : 'Drill the next line'}</button></div></div>`;
-  }
-  else if (s.key === 'spar') body = head('Practice games', `${s.n}/${s.of}`) + `<p class="sp">Without a slip</p>
-      <div class="sx"><div class="lesson-actions"><button class="btn ${prim}" data-ustep="spar" ${dis}>Play a practice game</button></div></div>`;
+  else if (s.key === 'games') body = head('Win the games', `${s.n}/${s.of}`) + `<p class="sp">A game down each line, without a slip. The other side picks the line.</p>
+      <div class="sx"><div class="mtable">${U.lines.map(id => unitGameRow(U, id)).join('')}</div>
+      <div class="lesson-actions"><button class="btn ${prim}" data-ustep="games" ${dis}>${s.done ? 'Play another game' : s.n ? 'Win the next game' : 'Win your first game'}</button></div></div>`;
   else if (s.key === 's1' || s.key === 's2') body = head(s.title, s.best !== undefined ? `${s.best}/${s.of}` : '') + `<p class="sp">${U.passSet} of ${s.of} clears it</p>
       <div class="sx"><div class="lesson-actions"><button class="btn ${prim}" data-ustep="${s.key}" ${dis}>${s.best !== undefined ? 'Try it again' : 'Start the set'}</button></div></div>`;
-  else {
-    const n = s.of, need = U.kind === 'skill' ? U.passCheck : U.pass;
-    body = head('Checkpoint', s.best !== undefined ? `${s.best}/${n}` : '') + `<p class="sp">${need} of ${n} to pass</p>
-      <div class="sx"><div class="lesson-actions"><button class="btn ${prim}" data-ustep="cp" ${dis}>${s.done ? 'Take it again' : 'Take the checkpoint'}</button></div></div>`;
-  }
   return `<li class="step ${s.done ? 'done' : ''} ${isNext ? 'next' : ''} ${S.stepOpen === U.id + ':' + s.key ? 'open' : ''}" data-skey="${U.id}:${s.key}"><span class="sn">${s.done ? ICON.check : stepPic(s.key) || k + 1}</span><div>${body}</div></li>`;
 }
 // On a phone a unit lays open only the step that is next; the others are their name and their count, and a tap on one
@@ -4305,10 +4432,9 @@ function renderUnit(){
   wireSteps();
   view.querySelectorAll('[data-ustep]').forEach(b => b.onclick = () => { if (b.dataset.ustep === 'idea'){ S.slide = 0; renderUnit(); const el = document.getElementById('ideaBoard'); if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({behavior: reduced ? 'auto' : 'smooth'}); return; } doStep(U, b.dataset.ustep); });
   view.querySelectorAll('[data-ulesson]').forEach(b => b.onclick = () => { useSide(U.side); startGuided(LIDX[U.side][b.dataset.ulesson].lines[0], U.id); });
-  view.querySelectorAll('[data-udrill]').forEach(b => b.onclick = () => { useSide(U.side); startDrillLine(b.dataset.udrill, '', U.id); });
 }
 
-/* checkpoint and practice sets: one position at a time, scored on the first try */
+/* a skill unit's practice sets: one position at a time, scored on the first try */
 // what each kind of skill unit asks for. Positions in all three come from your own games, at the moment it went wrong.
 const goal = it => it.best === undefined ? 'keeps everything safe' : it.best >= 70 ? 'keeps the win' : it.best >= 35 ? 'holds the draw' : 'keeps you in the game';
 const SKILL = {
@@ -4326,13 +4452,13 @@ const SKILL = {
     legend: ['what came next', 'your move']}
 };
 const skillOf = U => SKILL[(U && U.skill) || 'threats'];
-const quizName = set => set === 'cp' ? 'Checkpoint' : set === 's1' ? 'Practice set 1' : 'Practice set 2';
-const quizPass = (U, set) => U.kind === 'skill' ? (set === 'cp' ? U.passCheck : U.passSet) : U.pass;
+const quizName = set => set === 's1' ? 'Practice set 1' : 'Practice set 2';
+const quizPass = U => U.passSet;
 function viewSide(){ if (S.view === 'explore' && S.ex) return S.ex.side || SIDE; if (S.view === 'endings' && S.egState) return S.egState.me; const Q = S.view === 'quiz' && S.quizState; if (Q){ const it = Q.items[Q.k]; if (it && it.me) return it.me; } return SIDE; }
 function startQuiz(uid, set){
-  const U = UNIT[uid]; if (!U) return;
+  const U = UNIT[uid]; if (!U || !U.sets) return;      // a skill unit's practice sets: the only quizzes left
   if (U.kind !== 'skill') useSide(U.side);
-  const items = U.kind === 'skill' ? (set === 'cp' ? U.check : U.sets[set === 's1' ? 0 : 1]) : U.quiz;
+  const items = U.sets[set === 's1' ? 0 : 1];
   S.unit = uid;
   S.quizState = {kind: 'q', unit: uid, set, items, k: 0, res: [], tries: 0, state: 'play', sel: null, busy: false, flash: null, hint: null, msg: '', view: null, lastU: null, arrows: null};
   S.view = 'quiz'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
@@ -4431,14 +4557,14 @@ function quizNext(){
 }
 function quizFinish(){
   const Q = S.quizState, U = UNIT[Q.unit], score = Q.res.filter(Boolean).length, need = quizPass(U, Q.set), p = upW(U.id);
-  if (Q.set === 'cp'){ const was = !!p.pass; p.cp = Math.max(p.cp || 0, score); if (score >= need && !p.pass) p.pass = Date.now(); Q.unlockedNow = !was && !!p.pass; }
-  else p[Q.set] = Math.max(p[Q.set] || 0, score);
+  p[Q.set] = Math.max(p[Q.set] || 0, score);
+  Q.unlockedNow = unitCheckPass(U);      // the second set cleared (with the habit and the first) passes a skill unit
   // the board then shows the first miss with its answer (or the last position if there was none)
   const miss = Q.res.findIndex(r => !r);
   Object.assign(Q, {state: 'done', view: null, lastU: null, arrows: null, flash: null, hint: null, sel: null});
   if (miss >= 0){ const it = Q.items[miss], d = it.threat || it.reply; Q.k = miss; Q.arrows = it.fen ? [it.safe[0].slice(0, 4) + 'g'].concat(d ? [d.slice(0, 4) + 'r'] : []) : [it.ans.slice(0, 4) + 'g']; }
-  // the last unit's checkpoint finishes the course: straight to the big moment (the score waits one click away)
-  const grad = Q.set === 'cp' && Q.unlockedNow && !U.deep && stampGrad();
+  // a practice set that passes the last unit finishes the course: straight to the big moment (the score waits one click away)
+  const grad = Q.unlockedNow && !U.deep && stampGrad();
   Prog.save();
   if (grad){ S.view = 'grad'; setHash(); render(); pageTo(0); return; }
   render();
@@ -4463,13 +4589,13 @@ function quizPanelHTML(){
   const Q = S.quizState, U = UNIT[Q.unit], n = Q.items.length, need = quizPass(U, Q.set), it = Q.items[Q.k], threat = !!it.fen;
   const dots = `<span class="dots" role="img" aria-label="${Q.res.filter(Boolean).length} right so far">${Q.items.map((_, k) => `<i class="${k < Q.res.length && Q.res[k] !== undefined ? (Q.res[k] ? 'on' : 'miss') : k === Q.k && Q.state !== 'done' ? 'cur' : ''}"></i>`).join('')}</span>`;
   if (Q.state === 'done'){
-    const score = Q.res.filter(Boolean).length, passed = score >= need, nxt = nextUnitAfter(U), opened = Q.set === 'cp' && passed && nxt && unitOpen(nxt);
+    const score = Q.res.filter(Boolean).length, passed = score >= need, nxt = nextUnitAfter(U), opened = Q.unlockedNow && nxt && unitOpen(nxt);
     const misses = Q.items.filter((_, k) => !Q.res[k]);
-    const fin = Q.set === 'cp' && passed && U.deep && deepDone(DEEPOF[U.deep]);   // the last part of a deep dive
-    const msg = passed ? (Q.set === 'cp' ? (opened ? `Passed. ${unitNo(nxt)} is open.` : fin ? 'Passed. Deep dive finished.' : !U.deep && gradAt() && Q.unlockedNow ? 'Passed. Course finished.' : 'Passed.') : 'Set cleared.') : `${need} to pass.`;
+    const fin = Q.unlockedNow && U.deep && deepDone(DEEPOF[U.deep]);   // the last part of a deep dive
+    const msg = passed ? (Q.unlockedNow ? (opened ? `Unit passed. ${unitNo(nxt)} is open.` : fin ? 'Passed. Deep dive finished.' : !U.deep && gradAt() ? 'Unit passed. Course finished.' : 'Unit passed.') : 'Set cleared.') : `${need} to clear it.`;
     return `<div class="dpanel"><div class="qhead">${dots}</div>
       <div class="donebox ${passed ? '' : 'bad'}"><div class="bigstat"><b class="tnum">${score} of ${n}</b><span>${msg}</span></div>
-        ${typeof Coach !== 'undefined' && Coach.quizNote ? Coach.quizNote(Q, U) : ''}${misses.length ? `<div class="slips">${misses.map(missCard).join('')}</div>` : ''}
+        ${misses.length ? `<div class="slips">${misses.map(missCard).join('')}</div>` : ''}
         <div class="lesson-actions">${opened ? `<button class="btn primary" data-unit="${nxt.id}">Go to ${unitNo(nxt).toLowerCase()}</button>` : fin ? '<button class="btn primary" data-lib>Back to the library</button>' : !U.deep && gradAt() && Q.unlockedNow ? '<button class="btn primary" data-grad>See your course complete</button>' : ''}<button class="btn ${passed ? '' : 'primary'}" id="qAgain">Try again</button><button class="btn ${passed && !opened && !fin ? 'primary' : 'ghost'}" data-unit="${U.id}">Back to the ${uword(U)}</button></div></div></div>`;
   }
   const K = skillOf(U);
@@ -4479,7 +4605,7 @@ function quizPanelHTML(){
   const ask = `<ul class="bul ask">${askL.map(x => `<li>${x}</li>`).join('')}</ul>`;
   const status = Q.state === 'play' ? (Q.tries ? `<div class="status bad"><span class="bub"></span>Try again</div>` : '')
     : Q.state === 'shown' ? `<div class="status"><span class="bub"></span>${Q.res[Q.k] ? 'Right first time' : 'Solved'}</div>` : `<div class="status bad"><span class="bub"></span>${Q.busy ? `${esc(OPP)} replies…` : 'Not safe'}</div>`;
-  const eng = threat && Q.set !== 'cp' && it.ff ? `<button class="btn ghost" id="qEngine" ${Q.busy ? 'disabled' : ''}>See it with the engine</button>` : '';
+  const eng = threat && it.ff ? `<button class="btn ghost" id="qEngine" ${Q.busy ? 'disabled' : ''}>See it with the engine</button>` : '';
   const rr = threat && Q.state === 'refuted' && it.refute ? it.refute[Q.lastTry] : null;
   const act = Q.state === 'shown' ? `<div class="lesson-actions"><button class="btn primary" id="qNext">${Q.k < n - 1 ? 'Next position' : 'See your score'}</button>${eng}</div>`
     : Q.state === 'refuted' ? `<div class="lesson-actions"><button class="btn primary" id="qRetry" ${Q.busy ? 'disabled' : ''}>Try again</button>${rr && (rr[3] || []).length ? `<button class="btn" id="qPlay" ${Q.busy ? 'disabled' : ''}>Play it out on the board</button>` : ''}${eng}</div>`
@@ -4504,8 +4630,8 @@ function wireQuizPanel(){
 function renderQuiz(){
   const Q = S.quizState; if (!Q || !UNIT[Q.unit]){ go('course'); return; }
   const U = UNIT[Q.unit], it = Q.items[Q.k];
-  view.innerHTML = `<div class="crumbs"><button class="btn up" data-unit="${U.id}"><i class="upi" aria-hidden="true"></i><b>${esc(U.title)}</b></button><span class="where">${unitNo(U)} · ${quizName(Q.set)}</span></div>
-  <div class="sgrid"><div class="bcol"><div class="board ${Q.state !== 'done' ? 'input' : ''}" id="db"></div>
+  view.innerHTML = `<div class="sgrid hasup"><div class="upbar">${upBtn(esc(U.title), `data-unit="${U.id}"`, `${unitNo(U)} · ${quizName(Q.set)}`)}</div>
+  <div class="bcol"><div class="board ${Q.state !== 'done' ? 'input' : ''}" id="db"></div>
     ${it.fen ? `<div class="legend" style="margin-top:10px"><span><i style="background:var(--arr-r)"></i>${skillOf(U).legend[0]}</span><span><i style="background:var(--arr-g)"></i>${skillOf(U).legend[1]}</span></div>` : ''}</div>
     <div class="ccol"><div id="qpanel">${quizPanelHTML()}</div></div></div>`;
   renderDrillBoard(); wireQuizPanel(); wireBoardInput();
@@ -5006,7 +5132,7 @@ function exChess(upto){ const X = S.ex, ch = new Chess(X.start); for (const u of
 const _exw = {key: '', words: []};
 function exWords(){ const X = S.ex, key = X.start + '|' + X.moves.join(' '); if (_exw.key !== key){ _exw.key = key; _exw.words = lineWords(X.start, X.moves, 400); } return _exw.words; }
 // where the board with the engine was opened from, as its way back says it
-const EX_BACK = {sandbox: 'your game', study: 'the lesson', unit: 'the unit', quiz: 'the checkpoint', drill: 'the drill', endings: 'the ending', egunit: 'the unit', games: 'your games', learn: 'the opening'};
+const EX_BACK = {sandbox: 'your game', study: 'the lesson', unit: 'the unit', quiz: 'the practice set', drill: 'the drill', endings: 'the ending', egunit: 'the unit', games: 'your games', learn: 'the opening'};
 function exBack(){
   const X = S.ex, b = X && X.back; exStopAuto(); EngineUI.detach();
   if (!b || !b.view || b.view === 'explore'){ go('course'); return; }
@@ -5166,6 +5292,7 @@ function wireExInput(){
 /*__DASH_JS__*/
 /*__HELP_JS__*/
 /*__TRAIN_JS__*/
+/*__RATING_JS__*/
 
 /*__ENDINGS_JS__*/
 

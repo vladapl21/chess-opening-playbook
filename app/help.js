@@ -11,31 +11,38 @@ const Help = {
     return [
       ['start', 'Getting started', [
         ['What is mychessprep.com?', ['It teaches you a set of openings to play with White and with Black: your book.', 'The lines are the ones players at your level really meet, so what you learn comes up in your games.']],
-        ['Where do I start?', ['Home. Each unit teaches one opening a step at a time: watch a step, then play it from memory.', 'After the steps: drill the unit\'s lines, play its practice games, then pass its checkpoint.']],
+        ['Where do I start?', ['Home. Each unit teaches one opening a step at a time: watch a step, then play it from memory.', 'Then win a game down each of the unit\'s lines, without a slip. That passes the unit and opens the next.']],
+        ['How does a unit end?', ['With games, not a quiz: the other side picks one of the unit\'s lines the way players do, and a game won without a slip wins that line.', 'Win every line and the unit is passed. An endings unit ends the same way: its whole line alone, with no arrow, then new positions of the same kind.']],
         ['What is each tab for?', ['<b>Home</b>: the course, unit by unit, with the endings under it.', '<b>Train</b>: pick any spot in your book and learn every branch from it, or let the coach pick the spots you slip on.',
-          '<b>Sandbox</b>: practice games where the other side plays what real players choose.', '<b>Endings</b>: the endgames every player needs.', '<b>Your games</b>: how you score, and where your games leave your book.', '<b>Shop</b>: outfits for your coach, paid for with tokens.']]
+          '<b>Sandbox</b>: practice games where the other side plays what real players choose.', '<b>Endings</b>: the endgames every player needs.', '<b>Your games</b>: how you score, and where your games leave your book.', '<b>Social</b>: your ratings on the leaderboard.', '<b>Shop</b>: outfits for your coach, paid for with tokens.']]
       ]],
       ['board', 'On the board', [
         ['How do I move a piece?', ['Drag it, or tap it and then tap the square.', 'On a phone the piece grows under your finger, and a soft disc marks the square it will land on.']],
         ['What do the arrows mean?', [`${sw('g')}<b>Green</b>: your book's move.`, `${sw('r')}<b>Red</b>: the move you played when it wasn't your book's, or a threat to watch.`,
-          `${sw('e')}<b>Purple</b>: the engine's best moves, the boldest first.`, `${sw('b')}<b>Blue</b>: another idea a lesson points out.`]],
-        ['What do the signs on the moves mean?', [`${mk('key')} the move that punishes a mistake.`, `${mk('slip')}, ${mk('mistake')} and ${mk('blunder')}: how much a move gives away.`, 'They show in lessons, and on the board as you play a line or a practice game. A checkpoint shows none: it asks for the move.']],
+          `${sw('e')}<b>Purple</b>: the engine's best moves, the boldest first.`, `${sw('b')}<b>Blue</b>: another idea a lesson points out.`, '<i class="hsw" style="--c:var(--dr-o)" aria-hidden="true"></i><b>Orange</b>: an arrow you draw yourself (a square you mark is red).']],
+        ['Can I draw on the board?', ['Yes, with a mouse: press the right button on a square and drag to another to draw an arrow; press it on a square to mark the square. The same again takes it off.', 'Hold Shift to draw in green, Alt (Option on a Mac) in blue. A left click on the board clears it all, and so does a move. On a Mac, Control and a click is the right button.']],
+        ['What do the signs on the moves mean?', [`${mk('key')} the move that punishes a mistake.`, `${mk('slip')}, ${mk('mistake')} and ${mk('blunder')}: how much a move gives away.`, 'They show in lessons, and on the board as you play a line or a practice game. A practice set shows none: it asks for the move.']],
         ['What are the numbers on my pieces?', ['The order your moves brought them out. A purple number is a move this line plays in another order than the main line.', 'The Move numbers switch beside the board turns them off.']],
         ['What does the bar beside the board show?', ['Who is better: the white part grows as White gets better, and fills the bar at checkmate.', 'The number is in pawns: plus means White is better, minus means Black is, whichever colour you play.']],
-        ['When can I see the engine?', ['In a lesson (the Engine switch), on the board with the engine, and as soon as a line, a practice game or a checkpoint is over.', 'Never while you are being asked for a move.']],
+        ['When can I see the engine?', ['In a lesson (the Engine switch), on the board with the engine, and as soon as a line, a branch in Train, a practice game or an ending is over.', 'Then step back through the moves, or move a piece of either side to look at another line. Never while you are being asked for a move.']],
         ['Can I try a move of my own?', ['Yes. On a lesson\'s board move any piece: a move your book plays opens its line, any other opens the board with the engine.']]
       ]],
       ['learn', 'Learning your book', [
-        ['How does Train work?', ['<b>For you</b>: spots picked from where you slip and where your games leave your book.', '<b>Your openings</b>: open an opening, follow the replies and stop at any spot.',
+        ['How does Train work?', ['<b>For you</b>: spots picked from where you slip and where your games leave your book, each with how long it takes.', '<b>Your openings</b>: open an opening, follow the replies and stop at any spot.',
           '<b>Learn</b> shows each branch from the spot move by move, with the reason for every move, then you play it from memory.', '<b>From memory</b> asks for every branch with no arrows. A branch you slip on comes round again.']],
+        ['What does Train this mean?', ['The openings that need you most. Each weighs by how much of your games it holds that you would not play from memory today: how often you meet its lines, times how well you know them now.', 'Where your games say so it also weighs how you score there against your average, and where your own move left your book.']],
+        ['How long does a session take?', ['The time on a card counts your moves in each branch, slower for lines that are new or slipped, with the slips you are likely to make.', 'It learns your own pace as you play.']],
         ['When does a line come back?', ['Play it clean and it comes back after a day, then after 2, 4, 8 and 16 days.', 'A slip starts it again: it is due at once.']],
         ['What happens when I play a wrong move?', ['The move goes back. The coach says why it isn\'t your book\'s move and what your book plays: play the green arrow to carry on.', 'A slip counts once, before anything is said.']],
         ['What are today\'s five?', ['Five lines a day, picked for you: what you slipped on, what is due, then new lines from lessons you have studied.', 'Five lines on a day keep your streak going.']],
         ['What is the Sandbox for?', ['Practice games. The other side plays the moves real players choose; you play your book.', 'A game ends where your book does. Clean games in a row make your run.']]
       ]],
-      ['progress', 'Streaks, levels and the shop', [
+      ['progress', 'Streaks, levels, ratings and the shop', [
         ['How does the streak work?', ['A day with five lines played counts: today\'s five, or any five.', 'Miss up to three days in a row and the streak is on hold, not lost: play five lines and it carries on.']],
-        ['How do I earn points?', ['Lessons, steps, clean lines, practice games, checkpoints and finished days all give points.', 'Each level needs a few more points than the one before.']],
+        ['How do I earn points?', ['Everything played on a board: lessons, steps, clean lines, practice games, endings, practice sets, missed shots, your last games drilled, units passed and finished days.', 'Each level needs a few more points than the one before.']],
+        ['What is my opening rating?', ['How much of your book you would play from memory today, on a scale that starts at 1000. The lines you meet most count most.', 'Clean lines move it up; a slip, or a line left past its review, moves it down. It is on Train and on Social.']],
+        ['What is my ending rating?', ['It starts at 1000 and goes up as you win endings rated near or above it, and down as they get away.', 'It is on the Endings tab and on Social.']],
+        ['Who is on the leaderboard?', ['You, the players of the website who are signed in, and bots. Bots and coaches are marked: their ratings move a little every day.', 'Settings, Show me on the leaderboard, takes you off it.']],
         ['How do I get tokens?', ['One for each badge, one for every third day in a row, and one for each level from 5 on.', 'The shop opens at level 5, with a new shelf every day.']]
       ]],
       ['games', 'Your games', [
@@ -50,7 +57,8 @@ const Help = {
       ]]
     ];
   },
-  KEYS: [['← →', 'Back or forward one move'], ['Home End', 'The first or the last move'], ['F', 'Flip the board (the board with the engine)'], ['Enter', 'The next practice game (Sandbox)'], ['Esc', 'Close a sheet'], ['?', 'This help']],
+  KEYS: [['← →', 'Back or forward one move'], ['Home End', 'The first or the last move'], ['F', 'Flip the board (the board with the engine)'], ['Enter', 'The next practice game (Sandbox)'], ['Esc', 'Close a sheet'], ['?', 'This help'],
+    ['Right-drag', 'Draw an arrow (Shift: green, Alt: blue)'], ['Right-click', 'Mark a square'], ['Click', 'Clear what you drew']],
   sheet(){ return document.getElementById('helpSheet'); },
   isOpen(){ const h = this.sheet(); return !!h && !h.hidden; },
   open(at){

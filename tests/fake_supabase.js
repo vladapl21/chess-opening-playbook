@@ -1,6 +1,6 @@
 /* A stand-in for supabase-js in the browser tests. It exposes the same calls the app uses
    (auth.signUp, signInWithPassword, signOut, resetPasswordForEmail, updateUser, getUser, onAuthStateChange,
-   from(table).select().eq().maybeSingle(), from(table).upsert()) and sends each one to a fake server
+   from(table).select().eq().maybeSingle(), select().order().limit(), from(table).upsert(), delete().eq()) and sends each one to a fake server
    that the Playwright test runs, so two browser contexts behave like two devices on one account. */
 (function(){
   function createClient(url, key){
@@ -46,12 +46,16 @@
     };
     function from(table){
       return {
+        // a row (maybeSingle), or the rows in order (awaited as it is: order and limit, as the leaderboard asks)
         select(cols){
           const q = {table, cols, filters: {}};
-          const b = {eq(c, v){ q.filters[c] = v; return b; }, async maybeSingle(){ const r = await call('select', q); return {data: r.row || null, error: r.error || null}; }};
+          const b = {eq(c, v){ q.filters[c] = v; return b; }, order(c, o){ q.order = [c, !!(o && o.ascending)]; return b; }, limit(n){ q.limit = n; return b; },
+            async maybeSingle(){ const r = await call('select', q); return {data: r.row || null, error: r.error || null}; },
+            then(ok, bad){ return call('list', q).then(r => ({data: r.rows || null, error: r.error || null})).then(ok, bad); }};
           return b;
         },
-        async upsert(row){ const r = await call('upsert', {table, row}); return {data: null, error: r.error || null}; }
+        async upsert(row){ const r = await call('upsert', {table, row}); return {data: null, error: r.error || null}; },
+        delete(){ const q = {table, filters: {}}; const b = {eq(c, v){ q.filters[c] = v; return b; }, then(ok, bad){ return call('delete', q).then(r => ({data: null, error: r.error || null})).then(ok, bad); }}; return b; }
       };
     }
     return {auth, from};

@@ -216,7 +216,7 @@ def main():
     assert body.count("/*__OPENINGS__*/''") == 1
     body = body.replace("/*__OPENINGS__*/''", dump(NAMES.page_table()))
     # the game analysis, the move explainer and the product shell (welcome, games in, choices, the coach, the tour) live in their own files
-    for mark, name in (('/*__INSIGHT__*/', 'insight.js'), ('/*__ANALYZE__*/', 'analyze.js'), ('/*__IDEAS__*/', 'ideas.js'), ('/*__WHY_JS__*/', 'why.js'), ('/*__PRODUCT_JS__*/', 'product.js'), ('/*__PRODUCT_CSS__*/', 'product.css'), ('/*__DASH_JS__*/', 'dash.js'), ('/*__DASH_CSS__*/', 'dash.css'), ('/*__HELP_JS__*/', 'help.js'), ('/*__HELP_CSS__*/', 'help.css'), ('/*__TRAIN_JS__*/', 'train.js'), ('/*__TRAIN_CSS__*/', 'train.css'),
+    for mark, name in (('/*__INSIGHT__*/', 'insight.js'), ('/*__ANALYZE__*/', 'analyze.js'), ('/*__IDEAS__*/', 'ideas.js'), ('/*__WHY_JS__*/', 'why.js'), ('/*__PRODUCT_JS__*/', 'product.js'), ('/*__PRODUCT_CSS__*/', 'product.css'), ('/*__DASH_JS__*/', 'dash.js'), ('/*__DASH_CSS__*/', 'dash.css'), ('/*__HELP_JS__*/', 'help.js'), ('/*__HELP_CSS__*/', 'help.css'), ('/*__TRAIN_JS__*/', 'train.js'), ('/*__TRAIN_CSS__*/', 'train.css'), ('/*__RATING_JS__*/', 'rating.js'), ('/*__SOCIAL_CSS__*/', 'social.css'),
                        ('/*__ENDINGS_JS__*/', 'endings.js'), ('/*__ENDINGS_CSS__*/', 'endings.css'), ('/*__DESK_CSS__*/', 'desk.css'), ('/*__PHONE_CSS__*/', 'phone.css')):
         assert body.count(mark) == 1, mark
         src = (paths.APP / name).read_text()

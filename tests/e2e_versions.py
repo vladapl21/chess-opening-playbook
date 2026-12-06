@@ -94,8 +94,8 @@ with sync_playwright() as p:
     assert pg.query_selector('#changed') is None and 'changed' not in pg.inner_text('#view').lower()
     pg.screenshot(path=out + 'v_course_note.png')
     pg.click(f'[data-unit="{UNIT}"]'); pg.wait_for_timeout(500)
-    row = pg.inner_text(f'[data-udrill="{CHANGED}"]').replace('\n', ' | '); print('unit row:', row)
-    assert 'Changed' not in row and row.split('|')[-1].strip() == pg.inner_text(f'[data-udrill="{SAME}"]').split('\n')[-1].strip(), 'both rows read the same'
+    row = pg.inner_text(f'[data-uline="{CHANGED}"]').replace('\n', ' | '); print('unit row:', row)
+    assert 'Changed' not in row and pg.get_attribute(f'[data-uline="{CHANGED}"] .tick', 'class') == pg.get_attribute(f'[data-uline="{SAME}"] .tick', 'class'), 'both rows read the same'
     pg.screenshot(path=out + 'v_unit.png', full_page=True)
     pg.evaluate(f"useSide('b'); startDrillLine('{CHANGED}')"); pg.wait_for_timeout(900)
     txt = pg.inner_text('.dpanel'); print('drill panel:', txt.replace('\n', ' | ')[:160])

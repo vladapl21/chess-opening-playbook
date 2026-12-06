@@ -6,7 +6,7 @@ on every other move would say nothing). In a lesson: the chip and its sentence o
 the icon in the list of moves and the legend under it, and no second chip that says the same in other words. The signs
 are the ones players know, in colours close to the familiar ones but not the same, in both themes. In a drill and in a
 Sandbox game the mark shows on the board with the move, with its word for a moment, and the sign beside the piece that
-made the key move stays while the other side answers; a checkpoint shows none.
+made the key move stays while the other side answers.
 
 Names: the opening's name as a trail with the line's own name large, and in the lists of moves the name each move starts.
 
@@ -150,9 +150,9 @@ with sync_playwright() as p:
         pg.wait_for_timeout(150)
     assert pg.locator('#db g.mkl').count() == 1
     pg.evaluate("renderDrillBoard()"); assert pg.locator('#db g.mkl').count() == 0 and pg.locator('#db g.mkb').count() >= 1
-    # a checkpoint shows no marks: there the position is the question
-    pg.evaluate("S.drill = S.drillState = null; startQuiz(COURSE.find(U => U.side === 'w' && U.quiz && U.quiz.length).id)"); pg.wait_for_timeout(700)
-    assert pg.evaluate("S.view") == 'quiz' and pg.locator('#db g.mkb, #db g.mkl').count() == 0, 'no marks in a checkpoint'
+    # a practice set shows no marks: there the position is the question
+    pg.evaluate("S.drill = S.drillState = null; startQuiz('threats', 's1')"); pg.wait_for_timeout(700)
+    assert pg.evaluate("S.view") == 'quiz' and pg.locator('#db g.mkb, #db g.mkl').count() == 0, 'no marks in a practice set'
 
     # ---- a Sandbox game: the same on the board, the other side's card says it, and the list is marked as the game goes
     pg.evaluate("S.quizState = null; useSide('w'); go('sandbox')"); pg.wait_for_timeout(400)

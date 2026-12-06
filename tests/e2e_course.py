@@ -1,4 +1,4 @@
-"""End-to-end checks for the course: the path, unit pages, unit drills, practice games, checkpoints and the threat sets."""
+"""End-to-end checks for the course: the path, unit pages, the steps, the games that end a unit, and the threat sets."""
 import random
 from playwright.sync_api import sync_playwright
 from e2e_white import drag, click_move, launch, out
@@ -90,7 +90,7 @@ with sync_playwright() as p:
     pg.click('#cGo'); pg.wait_for_timeout(500)
     w = pg.evaluate("({view: S.view, walk: S.drill.walk, guided: !!S.drill.guided, unit: S.drill.unit, side: SIDE, tab: document.querySelector('.tabs [aria-selected=\"true\"]').dataset.view})")
     assert w == {'view': 'drill', 'walk': {'u': 'w-italian', 'k': 0, 'mode': 'watch'}, 'guided': True, 'unit': 'w-italian', 'side': 'w', 'tab': 'course'}, w
-    assert pg.locator('.crumbs [data-unit="w-italian"]').count() == 1, 'a way back to the unit above the board'
+    assert pg.locator('.upbar [data-unit="w-italian"]').count() == 1, 'a way back to the unit over the panel'
     W0 = pg.evaluate("UNIT['w-italian'].walk[0]")
     assert pg.text_content('.wpanel .kicker').startswith('Step 1 of ') and pg.text_content('.wpanel h3') == W0['h'] and W0['rule'] in pg.text_content('.wpanel .grule'), pg.text_content('.wpanel')
     u = my_turn(pg)
@@ -126,8 +126,8 @@ with sync_playwright() as p:
     pg.click('#wNext'); pg.wait_for_timeout(400)
     assert pg.evaluate('[S.drill.walk, S.drill.i]') == [{'u': 'w-italian', 'k': 1, 'mode': 'watch'}, W1['f']]
     # the unit: the steps with the first one done, the same next step on its button; the step's picture is where it ends
-    pg.click('.crumbs [data-unit="w-italian"]'); pg.wait_for_timeout(400)
-    assert pg.evaluate("[S.view, unitSteps(UNIT['w-italian']).map(s => s.key)]") == ['unit', ['walk', 'drill', 'spar', 'cp']]
+    pg.click('.upbar [data-unit="w-italian"]'); pg.wait_for_timeout(400)
+    assert pg.evaluate("[S.view, unitSteps(UNIT['w-italian']).map(s => s.key)]") == ['unit', ['walk', 'games']], 'the steps, then the games: no drill, no practice games, no checkpoint'
     rows = pg.evaluate("[...document.querySelectorAll('[data-uwalk]')].map(b => b.innerText.replace(/\\n/g, ' | '))")
     print('step rows:', rows[:3], '…', len(rows))
     assert len(rows) == pg.evaluate("UNIT['w-italian'].walk.length") and 'Done' in rows[0] and 'Done' not in rows[1]
@@ -135,47 +135,51 @@ with sync_playwright() as p:
     pg.click('#iNext'); pg.wait_for_timeout(200)
     assert pg.text_content('.ideacap h3') == W1['h'] and W1['rule'].split('. ')[0] in pg.text_content('.ideacap'), pg.text_content('.ideacap')
     pg.screenshot(path=out + 'c_unit_walk.png', full_page=True)
-    # the unit's drill: a whole line from move one; a slip keeps the same line in front, clean leads to the next step
-    pg.click('[data-ustep="drill"]'); pg.wait_for_timeout(400)
-    assert pg.evaluate('[S.drill.unit, !!S.drill.walk, S.drill.hint]') == ['w-italian', False, None]
-    u = my_turn(pg); play(pg, wrong_move(pg, u)); pg.wait_for_timeout(700)
-    assert drill_unit_line(pg) == 'done' and pg.evaluate('S.drill.mistakes') == 1
-    acts = pg.evaluate("[...document.querySelectorAll('.donebox .lesson-actions .btn')].map(b => [b.id || ('unit:' + (b.dataset.unit || '')), b.classList.contains('primary')])")
-    assert acts[0] == ['dAgain', True] and not any(p for _, p in acts[1:]) and pg.locator('#dUnitNext').count() == 0, acts
-    pg.click('#dAgain'); pg.wait_for_timeout(300)
-    assert drill_unit_line(pg) == 'done' and pg.evaluate('S.drill.mistakes') == 0
-    nx = pg.inner_text('#dUnitNext'); print('clean done box:', pg.inner_text('.donebox').replace('\n', ' | ')[:200])
-    assert nx == 'Next: step 2 · ' + W1['h'] and 'primary' in pg.get_attribute('#dUnitNext', 'class'), nx
-    pg.click('.donebox [data-unit="w-italian"]'); pg.wait_for_timeout(400)
-    print('drill step:', pg.locator('.step').nth(1).locator('.cnt').inner_text())
-    pg.click('[data-ustep="cp"]'); pg.wait_for_timeout(500)
-    pg.screenshot(path=out + 'c_checkpoint.png')
-    r = quiz(pg, wrong_first=(2,)); print('checkpoint 1:', r)
-    assert r['state'] == 'done' and r['res'].count(True) == 5
-    pg.screenshot(path=out + 'c_checkpoint_done.png')
-    assert pg.evaluate("unitPassed(UNIT['w-italian']) && unitOpen(UNIT['b-slav'])")
+    # ---- the last step: a game won without a slip down each of the unit's lines, the other side choosing the line
+    pg.evaluate("(() => { const U = UNIT['w-italian'], p = upW(U.id); U.walk.forEach((w, k) => { p['w' + k] = p['w' + k] || Date.now(); p['d' + k] = p['d' + k] || Date.now(); }); Prog.save(); render(); })()"); pg.wait_for_timeout(300)
+    n_lines = pg.evaluate("UNIT['w-italian'].lines.length")
+    assert pg.inner_text('#uGo') == 'Win your first game' and pg.locator('.step.next .wonrow').count() == n_lines, pg.inner_text('#uGo')
+    pg.click('[data-ustep="games"]'); pg.wait_for_timeout(600)
+    assert pg.evaluate("[S.view, S.drill.scope, S.drill.odds]") == ['sandbox', 'u:w-italian', 'real']
+    # a game with a slip wins nothing
+    for _ in range(80):
+        st = pg.evaluate("({busy: S.drill.busy, mine: myTurnAt(S.drill.node), state: S.drill.state})")
+        if st['state'] == 'done' or (st['mine'] and not st['busy']): break
+        pg.wait_for_timeout(150)
+    good = pg.evaluate("sbMyKids(sbAt(S.drill)).map(c => N[c].u)[0]")
+    play(pg, [m for m in pg.evaluate('legalFor()') if m != good and len(m) == 4][0]); pg.wait_for_timeout(700)
+    r = spar_clean(pg); assert r['slips'] == 1 and pg.evaluate("gamesWon(UNIT['w-italian'])") == 0, r
+    assert 'Not won' in pg.inner_text('.sbcmsg'), pg.inner_text('.sbcmsg')
+    won, lines_seen = 0, set()
+    for g in range(n_lines + 3):
+        pg.click('#sbAgain'); pg.wait_for_timeout(500)
+        r = spar_clean(pg); assert r['state'] == 'done' and r['slips'] == 0, r
+        line = pg.evaluate('S.drill.line'); lines_seen.add(line); won = pg.evaluate("gamesWon(UNIT['w-italian'])")
+        msg = pg.inner_text('.sbcmsg'); print('game', g + 1, line, '->', msg)
+        if won < n_lines: assert msg == f'Line won: {won} of {n_lines}' and f'{won} of {n_lines} lines won' in pg.inner_text('.sbcourse'), msg
+        else: break
+    assert won == n_lines and len(lines_seen) == n_lines, 'each game a line not won yet'
+    assert pg.inner_text('.sbcmsg') == 'Unit passed. Unit 2 is open.' and pg.evaluate("unitPassed(UNIT['w-italian']) && unitOpen(UNIT['b-slav']) && !!up('w-italian').pass")
+    assert 'primary' in pg.get_attribute('.donebox [data-unit="b-slav"]', 'class'), 'the next unit leads'
+    pg.screenshot(path=out + 'c_games_passed.png', full_page=True)
     pg.click('.donebox [data-unit="b-slav"]'); pg.wait_for_timeout(500)
     assert pg.evaluate('[S.view, S.unit, SIDE, FLIP]') == ['unit', 'b-slav', 'b', True]
     pg.screenshot(path=out + 'c_unit_slav.png', full_page=True)
 
-    # ---- unit 2: a practice game against the unit's lines, then the checkpoint
-    pg.click('[data-ustep="spar"]'); pg.wait_for_timeout(600)
+    # ---- unit 2: its games, the first move White's own
+    pg.evaluate("(() => { const U = UNIT['b-slav'], p = upW(U.id); U.walk.forEach((w, k) => { p['w' + k] = Date.now(); p['d' + k] = Date.now(); }); Prog.save(); render(); })()"); pg.wait_for_timeout(300)
+    pg.click('[data-ustep="games"]'); pg.wait_for_timeout(600)
     assert pg.evaluate("S.drill.scope") == 'u:b-slav'
-    random.seed(3)
-    for g in range(2):
+    for g in range(12):
         r = spar_clean(pg); assert r['state'] == 'done' and r['slips'] == 0, r
         first = pg.evaluate("N[S.drill.hist[1]].u"); assert first == 'd2d4', first
-        if g == 0: pg.click('#sbAgain'); pg.wait_for_timeout(500)
-    print('practice games:', pg.evaluate("up('b-slav')"))
-    assert pg.evaluate("up('b-slav').spar") == 2
-    top = pg.inner_text('.sbcourse'); print('course strip:', top.replace('\n', ' | '))
-    assert '2 of 3 clean' in top and pg.locator('.sbcourse .pdots i.on').count() == 2 and pg.locator('.cban').count() == 0
+        if pg.evaluate("unitPassed(UNIT['b-slav'])"): break
+        pg.click('#sbAgain'); pg.wait_for_timeout(500)
+    print('unit 2 games:', pg.evaluate("up('b-slav')"))
+    assert pg.evaluate("unitPassed(UNIT['b-slav'])") and pg.evaluate("gamesWon(UNIT['b-slav'])") == pg.evaluate("UNIT['b-slav'].lines.length")
+    assert pg.locator('.sbcourse .pdots i.on').count() == pg.evaluate("UNIT['b-slav'].lines.length") and pg.locator('.cban').count() == 0
     assert pg.is_visible('#sbFree') and pg.locator('#sbside [data-sbf]').count() == 0, 'no opening picker during a course game; free play sits under the board'
-    bx, fx = pg.locator('#db').bounding_box(), pg.locator('#sbFree').bounding_box(); assert fx['y'] > bx['y'] + bx['height'] and abs(fx['width'] - bx['width']) < 4
     pg.screenshot(path=out + 'c_spar_report.png', full_page=True)
-    pg.click('.donebox [data-unit="b-slav"]'); pg.wait_for_timeout(400)
-    pg.click('[data-ustep="cp"]'); pg.wait_for_timeout(500)
-    r = quiz(pg); print('checkpoint 2:', r); assert r['res'].count(True) == 6
 
     # ---- unit 3: the threat sets face whichever colour you had in that game
     pg.evaluate("openUnit('threats')"); pg.wait_for_timeout(400)
@@ -219,12 +223,11 @@ with sync_playwright() as p:
         n2.evaluate(f"openUnit('{uid}')"); n2.wait_for_timeout(400)
         assert n2.evaluate('[S.view, SIDE, FLIP]') == ['unit', 'b', True] and n2.locator('#ideaBoard').count() == 1
         assert n2.evaluate(f"UNIT['{uid}'].idea.length") == ideas
+        assert n2.evaluate(f"unitSteps(UNIT['{uid}']).map(s => s.key + ':' + s.of)") == ['walk:' + str(n2.evaluate(f"UNIT['{uid}'].walk.length")), 'games:' + str(n2.evaluate(f"UNIT['{uid}'].lessons.length"))]
         n2.screenshot(path=out + f'c_unit_{uid}.png', full_page=True)
-        n2.evaluate(f"startQuiz('{uid}', 'cp')"); n2.wait_for_timeout(400)
-        r = quiz(n2); print(uid, 'checkpoint:', r); assert r['res'].count(True) == 6
     for uid, word in (('finish', 'winning'), ('endings', 'ending')):
         n2.evaluate(f"openUnit('{uid}')"); n2.wait_for_timeout(400)
-        assert n2.evaluate(f"UNIT['{uid}'].skill") == uid and n2.locator('.step').count() == 4
+        assert n2.evaluate(f"UNIT['{uid}'].skill") == uid and n2.locator('.step').count() == 3, 'the habit and two sets: no checkpoint'
         n2.screenshot(path=out + f'c_unit_{uid}.png', full_page=True)
         n2.evaluate(f"startQuiz('{uid}', 's1')"); n2.wait_for_timeout(400)
         ask = n2.inner_text('#qpanel .ask'); print(uid, 'asks:', ask)
@@ -244,7 +247,7 @@ with sync_playwright() as p:
         ph = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, color_scheme=scheme, is_mobile=True, has_touch=True)
         q = ph.new_page(); hook(q)
         q.goto(URL + '#course'); q.wait_for_timeout(900)
-        for what, js in [('course', None), ('unit', "openUnit('w-italian')"), ('quiz', "startQuiz('w-italian', 'cp')"), ('threat', "startQuiz('threats', 's2')"), ('ending', "startQuiz('endings', 'cp')")]:
+        for what, js in [('course', None), ('unit', "openUnit('w-italian')"), ('games', "doStep(UNIT['w-italian'], 'games')"), ('threat', "startQuiz('threats', 's2')"), ('ending', "startQuiz('endings', 's1')")]:
             if js: q.evaluate(js); q.wait_for_timeout(500)
             ow = q.evaluate('document.documentElement.scrollWidth'); assert ow <= 390, (scheme, what, ow)
             q.screenshot(path=out + f'c_phone_{what}_{scheme}.png', full_page=what in ('course', 'unit'))

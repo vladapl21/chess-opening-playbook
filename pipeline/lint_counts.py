@@ -68,7 +68,7 @@ def numbers():
     names = {u['id'] for u in mine}
     deep = [d for d in COURSE['deep'] if d['base'] in names]; dn = {d['id'] for d in deep}
     parts = [p for p in COURSE['deepUnits'] if p['deep'] in dn]
-    positions = lambda u: sum(len(s) for s in u['sets']) + len(u['check'])
+    positions = lambda u: sum(len(s) for s in u['sets'])
     systems = {}
     for side in ('white', 'black'):
         d = BOOK[side]
@@ -80,9 +80,9 @@ def numbers():
                 ls = {l['id'] for l in pack_lessons(d, chs)}
                 systems[(slot, pk)] = dict(chapters=len(chs), lessons=len(ls), lines=sum(1 for l in d['lines'] if l['lesson'] in ls), first=pk == P['default'])
     return dict(H=H, units=len(mine), opening=len(opening), core=sum(len(u['lessons']) for u in opening),
-                optional=sum(len(u.get('deeper') or []) for u in opening), checkpoints=sum(len(u.get('quiz') or []) for u in opening),
+                optional=sum(len(u.get('deeper') or []) for u in opening), games=sum(len(u.get('lines') or []) for u in opening),
                 skill=len(skill), threats=positions(skill['threats']), finish=positions(skill['finish']), endings=positions(skill['endings']),
-                deep=len(deep), parts=len(parts), deep_checks=sum(len(p.get('quiz') or []) for p in parts),
+                deep=len(deep), parts=len(parts), deep_games=sum(len(p.get('lines') or []) for p in parts),
                 lib={s: (len(BOOK[s]['chapters']), len(BOOK[s]['lessons']), len(BOOK[s]['lines'])) for s in BOOK},
                 all_units=len(units), all_deep=len(COURSE['deep']), systems=systems, shop=shop())
 
@@ -112,11 +112,11 @@ def expected(n):
     W, B = n['lib']['white'], n['lib']['black']
     return [
         ('units in the course', r'The course on top of both books has \*\*(\d+) units\*\*', [n['units']]),
-        ('opening units', r'(\w+) are opening units: (\d+) core lessons, (\d+) optional ones and (\d+) checkpoint positions',
-         [word(n['opening']), n['core'], n['optional'], n['checkpoints']]),
+        ('opening units', r'(\w+) are opening units: (\d+) core lessons and (\d+) optional ones, and (\d+) games to win at the ends of the units',
+         [word(n['opening']), n['core'], n['optional'], n['games']]),
         ('skill units', r'(\w+) are skill units made of positions from my own games: (\d+) threats I walked into, (\d+) winning positions I let slip and (\d+) endings',
          [word(n['skill']), n['threats'], n['finish'], n['endings']]),
-        ('deep dives', r'a library of \*\*(\d+) deep dives\*\*: the optional lessons in (\d+) parts, with (\d+) more checkpoint positions', [n['deep'], n['parts'], n['deep_checks']]),
+        ('deep dives', r'a library of \*\*(\d+) deep dives\*\*: the optional lessons in (\d+) parts, with (\d+) more games to win', [n['deep'], n['parts'], n['deep_games']]),
         ('the library', r'the books have (\d+) chapters, (\d+) lessons and (\d+) lines for White, (\d+) chapters, (\d+) lessons and (\d+) lines for Black, and the course has (\d+) units and (\d+) deep dives',
          [*W, *B, n['all_units'], n['all_deep']]),
         ('the daily shop', r'(\d+) pieces a day \(two hats, two colours, one pair of glasses, one thing for the neck\) out of (\d+)', [n['shop']['shelf'], n['shop']['priced']]),
@@ -178,7 +178,7 @@ if __name__ == '__main__':
     n, bad = run(write)
     H = n['H']
     print('house books:', {s: {k: v for k, v in H[s].items() if k != 'ids'} for s in H})
-    print('course:', {k: n[k] for k in ('units', 'opening', 'core', 'optional', 'checkpoints', 'threats', 'finish', 'endings', 'deep', 'parts', 'deep_checks')})
+    print('course:', {k: n[k] for k in ('units', 'opening', 'core', 'optional', 'games', 'threats', 'finish', 'endings', 'deep', 'parts', 'deep_games')})
     print('library:', n['lib'], n['all_units'], 'units,', n['all_deep'], 'deep dives')
     for b in bad: print(('fixed: ' if write else 'STALE: ') + b)
     if bad and not write:
