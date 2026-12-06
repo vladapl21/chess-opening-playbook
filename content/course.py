@@ -1,7 +1,7 @@
 """The course: one path through both repertoires, ordered by how much each system matters in your games.
 
-Each lesson unit names its required lessons (studied, drilled, sparred, then a six-position checkpoint) and optional
-'deeper' lessons. Idea cards are positions given as move paths from the start (resolved against the unit's book at
+Each lesson unit names its required lessons (taught a step at a time, content/walks.py, then a game won down each of
+their main lines) and optional 'deeper' lessons. Idea cards are positions given as move paths from the start (resolved against the unit's book at
 build time), with arrows ('c4f7r' = from, to, colour) and ringed squares ('f7r'). User-facing text has no notation:
 only the squares f7 and f2 are ever named.
 
@@ -193,7 +193,7 @@ UNITS = [
        ]),
   dict(id='threats', kind='skill', title='Spot the threat', kicker='Skill · from your own games',
        why='In 23 of your last 28 losses there was at least one moment like this: a piece left hanging, or a threat you didn\'t look for. Every position here is from your own games, at the moment it went wrong.',
-       pass_set=7, pass_check=4),
+       pass_set=7),
   dict(id='b-italian', side='b', title='Against the Italian', kicker='Black · your one e-pawn setup',
        why='Your best e-pawn opening as Black: ten wins in fifteen games. It is also the home of the setup you will use everywhere: knight out, bishop to its diagonal, castle.',
        lessons=['bi-main', 'bi-qxd2', 'bi-nc3', 'bi-slow', 'bi-ng5'],
@@ -388,7 +388,7 @@ UNITS = [
        ]),
   dict(id='finish', kind='skill', skill='finish', title='Finish the job', kicker='Skill · from your own games',
        why='21 of your 91 losses came after you had been winning by a lot. Every position here is one of those games, at the move where it slipped. Find the move that keeps the win.',
-       pass_set=4, pass_check=4),
+       pass_set=4),
   dict(id='w-2knights', side='w', title='Two Knights & the third-move tricks', kicker='White · the knight jump and the traps',
        why='You have won eight of nine when Black brings the second knight out. Keep it that way, and know the two traps Black sets on move three.',
        lessons=['fried-liver', 'two-knights-na5', 'traxler', 'shilling'],
@@ -447,8 +447,7 @@ UNITS = [
        deeper=['sd-qe5', 'sd-qd6', 'sd-b4', 'sd-nf6', 'sd-c6', 'pc-modern', 'pc-e5', 'pc-other', 'fr-other5', 'fr-early', 'fr-c5'],
        # the French has a second variation with a unit of its own (w-frenchx): with that one in play this unit is the other two
        opt=dict(ch='french', title='Scandinavian & Pirc',
-                why='Black\'s queen comes out on move two, or Black lets you build the middle and hits it later. One plan for each.',
-                quiz=['e4 d5 exd5 Qxd5', 'e4 d5 exd5 Qxd5 Nc3 Qe6+', 'e4 d5 exd5 Qxd5 Nc3 Qa5', 'e4 d5 exd5 Qxd5 Nc3 Qd8', 'e4 d6 d4 Nf6 Nc3 g6', 'e4 d6 d4 Nf6 Nc3 g6 Be3 Bg7']),
+                why='Black\'s queen comes out on move two, or Black lets you build the middle and hits it later. One plan for each.'),
        idea=[
          dict(path='e4 d5 exd5 Qxd5 Nc3', arrows=['c3d5r'], h='Hit the queen',
               t='Develop with a threat. Every queen move is a move Black isn\'t developing.'),
@@ -475,7 +474,7 @@ UNITS = [
        ]),
   dict(id='endings', kind='skill', skill='endings', title='Endings', kicker='Skill · from your own games',
        why='83 of your games reached an ending with you level or better, and 28 of those were lost. These are the moves that decided them: back ranks, pawn endings and active rooks.',
-       pass_set=4, pass_check=4),
+       pass_set=4),
   dict(id='b-other', side='b', title='Other first moves', kicker='Black · take the center',
        why='The c-pawn, the knight first, a fianchetto. Take the center and the setup you know follows.',
        lessons=['bo-english', 'bo-reti'],
@@ -526,250 +525,8 @@ END_IDEA = [
 ]
 SKILL_IDEAS = {'threats': THREAT_IDEA, 'finish': FINISH_IDEA, 'endings': END_IDEA}
 
-# Checkpoint positions: the moves that lead to a position where it is your turn. The answer is your repertoire move there.
-QUIZ = {
-  'w-london': [
-    'd4 d5',
-    'd4 d5 Bf4 Nf6 e3 e6 Nf3 c5',
-    'd4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Bd6',
-    'd4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Qb6',
-    'd4 d5 Bf4 Nc6 e3 Nf6 Nf3 Bg4 c3 e6',
-    'd4 d5 Bf4 Nc6 e3 Bf5 Bd3 Bxd3 Qxd3 Nb4'],
-  'w-sicopen': [
-    'e4 c5',
-    'e4 c5 Nf3 d6 d4 cxd4',
-    'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6',
-    'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 f3 e6 Be3 Be7 Qd2 O-O',
-    'e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5',
-    'e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nc3 Bg7 Be3 Nf6'],
-  'w-frenchx': [
-    'e4 e6 d4 d5',
-    'e4 e6 d4 d5 exd5 exd5',
-    'e4 e6 d4 d5 exd5 exd5 c4 Nf6 Nc3 Bb4',
-    'e4 e6 d4 d5 exd5 exd5 c4 Nf6 Nc3 Bb4 Nf3 O-O Bd3 Re8+',
-    'e4 e6 d4 d5 exd5 exd5 c4 dxc4',
-    'e4 e6 d4 d5 exd5 exd5 c4 Nf6 Nc3 Be7 Nf3 O-O'],
-  'w-caroadv': [
-    'e4 c6 d4 d5',
-    'e4 c6 d4 d5 e5 Bf5',
-    'e4 c6 d4 d5 e5 Bf5 Nf3 e6',
-    'e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5',
-    'e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 O-O Nc6',
-    'e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 O-O Nc6 c3 cxd4'],
-  'w-ruy': [
-    'e4 e5 Nf3 Nc6',
-    'e4 e5 Nf3 Nc6 Bb5 a6',
-    'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 b5',
-    'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6',
-    'e4 e5 Nf3 Nc6 Bb5 Nf6',
-    'e4 e5 Nf3 Nc6 Bb5 d6'],
-  'w-italslow': [
-    'e4 e5 Nf3 Nc6',
-    'e4 e5 Nf3 Nc6 Bc4 Bc5',
-    'e4 e5 Nf3 Nc6 Bc4 Bc5 d3 Nf6',
-    'e4 e5 Nf3 Nc6 Bc4 Bc5 d3 Nf6 c3 d6',
-    'e4 e5 Nf3 Nc6 Bc4 Nf6',
-    'e4 e5 Nf3 Nc6 Bc4 Nd4'],
-  'w-english': [
-    'c4 e5',
-    'c4 e5 Nc3 Nf6',
-    'c4 e5 Nc3 Nf6 g3 Nc6 Bg2 Bc5',
-    'c4 e5 Nc3 Nf6 g3 d5',
-    'c4 e5 Nc3 Nf6 g3 Bb4 Bg2 d6',
-    'c4 e5 Nc3 Nf6 g3 Bc5 Bg2 Ng4'],
-  'w-engsym': [
-    'c4 c5',
-    'c4 c5 Nc3 Nc6 g3 g6 Bg2 Bg7',
-    'c4 c5 Nc3 Nc6 g3 g6 Bg2 Bg7 e4 e6',
-    'c4 Nf6 Nc3 e6',
-    'c4 Nf6 Nc3 e6 Nf3 d5',
-    'c4 Nf6 Nc3 g6 g3 Bg7 Bg2 O-O e4 d6'],
-  'w-engrare': [
-    'c4 d5',
-    'c4 d5 cxd5 Qxd5',
-    'c4 d5 cxd5 Qxd5 Nc3 Qd8 Nf3 Nf6',
-    'c4 e6 Nc3 d5',
-    'c4 e6 Nc3 d5 cxd5 exd5',
-    'c4 b6 Nc3 Bb7'],
-  'w-lindian': [
-    'd4 Nf6',
-    'd4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O',
-    'd4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O Be2 d6',
-    'd4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O Be2 d6 h3 Nh5',
-    'd4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O Be2 d6 h3 Nbd7 O-O e5',
-    'd4 Nf6 Bf4 e6 e3 c5 Nf3 cxd4'],
-  'w-lrare': [
-    'd4 e5',
-    'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+',
-    'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2',
-    'd4 c5',
-    'd4 c5 d5 d6',
-    'd4 e6 Bf4 c5 e3 cxd4'],
-  'w-italian': [
-    'e4 e5 Nf3 Nc6 Bc4 Bc5',
-    'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6',
-    'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+',
-    'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nc3 Nxe4',
-    'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nc3 Nxe4 O-O Nxc3 bxc3 Bxc3',
-    'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nc3 Nxe4 O-O Bxc3'],
-  'b-scandi': [
-    'e4 d5 exd5 Qxd5 Nc3',
-    'e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Bd2',
-    'e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Bd2 c6 Nf3',
-    'e4 d5 exd5 Qxd5 Nc3 Qa5 Nf3 Nf6 Bc4 c6 Ng5',
-    'e4 d5 e5',
-    'e4 d5 e5 Bf5 d4 e6 Nf3'],
-  'b-french': [
-    'e4 e6 d4',
-    'e4 e6 d4 d5 e5',
-    'e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3',
-    'e4 e6 d4 d5 exd5',
-    'e4 e6 d4 d5 Nc3 Nf6 e5',
-    'e4 e6 Nf3'],
-  'b-qgd': [
-    'd4 d5 c4',
-    'd4 d5 c4 e6 Nc3 Nf6 Bg5',
-    'd4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3',
-    'd4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4',
-    'd4 d5 c4 e6 Nc3 Nf6 cxd5',
-    'd4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5'],
-  'b-qgdx': [
-    'd4 d5 Bf4',
-    'd4 d5 Bf4 Nf6 e3',
-    'd4 d5 Bf4 Nf6 e3 e6 Nf3',
-    'd4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3',
-    'd4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2',
-    'd4 d5 Nf3 Nf6 e3'],
-  'b-kid': [
-    'd4 Nf6 c4',
-    'd4 Nf6 c4 g6 Nc3',
-    'd4 Nf6 c4 g6 Nc3 Bg7 e4',
-    'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3',
-    'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2',
-    'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4'],
-  'b-kidx': [
-    'd4 Nf6 Bf4',
-    'd4 Nf6 Bf4 g6 e3',
-    'd4 Nf6 Bf4 g6 e3 Bg7 Nf3',
-    'd4 Nf6 Nf3',
-    'd4 Nf6 Nc3',
-    'd4 Nf6 Bg5 g6 Bxf6'],
-  'b-dragon': [
-    'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3',
-    'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3',
-    'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3',
-    'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Bd7 O-O-O',
-    'e4 c5 Nf3 d6 d4 cxd4 Qxd4',
-    'e4 c5 Bc4'],
-  'b-sicilian': [
-    'e4 c5 Nf3',
-    'e4 c5 Nf3 e6 d4 cxd4 Nxd4',
-    'e4 c5 Nf3 e6 d4 cxd4 Nxd4 a6 Nc3',
-    'e4 c5 Nf3 e6 d4 cxd4 Nxd4 a6 Bc4',
-    'e4 c5 Bc4 e6 Nf3',
-    'e4 c5 c3 e6 d4'],
-  'b-caro': [
-    'e4 c6 d4 d5 e5',
-    'e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2',
-    'e4 c6 d4 d5 exd5 cxd5 Nc3 Nc6 Nf3',
-    'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3',
-    'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Bd3',
-    'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4'],
-  'b-slav': [
-    'd4 d5 c4 c6 e3',
-    'd4 d5 c4 c6 e3 Bf5 Nc3 e6 Nf3',
-    'd4 d5 c4 c6 Nf3 Nf6 e3 Bf5 Nc3 e6 Bd3 Bxd3 Qxd3 Nbd7 O-O',
-    'd4 d5 c4 c6 cxd5',
-    'd4 d5 Bf4 Nf6 e3 Bf5 Nf3 e6 Bd3 Bxd3 Qxd3',
-    'd4 d5 Nf3 Nf6 e3 Bf5 Bd3 Bxd3 Qxd3'],
-  'b-italian': [
-    'e4 e5 Nf3 Nc6 Bc4',
-    'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4',
-    'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Bd2 Bxd2+ Nbxd2',
-    'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nc3',
-    'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3',
-    'e4 e5 Nf3 Nc6 Bc4 Bc5 d3 Nf6 Ng5'],
-  'w-sicilian': [
-    'e4 c5',
-    'e4 c5 c3 d6',
-    'e4 c5 c3 Nc6 d4 cxd4 cxd4 Nf6',
-    'e4 c5 c3 Nc6 d4 cxd4 cxd4 Nf6 d5 Ne5',
-    'e4 c5 c3 Nc6 d4 cxd4 cxd4 Nf6 d5 Ne5 f4 Ng6',
-    'e4 c5 c3 Nc6 d4 cxd4 cxd4 d5 exd5 Qxd5 Nf3 Bg4 Be2 Bxf3 Bxf3 Qxd4'],
-  'w-caro': [
-    'e4 c6 d4 d5',
-    'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5',
-    'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6',
-    'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 e6',
-    'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 e6 h5 Bh7',
-    'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6'],
-  'b-ruy': [
-    'e4 e5 Nf3 Nc6 Bb5',
-    'e4 e5 Nf3 Nc6 Bb5 Nf6 O-O',
-    'e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Bc5 c3 O-O d4',
-    'e4 e5 Nf3 Nc6 Bb5 Nf6 d3',
-    'e4 e5 Nf3 Nc6 Bb5 Nf6 Bxc6',
-    'e4 e5 Nf3 Nc6 Bb5 Nf6 Bxc6 dxc6 Nxe5'],
-  'w-2knights': [
-    'e4 e5 Nf3 Nc6 Bc4 Nf6',
-    'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5',
-    'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7',
-    'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5',
-    'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5',
-    'e4 e5 Nf3 Nc6 Bc4 Nd4'],
-  'w-philidor': [
-    'e4 e5 Nf3 d6',
-    'e4 e5 Nf3 d6 d4 exd4',
-    'e4 e5 Nf3 d6 d4 Nd7',
-    'e4 e5 Nf3 d6 d4 Nd7 Bc4 h6 dxe5 dxe5',
-    'e4 e5 Nf3 Nf6',
-    'e4 e5 Nf3 Nf6 Nxe5 Nxe4'],
-  'b-scotch': [
-    'e4 e5 Nf3 Nc6 d4 exd4 Nxd4',
-    'e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Nxc6',
-    'e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Nxc6 Qf6 f3',
-    'e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3',
-    'e4 e5 Nf3 Nc6 d4 exd4 Bc4 Bc5 c3',
-    'e4 e5 d4 exd4 c3'],
-  'b-vienna': [
-    'e4 e5 Nc3 Nc6 Bc4',
-    'e4 e5 Nc3 Nc6 Bc4 Nf6 d3',
-    'e4 e5 Nc3 Nc6 f4',
-    'e4 e5 f4',
-    'e4 e5 f4 Bc5 fxe5',
-    'e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6 c3'],
-  'b-d4tricks': [
-    'd4 d5 c4 c6 Nc3 Nf6 Bg5',
-    'd4 d5 c4 c6 Nc3 Nf6 Bg5 Ne4 Nxe4 dxe4 e3',
-    'd4 d5 c4 c6 Nc3 Nf6 Nf3',
-    'd4 d5 c4 c6 Nc3 Nf6 Nf3 dxc4 e4',
-    'd4 d5 Nc3 Nf6 Bf4 Bf5 Nb5',
-    'd4 d5 Nc3 Nf6 Bg5 Bf5 Bxf6'],
-  'w-defences': [
-    'e4 d5 exd5 Qxd5',
-    'e4 d5 exd5 Qxd5 Nc3 Qe6+',
-    'e4 d5 exd5 Qxd5 Nc3 Qa5',
-    'e4 d6 d4 Nf6 Nc3 g6',
-    'e4 e6 d4 d5',
-    'e4 e6 d4 d5 e5 c5'],
-  'b-other': [
-    'c4',
-    'c4 e5 Nc3 Nf6 Nf3 Nc6 g3',
-    'c4 e5 Nc3 Nf6 Nf3 Nc6 g3 Bb4 Bg2 O-O O-O',
-    'Nf3',
-    'Nf3 d5 g3 Nf6 Bg2',
-    'Nf3 d5 g3 Nf6 Bg2 c6 O-O'],
-  'w-rare': [
-    'e4 b6',
-    'e4 b6 d4 Bb7',
-    'e4 b6 d4 Bb7 Bd3 e6',
-    'e4 b6 d4 Bb7 Bd3 e6 Nf3 Nf6',
-    'e4 Nc6',
-    'e4 Nc6 Nf3 d5'],
-}
-
 # Deep dives: one opening each, opened by finishing the first course. Every lesson a unit marks 'deeper' is in exactly one
-# part. A part has the same five steps as a unit. Its first idea card is the position where the part's lessons split
+# part. A part has three steps: the idea, play along, and a game won down each of its lessons' lines. Its first idea card is the position where the part's lessons split
 # (blue arrows: the other side's tries, drawn by the build); then one card per lesson at its first new move, with your
 # answer in green. The coach suggests three deep dives for each player (app/template.html, deepRank).
 DEEP = [

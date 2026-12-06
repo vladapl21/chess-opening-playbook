@@ -71,6 +71,17 @@ try:
     row = pg.evaluate("(() => { const r = document.querySelector('.trnrow[data-trch=\"w:italian\"]'), [s, ch] = ['w', 'italian']; return [r.querySelector('.trnsay').innerText, bookLines(s).filter(x => x.ch === ch).length]; })()")
     assert sum(int(n) for n in re.findall(r'(\d+) ', row[0])) == row[1] and 'due' in pg.inner_text('.trnrow[data-trch="w:italian"]'), row
     assert not notation(pg.inner_text('#view')), notation(pg.inner_text('#view'))
+    # every card says how long it takes, from its branches' moves and how well they are known
+    times = pg.evaluate("[...document.querySelectorAll('.trncard .trntime')].map(e => e.innerText)"); print('times:', times)
+    assert len(times) == len(cards) and all(re.match(r'(about \d+ min|under a minute)$', t) for t in times), times
+    sec = pg.evaluate("(() => { const c = Train.cards[0]; return [Train.secs(c.ids, 'learn', c.spot), Train.secs(c.ids, 'recall', c.spot)]; })()")
+    assert sec[0] > sec[1] > 0, ('learning a branch takes longer than playing it from memory', sec)
+    # the openings that need training most are marked, with the reason that weighs most
+    hot = pg.evaluate("[...document.querySelectorAll('.trnrow.hot')].map(r => [r.dataset.trch, r.querySelector('.trnhot').innerText])"); print('marked:', hot)
+    W = pg.evaluate("Train.weak().all.slice(0, 2).map(o => o.s + ':' + o.ch)")
+    assert 1 <= len(hot) <= 2 and [h[0] for h in hot] == [x for x in W if x in [h[0] for h in hot]] and all(h[1].lower().startswith('train this') for h in hot), (hot, W)
+    # the opening rating, at the top of the page
+    assert pg.locator('.trnpage > .rcard').count() == 1 and 'opening rating' in pg.inner_text('.trnpage > .rcard').lower()
     pg.screenshot(path=out + 't_home.png', full_page=True)
 
     # ---- a card: the session it names, from Train's page and back to it
@@ -111,7 +122,7 @@ try:
     pg.click('#trLearn'); pg.wait_for_timeout(800)
     s0 = pg.evaluate("[S.trs.mode, S.trs.ids.length, S.trs.ids.every(id => Train.through(S.trs.spot).includes(id)), S.drill.guided, LINES[S.drill.id].n[S.drill.i] === S.trs.spot, document.querySelector('.tabs [aria-selected=\"true\"]').dataset.view]")
     print('a session:', s0); assert s0[0] == 'learn' and 1 <= s0[1] <= 8 and s0[2:] == [True, True, True, 'drill'], s0
-    assert pg.locator('#dpanel .gcoach').count() == 1 and pg.locator('.crumbs #trLeave').count() == 1, 'the coach\'s card, and the way back to the spot'
+    assert pg.locator('#dpanel .gcoach').count() == 1 and pg.locator('.upbar #trLeave').count() == 1, 'the coach\'s card, and the way back to the spot over the panel'
     pg.wait_for_function("!!S.drill.hint && !S.drill.busy", timeout=5000)
     assert pg.evaluate("!!document.querySelector('#db svg .arr.g')"), 'the move to make is the green arrow'
     pg.screenshot(path=out + 't_learn.png')
@@ -130,8 +141,22 @@ try:
     seen0 = pg.evaluate("Object.values(Prog.d.lines).reduce((a, r) => a + (r.seen || 0), 0)")
     pg.click('#trTest'); pg.wait_for_timeout(700)
     assert pg.evaluate("[S.trs.mode, S.drill.guided, !!S.drill.hint]") == ['recall', False, False]
-    kk = pg.evaluate('S.trs.ids.length'); play_session(pg)
+    kk = pg.evaluate('S.trs.ids.length')
+    # the first branch from memory, played to its end: the engine is on at once, its line under the board and the steps back
+    for _ in range(80):
+        d = pg.evaluate("({s: S.drill.state, b: S.drill.busy})")
+        if d['s'] == 'done': break
+        if not d['b']: pg.evaluate("(u => tryMove(u.slice(0, 2), u.slice(2, 4)))(expectedMove()[0])")
+        pg.wait_for_timeout(200)
+    pg.wait_for_timeout(1500)
+    eng = pg.evaluate("[drillOver(S.drill), !!(EngineUI.host && EngineUI.host.board === 'db'), !document.getElementById('deval').hidden, document.querySelectorAll('#dctl .ctl').length, !!document.querySelector('#dpanel #deng')]"); print('a branch over, the engine:', eng)
+    assert eng == [True, True, True, 4, True], eng
+    pg.screenshot(path=out + 't_branch_engine.png')
+    pg.click('#trNext'); pg.wait_for_timeout(500)
+    if kk > 1: assert pg.evaluate("!(EngineUI.host && EngineUI.host.board === 'db')") and pg.evaluate("S.drill.state") == 'play', 'the next branch: the engine is off again'
+    play_session(pg)
     assert pg.evaluate("Object.values(Prog.d.lines).reduce((a, r) => a + (r.seen || 0), 0)") == seen0 + kk, 'every branch from memory is a line played'
+    assert 'opening rating' in pg.inner_text('.trnsum').lower() or pg.evaluate("Rating.now().o === S.trs.r0"), 'the end says what the session did to the opening rating'
     assert pg.locator('#trRedoL').count() == 0 and 'clean' in pg.inner_text('.trnsum h4')
     # the tab opens on its own page, not on a session that is over
     pg.click('.tabs [data-view="games"]'); pg.wait_for_timeout(300); pg.click('.tabs [data-view="drill"]'); pg.wait_for_timeout(500)

@@ -36,7 +36,7 @@ try:
     # a question opens to its answer: short lines, the arrows in their colours, the signs as the board draws them
     pg.click('#helpPanel .hq:has-text("What do the arrows mean?") > summary'); pg.wait_for_timeout(200)
     arr = pg.evaluate("[...document.querySelectorAll('#helpPanel .hq[open] li')].map(l => [l.innerText.split(':')[0].trim(), !!l.querySelector('.hsw')])"); print('the arrows:', arr)
-    assert [a[0] for a in arr] == ['Green', 'Red', 'Purple', 'Blue'] and all(a[1] for a in arr), arr
+    assert [a[0] for a in arr] == ['Green', 'Red', 'Purple', 'Blue', 'Orange'] and all(a[1] for a in arr), arr
     pg.click('#helpPanel .hq:has-text("What do the signs") > summary'); pg.wait_for_timeout(200)
     assert pg.locator('#helpPanel .hq[open] .mki').count() == 4, 'the four marks, drawn as on the board'
     # the search: every word must be there; the answers it finds stand open; nothing found says so

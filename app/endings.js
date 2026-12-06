@@ -3,7 +3,7 @@
    player and for a player with a playbook of their own (egOn). The course is the same eight units for both, each
    taught a step at a time; the house player also has their own endings in the tab (kind `mine`, from a scan of the
    games: pipeline/scan_endings.py) and what those games add to a unit (EG.units). Every
-   position, line and checkpoint answer is built by pipeline/build_endings.py (EGD). Each position has a rating on the
+   position, line and step question is built by pipeline/build_endings.py (EGD). Each position has a rating on the
    lichess puzzle scale (r), and the player gets the ones near their level (EG.level: their rating moved to that scale,
    with the Easier and Harder setting egl). King and queen, king and rook, and king and pawn against a lone king are
    judged by exact tables (EGT, pipeline/endtables.mjs); a lone king against two pieces by the rule that only a
@@ -11,8 +11,8 @@
    other side. Show me how plays a position's line (sol: the method's moves, the table's, Stockfish's or the solution
    of a position from a real game; else the engine's move by move) with the reason for each move (ex, EGD.why, or what
    the board shows). Progress is Prog.d.end (merged in mergeProg by egMerge): p, each position played as [runs, clean,
-   last time, best stars]; u, each unit: l when its pictures were seen, a the lines played along (time each), q the
-   checkpoint's best [score, of, time]. */
+   last time, best stars]; u, each unit: l when its pictures were seen, a the steps done (time each), and q, from the
+   time the course had checkpoints, the best [score, of, time] (a checkpoint passed still passes its unit). */
 const EGD = /*__DATA_E__*/null, EGT = /*__TABLES_E__*/null;
 const EG_MATE = 99000;
 const EG_HOUSE = 1160;      // the house player's chess.com blitz rating (their main account): the level their endings start from
@@ -52,8 +52,10 @@ const EGTB = {
     const r = this.probe(ch.fen()); return r && {w: -r.w, d: r.d};
   },
   each(fen, f){ let best = null; for (const m of new Chess(fen).moves({verbose: true})){ const u = egUci(m), r = this.after(fen, u); if (!r) continue; const k = f(m, r); if (k && (!best || cmpArr(k, best.k) > 0)) best = {k, u}; } return best && best.u; },
-  // the quickest win, else a move that holds the draw (a capture first)
-  best(fen){ return this.each(fen, (m, r) => r.w === 1 ? [2, -r.d] : r.w === 0 ? [1, m.captured ? 1 : 0] : [0, r.d]); },
+  // the quickest win, else a move that holds the draw (a capture first). A promotion that keeps the win is the goal of
+  // king and pawn reached, so it comes first: its distance is the new queen's plies to mate, which can't be set against
+  // the plies to the promotion of a king move (a king step beside the pawn on the seventh was picked for ever)
+  best(fen){ return this.each(fen, (m, r) => r.w === 1 ? [2, m.promotion === 'q' ? 1 : 0, -r.d] : r.w === 0 ? [1, m.captured ? 1 : 0, 0] : [0, r.d, 0]); },
   // the other side's defence: a draw if there is one, else the longest loss, toward the middle
   defend(fen){ return this.each(fen, (m, r) => { const t = sqi(m.to), mid = -Math.max(Math.abs(3.5 - t % 8), Math.abs(3.5 - (t >> 3)));
     return r.w === 1 ? [3, -r.d, 0] : r.w === 0 ? [2, m.captured ? 1 : 0, mid] : [1, r.d, mid]; }); },
@@ -111,10 +113,13 @@ const EG = {
   kind: id => EGD.kinds.find(k => k.id === id),
   item: id => EGD.items.find(i => i.id === id),
   // The course as this player sees it. What the house player's own games add to a unit (its line under the title, a
-  // picture after the unit's, a question before its own) is that player's alone.
+  // picture after the unit's, a question on its last step) is that player's alone.
   units(){
     const h = typeof PERSONA !== 'undefined' && PERSONA === 'house', c = this._ul || (this._ul = {});
-    return c[h] || (c[h] = EGD.units.map(U => h && U.mine ? Object.assign({}, U, {why: U.mine.why || U.why, slides: U.slides.concat(U.mine.slides || []), check: (U.mine.check || []).concat(U.check)}) : U));
+    const mine = U => { const t = U.mine.tries || [], al = U.along.slice();
+      if (t.length && al.length){ const L = al[al.length - 1]; al[al.length - 1] = Object.assign({}, L, {tries: (L.tries || []).concat(t)}); }
+      return Object.assign({}, U, {why: U.mine.why || U.why, slides: U.slides.concat(U.mine.slides || []), along: al}); };
+    return c[h] || (c[h] = EGD.units.map(U => h && U.mine ? mine(U) : U));
   },
   unit(id){ return EGD && this.units().find(u => u.id === id); },
   rd(){ return Prog.d.end || {p: {}, u: {}}; },
@@ -147,13 +152,12 @@ const EG = {
     const cut = list.map(it => this.dist(it)).sort((a, b) => a - b)[n - 1];
     return list.filter(it => this.dist(it) <= cut);
   },
-  // the positions the units' checkpoints ask, kept out of practice games
-  asked(){ return this._asked || (this._asked = new Set(EGD.units.flatMap(U => U.check.concat((U.mine && U.mine.check) || []).flatMap(c => (c.alts || [c]).map(a => a.fen))))); },
   // the positions a game can start from, each once, near the player's level: a unit's kinds; the kinds picked, each
-  // with its positions nearest the level; or for Everything, the kinds that have positions at that level
+  // with its positions nearest the level; or for Everything, the kinds that have positions at that level. (A unit's
+  // whole line, the first ending its last step asks for, is not among them: whole() is that one.)
   pool(uid){
-    const U = uid && this.unit(uid), pick = !U && this.chosen(), ks = U ? U.kinds : pick || this.kindsOn().map(k => k.id), seen = new Set(), skip = U && this.asked();
-    const all = EGD.items.filter(it => ks.includes(it.k) && this.canPlay(this.kindFor(it)) && !(skip && skip.has(it.fen)) && !seen.has(it.fen) && seen.add(it.fen));
+    const U = uid && this.unit(uid), pick = !U && this.chosen(), ks = U ? U.kinds : pick || this.kindsOn().map(k => k.id), seen = new Set();
+    const all = EGD.items.filter(it => !it.whole && ks.includes(it.k) && this.canPlay(this.kindFor(it)) && !seen.has(it.fen) && seen.add(it.fen));
     if (U) return this.near(all);
     const by = {}; for (const it of all) (by[it.k] = by[it.k] || []).push(it);
     const fit = Object.keys(by).filter(k => by[k].some(it => !this.dist(it))), keep = pick || !fit.length ? Object.keys(by) : fit;
@@ -222,6 +226,7 @@ const EG = {
   // why a move of yours is played: the build's reason for the line's move, else what the board shows it does
   whyOf(D, fen, u, k){
     if (D.L && D.L.say && D.L.say[k]) return D.L.say[k];
+    if (D.it && D.it.say && D.it.say[k] && this.solOf(D.it) && D.moves.every((m, j) => D.it.sol[j] === m)) return D.it.say[k];      // a unit's whole line, followed
     const c = D.ex && D.ex[k], w = c && EGD.why && EGD.why[c]; if (w) return w;
     try { const x = typeof Ideas !== 'undefined' && Ideas.of(fen, u, {me: D.me}); return (x && x.lines && x.lines[0]) || ''; } catch(e){ return ''; }
   },
@@ -433,7 +438,7 @@ const EG = {
     if (b('egRetry')) b('egRetry').onclick = () => this.retry(D);
     if (b('egWatch')) b('egWatch').onclick = () => this.along(D.unit, D.lk);
     if (b('egCage')) b('egCage').onclick = () => { S.egCage = !S.egCage; renderDrillBoard(); renderDrillPanel(); };
-    if (b('egAgain')) b('egAgain').onclick = () => D.kind === 'egq' ? (D.tries ? this.tries(D.unit, D.lk) : this.quiz(D.unit)) : D.show ? this.show(D.id, {unit: D.unit}) : D.guided ? this.along(D.unit, this.unit(D.unit).along.findIndex(l => l.id === D.id)) : this.start(D.id, {unit: D.unit});
+    if (b('egAgain')) b('egAgain').onclick = () => D.kind === 'egq' ? this.tries(D.unit, D.lk) : D.show ? this.show(D.id, {unit: D.unit}) : D.guided ? this.along(D.unit, this.unit(D.unit).along.findIndex(l => l.id === D.id)) : this.start(D.id, {unit: D.unit});
     if (b('egShow')) b('egShow').onclick = () => this.show(D.id, {unit: D.unit});
     if (b('egTry')) b('egTry').onclick = () => this.start(D.id, {unit: D.unit});
     if (b('egPlayIt')) b('egPlayIt').onclick = () => this.playIt(D);
@@ -442,25 +447,19 @@ const EG = {
     p.querySelectorAll('[data-egunit]').forEach(x => x.onclick = () => this.openUnit(x.dataset.egunit));
   },
 
-  // ---- the checkpoint: one position at a time, one try each
-  quiz(uid){
-    const U = this.unit(uid); if (!U) return;
-    const items = U.check.map(c => c.alts ? this.pickAlt(c.alts) : c);
-    S.egState = {kind: 'egq', unit: uid, items, k: 0, res: [], state: 'play', sel: null, flash: null, msg: '', view: null, lastU: null, arrows: null, me: items[0].me, busy: false, answered: null};
-    S.view = 'endings'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
-  },
-  // A step's own questions, straight after its line: the same board as the checkpoint, but practice. A wrong move is
-  // answered (what it runs into) and tried again, and the second miss shows the move; the step counts as done when
-  // every question has been answered.
+  // ---- a step's own questions, straight after its line, one position at a time. A wrong move is answered (what it
+  // runs into) and tried again, and the second miss shows the move; the step counts as done when every question has
+  // been answered.
   tries(uid, k){
     const U = this.unit(uid), L = U && U.along[k]; if (!L || !L.tries || !L.tries.length) return;
     S.egState = {kind: 'egq', tries: true, unit: uid, L, lk: k, cage: !!L.cg, items: L.tries, k: 0, res: [], miss: 0, state: 'play', sel: null, flash: null, msg: '', view: null, lastU: null, arrows: null, me: L.tries[0].me, busy: false, answered: null};
     S.view = 'endings'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
   },
   retry(D){ D.answered = null; D.arrows = null; D.flash = null; D.msg = ''; D.sel = null; renderDrillBoard(); renderDrillPanel(); },
+  // what an old checkpoint asked to pass (the course had one before its last step was endings to win: a record that
+  // passed one still counts, u.q = [score, of, when])
   need: n => n <= 3 ? n - 1 : Math.ceil(n * .8),
-  // a question with a position for each band of ratings: the one nearest the player's level
-  pickAlt(alts){ const t = this.level(); return alts.slice().sort((a, b) => this.dist(a) - this.dist(b) || Math.abs(a.r - t) - Math.abs(b.r - t))[0]; },
+  oldPass: u => !!(u && u.q && u.q[1] && u.q[0] >= EG.need(u.q[1])),
   answer(D, u, to){
     if (D.answered) return;
     const it = D.items[D.k], ok = it.ok.includes(u);
@@ -470,25 +469,23 @@ const EG = {
     else {
       const [r, what] = it.bad[u] || [null, 'draw'], ch = new Chess(it.fen); ch.move(uciObj(u));
       const said = r ? `${OPP}: ${lc(wordsAt(ch.fen(), r))}` : '';
-      // the checkpoint shows the answer at once; a step's question shows it on the second miss
-      if (D.tries) D.miss = (D.missAt === D.k ? D.miss : 0) + 1, D.missAt = D.k;
-      D.arrows = D.tries && D.miss < 2 ? [u + 'r'] : [u + 'r', it.ok[0] + 'g'];
+      // the answer shows on the second miss
+      D.miss = (D.missAt === D.k ? D.miss : 0) + 1; D.missAt = D.k;
+      D.arrows = D.miss < 2 ? [u + 'r'] : [u + 'r', it.ok[0] + 'g'];
       D.msg = {stale: 'Stalemate: a draw.', draw: said ? `${said}. A draw.` : 'A draw.', lose: `${said}. That loses.`, mated: `${said}: mate.`,
-        less: `That still ${{hold: 'holds', win: 'wins'}[D.tries ? D.L.goal : /holds the draw/.test(it.ask) ? 'hold' : 'win'] || 'mates'}, but it ${D.tries ? 'is not this step\'s move' : 'isn\'t the move'}.`}[what] || '';
+        less: `That still ${{hold: 'holds', win: 'wins'}[D.L.goal] || 'mates'}, but it is not this step's move.`}[what] || '';
     }
     renderDrillBoard(); renderDrillPanel();
   },
   quizNext(D){
     if (D.k + 1 < D.items.length){ D.k++; D.answered = null; D.arrows = null; D.flash = null; D.msg = ''; D.me = D.items[D.k].me; render(); return; }
     D.state = 'done';
-    if (D.tries){ const u = this.up(D.unit), a = u.a || (u.a = {}); a[D.L.id] = Date.now(); Prog.save(); if (D.res.every(Boolean)) Sound.play('done'); return render(); }      // the step is done: watched, and answered
-    const score = D.res.filter(Boolean).length, n = D.items.length, u = this.up(D.unit), q = u.q || [0, n, 0];
-    if (score >= q[0]) u.q = [score, n, Date.now()];
-    Prog.save(); render();
+    const u = this.up(D.unit), a = u.a || (u.a = {}); a[D.L.id] = Date.now();       // the step is done: watched, and answered
+    Prog.save(); if (D.res.every(Boolean)) Sound.play('done'); render();
   },
   quizPanelHTML(D){
-    const U = this.unit(D.unit), n = D.items.length;
-    if (D.tries){
+    const n = D.items.length;
+    {
       const L = D.L, kick = `Step ${L.step[0]} of ${L.step[1]} · ${esc(L.name)}`;
       if (D.state === 'done'){ const first = D.res.filter(Boolean).length;
         return `<div class="dpanel"><p class="kicker">${kick}</p><div class="donebox"><h4>Step done</h4><p class="egsub">${first === n ? (n === 1 ? 'First try' : 'Every one first try') : `${first} of ${n} first try`}</p>
@@ -501,32 +498,38 @@ const EG = {
           : `<div class="status"><span class="bub"></span>${MYC} to move</div><p class="grule">${esc(L.rule)}</p>`}
         ${cageN !== null && !D.answered ? `<p class="gcage"><i aria-hidden="true"></i>Their king can reach <b class="tnum">${cageN}</b> ${cageN === 1 ? 'square' : 'squares'}</p>` : ''}</div>`;
     }
-    if (D.state === 'done'){
-      const score = D.res.filter(Boolean).length, pass = score >= this.need(n);
-      return `<div class="dpanel"><p class="kicker">Checkpoint · ${esc(U.title)}</p><div class="bigstat"><b class="tnum">${score}/${n}</b><span>${pass ? 'Passed' : `${this.need(n)} to pass`}</span></div>
-        <div class="lesson-actions">${pass ? this.nextBtn(D) : `<button class="btn primary" id="egAgain">Try again</button><button class="btn" data-egunit="${U.id}">Back to the unit</button>`}</div></div>`;
-    }
-    const it = D.items[D.k];
-    return `<div class="dpanel"><p class="kicker">Checkpoint · ${D.k + 1} of ${n}</p><h3>${esc(it.ask)}</h3>
-      <div class="progressbar" aria-hidden="true"><i style="width:${Math.round(D.k / n * 100)}%"></i></div>
-      ${D.answered ? `<p class="feedback ${D.answered === 'ok' ? 'good' : 'bad'}">${esc(D.msg)}${it.why ? `<span class="pwhy">${esc(it.why)}</span>` : ''}</p><div class="lesson-actions"><button class="btn primary" id="egQNext">${D.k + 1 < n ? 'Next' : 'See how you did'}</button></div>`
-        : `<div class="status"><span class="bub"></span>${MYC} to move</div>`}</div>`;
   },
 
-  // ---- the course: units, each with pictures, lines to play along, endings to win and a checkpoint
-  steps(U){
-    const u = this.rd().u[U.id] || {}, a = u.a || {}, won = this.won(U), q = u.q;
-    const st = [{key: 'idea', title: 'The idea', done: !!u.l}];
+  // ---- the course: units, each taught a step at a time, then endings to win (or draws to hold) alone. The pictures are
+  // on the unit's page to look at; they are not a step. There is no checkpoint: its questions were the steps' own
+  // positions again, and an ending won alone, with nobody pointing at the move, is the test.
+  // e: the endings' part of a record (the player's own unless another is given: Level.xp counts any record)
+  steps(U, e){
+    const u = ((e || this.rd()).u || {})[U.id] || {}, a = u.a || {}, won = this.won(U, e), hold = this.kind(U.kinds[0]).goal === 'hold';
+    const st = [];
     if (U.along.length) st.push({key: 'along', title: this.walk(U) ? 'Step by step' : 'Play along', n: U.along.filter(l => a[l.id]).length, of: U.along.length, done: U.along.every(l => a[l.id])});
-    st.push({key: 'prac', title: 'Win them', n: Math.min(won, U.need), of: U.need, done: won >= U.need});
-    st.push({key: 'cp', title: 'Checkpoint', best: q ? q[0] : undefined, of: U.check.length, done: !!q && q[0] >= this.need(U.check.length)});
+    st.push({key: 'prac', title: hold ? 'Hold them alone' : 'Win them alone', n: Math.min(won, U.need), of: U.need, done: won >= U.need});
     return st;
   },
-  // a mate taught a step at a time: each line to play along is one step with its own questions, and the last the whole mate
+  // a mate taught a step at a time: each line to play along is one step with its own questions
   walk: U => !!(U.along[0] && U.along[0].name),
-  // the endings of a unit's kinds won without a slip, each position once
-  won(U){ const p = this.rd().p; return EGD.items.filter(it => U.kinds.includes(it.k) && p[it.id] && p[it.id][1] > 0).length; },
-  passed(U){ return this.steps(U).every(s => s.done); },
+  // the unit's whole line, played alone from its start: the first ending its last step asks for
+  whole(U){ return EGD.items.find(it => it.whole === U.id) || null; },
+  // the endings of the unit won (or held) without a slip, each position once: its whole line and its kinds' positions
+  won(U, e){ const p = (e || this.rd()).p || {}; return EGD.items.filter(it => (it.whole ? it.whole === U.id : U.kinds.includes(it.k)) && p[it.id] && p[it.id][1] > 0).length; },
+  // passed: every step done, or an old checkpoint passed
+  passed(U, e){ return this.steps(U, e).every(s => s.done) || this.oldPass(((e || this.rd()).u || {})[U.id]); },
+  // the next ending to win in a unit: the whole line first, then the unit's kinds in turn (a different kind each
+  // time), in each the position nearest the player's level that is not won yet
+  final(U){
+    const p = this.rd().p, ok = it => p[it.id] && p[it.id][1] > 0, W = this.whole(U);
+    if (W && !ok(W)) return W;
+    const pool = this.pool(U.id), left = pool.filter(it => !ok(it)); if (!left.length) return this.next(U.id);
+    const k = U.kinds[(this.won(U) + (W ? 1 : 0)) % U.kinds.length], of = left.filter(it => it.k === k), xs = of.length ? of : left;
+    return xs.slice().sort((a, b) => this.dist(a) - this.dist(b) || a.r - b.r)[0];
+  },
+  finalName(U, it){ return it && it.whole ? ({mate: 'The whole mate', win: 'The whole win', hold: 'The whole draw'}[this.walkGoal(U)] || 'The whole ending') + ', alone' : ''; },
+  walkGoal(U){ const g = this.kind(U.kinds[0]).goal; return g === 'hold' ? 'hold' : g === 'mate' ? 'mate' : 'win'; },
   mineU(){ return PERSONA === 'house' ? this.units().filter(U => !U.lib) : []; },
   libU(){ return this.units().filter(U => U.lib); },
   listOf(U){ return U.lib ? this.libU() : this.mineU(); },
@@ -536,11 +539,10 @@ const EG = {
   unitNext(U){
     const s = this.steps(U).find(x => !x.done); if (!s) return null;
     const a = (this.rd().u[U.id] || {}).a || {};
-    if (s.key === 'idea') return {cta: 'See the idea', go: () => this.openUnit(U.id)};
     if (s.key === 'along'){ const k = U.along.findIndex(l => !a[l.id]), L = U.along[k];
       return {cta: !L.name ? 'Play along' : L.step ? `Step ${L.step[0]}: ${lc(L.name)}` : `Play ${lc(L.name)}`, go: () => this.along(U.id, k)}; }
-    if (s.key === 'prac') return {cta: 'Win an ending', go: () => { const it = this.next(U.id); if (it) this.start(it.id, {unit: U.id}); }};
-    return {cta: 'Take the checkpoint', go: () => this.quiz(U.id)};
+    const it = this.final(U), hold = this.walkGoal(U) === 'hold';
+    return {cta: it && it.whole ? this.finalName(U, it) : hold ? `Hold the next one · ${s.n} of ${s.of}` : `Win the next one · ${s.n} of ${s.of}`, go: () => { const x = this.final(U); if (x) this.start(x.id, {unit: U.id}); }};
   },
   openUnit(id){ const U = this.unit(id); if (!U || (!U.lib && PERSONA !== 'house')){ S.courseAt = 'end'; return go('course'); }
     S.egUnit = id; S.egSlide = 0; S.drill = S.egState = null; S.view = 'egunit'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth'); },
@@ -569,17 +571,17 @@ const EG = {
       setTimeout(jump, 30); setTimeout(jump, 400); }
   },
   // The one or two endings units this player most needs, for the library's "Also for you": a unit made from their own
-  // games first (those endings are the ones that got away), then the units whose endings slipped most when tried or
-  // whose checkpoint came out lowest, then the next one not passed. Each with a few words on why it is there.
+  // games first (those endings are the ones that got away), then the units whose endings slipped most when tried,
+  // then the next one not passed. Each with a few words on why it is there.
   picks(n = 2){
     const R = this.rd(), out = [];
     for (const U of this.mineU().concat(this.libU())){
       if (this.passed(U)) continue;
-      let runs = 0, clean = 0; for (const it of EGD.items) if (U.kinds.includes(it.k) && R.p[it.id]){ runs += R.p[it.id][0] || 0; clean += R.p[it.id][1] || 0; }
-      const u = R.u[U.id] || {}, q = u.q, slips = Math.max(0, runs - clean), cp = q && q[1] ? q[0] / q[1] : null, touched = runs > 0 || !!u.l || !!q;
+      let runs = 0, clean = 0; for (const it of EGD.items) if ((it.whole ? it.whole === U.id : U.kinds.includes(it.k)) && R.p[it.id]){ runs += R.p[it.id][0] || 0; clean += R.p[it.id][1] || 0; }
+      const u = R.u[U.id] || {}, slips = Math.max(0, runs - clean), touched = runs > 0 || !!u.l || !!Object.keys(u.a || {}).length;
       const own = PERSONA === 'house' && !!U.mine;      // an ending the house player's own games came down to
-      const need = (own ? 1 : 0) + (runs >= 2 ? 1.5 * slips / runs : 0) + (cp !== null ? 1 - cp : 0) + (touched ? .25 : 0);
-      const why = slips >= 2 ? `${slips} of your ${runs} tries had a slip` : cp !== null && cp < 1 ? `Checkpoint: ${q[0]} of ${q[1]}` : own ? 'From your games' : touched ? 'Started' : 'Next ending';
+      const need = (own ? 1 : 0) + (runs >= 2 ? 1.5 * slips / runs : 0) + (touched ? .25 : 0);
+      const why = slips >= 2 ? `${slips} of your ${runs} tries had a slip` : own ? 'From your games' : touched ? 'Started' : 'Next ending';
       out.push({U, need, why, touched});
     }
     return out.map((o, k) => [o, k]).sort((a, b) => b[0].need - a[0].need || a[1] - b[1]).slice(0, n).map(x => x[0]);
@@ -605,30 +607,35 @@ const EG = {
     const step = (x, j) => {
       const prim = x === nx ? 'primary' : '';
       let body;
-      if (x.key === 'idea') body = head('The idea');
-      else if (x.key === 'along') body = head(x.title, `${x.n}/${x.of}`) + (this.walk(U) ? '<p class="sp">Watch a step, then play it yourself</p>' : '') + `<div class="sx"><div class="lrows">${U.along.map((l, i) => `<button class="lrow" data-egalong="${i}"><div class="thumb">${boardSVG(l.fen.split(' ')[0], {mini: true, flip: l.me === 'b'})}</div><span><b>${l.name ? esc((l.step ? l.step[0] + '. ' : '') + l.name) : esc(U.title) + (U.along.length > 1 ? ' · ' + (i + 1) : '')}</b>${l.name && !l.step ? '<span class="s">Every step, start to finish</span>' : ''}</span><span class="tick ${a[l.id] ? '' : 'no'}">${a[l.id] ? ICON.check + 'Done' : ''}</span></button>`).join('')}</div></div>`;
-      else if (x.key === 'prac') body = head('Win them', `${x.n}/${x.of}`) + `<p class="sp">Without a slip</p><div class="sx"><div class="lesson-actions"><button class="btn ${prim}" data-egstep="prac">Win an ending</button></div></div>`;
-      else body = head('Checkpoint', x.best !== undefined ? `${x.best}/${x.of}` : '') + `<p class="sp">${this.need(x.of)} of ${x.of} to pass</p><div class="sx"><div class="lesson-actions"><button class="btn ${prim}" data-egstep="cp">${x.done ? 'Take it again' : 'Take the checkpoint'}</button></div></div>`;
+      if (x.key === 'along') body = head(x.title, `${x.n}/${x.of}`) + (this.walk(U) ? '<p class="sp">Watch a step, then play it yourself</p>' : '') + `<div class="sx"><div class="lrows">${U.along.map((l, i) => `<button class="lrow" data-egalong="${i}"><div class="thumb">${boardSVG(l.fen.split(' ')[0], {mini: true, flip: l.me === 'b'})}</div><span><b>${l.name ? esc((l.step ? l.step[0] + '. ' : '') + l.name) : esc(U.title) + (U.along.length > 1 ? ' · ' + (i + 1) : '')}</b></span><span class="tick ${a[l.id] ? '' : 'no'}">${a[l.id] ? ICON.check + 'Done' : ''}</span></button>`).join('')}</div></div>`;
+      else {
+        // the endings to win alone: the whole line first, then new positions of the unit's kinds near your level
+        const W = this.whole(U), p = this.rd().p, wOk = !!(W && p[W.id] && p[W.id][1] > 0), more = Math.min(x.of - (W ? 1 : 0), x.n - (wOk ? 1 : 0)), hold = this.walkGoal(U) === 'hold';
+        const row = (t, ok) => `<div class="mrow wonrow"><span>${esc(t)}</span><span class="tick ${ok ? '' : 'no'}">${ok ? ICON.check + (hold ? 'Held' : 'Won') : ''}</span></div>`;
+        const rows = (W ? [row(this.finalName(U, W), wOk)] : []).concat(Array.from({length: x.of - (W ? 1 : 0)}, (_, i) => row(hold ? 'A draw to hold, new to you' : 'An ending new to you', i < more)));
+        body = head(x.title, `${x.n}/${x.of}`) + `<p class="sp">${hold ? 'Held to the end without a slip' : 'Won without a slip'}, with no arrow</p><div class="sx"><div class="mtable">${rows.join('')}</div>
+          <div class="lesson-actions"><button class="btn ${prim}" data-egstep="prac">${x.done ? 'Play another' : esc(this.unitNext(U) ? this.unitNext(U).cta : 'Play another')}</button></div></div>`;
+      }
       return `<li class="step ${x.done ? 'done' : ''} ${x === nx ? 'next' : ''} ${S.stepOpen === U.id + ':' + x.key ? 'open' : ''}" data-skey="${U.id}:${x.key}"><span class="sn">${x.done ? ICON.check : stepPic(x.key) || j + 1}</span><div>${body}</div></li>`;
     };
     const prev = list[k - 1], next = list[k + 1];
     view.innerHTML = `<div class="crumbs"><button class="btn up" id="egBack"><i class="upi" aria-hidden="true"></i><b>Home</b></button><span class="where">${U.lib && this.mineU().length ? 'The basics · ' : ''}Unit ${k + 1} of ${list.length}</span><span class="spacer"></span>
         ${prev ? `<button class="btn small unav" data-egunit="${prev.id}" aria-label="Previous unit">‹<span class="navtxt"> Unit ${k}</span></button>` : ''}${next ? `<button class="btn small unav" data-egunit="${next.id}" aria-label="Next unit"><span class="navtxt">Unit ${k + 2} </span>›</button>` : ''}</div>
       <div class="ugrid"><div class="bcol">${idea}</div><div class="ucol"><header class="uhead">${this.passed(U) ? '<div class="chips"><span class="chip good">Passed</span></div>' : ''}<h2>${esc(U.title)}</h2><p class="egwhy">${esc(U.why)}</p>
-        ${nx ? `<div class="cta" style="margin-top:14px"><button class="btn primary" id="uGo">${nx.key === 'idea' ? 'Next picture' : esc(act.cta)}</button></div>` : ''}</header>
+        ${nx && act ? `<div class="cta" style="margin-top:14px"><button class="btn primary" id="uGo">${esc(act.cta)}</button></div>` : ''}</header>
         <ol class="steps">${st.map(step).join('')}</ol></div></div>`;
     const slide = d => { S.egSlide = Math.max(0, Math.min(n - 1, S.egSlide + d)); this.renderUnit(); };
     document.getElementById('iPrev').onclick = () => slide(-1);
     document.getElementById('iNext').onclick = () => slide(1);
     document.getElementById('egBack').onclick = () => { S.courseAt = 'end'; go('course'); };
-    const g = document.getElementById('uGo'); if (g) g.onclick = () => { const x = this.steps(U).find(y => !y.done); if (x && x.key === 'idea') return slide(1); const m = this.unitNext(U); if (m) m.go(); };
+    const g = document.getElementById('uGo'); if (g) g.onclick = () => { const m = this.unitNext(U); if (m) m.go(); };
     view.querySelectorAll('[data-egunit]').forEach(b => b.onclick = () => this.openUnit(b.dataset.egunit));
     view.querySelectorAll('[data-egalong]').forEach(b => b.onclick = () => this.along(U.id, +b.dataset.egalong));
     wireSteps();
-    view.querySelectorAll('[data-egstep]').forEach(b => b.onclick = () => { if (b.dataset.egstep === 'cp') return this.quiz(U.id); const it = this.next(U.id); if (it) this.start(it.id, {unit: U.id}); });
+    view.querySelectorAll('[data-egstep]').forEach(b => b.onclick = () => { const it = this.final(U); if (it) this.start(it.id, {unit: U.id}); });
   },
 
-  // ---- the Endings tab: pick the kinds, start, play; the course's games and checkpoints play on the same page
+  // ---- the Endings tab: pick the kinds, start, play; the course's endings and a step's questions play on the same page
   // the card above the kinds: what the next ending is, with its idea to look at first; or the idea, picture by picture
   topHTML(it){
     const K = this.kind(it.k), I = S.egIdea && S.egIdea.k === K.id && K.idea ? K.idea : null;
@@ -655,7 +662,7 @@ const EG = {
     return `<div class="dpanel">
       <div class="eggroups"><div class="seg"><button data-egk="all" aria-pressed="${!pick}">Everything</button></div>
         ${groups.map(grp).join('')}</div>
-      <div class="eglv"><span>Rated about <b class="tnum">${this.level()}</b></span><div class="seg"><button data-eglv="-1" ${(+SET.egl || 0) <= -3 ? 'disabled' : ''}>Easier</button><button data-eglv="1" ${(+SET.egl || 0) >= 3 ? 'disabled' : ''}>Harder</button></div></div>
+      <div class="eglv"><span>Positions near <b class="tnum">${this.level()}</b></span><div class="seg"><button data-eglv="-1" ${(+SET.egl || 0) <= -3 ? 'disabled' : ''}>Easier</button><button data-eglv="1" ${(+SET.egl || 0) >= 3 ? 'disabled' : ''}>Harder</button></div></div>
       ${Engine.state === 'failed' ? `<p class="lockednote">${Engine.why === 'file' ? 'Most endings need the engine, and the engine needs the page opened from the web.' : 'The engine couldn\'t start here, so only the endings it isn\'t needed for are on.'}</p>` : ''}
       <div class="queue"><div><b class="tnum">${played}</b><span>played</span></div><div><b class="tnum">${clean}</b><span>clean</span></div><div><b class="tnum">${stars}</b><span>stars</span></div></div>
     </div>`;
@@ -675,17 +682,18 @@ const EG = {
     if (!egOn()){ S.view = 'course'; return render(); }
     EGTB.load();
     const D = S.drill, U = D && D.unit && this.unit(D.unit);
-    const crumbs = U ? `<div class="crumbs"><button class="btn up" data-egunit="${U.id}"><i class="upi" aria-hidden="true"></i><b>${esc(U.title)}</b></button></div>` : D ? '<div class="crumbs"><button class="btn up" id="egHome"><i class="upi" aria-hidden="true"></i><b>Endings</b></button></div>' : '';
+    // the way back is the bar over the panel, so the board's column starts at the top and fits the screen whole
+    const up = U ? upBtn(esc(U.title), `data-egunit="${U.id}"`) : D ? upBtn('Endings', 'id="egHome"') : '';
     const pool = this.pool();
     if (!D && (!this.peek || !pool.includes(this.peek))){ this.peek = this.next() || EGD.items[0]; S.egIdea = null; }
     const prev = !D && this.peek, K0 = prev && this.kind(prev.k), I = prev && S.egIdea && K0.idea ? K0.idea[S.egIdea.i || 0] : null;
     // before a game the board shows the next ending, or a picture of its idea
     const shown = I ? this.slideBoard(I) : prev ? boardSVG(prev.fen.split(' ')[0], {coords: true, flip: prev.me === 'b'}) : '';
-    view.innerHTML = `${crumbs}<div class="sgrid">
+    view.innerHTML = `<div class="sgrid ${up ? 'hasup' : ''}">${up ? `<div class="upbar">${up}</div>` : ''}
       <div class="bcol"><div class="mat top"></div><div class="board ${D && (D.state === 'play' || drillOver(D)) ? 'input' : ''} ${D && D.guided ? 'guided' : ''}" id="db">${D ? '' : shown}</div><div class="mat bot"></div>
         <div class="sbtool"><div id="dctl"></div><p class="evaltext" id="deval" ${drillOver(D) ? '' : 'hidden'}>Engine: thinking…</p></div></div>
       <div class="ccol"><div id="dpanel">${D ? this.panelHTML(D) : this.topHTML(prev)}</div>
-        <div id="egside">${U ? '' : this.sideHTML()}</div></div></div>`;
+        <div id="egside">${U ? '' : (D ? '' : (typeof Rating !== 'undefined' ? Rating.cardHTML('e') : '')) + this.sideHTML()}</div></div></div>`;
     if (D) renderDrillBoard(); else { const el = document.getElementById('db'); matUpdate(el, I ? I.fen : prev.fen, I ? I.me === 'b' : prev.me === 'b', true); }
     wireBoardInput(); this.wirePanel(); this.wireSide();
     const st = document.getElementById('egStart'); if (st) st.onclick = () => { const it = this.peek || this.next(); this.peek = null; S.egIdea = null; if (it) this.start(it.id); };
@@ -696,14 +704,15 @@ const EG = {
     if (ib('eiPrev')) ib('eiPrev').onclick = () => { S.egIdea.i--; this.render(); };
     if (ib('eiNext')) ib('eiNext').onclick = () => { S.egIdea.i++; this.render(); };
     const h = document.getElementById('egHome'); if (h) h.onclick = () => { S.drill = S.egState = null; this.render(); };
-    view.querySelectorAll('.crumbs [data-egunit]').forEach(b => b.onclick = () => this.openUnit(b.dataset.egunit));
+    view.querySelectorAll('.upbar [data-egunit]').forEach(b => b.onclick = () => this.openUnit(b.dataset.egunit));
   },
   xp(d){
     const e = d.end; if (!e) return 0; let x = 0;
     for (const r of Object.values(e.p || {})) x += (r[1] || 0) * XP.clean + Math.max(0, (r[0] || 0) - (r[1] || 0)) * XP.slip;
     for (const id in (e.u || {})){ const u = e.u[id]; if (u.l) x += XP.lesson; for (const k in (u.a || {})) x += XP.lesson;
-      // a checkpoint passed keeps its points when its unit has left the course (gone: how many questions it had)
-      const U = this.unit(id), n = U ? U.check.length : (EGD.gone || {})[id]; if (n && u.q && u.q[0] >= this.need(n)) x += XP.pass; }
+      // a unit passed: its steps and its endings won alone, or (in a unit of now or one that has left the course) a
+      // checkpoint passed back when the course had one
+      const U = this.unit(id); if (U ? this.passed(U, e) : this.oldPass(u)) x += XP.pass; }
     return x;
   }
 };

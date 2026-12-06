@@ -145,7 +145,7 @@ with sync_playwright() as p:
       W.lessons.concat(B.lessons.slice(0, 1)).forEach(l => Prog.d.course.seen[l] = now);
       W.lines.forEach(id => Prog.d.lines[id] = {box: 2, seen: 2, clean: 2, last: now, due: now + 2 * DAY});
       render(); })()"""); pg.wait_for_timeout(400); settle(pg)
-    save(pg.screenshot(), 'course.png')
+    pg.evaluate("Coach.hush(); document.querySelectorAll('.xpf').forEach(e => e.remove())"); pg.wait_for_timeout(200); save(pg.screenshot(), 'course.png')
     # A step of a unit: the Italian's second step a move in, the arrow on the d-pawn and the reason for it, the rule under it
     pg.evaluate("startWalk(UNIT['w-italian'], 1, 'watch')"); pg.wait_for_timeout(900)
     for _ in range(40):
@@ -156,7 +156,7 @@ with sync_playwright() as p:
         if pg.evaluate('!!S.drill.hint && !S.drill.busy'): break
         pg.wait_for_timeout(150)
     pg.wait_for_timeout(300); pg.evaluate("Coach.hush(); window.scrollTo(0, 0)"); settle(pg)
-    save(pg.screenshot(), 'play.png'); pg.evaluate("S.drill = S.drillState = null")
+    pg.evaluate("Coach.hush(); document.querySelectorAll('.xpf').forEach(e => e.remove())"); pg.wait_for_timeout(200); save(pg.screenshot(), 'play.png'); pg.evaluate("S.drill = S.drillState = null")
     pg.evaluate("localStorage.clear()"); pg.goto(URL + '#learn'); pg.reload(); pg.wait_for_timeout(900); pg.evaluate("Coach.hush()"); settle(pg)
     save(pg.screenshot(), 'learn-white.png')
     pg.evaluate("useSide('b'); go('learn')"); pg.wait_for_timeout(700); pg.evaluate("Coach.hush()"); settle(pg)
@@ -206,9 +206,43 @@ with sync_playwright() as p:
     # Train: today's five, the spots picked for you (a slip in three Two Knights lines, some lines due), and your
     # openings with how well each is known; then the Today card by itself
     pg.evaluate(TRAIN_SEED); pg.evaluate("S.tr = S.trs = null; render(); Coach.hush()"); pg.wait_for_timeout(500); settle(pg)
-    shot = pg.screenshot(); save(shot, 'train.png')
+    pg.evaluate("Coach.hush(); document.querySelectorAll('.xpf').forEach(e => e.remove())"); pg.wait_for_timeout(200); shot = pg.screenshot(); save(shot, 'train.png')
     box = pg.evaluate("(() => { const r = document.querySelector('.today').getBoundingClientRect(); return [r.left - 16, r.top - 16, r.right + 16, r.bottom + 16]; })()")
     save(shot, 'today.png', width=1100, crop=tuple(round(v * 2) for v in box))
+    # the opening rating on top of Train, with a month of daily snapshots behind it, rising
+    pg.evaluate("""(() => { const now = Rating.now().o, rt = Prog.d.rt = Prog.d.rt || {}; rt.o = {};
+      for (let k = 30; k >= 1; k--) rt.o[dayKey(-k)] = [Math.round(now - 9 - (k - 1) * 3.2 + Math.sin(k * 1.7) * 5), Date.now() - k * DAY];
+      Prog.save(); render(); Coach.hush(); })()"""); pg.wait_for_timeout(500); pg.evaluate("pageTo(0, 'auto')"); settle(pg)
+    box = pg.evaluate("(() => { const r = document.querySelector('.trnpage > .rcard').getBoundingClientRect(); return [r.left - 16, r.top - 16, r.right + 16, r.bottom + 16]; })()")
+    save(pg.screenshot(), 'rating.png', width=1100, crop=tuple(round(v * 2) for v in box))
+    # Your openings, the two that need it most marked Train this
+    top = pg.evaluate("(() => { const s = document.querySelector('.trnbooks').closest('.trnsec'); return s.getBoundingClientRect().top + pageY(); })()")
+    pg.evaluate(f"pageTo({top} - 16, 'auto')"); settle(pg, 300)
+    box = pg.evaluate("(() => { const s = document.querySelector('.trnbooks').closest('.trnsec').getBoundingClientRect(); return [s.left - 16, s.top - 16, s.right + 16, Math.min(innerHeight, s.bottom + 16)]; })()")
+    save(pg.screenshot(), 'train-this.png', width=1300, crop=tuple(round(v * 2) for v in box))
+    # the Social tab: the leaderboard of opening ratings, you among the bots and the coaches
+    pg.evaluate("Lead.board = 'o'; go('social')"); pg.wait_for_timeout(500); pg.evaluate("Coach.hush(); pageTo(0, 'auto')"); settle(pg)
+    save(pg.screenshot(), 'social.png')
+    # drawing on a lesson's board with the right button: an orange arrow, a green one with Shift, a red square, a blue one with Alt
+    lid = pg.evaluate("(useSide('w'), LESSONS[UNIT['w-italian'].lessons[0]].lines[0])")
+    pg.evaluate(f"openLine('{lid}', 7)"); pg.wait_for_timeout(600); pg.evaluate("Coach.hush(); pageTo(0, 'auto')"); settle(pg)
+    bx = pg.locator('#sb svg').bounding_box(); fl = pg.evaluate("document.querySelector('#sb svg').dataset.flip") == '1'
+    def sqxy(sq):
+        f = 'abcdefgh'.index(sq[0]); r = int(sq[1]) - 1
+        if fl: f, r = 7 - f, 7 - r
+        return bx['x'] + (f + .5) * bx['width'] / 8, bx['y'] + (7 - r + .5) * bx['height'] / 8
+    def rdraw(a, b2=None, mod=None):
+        if mod: pg.keyboard.down(mod)
+        x, y = sqxy(a); pg.mouse.move(x, y); pg.mouse.down(button='right')
+        if b2: x2, y2 = sqxy(b2); pg.mouse.move(x2, y2, steps=6)
+        pg.mouse.up(button='right')
+        if mod: pg.keyboard.up(mod)
+        pg.wait_for_timeout(150)
+    rdraw('f3', 'g5'); rdraw('c4', 'f7', 'Shift'); rdraw('f7'); rdraw('d4', mod='Alt')
+    pg.mouse.move(2, 2); settle(pg, 400)
+    assert pg.locator('#sb svg g.udraw .uarr').count() == 2 and pg.locator('#sb svg g.udraw .usq').count() == 2, 'the drawing is on the board'
+    save(pg.screenshot(), 'draw.png', width=1000, crop=tuple(round(v * 2) for v in (bx['x'] - 2, bx['y'] - 2, bx['x'] + bx['width'] + 6, bx['y'] + bx['height'] + 8)))
+    pg.evaluate("go('drill')"); pg.wait_for_timeout(300)
     # an opening opened in Train, a reply down: the Italian after the bishop's answer, your book's move as the arrow
     pg.evaluate("Train.openChapter('w', 'italian')"); pg.wait_for_timeout(400)
     pg.evaluate("document.querySelector('.trnrep').click()"); pg.wait_for_timeout(500); pg.evaluate("Coach.hush(); pageTo(0, 'auto')"); settle(pg)
@@ -344,8 +378,12 @@ with sync_playwright() as p:
     q.evaluate("S.gseg = 'open'; renderGames(); document.querySelector('.gside[data-bk=\"b\"]').style.display = 'none'; window.scrollTo(0, 0)"); settle(q)
     full = q.screenshot(full_page=True); w, h = Image.open(io.BytesIO(full)).size
     bottom = q.evaluate("(document.querySelector('.dlns') || document.querySelector('.dops')).getBoundingClientRect().bottom + scrollY + 24"); save(full, 'openings.png', crop=(0, 0, w, min(h, round(bottom * 2))))
-    q.evaluate("window.__before = 1; setPack('whiteFrench', 'exchange')"); q.wait_for_function("typeof __before === 'undefined' && typeof COURSE !== 'undefined' && typeof PERSONA !== 'undefined'", timeout=30000); q.wait_for_timeout(900)
-    q.evaluate("Review.tried = Date.now() + 864e5; useSide('w'); setChapter('frenchx', true)"); q.wait_for_selector('.part .cards', timeout=30000); q.wait_for_timeout(600)
+    for attempt in range(3):      # (a file: page can lose its storage across the reload a switch makes: switch again)
+        q.evaluate("window.__before = 1; setPack('whiteFrench', 'exchange')"); q.wait_for_function("typeof __before === 'undefined' && typeof COURSE !== 'undefined' && typeof PERSONA !== 'undefined'", timeout=30000); q.wait_for_timeout(900)
+        q.evaluate("Review.tried = Date.now() + 864e5; useSide('w'); if (CHAPTERS.frenchx) setChapter('frenchx', true)")
+        try: q.wait_for_selector('.part .cards', timeout=10000); break
+        except Exception: print('  the Exchange page did not come up:', q.evaluate("[JSON.stringify(PICKS), !!CHAPTERS.frenchx, S.view]"))
+    q.wait_for_timeout(600)
     q.evaluate("document.querySelectorAll('#lvup').forEach(e => e.remove()); Coach.hush(); document.getElementById('coach').style.visibility = 'hidden'; window.scrollTo(0, 0)"); settle(q)
     full = q.screenshot(full_page=True); w, h = Image.open(io.BytesIO(full)).size
     bottom = q.evaluate("document.querySelector('.part .cards').getBoundingClientRect().bottom + scrollY + 28"); save(full, 'frenchx.png', crop=(0, 0, w, min(h, round(bottom * 2)))); c.close()
@@ -566,6 +604,17 @@ with sync_playwright() as p:
             if q.evaluate('!!(EngineUI.r && EngineUI.r.done)'): break
             q.wait_for_timeout(250)
         q.evaluate("window.scrollTo(0, 0); Coach.hush()"); settle(q, 500); save(q.screenshot(), 'wayback.png')
+        c.close()
+        # A unit's last step: the Italian's steps done and two of its five lines won, each line ticked as it is won
+        c = b.new_context(viewport={'width': 1280, 'height': 860}, device_scale_factor=2); local_fonts(c)
+        q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(app + '#course'); q.wait_for_timeout(900)
+        q.evaluate("""(() => { const U = UNIT['w-italian'], now = Date.now(); Prog.d.course = {u: {}, seen: {}}; const p = upW(U.id);
+          U.walk.forEach((w, k) => { p['w' + k] = p['d' + k] = now; }); U.lessons.forEach(l => Prog.d.course.seen[l] = now);
+          U.lines.slice(0, 2).forEach(id => { p['g:' + id] = now; }); p.spar = 2; p.sparGames = 3; Prog.d.lvl = Level.n(); Prog.save(); Coach.hush(); openUnit(U.id); })()""")
+        q.wait_for_timeout(600); q.evaluate("Coach.hush(); document.querySelectorAll('#lvup, .xpf').forEach(e => e.remove()); pageTo(0, 'auto')"); settle(q, 400)
+        bottom = q.evaluate("(() => { const s = document.querySelector('.step.next') || document.querySelector('ol.steps'); return s.getBoundingClientRect().bottom + pageY() + 28; })()")
+        full = q.screenshot(full_page=True); w, h = Image.open(io.BytesIO(full)).size
+        save(full, 'unit-games.png', crop=(0, 0, w, min(h, round(bottom * 2))))
         c.close()
         # A checkmate on the board with the engine: the bar filled with White, the words under the board, and the label
         # over Flip the board with its key

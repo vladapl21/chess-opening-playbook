@@ -43,6 +43,10 @@ test: build
 	$(PY) tests/e2e_why.py
 	$(PY) tests/e2e_pwa.py
 	$(PY) tests/e2e_still.py
+	$(PY) tests/e2e_train.py
+	$(PY) tests/e2e_help.py
+	$(PY) tests/e2e_board.py
+	$(PY) tests/e2e_social.py
 	node tests/analyze_check.js
 	node tests/insight_check.js
 	node tests/nudge_check.mjs

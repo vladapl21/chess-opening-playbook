@@ -157,7 +157,7 @@ with sync_playwright() as p:
     assert pg.evaluate("mergeProg({badges: {l1: 5}}, {badges: {l1: 3, l10: 9}}).badges") == {'l1': 3, 'l10': 9}
 
     # ---- the coach's note when a drill line ends, one line: the move that caught you and the line's move there, the same
-    # move counted when it catches you again, and a word when it holds; a checkpoint names the lesson
+    # move counted when it catches you again, and a word when it holds
     def play_slip(at=None, bad=None):
         for _ in range(200):
             st = pg.evaluate('({state: S.drill.state, busy: S.drill.busy, i: S.drill.i})')
@@ -182,18 +182,6 @@ with sync_playwright() as p:
     assert f'Move {mv} held this time' in notes[2]
     assert not any(__import__('re').search(r'\b[KQRBN]?[a-h]x?[a-h]?[1-8]\b', __import__('re').sub(r'\b(f7|f2)\b', '', t)) for t in notes), 'no notation in the notes'
     pg.screenshot(path=out + 'd_note.png')
-    uid = pg.evaluate("COURSE.find(U => !U.soon && U.lessons && U.side === 'w').id"); pg.evaluate(f"startQuiz('{uid}', 'cp')"); pg.wait_for_timeout(600)
-    for _ in range(80):
-        q = pg.evaluate("({state: S.quizState.state, busy: S.quizState.busy})")
-        if q['state'] == 'done': break
-        if q['busy']: pg.wait_for_timeout(150); continue
-        if q['state'] == 'shown': pg.click('#qNext'); pg.wait_for_timeout(250); continue
-        mv2 = pg.evaluate("(() => { const Q = S.quizState, it = Q.items[Q.k], L = DATA.legal[String(it.node)] || []; return Q.tries ? it.ans : (L.find(m => !it.ok.includes(m) && m.length === 4) || it.ans); })()")
-        pg.evaluate(f"quizTry('{mv2}', '{mv2[2:4]}')"); pg.wait_for_timeout(400)
-    qn = pg.inner_text('.coachnote'); print('checkpoint note:', qn.replace('\n', ' | '))
-    assert ('misses: ' in qn or 'Your miss: ' in qn) and 'Play it along' in qn and pg.locator('.coachnote [data-guided]').count() == 1
-    pg.click('.coachnote [data-guided]'); pg.wait_for_timeout(500)
-    assert pg.evaluate('[S.view, !!(S.drill && S.drill.guided), S.drill && S.drill.unit]') == ['drill', True, uid], 'the note leads into a play-along of that lesson'
     pg.evaluate("S.drill = S.drillState = S.quizState = null; go('course')"); pg.wait_for_timeout(300)
 
     # ---- settings from another device: the newer copy wins, the coach changes face

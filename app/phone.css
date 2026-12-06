@@ -35,7 +35,7 @@
   .mrow{min-height:46px;font-size:14.5px} .lrow{min-height:56px} .trow,.timeline .collapsed{min-height:46px}
   .tickrow{min-height:44px;align-items:center} .tickrow input{width:20px;height:20px;margin-top:0}
   .linkish{padding-block:8px} .linkbtn{min-height:40px}
-  /* A board in play (html.inplay: a game, a line, an ending, a checkpoint, the board with the engine). The screen is
+  /* A board in play (html.inplay: a game, a line, an ending, a practice set, the board with the engine). The screen is
      the way back, the board and what is said about it: the header and the tabs step aside (the bar at the top is how a
      player leaves), and everything round the board is a little tighter, so the word on a move fits under the board
      without the page moving. The page never moves by itself here: what is further down has a cue (.wywhy, .cue). */
@@ -160,6 +160,7 @@
   .xs:not(:empty)::after{content:"score";display:block;margin-top:3px;font:700 10px/1 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
   .xsplit,.xpair{grid-template-columns:78px minmax(0,1fr)} .xsplit .xsn{grid-column:2}
   .xbars li{grid-template-columns:70px minmax(0,1fr) 40px}
+  .rcard .rside .linkish{min-height:40px;min-width:44px;display:inline-flex;align-items:center}      /* the rating card's Leaderboard link */
 }
 /* a short phone screen (a small phone with the browser's bars showing): the rows round a board in play are thinner
    still, and the verdict on a wrong move is its heading and what it costs, so they fit under the board */

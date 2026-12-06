@@ -286,18 +286,18 @@ with sync_playwright() as p:
         e = wshape(pg); assert e['chapters'] == base_w['chapters'] and e['lines'] == base_w['lines'] and e['units'] == base_w['units'], (slot, 'back to the house book')
         assert pg.evaluate(f"Prog.rec('{main}').clean") == 1
     # The French's unit holds two other openings. With the Exchange in play it keeps its id and its place, gives the
-    # French's lessons, picture and questions up, and the Exchange's own unit comes straight after it. A checkpoint
-    # takes only the move of the variation in play, in both units.
-    unit = "(() => { const U = UNIT['w-defences'], X = DEEPOF['x-w-defences']; return {t: U.title, les: U.lessons.concat(U.deeper), lines: U.lines, spar: U.spar.filter(l => !LINES[l]).length, quiz: U.quiz.map(q => q.ok.join()), idea: U.idea.length, parts: X.units.map(P => P.title), xt: X.title, order: COURSE.map(U => U.id), fx: (UNIT['w-frenchx'] || {quiz: []}).quiz.map(q => q.ok.join()), dive: !!DEEPOF['x-w-frenchx']}; })()"
+    # French's lessons, picture and games up, and the Exchange's own unit comes straight after it. A unit's games are
+    # only down the lines of the variation in play, in both units.
+    unit = "(() => { const U = UNIT['w-defences'], X = DEEPOF['x-w-defences']; return {t: U.title, les: U.lessons.concat(U.deeper), lines: U.lines, gone: U.lines.filter(l => !LINES[l]).length, idea: U.idea.length, parts: X.units.map(P => P.title), xt: X.title, order: COURSE.map(U => U.id), fx: (UNIT['w-frenchx'] || {lines: []}).lines, dive: !!DEEPOF['x-w-frenchx']}; })()"
     h = pg.evaluate("useSide('w'), " + unit)
-    assert h['t'] == 'Scandinavian, Pirc & French' and any(l.startswith('fr-') for l in h['les']) and h['idea'] == 4 and len(h['parts']) == 3 and 'e4e5' in h['quiz'] and not h['fx'] and not h['dive'], h
+    assert h['t'] == 'Scandinavian, Pirc & French' and any(l.startswith('fr-') for l in h['les']) and h['idea'] == 4 and len(h['parts']) == 3 and any(l.startswith('fr-') for l in h['lines']) and not h['fx'] and not h['dive'], h
     pg.evaluate("go('course')"); switch(pg, 'whiteFrench:exchange')
     x = pg.evaluate("useSide('w'), " + unit); print('the French unit with the Exchange in play:', x['t'], x['parts'], x['order'][x['order'].index('w-defences'):][:2])
     assert x['t'] == 'Scandinavian & Pirc' and x['xt'] == 'Scandinavian & Pirc' and not any(l.startswith('fr-') for l in x['les'] + x['lines']) and len(x['les']) == len(h['les']) - 4, x
-    assert x['spar'] == 0 and len(x['quiz']) == 6 and 'e4e5' not in x['quiz'] and x['idea'] == 3 and x['parts'] == h['parts'][:2], x
-    assert x['order'][x['order'].index('w-defences') + 1] == 'w-frenchx' and x['fx'][0] == 'e4d5' and len(x['fx']) == 6 and x['dive'], x
+    assert x['gone'] == 0 and len(x['lines']) == len(h['lines']) - 1 and x['idea'] == 3 and x['parts'] == h['parts'][:2], x
+    assert x['order'][x['order'].index('w-defences') + 1] == 'w-frenchx' and len(x['fx']) == 3 and x['dive'], x
     pg.evaluate("useSide('w'); openUnit('w-defences')"); pg.wait_for_timeout(500); t = pg.inner_text('#view')
-    assert 'Scandinavian & Pirc' in t and 'French' not in t.split('Checkpoint')[0], 'the unit page names the two openings it still has'
+    assert 'Scandinavian & Pirc' in t and 'French' not in t, 'the unit page names the two openings it still has'
     pg.evaluate("openUnit('w-frenchx')"); pg.wait_for_timeout(500); pg.screenshot(path=out + 'p_frenchx_unit.png'); assert 'The French: trade and open' in pg.inner_text('#view')
     pg.evaluate("go('course')"); switch(pg, 'whiteFrench:advance')
     assert pg.evaluate("useSide('w'), " + unit) == h, 'back on the push past, the unit is whole again'

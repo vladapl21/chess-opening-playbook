@@ -22,7 +22,7 @@ errors = []
 class Server:
     """Just enough of Supabase: users, sessions, email links, and one progress row per user behind row-level security."""
     def __init__(self):
-        self.users, self.tokens, self.codes, self.rows = {}, {}, {}, {}
+        self.users, self.tokens, self.codes, self.rows, self.board = {}, {}, {}, {}, {}
         self.confirm = False; self.down = False; self.mail = []
 
     def session(self, u):
@@ -66,6 +66,18 @@ class Server:
             if not uid or b['filters'].get('user_id') != uid: return {'row': None}
             row = self.rows.get(uid)
             return {'row': {'data': row['data']} if row else None}
+        if b.get('table') == 'leaderboard':      # (supabase/leaderboard.sql) every signed-in player reads it, each writes their own row
+            if not uid: return {'error': {'message': 'permission denied for table leaderboard'}}
+            if path == 'list':
+                col, asc = (b.get('order') or ['opening', False])
+                rows = sorted(self.board.values(), key=lambda r: r.get(col, 0), reverse=not asc)
+                return {'rows': rows[:b.get('limit') or 100]}
+            if path == 'upsert':
+                if b['row'].get('user_id') != uid: return {'error': {'message': 'new row violates row-level security policy for table "leaderboard"'}}
+                self.board[uid] = dict(b['row']); return {}
+            if path == 'delete':
+                if b['filters'].get('user_id') == uid: self.board.pop(uid, None)
+                return {}
         if path == 'upsert':
             if not uid or b['row'].get('user_id') != uid: return {'error': {'message': 'new row violates row-level security policy for table "progress"'}}
             self.rows[uid] = b['row']
@@ -270,6 +282,26 @@ with sync_playwright() as p:
     got = bp.evaluate("[Prog.d.end.p['r-1'], Prog.d.end.p['q-1'], Prog.d.end.u['eg-r'].q, Prog.d.end.u['eg-r'].a['eg-r-a1']]"); print('endings on the other device:', got)
     assert got == [[3, 1, 1700000002000, 3], [1, 1, 1700000002500, 3], [4, 5, 1700000003000], 1700000000600], got
     assert S.rows[uid]['data']['end']['p']['q-1'][1] == 1
+    # the ratings' snapshot of each day (the newer copy of a day) and the points for the last games' moves drilled (the higher)
+    bp.evaluate("Prog.d.rt = {o: {'2026-12-01': [1100, 1700000001000]}, e: {}}; Prog.d.rvx = [3, 2]; Prog.save()"); bp.wait_for_timeout(1800)
+    a.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); a.wait_for_timeout(900)
+    assert a.evaluate("[Prog.d.rt.o['2026-12-01'], Prog.d.rvx]") == [[1100, 1700000001000], [3, 2]]
+    a.evaluate("Prog.d.rt.o['2026-12-01'] = [1180, 1700000002000]; Prog.d.rvx = [2, 2]; Prog.save()"); a.wait_for_timeout(1800)
+    bp.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); bp.wait_for_timeout(900)
+    got = bp.evaluate("[Prog.d.rt.o['2026-12-01'], Prog.d.rvx]"); print('ratings and review points on the other device:', got)
+    assert got == [[1180, 1700000002000], [3, 2]], got
+    # ---- the leaderboard (supabase/leaderboard.sql): this player's row written as them, the other players read and shown
+    # unmarked beside the bots, and the row taken off when the switch in Settings goes off (a setting: it follows the account)
+    S.board['u-other'] = {'user_id': 'u-other', 'name': 'someone_else', 'opening': 1234, 'ending': 1111}
+    a.evaluate("Lead.push(true)"); a.wait_for_timeout(600)
+    assert S.board.get(uid, {}).get('opening') == a.evaluate("Rating.now().o") and S.board[uid]['name'], S.board.get(uid)
+    a.evaluate("go('social')"); a.wait_for_timeout(900)
+    other = a.evaluate("[...document.querySelectorAll('.socrow')].filter(r => r.querySelector('.sname b').innerText === 'someone_else').map(r => [r.querySelector('.srat').innerText, !!r.querySelector('.sname .chip')])")
+    print('another player on the board:', other); assert other == [['1,234', False]], other
+    a.evaluate("setSetting('lb', false); Lead.push(true)"); a.wait_for_timeout(1800)
+    assert uid not in S.board and bp.evaluate("document.dispatchEvent(new Event('visibilitychange')), 0") == 0
+    bp.wait_for_timeout(900); assert bp.evaluate("SET.lb") is False, 'the switch follows the account'
+    a.evaluate("setSetting('lb', true); go('course')"); a.wait_for_timeout(600)
     # a page from an older version writes a smaller copy: the next save on any device writes everything back
     row = S.rows[uid]['data']; S.rows[uid]['data'] = {k: v for k, v in row.items() if k not in ('days', 'prefs', 'set', 'shop', 'badges', 'lvl', 'recap', 'tour', 'rg', 'end')}
     a.evaluate("Prog.save()"); a.wait_for_timeout(1800)

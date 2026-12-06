@@ -1,9 +1,9 @@
 """After the first course: the big moment, the library with the coach's picks, deep dives and their parts.
 
-The last unit's checkpoint finishes the course and opens the congratulations screen (once, stamped in the progress).
-From then on the Home tab is a library: the coach's pick and two more deep dives chosen from how the course went,
-the finished course with its path one click away, and the other deep dives folded away. A deep dive's parts work like
-units: idea cards, lessons, drills, practice games and a checkpoint that opens the next part.
+The last game won in the last unit finishes the course and opens the congratulations screen (once, stamped in the
+progress). From then on the Home tab is a library: the coach's pick and two more deep dives chosen from how the course
+went, the finished course with its path one click away, and the other deep dives folded away. A deep dive's parts work
+like units: idea cards, play along, and a game won down each of its lines, which opens the next part.
 """
 import re
 from playwright.sync_api import sync_playwright
@@ -24,16 +24,6 @@ def play(pg, u):
     else: click_move(pg, u[:2], u[2:4])
 
 
-def quiz(pg):
-    """Answer every position of the running checkpoint on the first try."""
-    for _ in range(pg.evaluate('S.quizState.items.length')):
-        pg.wait_for_timeout(250)
-        it = pg.evaluate('S.quizState.items[S.quizState.k]')
-        play(pg, it['ok'][0]); pg.wait_for_timeout(450)
-        assert pg.evaluate('S.quizState.state') == 'shown', pg.evaluate('S.quizState.state')
-        pg.click('#qNext'); pg.wait_for_timeout(350)
-
-
 def spar_clean(pg):
     for _ in range(200):
         st = pg.evaluate("({state: S.drill.state, busy: S.drill.busy, mine: myTurnAt(S.drill.node)})")
@@ -43,15 +33,28 @@ def spar_clean(pg):
     return pg.evaluate("({state: S.drill.state, slips: S.drill.slips.length})")
 
 
+def last_game(pg, uid):
+    """Every step of a unit or a part done and every line but the ones still to come won: then its games until it passes."""
+    pg.evaluate(f"""(() => {{ const U = UNIT['{uid}'], p = upW(U.id), t = Date.now(); p.idea = p.idea || t;
+      (U.walk || []).forEach((w, k) => {{ p['w' + k] = t; p['d' + k] = t; }}); for (const l of U.lessons) markSeen(l);
+      U.lines.slice(1).forEach(id => p['g:' + id] = t); Prog.save(); }})()""")
+    pg.evaluate(f"doStep(UNIT['{uid}'], 'games')"); pg.wait_for_timeout(500)
+    for _ in range(6):
+        r = spar_clean(pg); assert r == {'state': 'done', 'slips': 0}, r
+        if pg.evaluate(f"unitPassed(UNIT['{uid}'])"): return
+        pg.click('#sbAgain'); pg.wait_for_timeout(500)
+    raise AssertionError(('not passed', uid))
+
+
 def no_notation(t, where):
     bad = [m for m in re.findall(r'\b[a-h][1-8]\b', t) if m not in ('f7', 'f2')] + re.findall(r'\b[KQRBN]x?[a-h][1-8]\b|O-O', t)
     assert not bad, (where, bad)
 
 
-# every open unit passed but the last; slips on the Scotch unit's lines and a 5 of 6 checkpoint in the Sicilian
+# every open unit passed but the last; slips on the Scotch unit's lines, and games with a slip in the Sicilian
 SEED = """(() => { const t = Date.now() - 20 * 864e5, open = COURSE.filter(U => !U.soon), last = open[open.length - 1];
   const c = Prog.d.course = {u: {}, seen: {}};
-  for (const U of open) if (U !== last) c.u[U.id] = {idea: t, pass: t + 864e5 * (U.k + 1), cp: U.id === 'w-sicilian' ? 5 : 6, spar: 3, sparGames: 3};
+  for (const U of open) if (U !== last) c.u[U.id] = {idea: t, pass: t + 864e5 * (U.k + 1), spar: U.id === 'w-sicilian' ? 3 : 5, sparGames: U.id === 'w-sicilian' ? 8 : 5};
   for (const id of unitAllLines(UNIT['b-scotch'])) Prog.d.lines[id] = {box: 0, seen: 3, clean: 1, due: Date.now() + 864e5, last: t, v: VER[id] || 1};
   Prog.save(); return last.id; })()"""
 
@@ -67,24 +70,23 @@ with sync_playwright() as p:
     last = pg.evaluate(SEED); pg.reload(); pg.wait_for_timeout(900)
     pg.click('.tabs [data-view="course"]'); pg.wait_for_timeout(300)
     assert pg.evaluate('gradAt()') == 0 and pg.locator('#view > ol.path').count() == 1 and pg.locator('.libcoach').count() == 0
-    print('before the last checkpoint: the path, deep dives shut;', n_deep, 'deep dives in the library')
+    print('before the last game: the path, deep dives shut;', n_deep, 'deep dives in the library')
 
-    # ---- the last checkpoint finishes the course: straight to the big moment, the medal stamped quietly
-    pg.evaluate(f"startQuiz('{last}', 'cp')"); pg.wait_for_timeout(400)
-    quiz(pg); pg.wait_for_timeout(700)
+    # ---- the last game won finishes the course: the game's end says so and leads to the big moment, the medal stamped quietly
+    last_game(pg, last)
+    assert pg.inner_text('.sbcmsg') == 'Unit passed. Course finished.' and 'primary' in pg.get_attribute('.donebox [data-grad]', 'class'), pg.inner_text('.sbcmsg')
+    pg.click('.donebox [data-grad]'); pg.wait_for_timeout(700)
     assert pg.evaluate('S.view') == 'grad' and pg.evaluate('location.hash') == '#grad', pg.evaluate('S.view')
     assert pg.evaluate('gradAt() > 0') and pg.evaluate("!!Prog.d.badges.uall") and not pg.evaluate("Badges.queue.some(B => B.id === 'uall')")
     assert pg.evaluate("document.getElementById('coach').hidden"), 'the corner coach stays away: the page has the coach in it'
     g = pg.inner_text('#view'); no_notation(g, 'grad')
     open_n = pg.evaluate('COURSE.filter(U => !U.soon).length')
     assert 'You finished your course.' in g and pg.inner_text('.grstats li:first-child b') == str(open_n) and 'New badge: Course complete' in g and 'Next: go deeper on' in g, g
-    assert pg.locator('.grconf i').count() > 20 and pg.locator('.grstats li').count() == 5
+    assert pg.locator('.grconf i').count() > 20 and pg.locator('.grstats li').count() == 4 and 'games won without a slip' in g
     pg.wait_for_timeout(900); pg.screenshot(path=out + 'lib_grad.png', full_page=True)
-    pg.click('#grQuiz'); pg.wait_for_timeout(300)
-    assert pg.evaluate('S.view') == 'quiz' and 'Course finished' in pg.inner_text('#qpanel')
-    pg.click('[data-grad]'); pg.wait_for_timeout(300)
+    pg.click('.tabs [data-view="drill"]'); pg.wait_for_timeout(300); pg.evaluate("go('grad')"); pg.wait_for_timeout(300)
     assert pg.evaluate('S.view') == 'grad' and pg.locator('.grconf').count() == 0, 'the confetti falls once'
-    print('grad screen: medal, five numbers, the coach\'s pick; the last checkpoint one click away')
+    print('grad screen: medal, four numbers, the coach\'s pick')
 
     # ---- the Home tab is a library now: the coach's pick, two more beside it, the finished course, the rest folded
     pg.click('.tabs [data-view="course"]'); pg.wait_for_timeout(400)
@@ -97,7 +99,7 @@ with sync_playwright() as p:
     pick = rank[0][0]; assert pg.evaluate("document.querySelector('.libcoach [data-deep]').dataset.deep") == pick and pg.locator(f'.dcard [data-deep="{pick}"]').count() == 0
     scot = next(r for r in rank if r[0] == 'x-b-scotch')
     assert 'slipped on its lines more than anywhere else' in scot[1] and scot[2] > 0, scot
-    assert next(r for r in rank if r[0] == 'x-w-sicilian')[1].endswith('its checkpoint was your lowest, 5 of 6.'), rank
+    assert next(r for r in rank if r[0] == 'x-w-sicilian')[1].endswith('5 of your games there had a slip.'), rank
     assert all(r[1] for r in rank) and pg.evaluate("document.getElementById('coach').hidden")
     pg.screenshot(path=out + 'lib_library.png', full_page=True)
     # the reasons follow the course: clean every Scotch line and that reason goes away
@@ -121,7 +123,8 @@ with sync_playwright() as p:
     pg.click('#dGo'); pg.wait_for_timeout(300)
     assert pg.evaluate('S.view') == 'unit' and pg.evaluate('S.unit') == 'x-w-italian-1' and pg.evaluate("Prog.d.course.u['x-w-italian-1'].o > 0"), 'starting a step marks the deep dive as started'
     u = pg.inner_text('#view'); no_notation(u, 'part page')
-    assert 'Deep dive · Part 1 of 4' in u and 'The Italian' in pg.inner_text('.crumbs > .btn.up') and 'to pass' in u, u[:800]
+    assert 'Deep dive · Part 1 of 4' in u and 'The Italian' in pg.inner_text('.crumbs > .btn.up') and 'Win the games' in u and 'to pass' not in u, u[:800]
+    assert pg.evaluate("unitSteps(UNIT['x-w-italian-1']).map(s => s.key)") == ['idea', 'learn', 'games']
     cards = pg.evaluate("UNIT['x-w-italian-1'].idea.map(s => slideOf(UNIT['x-w-italian-1'], s))")
     assert cards[0]['h'] == 'Black steps off early' and all(a.endswith('b') for a in cards[0]['arrows']) and len(cards[0]['arrows']) >= 2
     assert all(c['t'].startswith('Green:') for c in cards[1:]) and len(cards) == 1 + len(pg.evaluate("UNIT['x-w-italian-1'].lessons"))
@@ -133,24 +136,25 @@ with sync_playwright() as p:
     warn = pg.evaluate("slideOf(UNIT['x-w-defences-1'], UNIT['x-w-defences-1'].idea.find(s => s.avoid))")
     assert warn['t'].startswith('Red:') and [a[-1] for a in warn['arrows']] == ['r', 'g'], warn
 
-    # ---- practice games in a part: the opponent plays only the part's moves; the strip names the deep dive
-    pg.evaluate("doStep(UNIT['x-w-italian-1'], 'spar')"); pg.wait_for_timeout(500)
+    # ---- a part's games: the opponent plays only the part's lines; the strip names the deep dive
+    pg.evaluate("doStep(UNIT['x-w-italian-1'], 'games')"); pg.wait_for_timeout(500)
     s = pg.inner_text('#sbpanel').lower()
     assert 'part 1 · black steps off early' in s and pg.inner_text('#sbup button').strip() == 'Back to the part', s[:300]      # (the way back is the bar over the panel)
     r = spar_clean(pg); assert r == {'state': 'done', 'slips': 0}, r
-    assert pg.evaluate("up('x-w-italian-1').spar") == 1 and pg.evaluate("UNIT['x-w-italian-1'].spar.includes(S.drill.line)")
-    print('part: cards, practice game in the part\'s lines')
+    assert pg.evaluate("gamesWon(UNIT['x-w-italian-1'])") == 1 and pg.evaluate("UNIT['x-w-italian-1'].lines.includes(S.drill.line)")
+    print('part: cards, a game won in the part\'s lines')
 
-    # ---- the checkpoint opens the next part; the last part finishes the deep dive (a badge, the shelf)
-    pg.evaluate("startQuiz('x-w-italian-1', 'cp')"); pg.wait_for_timeout(400); quiz(pg); pg.wait_for_timeout(400)
-    assert 'Part 2 is open' in pg.inner_text('#qpanel') and pg.evaluate("unitOpen(UNIT['x-w-italian-2'])")
+    # ---- the last game of a part opens the next part; the last part's finishes the deep dive (a badge, the shelf)
+    pg.click('#sbAgain'); pg.wait_for_timeout(500)
+    last_game(pg, 'x-w-italian-1')
+    assert pg.inner_text('.sbcmsg') == 'Part passed. Part 2 is open.' and pg.evaluate("unitOpen(UNIT['x-w-italian-2'])"), pg.inner_text('.sbcmsg')
     X = pg.evaluate("DEEP.find(X => X.units.length === 2 && X.side === 'w').id")
     for part in pg.evaluate(f"DEEPOF['{X}'].units.map(U => U.id)"):
-        pg.evaluate(f"startQuiz('{part}', 'cp')"); pg.wait_for_timeout(400); quiz(pg); pg.wait_for_timeout(500)
-    q = pg.inner_text('#qpanel')
-    assert 'Deep dive finished' in q and pg.locator('#qpanel [data-lib]').count() == 1, q
+        last_game(pg, part); pg.wait_for_timeout(300)
+    q = pg.inner_text('#sbpanel')
+    assert pg.inner_text('.sbcmsg') == 'Part passed. Deep dive finished.' and pg.locator('#sbpanel [data-lib]').count() == 1, q
     assert pg.evaluate("deepDone(DEEPOF['" + X + "']) && !!Prog.d.badges.x1"), 'the deep diver badge'
-    pg.click('#qpanel [data-lib]'); pg.wait_for_timeout(400)
+    pg.click('#sbpanel [data-lib]'); pg.wait_for_timeout(400)
     assert pg.locator(f'.libshelf [data-deep="{X}"]').count() == 1 and pg.locator(f'.dcard [data-deep="{X}"]').count() == 0
     started = pg.evaluate("libCards(deepRank()).cards.map(o => [o.X.id, !!o.touched])")
     assert ['x-w-italian', True] in started, started

@@ -6,8 +6,9 @@ From content/endings.py:
     are what the kind says (won, drawn, a forced mate); the positions given by hand and the house player's own are
     checked the same way;
   - the course: each unit's slides (checked to be legal positions), its lines to play along (worked out from the
-    tables with the human method, or Stockfish's line, or moves given by hand and checked) and its checkpoint (every
-    legal move judged: the moves that answer the question, and for each other move the reply that punishes it).
+    tables with the human method, or Stockfish's line, or moves given by hand and checked), the questions of its steps
+    (every legal move judged: the moves that answer the question, and for each other move the reply that punishes it),
+    and the start of its whole line as the first ending to win alone.
 Stockfish's results are kept in data/cache/end_build_cache.json, so a second run needs no engine (STOCKFISH otherwise).
 """
 import hashlib
@@ -194,6 +195,7 @@ def gen_kpk(n, seed, hold=False):
         if hold:
             keep = [x for x in res if x and x[0] == 0]
             if r[0] != 0 or not 1 <= len(keep) <= 2 or len(res) < 4: continue
+            if any(b.is_capture(m) for m in b.legal_moves): continue      # taking the pawn at once is no draw to hold
         else:
             keep = [x for x in res if x and x[0] == 1]
             if r[0] != 1 or r[1] < 9 or not 1 <= len(keep) <= 2: continue
@@ -201,14 +203,19 @@ def gen_kpk(n, seed, hold=False):
     return out
 
 
-def gen_engine(kind, n, seed, make, ok, depth=20):
-    """Positions from `make(rnd)` that Stockfish agrees with (`ok(score for the side to move, lines)`)."""
+def gen_engine(kind, n, seed, make, ok, depth=20, plain=False, tries_max=400):
+    """Positions from `make(rnd)` that Stockfish agrees with (`ok(score for the side to move, lines)`). plain: the
+    ending is a technique, so nothing is there to take: no capture to start with and no piece left loose (calm), and
+    Stockfish's line takes nothing in its first eight moves (a Lucena whose rook could take the other rook was won by
+    taking it, which taught nothing about the Lucena)."""
     rnd = random.Random(seed); out = []; tries = 0
-    while len(out) < n and tries < 400:
+    while len(out) < n and tries < tries_max:
         tries += 1
         b = make(rnd)
         if not b or b.is_game_over() or any(x.epd() == b.epd() for x in out): continue
+        if plain and not calm(b, loose=True): continue
         L = sf(b, depth)
+        if plain and grabs(b, L[0][1][:8]): continue
         if ok(pov(L[0][0], b.turn), L): out.append(b.mirror() if len(out) % 3 == 2 else b)
     if len(out) < n: print(f'  {kind}: only {len(out)} of {n} after {tries} tries')
     return out
@@ -384,23 +391,42 @@ def meaningful(b, goal, lo, hi, depth=18, shallow=None):
 VAL = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9, chess.KING: 100}
 
 
-def calm(b, pawns=True):
+def calm(b, pawns=True, loose=False):
     """No check, and nothing of theirs to take for free or for less (a loose pawn too, unless pawns=False, where
-    taking pawns is what the ending is about): the exercise is the ending, not a piece left hanging."""
+    taking pawns is what the ending is about): the exercise is the ending, not a piece left hanging. loose: nothing to
+    take at all, and no piece of the side to move left for the other side to take (a rook to save is a first move
+    that teaches nothing)."""
     if b.is_check(): return False
+    if loose and any(b.is_capture(m) for m in b.legal_moves): return False
     for m in b.legal_moves:
         v = b.piece_at(m.to_square)
         if v is None or (v.piece_type == chess.PAWN and not pawns): continue
         if not b.is_attacked_by(not b.turn, m.to_square) or VAL[v.piece_type] > VAL[b.piece_type_at(m.from_square)]: return False
+    if loose:
+        for s, p in b.piece_map().items():
+            if p.color != b.turn or p.piece_type == chess.KING: continue
+            att = [a for a in b.attackers(not p.color, s) if b.piece_type_at(a) != chess.KING or not b.is_attacked_by(p.color, s)]
+            if att and (not b.is_attacked_by(p.color, s) or min(VAL[b.piece_type_at(a)] for a in att) < VAL[p.piece_type]): return False
     return True
 
 
-def gen_moves(kind, n, seed, make, goal, lo, hi, shallow=None, tries=1500, pawns=True):
+def grabs(b, line):
+    """Does this line take anything? (from the position b, both sides' moves)"""
+    bb = b.copy()
+    for u in line:
+        m = chess.Move.from_uci(u)
+        if m not in bb.legal_moves: return False
+        if bb.is_capture(m): return True
+        bb.push(m)
+    return False
+
+
+def gen_moves(kind, n, seed, make, goal, lo, hi, shallow=None, tries=1500, pawns=True, loose=False):
     rnd = random.Random(seed); out = []; t = 0
     while len(out) < n and t < tries:
         t += 1
         b = make(rnd)
-        if not b or b.is_game_over() or not calm(b, pawns) or any(x.epd() == b.epd() for x in out): continue
+        if not b or b.is_game_over() or not calm(b, pawns, loose) or any(x.epd() == b.epd() for x in out): continue
         if meaningful(b, goal, lo, hi, shallow=shallow): out.append(b.mirror() if len(out) % 3 == 2 else b)
     if len(out) < n: print(f'  {kind}: only {len(out)} of {n} after {t} tries')
     return out
@@ -555,6 +581,7 @@ def gen_kpk_edge(n, seed, one=False):
         if not r or r[0] != 0 or b.legal_moves.count() < 5: continue
         keep = [m for m in b.legal_moves if (endtb.after(b, m) or (None,))[0] == 0]
         if not 1 <= len(keep) <= (1 if one else 2) or any(o.epd() == b.epd() for o in out): continue
+        if any(b.is_capture(m) for m in b.legal_moves): continue      # taking the pawn at once is no draw to hold
         out.append(b.mirror() if len(out) % 3 == 2 else b)
     assert len(out) == n, ('edge', len(out))
     return out
@@ -587,9 +614,9 @@ def kinds():
     add('race', gen_engine('race', 4, 22, make_outside, lambda v, L: 400 <= v < MATE - 3000))
     add('kp', gen_kpk(12, 16))
     add('kpd', gen_kpk(10, 17, hold=True))
-    add('luc', gen_engine('luc', 6, 18, make_luc, lambda v, L: v >= 500))
-    add('phi', gen_engine('phi', 6, 19, make_phi, lambda v, L: abs(v) <= 60, depth=22))
-    add('cut', gen_engine('cut', 6, 20, make_cut, lambda v, L: v >= 400))
+    add('luc', gen_engine('luc', 6, 18, make_luc, lambda v, L: v >= 500, plain=True, tries_max=1500))
+    add('phi', gen_moves('phi', 6, 19, make_phi, 'hold', -60, 60, shallow=12, loose=True, tries=3000))
+    add('cut', gen_engine('cut', 6, 20, make_cut, lambda v, L: v >= 400, plain=True, tries_max=1500))
     add('qp', gen_engine('qp', 6, 21, make_qp, lambda v, L: 500 <= v < MATE - 3000))
     # the kinds added later: named mates, then endings checked move by move (a later kind never shifts an earlier one)
     for kind, bases in E.PATTERNS.items():
@@ -956,61 +983,6 @@ def gen_items(c, seed):
     return items
 
 
-ASK = {1: 'Find the mate.', 2: 'Find the mate in two.', 3: 'Find the mate in three.', 4: 'Find the mate in four.'}
-ASKED = set()      # the positions the questions with `band` have taken, over every unit: none asked twice
-
-
-def unit_checks(U, made=()):
-    """made: the positions of the kinds; a question with `kind` takes the last one of that kind (with that `par`) not
-    already asked, since practice games start from the first ones. With `band`, the question holds one position of
-    the kind from each band of ratings (alts, each with its rating r), and the page asks the one nearest the player's
-    level. why: a line on the answer, shown once it is given (the question's own, the position's point, or the first
-    line of its kind's idea)."""
-    K = {k['id']: k for k in E.KINDS}
-    items = []; asked = set()
-    for c in U['check']:
-        if c.get('band'):
-            alts = []
-            for lo, hi in BANDS:
-                pool = [it for it in made if it['k'] == c['kind'] and lo <= it['r'] < hi and it['fen'] not in ASKED]
-                if not pool: continue
-                it = pool[-1]; ASKED.add(it['fen'])
-                goal = it.get('goal', K[c['kind']]['goal']); mate = goal == 'mate' or K[c['kind']]['how'] == 'mate'
-                ask = c.get('ask') or (ASK.get(it['par'], 'Find the first move of the mate.') if mate else
-                                       'Find the move that holds the draw.' if goal == 'hold' else 'Find the move that wins.')
-                j = judge(it['fen'], ask, hold=goal == 'hold')
-                j['r'] = it['r']; why = c.get('why') or it.get('pt') or first_line(K[c['kind']])
-                if why: j['why'] = why
-                alts.append(j)
-            assert alts, ('no position for the question', U['id'], c)
-            items.append(dict(alts=alts))
-        elif 'kind' in c:
-            pool = [it for it in made if it['k'] == c['kind'] and (c.get('par') is None or it.get('par') == c['par']) and it['fen'] not in asked]
-            assert pool, ('no position for the question', U['id'], c)
-            it = pool[-1]; asked.add(it['fen'])
-            ask = c.get('ask') or ASK[it['par']]
-            items.append(judge(it['fen'], ask, hold='holds the draw' in ask))
-        elif 'gen' in c: items += gen_items(c, sum(map(ord, c['gen'])))
-        else:
-            hold = 'holds the draw' in c['ask']
-            items.append(judge(c['fen'], c['ask'], hold=hold, only=c.get('ok'), keep=bool(c.get('ok'))))
-            if hold and c.get('ok'):      # an answer narrowed by hand: the other moves that hold are not wrong, they are not the move asked for
-                for r in items[-1]['bad'].values():
-                    if r[1] == 'draw': r[1] = 'less'
-            if c.get('why'): items[-1]['why'] = c['why']
-    for k, it in enumerate(items):
-        it['id'] = f"{U['id']}-c{k + 1}"
-        for j, a in enumerate(it.get('alts', [])): a['id'] = f"{U['id']}-c{k + 1}-{j + 1}"
-    return items
-
-
-def first_line(K):
-    """The first sentence of a kind's first idea picture."""
-    t = (K.get('idea') or [{}])[0].get('t', '')
-    m = re.match(r'(.+?[.!?])(\s|$)', t)
-    return m.group(1) if m else t
-
-
 def walk_try(fen, ask, ok, why=None):
     """A step's own question, judged by the exact tables: the answers given by hand (or 'best': every quickest move),
     each checked to keep the mate; every other move with what it runs into (stale: stalemate; draw: a piece falls,
@@ -1185,17 +1157,32 @@ def unit_slides(U, ideas=None):
     return out
 
 
+def whole_item(U, L):
+    """The whole line of a unit taught a step at a time, as the first ending to win alone: its start, judged like any
+    position of the unit's first kind, with the line as its solution (Show me how plays it with the steps' reasons)."""
+    K = {k['id']: k for k in E.KINDS}[U['kinds'][0]]
+    mine = sum(1 for k in range(len(L['moves'])) if k % 2 == 0)
+    it = dict(id=f"{U['id']}-whole", k=K['id'], fen=L['fen'], me=L['me'], whole=U['id'], sol=L['moves'], say=L['say'], par=mine, r=K.get('r', 1200))
+    if K.get('hold'): it['hold'] = max(K['hold'], mine)
+    return it
+
+
 def main():
     items = kinds()
     ideas = {K['id']: [slide(x) for x in K.get('idea', [])] for K in E.KINDS}
     units = []
     for U in E.UNITS + E.LIB:
         M = U.get('mine') or {}
+        along = unit_lines(U)
+        if 'walk' in U:      # the whole line is not played along: its start is the first ending to win alone
+            items.append(whole_item(U, along[-1])); along = along[:-1]
         u = dict(id=U['id'], title=U['title'], why=U['why'], kinds=U['kinds'], need=U['need'], slides=unit_slides(U, ideas),
-                 along=unit_lines(U), check=unit_checks(U, items), **({'lib': True} if U in E.LIB else {}))
-        if M:      # the house player's own: a line under the title, pictures after the unit's, questions before its own
-            u['mine'] = dict(why=M.get('why', U['why']), slides=[slide(x) for x in M.get('slides', [])],
-                             check=unit_checks(dict(id=U['id'] + '-m', check=M.get('check', [])), items))
+                 along=along, **({'lib': True} if U in E.LIB else {}))
+        if M:      # the house player's own: a line under the title, pictures after the unit's, questions on its last step
+            u['mine'] = dict(why=M.get('why', U['why']), slides=[slide(x) for x in M.get('slides', [])])
+            mt = [judge(t['fen'], t['ask'], only=t.get('ok')) for t in M.get('tries', [])]
+            for j, t in enumerate(mt): t['id'] = f"{U['id']}-m{j + 1}"
+            if mt: u['mine']['tries'] = mt
         units.append(u)
     assert not set(E.GONE) & {u['id'] for u in units}, 'a unit that was taken out keeps its id to itself'
     kinds_out = []
@@ -1208,7 +1195,7 @@ def main():
     global FULL
     FULL = True
     from collections import Counter
-    print('items', dict(Counter(i['k'] for i in items)), '| units', len(units), '| checks', sum(len(u['check']) for u in units),
+    print('items', dict(Counter(i['k'] for i in items)), '| units', len(units),
           '| lines', sum(len(u['along']) for u in units), '|', len(OUT.read_text()), 'bytes')
 
 

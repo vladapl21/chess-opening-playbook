@@ -4,7 +4,7 @@
 - A move that loses nothing is accepted even when it is not the engine's own answer.
 - A wrong move gets its reason in one line; a trick whose point comes later is listed move by move, and any line can
   be played out on the board.
-- In a practice set the engine opens on the position once it is answered; in a checkpoint it does not.
+- In a practice set the engine opens on the position once it is answered.
 - Engine numbers are from White's side whichever colour you play; the words are from yours."""
 import re
 from playwright.sync_api import sync_playwright
@@ -75,10 +75,8 @@ with sync_playwright() as p:
     msg = pg.inner_text('#qpanel .feedback'); print('at once:', msg[:200].replace('\n', ' | '))
     assert ('That costs you' in msg or 'checkmate' in msg) and pg.locator('#qpanel .qline').count() == 0 and pg.locator('#qPlay').count() == 0
 
-    # ---- a checkpoint: reasons in words, no engine until it is over
-    pg.evaluate("startQuiz('threats', 'cp')"); pg.wait_for_timeout(400)
-    it = pg.evaluate("(() => { const it = S.quizState.items[0]; return Object.keys(it.refute)[0]; })()"); try_move(pg, it)
-    assert pg.evaluate('S.quizState.state') == 'refuted' and pg.locator('#qEngine').count() == 0 and 'answers:' in pg.inner_text('#qpanel .feedback')
+    # ---- there is no checkpoint any more: a skill unit is the habit and two sets, and the second set passes it
+    assert pg.evaluate("unitSteps(UNIT['threats']).map(s => s.key)") == ['idea', 's1', 's2']
 
     # ---- the other two skill units have reasons too
     for uid in ('finish', 'endings'):

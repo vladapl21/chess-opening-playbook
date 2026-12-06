@@ -20,8 +20,8 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={'width': 1280, 'height': 900})
     pg = ctx.new_page(); hook(pg); pg.goto(URL); pg.wait_for_timeout(1000)
     tabs = [t.split('\n')[0].strip() for t in pg.locator('.tabs button').all_inner_texts()]
-    # the house player's: six, Endings beside the Sandbox
-    print('tabs:', tabs); assert tabs[:3] == ['Home', 'Sandbox', 'Endings'] and tabs[3].startswith('Train') and tabs[4] == 'Your games' and tabs[5] == 'Shop' and len(tabs) == 6      # Home (the course) comes first
+    # the house player's: seven, Endings beside the Sandbox, Social before the Shop
+    print('tabs:', tabs); assert tabs[:3] == ['Home', 'Sandbox', 'Endings'] and tabs[3].startswith('Train') and tabs[4] == 'Your games' and tabs[5] == 'Social' and tabs[6] == 'Shop' and len(tabs) == 7      # Home (the course) comes first
 
     # no colour switch: the header is the brand and the player's corner, and every tab holds both books
     assert pg.locator('.top .sidesw, #brandKick, [data-side]').count() == 0, 'no White/Black switch'
@@ -239,7 +239,7 @@ with sync_playwright() as p:
             dot: (() => { const d = document.getElementById('drillDot'); if (d.hidden) return true; const r = R(d), b = R(d.parentElement); return r.left >= b.left && r.right <= b.right && r.top >= tr.top - 1; })(),
             coachClear: co.bottom <= tr.top + 1, footClear: foot.bottom <= tr.top + 1}; })()""")
         if w <= 640:
-            assert bar['fixed'] and bar['atBottom'] and not bar['inHeader'] and bar['w'] >= 48 and bar['h'] >= 44 and bar['pics'] and not bar['cut'] and bar['sel'] == 1 and bar['dot'], (w, bar)
+            assert bar['fixed'] and bar['atBottom'] and not bar['inHeader'] and bar['w'] >= 44 and bar['h'] >= 44 and bar['pics'] and not bar['cut'] and bar['sel'] == 1 and bar['dot'], (w, bar)
             assert bar['coachClear'] and bar['footClear'], (w, 'the coach and the end of the page stay clear of the bar', bar)
             assert bar['docFixed'] and bar['scrolled'] and bar['still'] and bar['barW'] == w, (w, 'the page scrolls inside the app, the document and the bar stay put, and the bar is as wide as the screen', bar)
             assert 'user-scalable=no' in bar['zoom'] and 'maximum-scale=1' in bar['zoom'] and bar['touch'] == 'pan-x pan-y', (w, 'no zoom on a touch screen', bar)
@@ -344,14 +344,14 @@ with sync_playwright() as p:
         lp.evaluate("S.drill = S.sbState = null; SB_STATE.w.scope = SB_STATE.b.scope = 'all'; sbSave(); go('course')"); lp.wait_for_timeout(300)
         assert lp.evaluate("[document.documentElement.classList.contains('inplay'), getComputedStyle(document.querySelector('header.top')).display !== 'none', getComputedStyle(document.documentElement).getPropertyValue('--nav-h').trim()]") == [False, True, '55px'], (w, 'away from the board the header and the tabs are back')
         # a unit on a phone has one way on: no arrows to the units either side, and only the step that is next laid open
-        # (the first unit's is its steps, a step at a time); a tap opens one more step, one at a time
+        # (the first unit's is its steps, a step at a time); a tap opens the other step (the games), and a tap shuts it
         un = lp.evaluate("""(() => { const R = e => e.getBoundingClientRect(), laid = () => [...document.querySelectorAll('.step')].filter(x => x.querySelector('.sx') && R(x.querySelector('.sx')).height > 0).map(x => x.dataset.skey.split(':')[1]);
           const out = {}; S.stepOpen = null; S.slide = 0; S.unit = COURSE[1].id; go('unit'); const nav = [...document.querySelectorAll('.crumbs .unav')]; out.nav = [nav.length, nav.filter(x => R(x).width > 0).length];
           S.unit = COURSE[0].id; go('unit'); out.next = ((document.querySelector('.step.next') || {dataset: {skey: ':'}}).dataset.skey || ':').split(':')[1]; out.open = laid();
-          const st = [...document.querySelectorAll('.step')].filter(x => x.querySelector('.sx')); st[1].querySelector('h3').click(); out.one = laid(); st[2].querySelector('h3').click(); out.other = laid(); st[2].querySelector('h3').click(); out.shut = laid();
+          const st = [...document.querySelectorAll('.step')].filter(x => x.querySelector('.sx')); st[1].querySelector('h3').click(); out.one = laid(); st[1].querySelector('h3').click(); out.shut = laid();
           out.steps = st.map(x => x.dataset.skey.split(':')[1]); go('course'); const mini = document.querySelector('.chero .ministeps'); out.mini = mini ? Math.round(R(mini).height) : -1; out.cta = !!document.getElementById('cGo'); return out; })()""")
         print('  a unit at', w, un)
-        assert un['nav'] == [1, 0] and un['next'] == 'walk' and un['open'] == ['walk'] and un['one'] == ['walk', un['steps'][1]] and un['other'] == ['walk', un['steps'][2]] and un['shut'] == ['walk'], (w, 'a unit on a phone', un)
+        assert un['nav'] == [1, 0] and un['next'] == 'walk' and un['open'] == ['walk'] and un['one'] == ['walk', un['steps'][1]] and un['steps'] == ['walk', 'games'] and un['shut'] == ['walk'], (w, 'a unit on a phone', un)
         assert un['mini'] == 0 and un['cta'], (w, 'Home\'s hero is the board, the name and the button', un)
         lp.evaluate("go('shop')"); lp.wait_for_timeout(300)
         print('  the shop\'s switch at', w, sw)
@@ -395,8 +395,8 @@ with sync_playwright() as p:
     assert cp.evaluate("[S.view, !!S.drill.guided, S.drill.unit, LINES[S.drill.id].lesson]") == ['drill', True, 'w-italian', first[1]]
     assert tab(cp) == 'Home'
 
-    # ---- a practice game from the course, then free play in the Sandbox
-    cp.evaluate("doStep(UNIT['w-italian'], 'spar')"); cp.wait_for_timeout(700)
+    # ---- a game from the course (its last step), then free play in the Sandbox
+    cp.evaluate("doStep(UNIT['w-italian'], 'games')"); cp.wait_for_timeout(700)
     assert cp.evaluate("[S.view, S.drill.scope]") == ['sandbox', 'u:w-italian'] and cp.locator('.sbcourse').count() == 1 and cp.locator('.cban').count() == 0
     cp.evaluate("go('course')"); cp.wait_for_timeout(300); cp.evaluate("go('sandbox')"); cp.wait_for_timeout(400)
     assert cp.locator('.sbcourse').count() == 1, 'the course game is still there when you come back'
@@ -405,7 +405,7 @@ with sync_playwright() as p:
     print('free play:', st); assert st == ['sandbox', None, None, 0, True, True]
     cp.click('#sbGo'); cp.wait_for_timeout(600); assert cp.evaluate("S.drill.scope") == 'all' and cp.evaluate("sbEverything()") and cp.locator('.sbcourse, #sbFree').count() == 0
     # a course's game has the same bar over its panel, back to its unit
-    cp.evaluate("doStep(UNIT['w-italian'], 'spar')"); cp.wait_for_timeout(700)
+    cp.evaluate("doStep(UNIT['w-italian'], 'games')"); cp.wait_for_timeout(700)
     assert cp.inner_text('#sbup button').strip() == 'Back to the unit' and cp.locator('.sbcourse .btn').count() == 0
     cp.click('#sbup button'); cp.wait_for_timeout(400); assert cp.evaluate("[S.view, S.unit]") == ['unit', 'w-italian']
 

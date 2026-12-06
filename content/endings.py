@@ -280,15 +280,15 @@ MINE = [
   dict(key='2026.07.10 steny35', fen='8/p1k3p1/p4p1p/4rp1P/3N4/b1PK4/P1P2PP1/1R6 w - - 6 30', why='The pawn took one step where two would have hit the rook.'),
 ]
 
-# The course, in the order this player needs it. Each unit: slides to learn from (a board, a heading, one line),
-# lines to play along (moves given, or 'method': worked out by the build from the tables), the kinds its practice
-# positions come from (`practice`, with how many to win clean: `need`) and its checkpoint (positions with one point
-# to find: `ask` is the question; the build works out the answers).
 # The course: eight endings, each taught a step at a time (`walk`): one line written by hand and cut into its steps, a rule
-# for each step, a reason for every move of yours, and the step's own questions straight after it. Everything else the
-# Endings tab holds (the named mates, pawn races, the other rook, minor-piece and queen endings) is practised there, each
-# kind with its pictures: a unit that was pictures and a quiz was sent back as filling space. `mine`: what the house
-# player's own games add to a unit (its line under the title, a picture, a question); nobody else sees it.
+# for each step, a reason for every move of yours, and the step's own questions straight after it. Then the endings to
+# win (or hold) without a slip, `need` of them: the first is the whole line's start, played alone with no arrow; the
+# others are positions of the unit's `kinds`, near the player's level. There is no checkpoint: its questions were the
+# steps' positions again, and a game won alone is the test. `slides`: the pictures on the unit's page (a kind's name for
+# its manual). Everything else the Endings tab holds (the named mates, pawn races, the other rook, minor-piece and queen
+# endings) is practised there, each kind with its pictures: a unit that was pictures and a quiz was sent back as filling
+# space. `mine`: what the house player's own games add to a unit (its line under the title, a picture, a question on its
+# last step); nobody else sees it.
 UNITS = []
 LIB = [
   dict(id='eg-q', title='The queen mate', kinds=['q'], need=3,
@@ -315,17 +315,13 @@ LIB = [
               moves='e7h7',
               say=["The queen checks along the edge, and your king takes every square beside their king. Mate."],
               tries=[dict(gen='kqk-mate1s', n=2, ask='Find the mate. Careful: some queen moves are stalemate.')]),
-       ]),
-       check=[
-         dict(gen='kqk-mate1', n=2, ask='Find the mate.'),
-         dict(gen='kqk-mate1s', n=3, ask='Find the mate. Careful: some queen moves are stalemate.'),
-       ]),
+       ])),
   dict(id='eg-r', title='The rook mate', kinds=['r'], need=3,
        why='Rook and king against a lone king: the rook builds a box and your king helps it shrink.',
        mine=dict(why='You had mate in one with a rook and played a check that lost it.',
                  slides=[dict(fen='8/p2R4/1p3p1p/2p5/1P1R2P1/4kPK1/2r4P/8 w - - 0 40', arrows=['d4e4g', 'd7e7r'], h='Your game: look for mate first',
                               t='The rook check beside their king was mate (green): your pawn guards the rook, and your other rook takes the squares behind. The check you played (red) let the king take a rook.')],
-                 check=[dict(fen='8/p2R4/1p3p1p/2p5/1P1R2P1/4kPK1/2r4P/8 w - - 0 40', ask='Your game. Find the mate.')]),
+                 tries=[dict(fen='8/p2R4/1p3p1p/2p5/1P1R2P1/4kPK1/2r4P/8 w - - 0 40', ask='Your game. Find the mate.')]),
        slides=['r'],
        walk=dict(fen='8/8/2k5/8/8/8/8/R3K3 w - - 0 1', steps=[
          dict(h='The box', rule="The rook's row and file are two walls, and their king lives in the box they make. Start by cutting it off.",
@@ -354,12 +350,8 @@ LIB = [
               tries=[dict(fen='8/5K2/7k/6R1/8/8/8/8 w - - 0 1', ask="The kings don't face each other. Pass a move with the rook, and keep their king on the edge.", ok='best',
                           why='Along its row, so the way down stays shut. Their king has to step opposite yours.'),
                      dict(gen='krk-mate1', n=1, ask='Find the mate.')]),
-       ]),
-       check=[
-         dict(gen='krk-mate1', n=2, ask='Find the mate.'),
-         dict(gen='krk-box', n=2, ask='Shrink the box: the rook move that leaves their king the fewest squares.'),
-       ]),
-  dict(id='eg-kp', title='King and pawn: win it', kinds=['kp', 'opp', 'pzz'], need=3,
+       ])),
+  dict(id='eg-kp', title='King and pawn: win it', kinds=['kp', 'opp'], need=3,
        why='One pawn left, and their king in its way. Your king goes first.',
        mine=dict(why='Two of your pawn endings got away. Every pawn ending ends up here.'),
        slides=['kp'],
@@ -397,11 +389,7 @@ LIB = [
                           why='Face their king. It has to step aside, and yours takes the seventh row.'),
                      dict(fen='2k5/8/3K4/3P4/8/8/8/8 w - - 0 1', ask="Their king stepped aside. Take the square beside the pawn's path.", ok=['d6e7'],
                           why='From the seventh row your king guards every square the pawn still has to cross.')]),
-       ]),
-       check=[
-         dict(gen='kpk-only', n=3, ask='Find the move that wins.'),
-         dict(kind='pzz', band=True),
-       ]),
+       ])),
   dict(id='eg-opp', title='King and pawn: hold it', kinds=['kpd', 'rpk'], need=3,
        why='The same ending from the other side: your king alone holds the draw.',
        slides=['kpd', 'rpk'],
@@ -428,11 +416,7 @@ LIB = [
                           why='Face to face. The pawn can only check, and then your king sits in front of it.'),
                      dict(fen='4k3/3P4/4K3/8/8/8/8/8 b - - 0 1', ask='Check from the pawn. Where does your king go?', ok=['e8d8'],
                           why="In front of the pawn. To guard it their king has to take your last square: stalemate.")]),
-       ]),
-       check=[
-         dict(gen='kpk-hold', n=3, ask='Find the move that holds the draw.'),
-         dict(gen='kpk-edge', n=2, ask='Find the move that holds the draw.'),
-       ]),
+       ])),
   dict(id='eg-rook', title='The Lucena position', kinds=['luc', 'cut'], need=3,
        why='Your pawn is one step from queening and your king stands in front of it. The bridge gets the king out.',
        mine=dict(why='Every rook ending you win with one pawn left heads for this position.'),
@@ -459,15 +443,7 @@ LIB = [
                           why="Down a row at a time, until your king stands beside the rook's row."),
                      dict(fen='8/1k2P3/8/4K3/2R5/8/8/4r3 w - - 0 1', ask='Build the bridge.', ok=['c4e4'],
                           why='The rook blocks the check, guarded by your king. The pawn queens next.')]),
-       ]),
-       check=[
-         dict(fen='3K4/3P2k1/8/8/8/8/2r5/5R2 w - - 0 1', ask='Lucena. Find the move that builds the bridge.', ok=['f1f4'],
-              why='Rook to the fourth row: when your king walks out, it blocks the checks there.'),
-         dict(fen='2K5/2P1k3/8/8/8/8/1r6/3R4 w - - 0 1', ask="Their king stands next to your pawn. What comes first?", ok=['d1e1'],
-              why='A check sends their king one file further away. Then the rook goes to the fourth row.'),
-         dict(fen='8/2P3k1/8/2K5/4R3/8/8/2r5 w - - 0 1', ask='Their rook checks. Finish the bridge.', ok=['e4c4'],
-              why='The rook blocks the check with your king guarding it. The pawn queens next.'),
-       ]),
+       ])),
   dict(id='eg-phi', title='The Philidor position', kinds=['phi'], need=2,
        why='A pawn down in a rook ending, with your king in front of the pawn: the third row holds it.',
        slides=['phi'],
@@ -489,15 +465,7 @@ LIB = [
                           why='To the far end, to check from behind. Their king has nowhere to hide.'),
                      dict(fen='4k3/6R1/4PK2/8/8/8/8/1r6 b - - 0 1', ask='Their king threatens mate. Stop it.', ok=['b1f1'],
                           why='A check from behind, from as far away as the board allows.')]),
-       ]),
-       check=[
-         dict(fen='4k3/7R/r3P3/4K3/8/8/8/8 b - - 0 1', ask='Philidor. Find the move that holds the draw.',
-              why='Their pawn has stepped up, so your rook goes to the far end and checks from behind.'),
-         dict(fen='3k4/1R6/2KP4/8/8/8/8/6r1 b - - 0 1', ask='Their king threatens mate. Find the move that holds the draw.',
-              why='A check from behind, from the far end of the board. Their king has nowhere to hide.'),
-         dict(fen='3k4/R7/8/2KP4/8/8/8/7r b - - 0 1', ask='The pawn has not stepped up yet. Find the move that holds the draw.', ok=['h1h6'],
-              why="The third row from your side. Their king can't step up, and the pawn has to move first."),
-       ]),
+       ])),
   dict(id='eg-2b', title='Two bishops', kinds=['bb'], need=3,
        why='Side by side, the bishops march their king to the edge, then into a corner.',
        slides=['bb'],
@@ -547,8 +515,7 @@ LIB = [
                           why='Any move that keeps both squares as they are. Next move their king stands beside the corner, and the check comes.'),
                      dict(fen='4B1k1/4B3/6K1/8/8/8/8/8 w - - 0 1', ask='Their king stands beside the corner. Mate in two: which check comes first?', ok=['e8f7'],
                           why='The check that sends it into the corner. The other bishop mates along the long diagonal.')]),
-       ]),
-       check=[dict(gen='kbbk-mate1', n=3, ask='Find the mate.')]),
+       ])),
   dict(id='eg-bnm', title='Bishop and knight', kinds=['bn'], need=2,
        why="The hardest of the basic mates: find the right corner and drive the king to it.",
        slides=['bn'],
@@ -589,8 +556,7 @@ LIB = [
                           why='A bishop move that still guards the edge. Next move their king stands beside the corner, and the knight checks.'),
                      dict(fen='6k1/4B3/6K1/5N2/8/8/8/8 w - - 0 1', ask='Their king stands beside the corner. Mate in two: which check comes first?', ok=['f5h6'],
                           why='The knight sends it into the corner, and the bishop mates along the long diagonal.')]),
-       ]),
-       check=[dict(gen='kbnk-mate1', n=3, ask='Find the mate.')]),
+       ])),
 ]
 
 # Units the course had and no longer has, with how many questions each one's checkpoint held: a checkpoint passed then
