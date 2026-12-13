@@ -11,10 +11,16 @@ const ME_RANK = {house: 3, ready: 2, 'new': 1};
 function mergeMe(a, b){ const x = meOf(a), y = meOf(b); if (!x || !y) return x || y; const rx = ME_RANK[x.state] || 0, ry = ME_RANK[y.state] || 0; return rx !== ry ? (rx > ry ? x : y) : (y.updated || 0) > (x.updated || 0) ? y : x; }
 let PERSONA = 'house';
 const PVIEWS = ['start', 'setup', 'reading', 'findings', 'choices', 'built'], OPEN_NEW = PVIEWS.concat(['sandbox', 'explore']);
-// A repertoire needs a real picture of what someone plays: NEED games that are not bullet, at most TAKE of the newest are read.
-// Neither number is shown to the player.
+// Every account gets a playbook, whatever its games: nobody who has made an account and named a chess account is left
+// outside (a bar of 200 games once kept a player with fewer locked out of everything). The newest TAKE games are read.
+// Bullet and daily games are read only to fill up a set of fewer than NEED others; with no games at all the playbook
+// starts from the standard lines and the player picks. Neither number is shown to the player.
 const NEED = 200, TAKE = 300;
 // bullet (and faster): too quick to show what someone knows. A clock of base + 40 increments under three minutes.
+// daily (correspondence): days a move, often with a book open.
+const isDaily = g => { const tc = String(g.h.TimeControl || ''); return tc.includes('/') || tc === '-' || /daily|correspondence/i.test(g.h.Event || ''); };
+// a username as people paste it: a profile's address, an @ in front, spaces round it
+const cleanName = t => { let u = String(t || '').trim().replace(/[?#].*$/, '').replace(/\/+$/, ''); if (u.includes('/')) u = u.slice(u.lastIndexOf('/') + 1); return u.replace(/^@+/, '').trim(); };
 function isFast(g){ const tc = String(g.h.TimeControl || ''); if (/^\d+(\+\d+)?$/.test(tc)){ const [b, i] = tc.split('+').map(Number); return b + 40 * (i || 0) < 180; } return /bullet/i.test(g.h.Event || ''); }
 const pc = (a, b) => b ? Math.round(100 * a / b) : 0, rec = t => `${t.w}–${t.l}${t.d ? '–' + t.d : ''}`, scoreOf = t => t.n ? (t.w + t.d / 2) / t.n : 0;
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
@@ -330,7 +336,8 @@ function makeChoices(P){
   for (const C of CATALOG){
     // a second step is asked whenever its system is picked (`always`); the others only when the player's own games go
     // another way than the first variation (five or more games of that kind, three in ten of them in the other line)
-    const s = P.slots[C.slot] || (C.always ? {n: 0, opts: {}} : null); if (!s || (s.n < 5 && !C.always)) continue;
+    // (the three first choices are asked of everyone: with few games or none of a kind, the pick is the player's own)
+    const s = P.slots[C.slot] || (C.always || !C.within ? {n: 0, opts: {}} : null); if (!s || (s.n < 5 && !C.always && C.within)) continue;
     const share = o => o.keys.reduce((a, k) => a + ((s.opts[k] || {}).n || 0), 0), tal = o => o.keys.reduce((a, k) => { const t = s.opts[k]; if (t){ a.n += t.n; a.w += t.w; a.l += t.l; a.d += t.d; } return a; }, {n: 0, w: 0, l: 0, d: 0});
     const top = C.opts.slice().sort((a, b) => share(b) - share(a))[0], own = s.n && share(top) / s.n >= 0.3 ? top : null, ready = C.opts.filter(o => o.ready);
     const opts = (own ? [own] : []).concat(ready.filter(o => o !== own)).slice(0, 6);
@@ -388,10 +395,10 @@ function applyProfile(me){
     const slot = U.side === 'w' ? 'white' : CATALOG.find(C => C.chapters && chaptersOfUnit(U).some(c => C.chapters.includes(c)));
     const C = typeof slot === 'string' ? CATALOG[0] : slot, pick = C && C.opts.find(o => o.id === picks[C.slot]);
     U.soon = !!(pick && !pick.ready);
-    U.kicker = `${word} · ${t.n ? `${pc(t.n, side.all.n)}% of your ${word} games` : 'not in your games yet'}`;
+    U.kicker = !side.all.n ? word : `${word} · ${t.n ? `${pc(t.n, side.all.n)}% of your ${word} games` : 'not in your games yet'}`;
     U.why = U.soon ? `You chose "${pick.name}" here, and that system is still being written. This unit opens when it is ready.`
       : t.n ? `You met this in ${t.n} of your ${side.all.n} ${word} games and scored ${rec(t)}. On average the game stayed in the playbook for ${plural(Math.max(1, Math.round(t.depth / t.n / 2)), 'move')}.`
-      : `None of your ${side.all.n} ${word} games went here, so it comes late in your course. It is here for the day someone plays it.`;
+      : side.all.n ? `None of your ${side.all.n} ${word} games went here, so it comes late in your course. It is here for the day someone plays it.` : '';
   }
   open.sort((a, b) => (a.soon - b.soon) || (b.need - a.need) || (a.k - b.k));
   const order = open.slice(); for (const [k, U] of skills) order.splice(Math.min(k, order.length), 0, U);
@@ -403,20 +410,37 @@ function applyProfile(me){
 // under, and the accuracy its review gave each side (only for a game the player had reviewed)
 const tagged = g => `[TimeClass "${g.time_class || ''}"]\n` + (g.accuracies && g.accuracies.white && g.accuracies.black ? `[WhiteAccuracy "${g.accuracies.white}"]\n[BlackAccuracy "${g.accuracies.black}"]\n` : '') + g.pgn;
 const Importer = {
-  async json(url){ const r = await fetch(url); if (r.status === 404) throw Object.assign(new Error('missing'), {missing: true}); if (!r.ok) throw new Error('http ' + r.status); return r.json(); },
+  wait: 700,
+  // one request, tried again when the site is busy or the line drops (not when the player isn't there)
+  async get(url, opt){
+    for (let k = 0; ; k++){
+      let r = null; try { r = await fetch(url, opt); } catch(e){ if (k >= 2) throw e; }
+      if (r && r.status === 404) throw Object.assign(new Error('missing'), {missing: true});
+      if (r && r.ok) return r;
+      if (k >= 2 || (r && r.status < 500 && r.status !== 429)) throw new Error('http ' + (r ? r.status : 0));
+      await new Promise(f => setTimeout(f, this.wait * (k + 1)));
+    }
+  },
+  async json(url){ return (await this.get(url)).json(); },
+  // the newest months first, until there are enough games that are not bullet or daily; a year in, bullet and daily
+  // games count too (someone who plays little else is read from those)
   async chesscom(user, want, tick){
     const base = 'https://api.chess.com/pub/player/' + encodeURIComponent(user.trim().toLowerCase());
-    const months = ((await this.json(base + '/games/archives')).archives || []).reverse().slice(0, 120), out = [];
+    const months = ((await this.json(base + '/games/archives')).archives || []).reverse().slice(0, 120), slow = [], rest = []; let k = 0;
     for (const m of months){
-      const gs = ((await this.json(m)).games || []).filter(g => g.rules === 'chess' && g.pgn && g.time_class !== 'daily' && g.time_class !== 'bullet').reverse();
-      for (const g of gs) out.push(tagged(g)); tick(out.length); if (out.length >= want) break;
+      const gs = ((await this.json(m)).games || []).filter(g => g.rules === 'chess' && g.pgn).reverse();
+      for (const g of gs) (g.time_class === 'daily' || g.time_class === 'bullet' ? rest : slow).push(tagged(g));
+      k++; tick(Math.max(slow.length, rest.length ? Math.min(NEED, Math.round(k / 12 * NEED)) : 0));   // (the bar: the games, or the year walked through)
+      if (slow.length >= want || (k >= 12 && slow.length + rest.length >= want)) break;
     }
-    return out.slice(0, want).join('\n\n');
+    return slow.slice(0, want).concat(rest.slice(0, want)).join('\n\n');
   },
   async lichess(user, want, tick){
-    const r = await fetch(`https://lichess.org/api/games/user/${encodeURIComponent(user.trim())}?max=${want}&perfType=blitz,rapid,classical&clocks=true&evals=false&opening=false`, {headers: {Accept: 'application/x-chess-pgn'}});
-    if (r.status === 404) throw Object.assign(new Error('missing'), {missing: true}); if (!r.ok) throw new Error('http ' + r.status);
-    const t = await r.text(); tick((t.match(/^\[Event /gm) || []).length); return t;
+    const count = t => (t.match(/^\[Event /gm) || []).length;
+    const get = async (perf, max) => (await this.get(`https://lichess.org/api/games/user/${encodeURIComponent(user.trim())}?max=${max}&perfType=${perf}&clocks=true&evals=false&opening=false`, {headers: {Accept: 'application/x-chess-pgn'}})).text();
+    let t = await get('blitz,rapid,classical', want); tick(count(t));
+    if (count(t) < NEED){ try { t += '\n\n' + await get('ultraBullet,bullet,correspondence', NEED - count(t)); } catch(e){} tick(count(t)); }
+    return t;
   }
 };
 
@@ -434,19 +458,25 @@ const Product = {
     syncPacks();
   },
   landing(h){ if (PERSONA === 'ready' && (this.me().picks || {}).depth === 'core' && S.dfilter){ DF_PRI = 'core'; S.dfilter.pri = 'core'; }   // drills start with the core lines
-    if (PERSONA === 'new' && !OPEN_NEW.includes(S.view)) S.view = 'start'; if (PERSONA === 'new' && PVIEWS.includes(h) && h !== 'reading' && h !== 'built') S.view = (h === 'findings' || h === 'choices') && !this.me().P ? 'start' : h; },
+    // a visit that left with the games read and the lines not picked comes back to where it was, not to the welcome screen
+    if (PERSONA === 'new' && !OPEN_NEW.includes(S.view)) S.view = this.me().P ? this.nextStep() : 'start'; if (PERSONA === 'new' && PVIEWS.includes(h) && h !== 'reading' && h !== 'built') S.view = (h === 'findings' || h === 'choices') && !this.me().P ? 'start' : h; },
+  // what a new player does next: an account, then the games, then the lines (straight to the lines when there were no games)
+  nextStep(){ const P = this.me().P; return !P ? 'setup' : P.n ? 'findings' : 'choices'; },
   // after a sign-in merge: if the account turns out to be someone else's kind of playbook, start over with it
   afterMerge(){ if (SITE && !meOf(Prog.d)) Prog.d.me = {state: 'new', since: Date.now()}; if (personaOf(Prog.d) !== PERSONA){ Prog.saveLocal(); location.reload(); return true; } return false; },
   signedOut(){ return Cloud.on() && !Cloud.user; },
-  // the chess account named at sign-up: read its games as soon as the account is there (once)
+  // the chess account this player has named: at sign-up, or one the old bar of 200 games turned away (`short`)
   pendingConnect(){
-    const m = (Cloud.user && Cloud.user.user_metadata) || {}; let L = null; try { L = JSON.parse(localStorage.getItem(CONNECT_KEY) || 'null'); } catch(e){}
-    return m.chess_user ? {site: m.chess_site, user: m.chess_user} : L && L.user ? L : null;
+    const m = (Cloud.user && Cloud.user.user_metadata) || {}, sh = this.me().short; let L = null; try { L = JSON.parse(localStorage.getItem(CONNECT_KEY) || 'null'); } catch(e){}
+    return sh && sh.user ? {site: sh.site, user: sh.user} : m.chess_user ? {site: m.chess_site, user: m.chess_user} : L && L.user ? L : null;
   },
+  // read its games as soon as the account is there. The first time wherever the player is; after that (the site could
+  // not be reached, the name was wrong) once a visit, from the welcome and the connect pages only.
   autoConnect(){
-    if (PERSONA !== 'new' || !Cloud.user || this.busy || this.me().P || this.me().short || this.me().auto || ['reading', 'findings', 'choices', 'built'].includes(S.view)) return false;
+    if (PERSONA !== 'new' || !Cloud.user || this.busy || this.tried || this.me().P || ['reading', 'findings', 'choices', 'built'].includes(S.view)) return false;
     const c = this.pendingConnect(); if (!c) return false;
-    try { localStorage.removeItem(CONNECT_KEY); } catch(e){}
+    if (this.me().auto && !this.me().short && !['start', 'setup'].includes(S.view)) return false;
+    this.tried = true; try { localStorage.removeItem(CONNECT_KEY); } catch(e){}
     Prog.d.me = Object.assign({}, this.me(), {auto: 1}); Prog.save();
     this.site = c.site === 'lichess' ? 'lichess' : 'chess.com'; this.user = c.user; S.view = 'setup'; setHash(); this.fetchUser(c.user); return true;
   },
@@ -457,15 +487,14 @@ const Product = {
   },
   /* -- welcome */
   startHTML(){
-    const out = this.signedOut(), has = !!this.me().P, short = !has && this.me().short, step = out ? 1 : has ? 3 : 2;
+    const out = this.signedOut(), P = this.me().P, has = !!P, step = out ? 1 : has ? 3 : 2;
     const cta = out ? `<button class="btn primary" data-acct="signup">Create your account</button><button class="btn" data-acct="signin">I already have an account</button>`
-      : has ? `<button class="btn primary" data-pgo="findings">Continue: see what I found</button>` : short ? `<button class="btn primary" data-pgo="setup">Check my games again</button>`
+      : has ? (P.n ? `<button class="btn primary" data-pgo="findings">Continue: see what I found</button>` : `<button class="btn primary" data-pgo="choices">Continue: pick your lines</button>`)
       : this.me().was ? `<button class="btn primary" data-again>Use ${esc(this.me().was.user)} again</button><button class="btn" data-pgo="setup">Link another account</button>` : `<button class="btn primary" data-pgo="setup">Connect your account</button>`;
     const li = (k, h) => `<li class="${k < step ? 'done' : k === step ? 'now' : ''}"><b>${h}</b></li>`;
     // a look at the product itself: a position from a lesson with its name above it and the book's move as the arrow
     const us = ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4', 'f8c5', 'c2c3', 'g8f6'], pv = fenOf('e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6');
     return `<section class="whero"><div><h2>Your opening course, built from your own games</h2>
-        ${short ? '<p class="wshort">Not enough games yet. Play some more, then check again.</p>' : ''}
         <div class="cta">${cta}<button class="btn ghost" data-view="sandbox">Try the sandbox first</button></div></div>
       <div class="wart" aria-hidden="true"><div class="wcard">${opnHTML(Openings.ofMoves(us, START_FEN))}<div class="board">${boardSVG(pv.fen, {coords: false, last: pv.last, arrows: ['d2d4g'], flip: false})}</div></div><div class="wcoach cface">${knightSVG()}</div></div></section>
       <ol class="steps3">${li(1, 'Make an account')}${li(2, 'Connect your chess account')}${li(3, 'Pick your lines')}</ol>`;
@@ -473,30 +502,25 @@ const Product = {
   locked(tab){
     const T = {course: ['Your course'], drill: ['Train'], games: ['Your games'], social: ['Social'], shop: ['Shop']}[tab] || ['This section'];
     const out = this.signedOut(), idx = [LINES[DATA.lessons[0].lines[0]].n.slice(-1)[0], LINES[DATA.lessons[1].lines[0]].n.slice(-1)[0], LINES[DATA.lessons[2].lines[0]].n.slice(-1)[0]];
-    view.innerHTML = `<div class="pv"><section class="plocked"><div class="lk">${ICON.lock}</div><h3>${T[0]}</h3><p>Opens once your games are in.</p>
-      <div class="cta">${out ? `<button class="btn primary" data-acct="signup">Create your account</button>` : `<button class="btn primary" data-pgo="setup">Connect your account</button>`}<button class="btn" data-view="sandbox">Open the sandbox</button></div>
+    // the button is the step this player is on: an account, the games, or the lines still to pick
+    const next = this.nextStep(), cta = out ? `<button class="btn primary" data-acct="signup">Create your account</button>` : next === 'setup' ? `<button class="btn primary" data-pgo="setup">Connect your account</button>` : `<button class="btn primary" data-pgo="${next}">Pick your lines</button>`;
+    view.innerHTML = `<div class="pv"><section class="plocked"><div class="lk">${ICON.lock}</div><h3>${T[0]}</h3><p>${!out && next !== 'setup' ? 'Opens once your lines are picked.' : 'Opens with your playbook.'}</p>
+      <div class="cta">${cta}<button class="btn" data-view="sandbox">Open the sandbox</button></div>
       <div class="ghost3" aria-hidden="true">${idx.map(i => thumb(i, {coords: false})).join('')}</div></section></div>`;
     this.wire();
   },
   /* -- games in */
   count(){ return this.pool ? (this.pool.match(/^\[Event /gm) || this.pool.match(/^\[White /gm) || []).length : 0; },
   siteName(x){ return (x || this.site) === 'lichess' ? 'Lichess' : 'chess.com'; },
-  // too few games that are not bullet: the repertoire waits until there are more
-  shortHTML(){
-    const sh = this.short || this.me().short || {};
-    return `<section class="pshort pcard"><div class="say"><div class="cface">${knightSVG('think')}</div><p>Not enough games yet${sh.user ? ` for ${esc(sh.user)}` : ' in these files'}.</p></div>
-      <div><h3>Play some more first</h3><p>Blitz, rapid and classical games count. Bullet doesn't.</p>
-        <p class="kicker" style="margin-top:14px">How close you are</p><div class="pbar" style="margin-top:6px" aria-hidden="true"><i style="width:${Math.max(4, Math.min(96, pc(sh.n || 0, NEED)))}%"></i></div>
-        <div class="cta" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px">${sh.user ? `<button class="btn primary" data-recheck>Check again</button>` : ''}<button class="btn" data-other>Use another username</button><button class="btn ghost" data-view="sandbox">Open the sandbox</button></div></div></section>`;
-  },
   setupHTML(){
     if (this.signedOut()) return `<section class="plocked"><div class="lk">${ICON.lock}</div><h3>Start with an account</h3><div class="cta"><button class="btn primary" data-acct="signup">Create your account</button><button class="btn" data-acct="signin">Sign in</button></div></section>`;
     const seg = (v, l) => `<button type="button" data-site="${v}" aria-pressed="${this.site === v}">${l}</button>`;
     const month = new Date().toISOString().slice(0, 7).replace('-', '/');
-    if (!this.busy && (this.short || (this.me().short && !this.fresh))) return `<div class="chead"><div><p class="kicker">Step 2 of 3</p><h2 style="font-size:clamp(30px,4vw,46px)">Connect your chess account</h2></div></div>${this.shortHTML()}`;
-    return `<div class="chead"><div><p class="kicker">Step 2 of 3</p><h2 style="font-size:clamp(30px,4vw,46px)">Connect your chess account</h2></div></div>
+    if (!this.user && !this.busy){ const c = this.pendingConnect(); if (c){ this.user = c.user; this.site = c.site === 'lichess' ? 'lichess' : 'chess.com'; } }   // the name given at sign-up is in the field
+    const first = PERSONA === 'new';     // (a player with a playbook who connects an account later has a coach and a way in already)
+    return `<div class="chead"><div>${first ? '<p class="kicker">Step 2 of 3</p>' : ''}<h2 style="font-size:clamp(30px,4vw,46px)">Connect your chess account</h2></div></div>
       ${this.msg ? `<p class="pmsg ${this.msg.bad ? 'bad' : 'ok'}" role="status">${esc(this.msg.t)}</p>` : ''}${this.busy ? `<div class="pbar" aria-hidden="true" style="margin-top:0"><i id="fetchbar" style="width:3%"></i></div>` : ''}
-      <div class="pcard pickc"><div><h3>Pick your coach</h3></div>${coachPickHTML()}</div>
+      ${first ? `<div class="pcard pickc"><div><h3>Pick your coach</h3></div>${coachPickHTML()}</div>` : ''}
       ${this.names ? `<div class="pcard"><b>Which one is you?</b><div class="pwho" style="margin-top:10px">${this.names.map(x => `<button class="btn" data-who="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>` : ''}
       <div class="setup"><form class="pcard" id="uform"><h3>Your username</h3>
           <div class="setseg" role="group" aria-label="Where you play">${seg('chess.com', 'chess.com')}${seg('lichess', 'Lichess')}</div>
@@ -507,42 +531,46 @@ const Product = {
           <label class="drop" id="drop"><input type="file" id="pgnFile" accept=".pgn,.txt,text/plain" multiple><b>Drop PGN files here, or tap to choose</b></label>
           <details class="how"><summary>How do I get a PGN file?</summary>
             <ol><li><b>chess.com:</b> open this address in your browser with your own name in it, once for each month you need. Each one downloads a file.<br><code>api.chess.com/pub/player/YOUR_NAME/games/${month}/pgn</code></li>
-              <li><b>Lichess:</b> open your profile, press the download button above your games, and choose "Export games".</li><li>Drop every file you got into the box above.</li></ol></details></div></div>`;
+              <li><b>Lichess:</b> open your profile, press the download button above your games, and choose "Export games".</li><li>Drop every file you got into the box above.</li></ol></details></div></div>
+      ${this.busy || !first ? '' : `<p class="pnone"><button type="button" class="linkish" data-nogames>Start without my games</button></p>`}`;
   },
   async fetchUser(name){
-    const u = String(name !== undefined ? name : ((document.getElementById('uname') || {}).value || '')).trim(); this.user = u; if (!u){ this.msg = {bad: 1, t: 'Type your username first.'}; return render(); }
-    this.busy = true; this.short = null; this.fresh = true; this.pool = ''; this.msg = {t: `Looking for ${u} on ${this.siteName()}…`}; render();
+    const u = cleanName(name !== undefined ? name : ((document.getElementById('uname') || {}).value || '')); this.user = u; if (!u){ this.msg = {bad: 1, t: 'Type your username first.'}; return render(); }
+    this.busy = true; this.fresh = true; this.unread = false; this.pool = ''; this.msg = {t: `Looking for ${u} on ${this.siteName()}…`}; render();
     try {
       const text = await Importer[this.site === 'lichess' ? 'lichess' : 'chesscom'](u, TAKE, n => { const r = document.getElementById('fetchbar'); if (r) r.style.width = Math.max(3, Math.min(100, pc(n, NEED))) + '%'; });
       this.busy = false; this.pool = text; this.src = {site: this.site, user: u.toLowerCase()}; this.ingest(u.toLowerCase());
     } catch(e){
       this.busy = false;
-      this.msg = {bad: 1, t: e.missing ? `There is no player called "${u}" on ${this.siteName()}. Check the spelling.` : `Couldn't reach ${this.siteName()} from this page. Use a PGN file instead: the steps are under "How do I get a PGN file?"`}; render();
+      this.msg = {bad: 1, t: e.missing ? `There is no player called "${u}" on ${this.siteName()}. Check the spelling.` : `Couldn't reach ${this.siteName()} from this page. Try again in a moment, or start without your games and connect later.`}; render();
     }
   },
   async addFiles(files){
     const texts = await Promise.all([...files].map(f => f.text().catch(() => '')));
     this.pool = [this.pool].concat(texts).filter(Boolean).join('\n\n'); this.src = this.src && this.src.site !== 'pgn' ? this.src : {site: 'pgn', user: ''}; this.ingest(this.src.user);
   },
-  // enough games and a known player: read them. Otherwise say what is missing.
+  // a known player: read their games, however few. Bullet and daily games only fill up a small set. An account with no
+  // games yet still gets its playbook (the standard lines, and the player's own picks).
   ingest(user){
-    const raw = Analyze.parsePGN(this.pool); this.names = null;
-    if (!raw.length){ this.msg = {bad: 1, t: this.src && this.src.site !== 'pgn' ? 'No games came back for that name.' : 'No games found in that. A PGN file starts with lines like [Event "…"].'}; if (this.src && this.src.site !== 'pgn') return this.tooFew(this.src.user, 0); return render(); }
+    const raw = Analyze.parsePGN(this.pool), file = !this.src || this.src.site === 'pgn'; this.names = null;
+    if (!raw.length){ if (!file) return this.read([], user || this.src.user); this.msg = {bad: 1, t: 'No games found in that. A PGN file starts with lines like [Event "…"].'}; return render(); }
     user = (user || Analyze.guessUser(raw) || '').toLowerCase();
     if (!user){ const c = {}; for (const g of raw) for (const k of ['White', 'Black']) if (g.h[k]) c[g.h[k]] = (c[g.h[k]] || 0) + 1; this.names = Object.keys(c).sort((a, b) => c[b] - c[a]).slice(0, 4); this.msg = {t: 'Those games are not all by one player, so tell me who you are.'}; return render(); }
-    const all = raw.filter(g => (g.h.White || '').toLowerCase() === user || (g.h.Black || '').toLowerCase() === user), mine = all.filter(g => !isFast(g));
-    const key = g => (g.h.UTCDate || g.h.Date || '') + (g.h.UTCTime || g.h.StartTime || ''); mine.sort((a, b) => key(b) < key(a) ? -1 : 1);
-    if (!all.length){ this.msg = {bad: 1, t: `None of those games were played by "${user}".`}; return render(); }
-    if (mine.length < this.need) return this.tooFew(user, mine.length);
-    if (this.me().short){ const m = Object.assign({}, this.me()); delete m.short; Prog.d.me = m; }
-    this.read(mine.slice(0, TAKE), user);
+    const all = raw.filter(g => (g.h.White || '').toLowerCase() === user || (g.h.Black || '').toLowerCase() === user);
+    if (!all.length){ if (!file) return this.read([], user); this.msg = {bad: 1, t: `None of those games were played by "${user}".`}; return render(); }
+    const key = g => (g.h.UTCDate || g.h.Date || '') + (g.h.UTCTime || g.h.StartTime || ''), newest = (a, b) => key(b) < key(a) ? -1 : 1;
+    const quick = g => isFast(g) || isDaily(g), slow = all.filter(g => !quick(g)).sort(newest), rest = all.filter(quick).sort(newest);
+    this.read(slow.concat(rest.slice(0, Math.max(0, NEED - slow.length))).slice(0, TAKE), user);
   },
-  need: NEED,
-  // not enough games yet: say so, keep it with the account so the welcome screen remembers, and wait
-  tooFew(user, n){
-    this.short = {site: (this.src || {}).site || this.site, user: (this.src || {}).site === 'pgn' ? '' : user, n, at: Date.now()};
-    Prog.d.me = Object.assign({}, this.me(), {state: 'new', short: this.short}); Prog.save(); this.msg = null; this.pool = (this.src || {}).site === 'pgn' ? this.pool : '';
-    S.view = 'setup'; render(); setHash();
+  // no chess account, or one that can't be reached from here: the standard lines, the player's picks, and the games
+  // whenever they are connected (Your games has the button)
+  starter(){ this.src = {site: 'none', user: ''}; this.msg = null; this.pool = ''; this.read([], ''); },
+  // the profile goes with the account. A player who already has a playbook and reads their games again keeps it (and
+  // its lines) until they pick again.
+  keep(P, user){
+    const was = this.me(), ready = was.state === 'ready';
+    this.pool = ''; this.fresh = P;
+    Prog.d.me = Object.assign({state: ready ? 'ready' : 'new', since: was.since || Date.now(), updated: Date.now(), src: this.src || {site: 'pgn', user}, P}, ready && was.picks ? {picks: was.picks} : {}); Prog.save();
   },
   /* -- the reading screen: the analysis runs while the board plays through the games */
   STAGES: ['Reading your games', 'Sorting them by opening', 'Measuring where you score', 'Finding where you leave the book', 'Building your playbook'],
@@ -554,6 +582,8 @@ const Product = {
         <div class="say"><div class="cface">${knightSVG('think')}</div><p id="psay">Let me look.</p></div></div></section>`;
   },
   async read(raw, user){
+    const books = {w: BOOKS.w.full, b: BOOKS.b.full};
+    if (!raw.length){ this.keep(await Analyze.run([], user, books), user); this.msg = null; this.cards = null; S.view = 'choices'; render(); setHash(); return pageTo(0); }
     S.view = 'reading'; this.msg = null; render(); setHash(); pageTo(0);
     const wait = ms => new Promise(r => setTimeout(r, reduced ? 60 : ms)), say = t => { const e = document.getElementById('psay'); if (e) e.textContent = t; };
     const stage = (k, c) => { document.querySelectorAll('#plist li').forEach(li => { const i = +li.dataset.k; li.className = i < k ? 'ok' : i === k ? 'on' : ''; if (i === k && c !== undefined) li.querySelector('.c').textContent = c; }); const b = document.getElementById('pbar'); if (b) b.style.width = Math.min(100, (k + (c && c.frac || 0)) / this.STAGES.length * 100) + '%'; };
@@ -565,7 +595,11 @@ const Product = {
       const m = ch.move(uciObj(cur[ci++])); if (m) el.innerHTML = boardSVG(ch.fen().split(' ')[0], {coords: false, last: [m.from, m.to]});
     }, reduced ? 400 : 95);
     const t0 = Date.now();
-    const P = await Analyze.run(raw, user, {w: BOOKS.w.full, b: BOOKS.b.full}, p => { if (p.last && queue.length < 40) queue.push(p.last.ucis); stage(0, `${p.done} of ${p.of}`); const b = document.getElementById('pbar'); if (b) b.style.width = (p.done / p.of * 20) + '%'; });
+    let P = null;
+    try { P = await Analyze.run(raw, user, books, p => { if (p.last && queue.length < 40) queue.push(p.last.ucis); stage(0, `${p.done} of ${p.of}`); const b = document.getElementById('pbar'); if (b) b.style.width = (p.done / p.of * 20) + '%'; }); }
+    catch(e){ console.error('reading the games failed', e); this.unread = true; }
+    // games that can't be read, or none of them a game to learn from: the playbook is made all the same
+    if (!P || !P.n){ clearInterval(anim); this.keep(P || await Analyze.run([], user, books), user); this.cards = null; S.view = 'choices'; render(); setHash(); return pageTo(0); }
     if (S.view !== 'reading'){ clearInterval(anim); return; }
     await wait(Math.max(0, 1500 - (Date.now() - t0)));
     const top = side => Object.entries(side.systems).sort((a, b) => b[1].n - a[1].n)[0], cn = (s, id) => (BOOKS[s].chapters.find(c => c.id === id) || {}).name || id;
@@ -575,7 +609,7 @@ const Product = {
     stage(3, plural(P.leaks.length, 'spot')); say(P.leaks[0] ? `One position caught you ${plural(P.leaks[0].n, 'time')}. We'll fix it first.` : 'You stay in the book longer than most.'); await wait(1700);
     stage(4); say(tb ? `Against you, White goes for the ${cn('b', tb[0])} most. Nearly done.` : 'Nearly done.'); await wait(1300);
     stage(5); clearInterval(anim);
-    this.pool = ''; this.short = null; this.fresh = P; Prog.d.me = {state: 'new', since: this.me().since || Date.now(), updated: Date.now(), src: this.src || {site: 'pgn', user}, P}; Prog.save();
+    this.keep(P, user);
     S.view = 'findings'; render(); setHash(); pageTo(0);
   },
   /* -- what the games say */
@@ -598,13 +632,13 @@ const Product = {
     const P = this.me().P; if (!P) return this.startHTML();
     const tile = (b, s) => `<div class="tile"><b>${b}</b><span>${s}</span></div>`;
     return `<div class="chead"><div><h2 style="font-size:clamp(30px,4vw,48px)">What your games say</h2></div></div>
-      <div class="tiles">${tile(P.n, 'games read')}${tile(P.rating || '–', `your ${P.tc} rating${P.peak > P.rating ? `, best ${P.peak}` : ''}`)}${tile(rec(P.all), 'wins and losses')}${tile(pc(P.all.w + P.all.d / 2, P.all.n) + '%', `score against ${P.oppAvg || '?'}-rated opponents`)}</div>
+      <div class="tiles">${tile(P.n, P.n === 1 ? 'game read' : 'games read')}${tile(P.rating || '–', `your ${P.tc} rating${P.peak > P.rating ? `, best ${P.peak}` : ''}`)}${tile(rec(P.all), 'wins and losses')}${tile(pc(P.all.w + P.all.d / 2, P.all.n) + '%', `score against ${P.oppAvg || '?'}-rated opponents`)}</div>
       <div class="fgrid"><div class="pcard"><p class="kicker">What you already play</p>
           <h3 style="margin-top:6px">With White</h3><div class="bars">${this.barsHTML('white', P)}</div>
           <h3 style="margin-top:20px">Against the e-pawn</h3><div class="bars">${this.barsHTML('blackE4', P) || '<p style="color:var(--muted)">Not enough games yet.</p>'}</div>
           <h3 style="margin-top:20px">Against the d-pawn</h3><div class="bars">${this.barsHTML('blackD4', P) || '<p style="color:var(--muted)">Not enough games yet.</p>'}</div></div>
         <div style="display:grid;gap:16px"><div class="pcard"><p class="kicker">Where you score</p>
-          <ul class="factl">${(P.facts.length ? P.facts.slice(0, 2) : [{big: pc(P.all.w + P.all.d / 2, P.all.n) + '%', text: 'Your results are even.'}]).map(f => `<li><b>${f.big}</b><span>${esc(f.text)}</span></li>`).join('')}</ul></div>
+          <ul class="factl">${(P.facts.length ? P.facts.slice(0, 2) : [{big: pc(P.all.w + P.all.d / 2, P.all.n) + '%', text: P.n < 20 ? 'of the points so far. Too few games to say more.' : 'Your results are even.'}]).map(f => `<li><b>${f.big}</b><span>${esc(f.text)}</span></li>`).join('')}</ul></div>
           ${P.leaks.length ? `<div class="pcard"><p class="kicker">Where you leave the book most</p><div style="display:grid;gap:10px;margin-top:12px">${P.leaks.slice(0, 1).map(L => this.leakHTML(L)).join('')}</div></div>` : ''}</div></div>
       <div class="cta" style="justify-content:flex-end;display:flex"><button class="btn primary" data-pgo="choices" style="min-height:46px;padding:11px 22px">Next: a few choices</button></div>`;
   },
@@ -620,7 +654,9 @@ const Product = {
         ${mine ? '<span><span class="chip good">You play this</span></span>' : ''}<b>${esc(o.name)}</b><p>${esc(firstSentence(o.pitch))}</p>
         ${o.t.n ? `<span class="you">Your record: ${rec(o.t)}</span>` : ''}</button>`;
     };
+    const who = ((this.me().src || {}).user) || '', none = !P.n && !this.ci && (this.me().src || {}).site !== 'none';
     return `<section class="wyr"><p class="kicker">Step 3 of 3</p><div class="pdots" aria-hidden="true">${dots}</div>
+      ${none ? `<p class="pmsg ok" role="status">${this.unread ? 'Those games couldn\'t be read' : `No games to read${who ? ` for ${esc(who)}` : ''} yet`}, so the picks are yours.</p>` : ''}
       <div class="say"><div class="cface">${knightSVG()}</div><p>${esc(Q.ask)}</p></div>
       <div class="duo${Q.opts.length > 4 ? ' many' : Q.opts.length > 3 ? ' quad' : Q.opts.length > 2 ? ' trio' : ''}">${Q.opts.map(opt).join('<span class="or">or</span>')}</div>
       ${this.ci ? `<button class="btn ghost" data-cback>Back</button>` : ''}</section>`;
@@ -650,8 +686,7 @@ const Product = {
     view.querySelectorAll('[data-pch]').forEach(b => b.onclick = () => { const [s, id] = b.dataset.pch.split(':'); useSide(s); S.chapter = id; go('learn'); });
     view.querySelectorAll('[data-leak]').forEach(b => b.onclick = () => { const [s, line, kid] = b.dataset.leak.split(':'); useSide(s); openLine(line, Math.max(0, LINES[line].n.indexOf(+kid)), 'games'); });
     const cb = view.querySelector('[data-cback]'); if (cb) cb.onclick = () => { this.ci--; render(); };
-    const rc = view.querySelector('[data-recheck]'); if (rc) rc.onclick = () => { const sh = this.short || this.me().short || {}; this.site = sh.site === 'lichess' ? 'lichess' : 'chess.com'; this.fetchUser(sh.user); };
-    const ot = view.querySelector('[data-other]'); if (ot) ot.onclick = () => { this.short = null; this.fresh = true; this.pool = ''; this.msg = null; render(); };
+    const ng = view.querySelector('[data-nogames]'); if (ng) ng.onclick = () => this.starter();
     const op = view.querySelector('[data-open]'); if (op) op.onclick = () => { Route.write('course'); location.reload(); };
     const f = document.getElementById('uform'); if (f) f.onsubmit = e => { e.preventDefault(); if (!this.busy) this.fetchUser(); };
     const inp = document.getElementById('pgnFile'), drop = document.getElementById('drop');
@@ -1203,8 +1238,9 @@ const Coach = {
     if (PERSONA === 'new'){
       if (v === 'start') return this.hush();
       if (v === 'setup') return this.once('setup', this.tip()) || this.hush();
-      if (v === 'sandbox') return this.once('sb-new', `Pick an opening and play. Connect your account and the rest opens.`, {cta: Product.signedOut() ? null : ['setup', 'Connect my account']}) || this.hush();
-      if (!OPEN_NEW.includes(v)) return this.say('This opens once I\'ve read your games.', {cta: Product.signedOut() ? null : ['setup', 'Connect my account']});
+      const nx = Product.nextStep(), cta = Product.signedOut() ? null : nx === 'setup' ? ['setup', 'Connect my account'] : [nx, 'Pick my lines'];
+      if (v === 'sandbox') return this.once('sb-new', nx === 'setup' ? `Pick an opening and play. Connect your account and the rest opens.` : `Pick an opening and play. Pick your lines and the rest opens.`, {cta}) || this.hush();
+      if (!OPEN_NEW.includes(v)) return this.say(nx === 'setup' ? 'This opens with your playbook.' : 'This opens once your lines are picked.', {cta});
       return this.hush();
     }
     if (this.holdNote()) return;                                                       // a streak on hold: today's five win it back

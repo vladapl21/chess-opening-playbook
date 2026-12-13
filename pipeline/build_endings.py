@@ -979,6 +979,56 @@ def prac_bad(b, u, goal, caged):
     return out
 
 
+NOTATION = re.compile(r'\b[a-h][1-8]\b|\b[KQRBN]x?[a-h][1-8]\b|O-O')      # (no square names in what a player reads)
+NUMW = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8}
+SQ = set(chess.SQUARE_NAMES)
+
+
+def next_squares(b, me):
+    """How many squares the lone king could step to if it were its move (the first ring of its cage; the page draws them)."""
+    k = b.king(not me); t = b.copy(stack=False); t.remove_piece_at(k)
+    return sum(1 for d in chess.SquareSet(chess.BB_KING_ATTACKS[k]) if not t.is_attacked_by(me, d) and not t.piece_at(d))
+
+
+def their_replies(b):
+    """Every reply of the lone king with the moves to the mate after it (by the exact tables), the longest first."""
+    out = []
+    for m in b.legal_moves:
+        b.push(m); r = method.probe(b); v = r[0] if r else None; b.pop()
+        assert v is not None, ('a reply the tables call a draw', b.fen(), m.uci())
+        out.append(((v + 1) // 2, m))
+    return sorted(out, key=lambda x: -x[0])
+
+
+def walk_note(b, r, note, where):
+    """What a note on their king's move claims is on the board: "its only square" (and a king with one square is said
+    to have one), and "N moves sooner" (some other square of it is mated exactly that much sooner, by the tables)."""
+    n = b.legal_moves.count()
+    assert ('only square' in note) == (n == 1), ('the note and the squares their king had', where, r, n, note)
+    mt = re.search(r'\b(' + '|'.join(NUMW) + r') moves? sooner', note)
+    if mt:
+        rep = their_replies(b); mine = next(v for v, m in rep if m.uci() == r)
+        assert any(mine - v == NUMW[mt.group(1)] for v, m in rep), ('no square of theirs is mated that much sooner', where, r, [(m.uci(), v) for v, m in rep], note)
+    assert not NOTATION.search(note), ('notation in a note', where, note)
+
+
+def walk_show(sh, where):
+    """The squares a move's picture rings and the arrows it draws: every one a square of the board and a colour the board has."""
+    if sh is None: return None
+    for c in sh.get('circles', []): assert c[:2] in SQ and c[2:] in ('g', 'r', 'y', 'b'), (where, c)
+    for a in sh.get('arrows', []): assert a[:2] in SQ and a[2:4] in SQ and a[4:] in ('g', 'r', 'y', 'b'), (where, a)
+    assert set(sh) <= {'circles', 'arrows'}, (where, sh)
+    return sh
+
+
+def said(t, alone=False):
+    """A reason as it is read: {braces} hold what belongs to a step being watched ({watched|alone}: the words for the
+    step played alone in its place), where the picture's rings and arrows are on the board."""
+    out = re.sub(r'\{([^{}|]*)(?:\|([^{}]*))?\}', lambda m: (m.group(2) or '') if alone else m.group(1), t)
+    assert '{' not in out and '}' not in out and '|' not in out, t
+    return re.sub(r'  +', ' ', out).strip()
+
+
 def make_walk(U):
     """An ending taught a step at a time (a unit's `walk`): the whole of it is one line written by hand, cut into its
     steps. goal: a mate (the default), a win or a draw to hold. Every move of yours is checked (walk_keeps), the line
@@ -987,47 +1037,106 @@ def make_walk(U):
     earlier in the line when it has fewer than MINP moves of yours, with every other move judged at each of them,
     prac_bad), and then the whole line with every move under the name of its step. A step's id is its own (`id`, else
     its number), so a record of it stays with it. cg, for a mate: the squares their king can reach, before the line and
-    after each move of yours (the page draws the same cage itself: tests/cage_check.mjs holds the two to each other)."""
+    after each move of yours (the page draws the same cage itself: tests/cage_check.mjs holds the two to each other).
+
+    What a step may add (bishop and knight does): `tag`, the rule of the method each move of yours follows; `opp`, why
+    their king went where it went, a note for each of its moves (walk_note checks what it claims); `show`, the squares
+    and arrows drawn with a move of yours. The walk's cage='step' writes `ns` in place of cg: how many squares their
+    king can step to (the page draws those). defence='longest': every move of their king is a longest defence by the
+    tables, and the build stops on one that isn't. A step with its own `fen` is a side line (what else their king can
+    do at some point): it is no part of the whole line, has to end in a position the whole line has, and from its
+    second move on their king defends the longest there too."""
     W = U['walk']; b = chess.Board(W['fen']); assert b.is_valid(), W['fen']
     goal = W.get('goal', 'mate')
     me = b.turn; side = 'w' if me == chess.WHITE else 'b'; out = []; n = len(W['steps'])
-    caged = goal == 'mate' and W.get('cage', True)      # False where the cage says nothing (a knight shuts no lines: bishop and knight is taught by the knight's path)
-    allm = []; alls = []; at = []; allc = [len(method.cage(b, me)[0])] if caged else []
+    caged = goal == 'mate' and W.get('cage', True) is True      # False where the cage says nothing; 'step': their king's next squares in its place
+    stepsq = W.get('cage') == 'step'; longest = W.get('defence') == 'longest'
+    assert not (stepsq or longest) or goal == 'mate', U['id']
+    allm = []; alls = []; at = []; allc = [len(method.cage(b, me)[0])] if caged else []; alln = [next_squares(b, me)] if stepsq else []
+    allt = []; allo = []; allw = []
     fens = [b.fen()]; bounds = []
     extra = {} if goal == 'mate' else {'goal': goal}
     ids = [S.get('id', f's{k + 1}') for k, S in enumerate(W['steps'])]
     assert len(set(ids)) == n, ('a step id used twice', U['id'])
+    has = lambda key: any(key in S for S in W['steps'])
+    for key in ('tag', 'opp', 'show'): assert all(key in S for S in W['steps']) or not has(key), ('every step has it or none', U['id'], key)
+
+    def play(bb, S, k, side_line):
+        """A step's moves on its board, each checked: (fen before, moves, cage sizes, next-square counts, every fen)."""
+        fen0 = bb.fen(); moves = S['moves'].split(); cg = [len(method.cage(bb, me)[0])] if caged else []; ns = [next_squares(bb, me)] if stepsq else []; fs = [fen0]
+        mine = (len(moves) + 1) // 2; where = (U['id'], S['h'])
+        assert len(S['say']) == mine, ('a reason for every move of yours', *where)
+        assert len(moves) % 2 == 0 or (k == n - 1 and not side_line), ('a step ends on their move', *where)
+        if 'tag' in S: assert len(S['tag']) == mine, ('a rule for every move of yours', *where)
+        if 'show' in S: assert len(S['show']) == mine, ('a picture, or None, for every move of yours', *where); [walk_show(x, where) for x in S['show']]
+        if 'opp' in S: assert len(S['opp']) == len(moves) // 2, ('a note for every move of theirs', *where)
+        for t in S['say'] + S.get('tag', []) + [S['h'], S['rule']]: assert not NOTATION.search(t), ('notation in a step', *where, t)
+        for t in S['say']: assert not re.search(r'ringed|arrow', said(t, True)), ('a reason for the step played alone names a picture', *where, t)
+        for j, u in enumerate(moves):
+            m = chess.Move.from_uci(u); assert m in bb.legal_moves, (*where, u)
+            if bb.turn == me:
+                assert walk_keeps(bb, m, goal), ('the move throws it away', *where, u)
+                if caged: cg.append(method.step(bb, m)[2])
+            else:
+                if longest and not (side_line and j == 1):
+                    rep = their_replies(bb); assert next(v for v, x in rep if x == m) == rep[0][0], ('their king has a longer defence', *where, u, [(x.uci(), v) for v, x in rep])
+                if 'opp' in S: walk_note(bb, u, S['opp'][j // 2], where)
+            bb.push(m); fs.append(bb.fen())
+            if stepsq and bb.turn != me: ns.append(next_squares(bb, me))
+        return fen0, moves, cg, ns, fs
+
+    def line_of(k, S, fen0, moves, cg, ns):
+        return dict(id=f"{U['id']}-{ids[k]}", name=S['h'], rule=S['rule'], step=[k + 1, n], fen=fen0, me=side, moves=moves, say=[said(t) for t in S['say']], **extra,
+                    **({'cg': cg} if caged else {}), **({'ns': ns} if stepsq else {}), **({key: S[key] for key in ('tag', 'opp', 'show') if key in S}), **({'side': 1} if 'fen' in S else {}))
+
+    sides = []
     for k, S in enumerate(W['steps']):
-        fen0 = b.fen(); moves = S['moves'].split(); cg = [len(method.cage(b, me)[0])] if caged else []
-        assert len(S['say']) == (len(moves) + 1) // 2, ('a reason for every move of yours', U['id'], S['h'])
-        assert len(moves) % 2 == 0 or k == n - 1, ('a step ends on their move', U['id'], S['h'])
-        for u in moves:
-            m = chess.Move.from_uci(u); assert m in b.legal_moves, (U['id'], S['h'], u)
-            if b.turn == me:
-                assert walk_keeps(b, m, goal), ('the move throws it away', U['id'], S['h'], u)
-                if caged: cg.append(method.step(b, m)[2])
-            b.push(m); fens.append(b.fen())
-        out.append(dict(id=f"{U['id']}-{ids[k]}", name=S['h'], rule=S['rule'], step=[k + 1, n], fen=fen0, me=side, moves=moves, say=S['say'], **extra, **({'cg': cg} if caged else {})))
+        if 'fen' in S: out.append(None); bounds.append(None); sides.append(k); continue
+        fen0, moves, cg, ns, fs = play(b, S, k, False); fens += fs[1:]
+        out.append(line_of(k, S, fen0, moves, cg, ns))
         bounds.append((len(allm), len(allm) + len(moves)))
-        allm += moves; alls += S['say']; at += [k] * len(S['say']); allc += cg[1:]
+        mine = len(S['say'])
+        allm += moves; alls += S['say']; at += [k] * mine; allc += cg[1:]; alln += ns[1:]      # (alls: the reasons as written, braces and all)
+        allt += S.get('tag', [''] * mine); allo += S.get('opp', []) + [''] * (mine - len(S.get('opp', []))); allw += S.get('show', [None] * mine)
     assert walk_ends(b, me, goal), ('the line does not end where its goal says', U['id'], goal)
-    for k, (f, t) in enumerate(bounds):
-        s0 = f
-        while (t - s0 + 1) // 2 < MINP and s0 > 0: s0 -= 2      # (the line starts with your move, and every step with one)
-        asks = [prac_bad(chess.Board(fens[p]), allm[p], goal, caged) for p in range(s0, t, 2)]
-        out[k]['prac'] = P = dict(fen=fens[s0], moves=allm[s0:t], say=alls[s0 // 2:s0 // 2 + len(asks)], asks=asks)
+
+    def practice(fen, moves, says, opps, tags):
+        """A step played alone from `fen`: its moves, the reason for each of yours, and every other move of yours judged."""
+        bb = chess.Board(fen); asks = []; fs = [fen]
+        for j, u in enumerate(moves):
+            if j % 2 == 0: asks.append(prac_bad(bb.copy(), u, goal, caged))
+            bb.push(chess.Move.from_uci(u)); fs.append(bb.fen())
+        P = dict(fen=fen, moves=moves, say=[said(t, True) for t in says], asks=asks, **({'opp': opps} if opps is not None else {}), **({'tag': tags} if tags is not None else {}))
         if goal == 'mate':      # sl: the most plies the line's own moves here give away against the quickest mate (once a move leaves the line, the page allows that and two more)
-            P['sl'] = max(method.after(bb, chess.Move.from_uci(allm[p])) - min(v for v in (method.after(bb, m) for m in bb.legal_moves) if v is not None)
-                          for p in range(s0, t, 2) for bb in [chess.Board(fens[p])])
-    out.append(dict(id=f"{U['id']}-all", name=WHOLE[goal], fen=W['fen'], me=side, moves=allm, say=alls, at=at,
-                    steps=[S['h'] for S in W['steps']], rules=[S['rule'] for S in W['steps']], **extra, **({'cg': allc} if caged else {})))
+            P['sl'] = max(method.after(x, chess.Move.from_uci(moves[j])) - min(v for v in (method.after(x, m) for m in x.legal_moves) if v is not None)
+                          for j in range(0, len(moves), 2) for x in [chess.Board(fs[j])])
+        return P
+
+    for k, bd in enumerate(bounds):
+        if bd is None: continue
+        f, t = bd; s0 = f
+        while (t - s0 + 1) // 2 < MINP and s0 > 0: s0 -= 2      # (the line starts with your move, and every step with one)
+        nmine = (t - s0 + 1) // 2
+        out[k]['prac'] = practice(fens[s0], allm[s0:t], alls[s0 // 2:s0 // 2 + nmine], allo[s0 // 2:s0 // 2 + nmine] if has('opp') else None, allt[s0 // 2:s0 // 2 + nmine] if has('tag') else None)
+    main = {chess.Board(f).board_fen() + (' w' if chess.Board(f).turn else ' b') for f in fens}
+    for k in sides:      # a side line: its own start, on the whole line's road again at its end
+        S = W['steps'][k]; bb = chess.Board(S['fen']); assert bb.is_valid() and bb.turn == me, (U['id'], S['h'])
+        assert bb.board_fen() + (' w' if bb.turn else ' b') in main, ('a side line starts from a position of the whole line', U['id'], S['h'])
+        fen0, moves, cg, ns, fs = play(bb, S, k, True)
+        assert bb.board_fen() + (' w' if bb.turn else ' b') in main, ('a side line ends in a position of the whole line', U['id'], S['h'], bb.fen())
+        assert (len(moves) + 1) // 2 >= MINP, ('a side line is long enough to play alone', U['id'], S['h'])
+        out[k] = line_of(k, S, fen0, moves, cg, ns)
+        out[k]['prac'] = practice(fen0, moves, S['say'], S.get('opp') if has('opp') else None, S.get('tag') if has('tag') else None)
+    out.append(dict(id=f"{U['id']}-all", name=WHOLE[goal], fen=W['fen'], me=side, moves=allm, say=[said(t) for t in alls], at=at,
+                    steps=[S['h'] for S in W['steps']], rules=[S['rule'] for S in W['steps']], **extra, **({'cg': allc} if caged else {}), **({'ns': alln} if stepsq else {}),
+                    **({'opp': allo} if has('opp') else {}), **({'tag': allt} if has('tag') else {}), **({'show': allw} if has('show') else {})))
     return out
 
 
 def unit_lines(U):
     if 'walk' in U:
         key = hashlib.sha1(json.dumps(U['walk'], sort_keys=True).encode()).hexdigest()[:16]
-        return tb(f"walk3|{U['id']}|{key}", lambda: make_walk(U))
+        return tb(f"walk4|{U['id']}|{key}", lambda: make_walk(U))
     out = []
     for k, a in enumerate(U['along']):
         fen = a.get('fen')
@@ -1109,6 +1218,9 @@ def whole_item(U, L):
     K = {k['id']: k for k in E.KINDS}[U['kinds'][0]]
     mine = sum(1 for k in range(len(L['moves'])) if k % 2 == 0)
     it = dict(id=f"{U['id']}-whole{U['walk'].get('v', '')}", k=K['id'], fen=L['fen'], me=L['me'], whole=U['id'], sol=L['moves'], say=L['say'], at=L['at'], par=mine, r=K.get('r', 1200))
+    for key in ('opp', 'tag', 'show', 'ns'):      # what a step may add: a note on each of their moves, the rule each of yours follows, what is ringed
+        if key in L: it[key] = L[key]
+    if U['walk'].get('defence') == 'longest': it['def'] = 1      # their king's moves in the line are its best: the page answers with them while the line is followed
     if K.get('hold'): it['hold'] = max(K['hold'], mine)
     return it
 
@@ -1124,6 +1236,9 @@ def main():
             items.append(whole_item(U, along[-1])); along = along[:-1]
         u = dict(id=U['id'], title=U['title'], why=U['why'], kinds=U['kinds'], need=U['need'], slides=unit_slides(U, ideas),
                  along=along, **({'lib': True} if U in E.LIB else {}))
+        if U.get('was'):      # a unit written again: the steps and the whole line it had (done, they keep it passed)
+            u['was'] = dict(a=[f"{U['id']}-{x}" for x in U['was']['steps']], w=f"{U['id']}-whole{U['was']['whole']}")
+            assert not set(u['was']['a']) & {l['id'] for l in along} and u['was']['w'] != f"{U['id']}-whole{U['walk'].get('v', '')}", ('an old id used again', U['id'])
         if M:      # the house player's own: a line under the title, pictures after the unit's, a question after its last step's practice
             u['mine'] = dict(why=M.get('why', U['why']), slides=[slide(x) for x in M.get('slides', [])])
             mt = [judge(t['fen'], t['ask'], only=t.get('ok')) for t in M.get('tries', [])]

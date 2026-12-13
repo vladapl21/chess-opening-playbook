@@ -19,7 +19,6 @@
 .wcard{width:min(100%,360px);display:grid;gap:12px;padding:16px;border-radius:var(--r-3);background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
 .wcard .opn{margin:0} .wcard .oname{font-size:22px} .wcard .board{width:100%;border-radius:8px;overflow:hidden}
 .wart .wcoach{position:absolute;right:0;bottom:-10px;width:118px}
-.wshort{margin:10px 0 0;padding:10px 12px;border-radius:var(--r-3);background:var(--surface-2);font-weight:600;font-size:14.5px}
 .whero h2{font-size:clamp(32px,4.1vw,50px);line-height:1.06;margin-bottom:18px}
 .wopens{display:flex;align-items:center;gap:8px;margin:0;color:var(--muted);font-size:14px} .wopens svg{width:14px;height:14px;flex:none}
 .steps3{margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;counter-reset:st}
@@ -169,9 +168,8 @@ svg [data-g]{filter:drop-shadow(0 .5px .45px var(--kn-drop))} .g-halo{filter:dro
 .chessacct{gap:8px} .chessacct > span{font-weight:600}
 .chessacct input{font:15px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:var(--r-2);padding:11px 12px;width:100%;min-width:0}
 .chessacct input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
-.pshort{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:24px;align-items:start}
-.pshort h3{margin:0 0 8px} .pshort p{margin:0}
-@media (max-width:760px){ .pshort{grid-template-columns:minmax(0,1fr)} }
+/* the way in without games, under the two cards */
+.pnone{margin:14px 0 0;text-align:center} .pnone .linkish{min-height:40px;padding:8px 12px}
 
 /* the coach's art: a medal or the streak flame beside the words */
 .cbub .cart{display:flex;justify-content:center;margin:0 0 8px}
@@ -406,7 +404,7 @@ button.rcrow{cursor:pointer} @media (hover:hover){ button.rcrow:hover{border-col
 .rcleak{grid-template-columns:minmax(0,1fr);margin-top:10px}
 .rchist tr.on td{font-weight:700} .rchist .linkish{font-weight:inherit}
 .rcempty{display:flex;align-items:center;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
-.rcempty .cface{width:64px;flex:none} .rcempty h3{margin:0 0 4px} .rcempty p{margin:0;color:var(--muted);font-size:14px}
+.rcempty .cface{width:64px;flex:none} .rcempty h3{margin:0 0 4px} .rcempty p{margin:0;color:var(--muted);font-size:14px} .rcempty .cta{margin-top:10px}
 @media (max-width:860px){ .rctiles{grid-template-columns:repeat(2,minmax(0,1fr))} .rcgrid{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:620px){ .rcrow{grid-template-columns:minmax(0,1fr) auto} .rcrow .rcnm{grid-column:1 / -1} .rcrow .rcv:last-child{grid-column:1 / -1} .rctiles b{font-size:27px} .rcnav h3{font-size:20px} }
 /* on a phone the coach is on the screen when it has something to say: its picture alone covered whatever was under it

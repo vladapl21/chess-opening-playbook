@@ -118,7 +118,13 @@ const Rating = {
   },
   // before ten lines: how many to go, as a bar
   soonHTML(){ const n = Math.min(this.NEED, this.now().n); return `<span class="rsoon"><b>Rated after ${this.NEED} lines</b><span class="tnum">${n} of ${this.NEED} played</span><i class="rbar" aria-hidden="true"><i style="width:${n / this.NEED * 100}%"></i></i></span>`; },
-  // the card on Train's page (k: 'o') and on the Endings tab (k: 'e')
+  // the rating in one line, for a page's header (the Endings tab's): its name, the number, today's change, the way to the board
+  statHTML(k){
+    const name = k === 'o' ? 'Opening rating' : 'Ending rating', lb = `<button type="button" class="linkish" data-go="social">Leaderboard</button>`;
+    if (!this.rated(k)) return `<div class="rstat"><span class="kicker">${name}</span><span class="rwait">after ${this.NEED} lines</span>${lb}</div>`;
+    return `<div class="rstat"><span class="kicker">${name}</span><b class="tnum">${this.fmt(this.now()[k])}</b>${this.deltaHTML(this.change(k))}${lb}</div>`;
+  },
+  // the card on Train's page (k: 'o') and on a phone's Endings tab (k: 'e')
   cardHTML(k){
     const kick = `<p class="kicker">${k === 'o' ? 'Opening rating' : 'Ending rating'}</p>`;
     if (!this.rated(k)) return `<div class="rcard soon"><div class="rnum">${kick}${this.soonHTML()}</div><div class="rside"><button type="button" class="linkish" data-go="social">Leaderboard</button></div></div>`;

@@ -81,6 +81,16 @@ try:
         print('Learn:', learn)
         assert learn[:4] == ['learn', 'true', 8, 'The queen mate'] and learn[4] == "Step 1: a knight's jump away" and learn[5] == 4, learn
         pg.screenshot(path=out + 'eg_learn.png'); clean(pg, 'learn')
+        # the tab's header is one row and all of it is used: the switch as wide as its two buttons (it stood alone on a
+        # bar as wide as the page, most of it empty), then the course's progress and the ending rating out to the edge;
+        # the same row, in the same place, on Practise
+        HEAD = """(() => { const R = e => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), Math.round(r.top), Math.round(r.bottom)]; }, q = s => document.querySelector(s);
+          const v = R(q('#view')), sw = R(q('.eghd .gseg')), bs = [...document.querySelectorAll('.eghd .gseg button')].map(R), st = R(q('.eghd .egstat')), bar = R(q('.eghd .cmeter .bar')), rt = R(q('.eghd .rstat'));
+          return {sw, slack: (sw[1] - sw[0]) - bs.reduce((a, b) => a + b[1] - b[0], 0), fill: v[1] - rt[1], row: Math.max(sw[3], st[3]) - Math.min(sw[2], st[2]), bar: bar[1] - bar[0], pips: document.querySelectorAll('.eghd .cmeter .bar i').length,
+            words: q('.eghd .egstat').innerText.replace(/\\s+/g, ' ').trim(), twice: document.querySelectorAll('.cmeter:not(.eghd .cmeter)').length && getComputedStyle(q('.egph')).display, wide: document.documentElement.scrollWidth - innerWidth}; })()"""
+        h1 = pg.evaluate(HEAD); print('header on Learn:', h1)
+        assert h1['slack'] <= 16 and abs(h1['fill']) <= 2 and h1['row'] <= 52 and h1['bar'] >= 200 and h1['pips'] == 8, h1
+        assert h1['words'].startswith('0 of 8 passed') and 'ENDING RATING' in h1['words'].upper() and h1['twice'] in (0, 'none') and h1['wide'] <= 0, h1
         pg.click('ol.egpath [data-egunit="eg-rook"]'); pg.wait_for_timeout(400)
         assert pg.evaluate("[S.view, S.egFrom, document.querySelector('#egBack b').innerText, document.querySelector('.tabs [aria-selected=\"true\"]').dataset.view]") == ['egunit', 'tab', 'Endings', 'endings']
         pg.click('#egBack'); pg.wait_for_timeout(400)
@@ -220,7 +230,13 @@ try:
         pg.evaluate("S.drill = S.egState = null; EG.pick = null; EG.peek = null; EG.render()"); pg.wait_for_timeout(200)
         lv = pg.evaluate('EG.level()'); ks = pg.evaluate("[...new Set(EG.pool().map(i => i.k))]"); print('level', lv, 'kinds offered', ks)
         assert lv == 1510 and 'Positions near 1510' in pg.inner_text('.eglv')
-        assert pg.locator('#egside .rcard').count() == 1 and 'ending rating' in pg.inner_text('#egside .rcard').lower(), 'the ending rating on the tab'
+        h2 = pg.evaluate(HEAD); print('header on Practise:', h2)
+        assert h2['sw'] == h1['sw'] and h2['slack'] <= 16 and abs(h2['fill']) <= 2 and h2['bar'] >= 200, 'the switch stands where it stood on Learn, and the row is used to its end'
+        assert pg.locator('.eghd .rstat').count() == 1 and not pg.locator('#egside .rcard').is_visible(), 'the ending rating is in the header, once'
+        for w in (660, 800, 1000, 1920):       # down to the narrowest screen that isn't a phone, nothing spills or wraps
+            pg.set_viewport_size({'width': w, 'height': 800}); pg.wait_for_timeout(250); hw = pg.evaluate(HEAD)
+            assert hw['slack'] <= 16 and abs(hw['fill']) <= 2 and hw['row'] <= 52 and hw['bar'] >= 60 and hw['wide'] <= 0, (w, hw)
+        pg.set_viewport_size({'width': 1280, 'height': 900}); pg.wait_for_timeout(250)
         assert 'q' not in ks and 'kp' not in ks and 'pzz' in ks and 'luc' in ks, ks
         assert pg.evaluate("(() => { const P = EG.pool(); return [...new Set(P.map(i => i.k))].every(k => P.some(i => i.k === k && EG.dist(i) === 0)); })()"), 'Everything: only kinds with positions at the level'
         for _ in range(3):
@@ -474,6 +490,69 @@ try:
         # a checkpoint passed in a unit the course no longer has keeps its points
         xp = pg.evaluate("(() => { const d = {end: {p: {}, u: {'eg-knm': {l: 1, a: {'eg-knm-a1': 1}, q: [5, 5, 9]}}}}, e = {end: {p: {}, u: {'eg-knm': {l: 1, a: {'eg-knm-a1': 1}, q: [1, 5, 9]}}}}; return [EG.xp(d) - EG.xp(e), XP.pass, !!EG.unit('eg-knm'), EGD.gone['eg-knm']]; })()")
         assert xp[0] == xp[1] and not xp[2] and xp[3] == 5, xp
+
+        # ---- bishop and knight, taught as a method. Their king defends the longest at every move (the build stops on a
+        # move that doesn't), and the page says what every move is: the rule your move follows as its headline, why
+        # their king went where it went, the squares a move is about ringed on the board, and the squares their king
+        # can step to drawn and counted. One step is a side line: what else their king can do at that point.
+        bn = pg.evaluate("""(() => { const U = EG.unit('eg-bnm'), W = EG.whole(U);
+          return [U.along.map(l => [l.id.split('-').pop(), !!l.side, l.moves.length, l.tag.length, l.opp.length, l.show.length, l.ns.length, l.prac.say.join(' '), l.say.join(' ')]), W.id, W.sol.length, W.par, W.ns.length]; })()""")
+        print('bishop and knight:', [x[:7] for x in bn[0]], bn[1:])
+        assert [x[0] for x in bn[0]] == ['w1', 'p1', 'c1', 'r1', 'r2', 't1', 'w2', 'm1'] and [x[1] for x in bn[0]] == [False] * 5 + [True, False, False]
+        for sid, side, n, tag, opp, show, ns, alone, watched in bn[0]:
+            mine = (n + 1) // 2
+            assert tag == show == mine and opp == n // 2 and ns == mine + 1 and mine >= 4, (sid, n, tag, opp, show, ns)
+            assert 'ringed' not in alone and 'arrow' not in alone, ('a step played alone names no picture', sid, alone)
+        assert any('ringed' in x[8] for x in bn[0]) and bn[1:] == ['eg-bnm-whole3', 61, 31, 32], bn[1:]
+        pg.evaluate("EG.along('eg-bnm', 0)"); pg.wait_for_timeout(500)
+        w0 = pg.evaluate("[S.drill.near, document.querySelector('#dpanel .gmove').innerText, document.querySelectorAll('#db .cagesq').length, S.drill.L.ns[0], document.querySelector('#dpanel .gcage').innerText, document.querySelectorAll('#dpanel .gopp').length]")
+        print('  the first move:', w0)
+        assert w0[0] is True and w0[1].startswith('King first') and w0[2] == w0[3] == 8 and 'step to' in w0[4] and w0[5] == 0, w0
+        seen = []
+        for k in range(1, 5):
+            u = pg.evaluate('S.drill.hint'); pg.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); pg.wait_for_timeout(200); assert idle(pg); pg.wait_for_timeout(250)
+            seen.append(pg.evaluate("""[document.querySelector('#dpanel .gmove').innerText.split(':')[0].trim(), document.querySelector('#dpanel .gopp').innerText, document.querySelectorAll('#db .cagesq').length, +document.querySelector('#dpanel .gcage b').innerText,
+              document.querySelectorAll('#db .ring').length, ((S.drill.L.show[S.drill.mine] || {}).circles || []).length, EGC.next(EG.fen(S.drill), 'w').length]"""))
+        print('  then:', seen)
+        assert [x[0] for x in seen] == ['Knight beside it', 'King first', 'The wall', 'The wall'], seen
+        assert all('THEIR KING' in x[1].upper() and len(x[1]) > 25 and x[2] == x[3] == x[6] and x[4] == x[5] for x in seen), seen      # (the squares drawn are their king's now; ns, their count after each move of yours, is held to the page by cage_check.mjs)
+        assert 'meet you' in seen[0][1] and seen[0][4] == 2 and seen[3][4] == 4, seen
+        pg.screenshot(path=out + 'eg_bn_step.png'); clean(pg, 'bishop and knight, a step watched')
+        st = play(pg, 'S.drill.hint', 10); assert st[1] == 'along' and 'Now you' in pg.inner_text('#dpanel'), st
+        # alone: nothing is drawn; after a move its rule and its reason, then why their king went where it went; a slip
+        # names the rule the move should have followed, a hint the rule and the piece
+        pg.evaluate("EG.practice('eg-bnm', 2)"); pg.wait_for_timeout(500)
+        u = pg.evaluate('S.drill.line[0]'); pg.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); pg.wait_for_timeout(200); assert idle(pg); pg.wait_for_timeout(250)
+        a1 = pg.evaluate("[document.querySelector('#dpanel .gok').innerText, document.querySelector('#dpanel .gopp').innerText, document.querySelectorAll('#db .ring, #db .cagesq').length, S.drill.slips]"); print('  alone, a move:', a1)
+        assert 'KNIGHT OVER' in a1[0].upper() and 'arrow' not in a1[0] and 'dark corner' in a1[1] and 'five moves sooner' in a1[1] and a1[2:] == [0, 0], a1
+        pg.evaluate("tryMove('f6', 'g6')"); pg.wait_for_timeout(300)
+        a2 = pg.evaluate("[S.drill.slips, S.drill.msg, S.drill.moves.length]"); print('  alone, a slip:', a2)
+        assert a2[0] == 1 and a2[1].endswith('The rule here: check.') and a2[2] == 2, a2
+        pg.click('#egHint'); pg.wait_for_timeout(200)
+        a3 = pg.evaluate("[S.drill.htext, S.drill.hinted, !!S.drill.hint]"); print('  alone, a hint:', a3)
+        assert a3[0].startswith('Check: move your knight.') and a3[1:] == [True, False], a3
+        pg.click('#egCage'); pg.wait_for_timeout(200)
+        assert pg.evaluate("[document.querySelectorAll('#db .cagesq').length, document.getElementById('egCage').innerText]") == [1, 'Their king can step to 1']
+        pg.click('#egCage'); clean(pg, 'bishop and knight, alone')
+        # the side line starts from its own position, is played alone like the others and counts as a step
+        pg.evaluate("EG.practice('eg-bnm', 5)"); pg.wait_for_timeout(500)
+        assert pg.evaluate("[EG.fen(S.drill).split(' ')[0], S.drill.P.asks.length]") == ['4k3/5N1B/5K2/8/8/8/8/8', 6]
+        st = play(pg, 'S.drill.line[S.drill.moves.length]', 10); print('  the side line alone:', st)
+        assert st[1] == 'done' and st[3] == 0 and pg.evaluate("[!!EG.rd().u['eg-bnm'].a['eg-bnm-t1'], EG.fen(S.drill).split(' ')[0]]") == [True, '2k5/3N1B2/3K4/8/8/8/8/8']
+        # the whole line alone, its own moves: won in its 31, and their king answers as the line has it
+        pg.evaluate("EG.start(EG.whole(EG.unit('eg-bnm')).id, {unit: 'eg-bnm'})"); pg.wait_for_timeout(500)
+        st = play(pg, 'S.drill.it.sol[S.drill.moves.length]', 40); print('  the whole mate alone:', st)
+        assert st[1:4] == ['won', 31, 0] and pg.evaluate("S.drill.moves.join(' ') === S.drill.it.sol.join(' ')"), st
+        # Show me how of it: the same notes as the steps
+        pg.evaluate("EG.show(EG.whole(EG.unit('eg-bnm')).id, {unit: 'eg-bnm'})"); pg.wait_for_timeout(500)
+        pg.click('#egPlayIt'); pg.wait_for_timeout(300); assert idle(pg); pg.wait_for_timeout(300)
+        sh = pg.evaluate("[document.querySelector('#dpanel .gmove').innerText.split(':')[0].trim(), !!document.querySelector('#dpanel .gopp'), document.querySelectorAll('#db .ring').length, document.querySelectorAll('#db .cagesq').length]")
+        assert sh == ['Knight beside it', True, 2, 4], sh
+        # the unit was written again: a player who had done the steps and the whole line it had keeps it passed
+        was = pg.evaluate("""(() => { const U = EG.unit('eg-bnm'), a = {}; U.was.a.forEach(id => a[id] = 1); const other = EGD.items.find(it => it.k === 'bn' && !it.whole).id;
+          const e = {p: {[U.was.w]: [1, 1, 1, 3], [other]: [1, 1, 1, 3]}, u: {'eg-bnm': {a}}}, f = JSON.parse(JSON.stringify(e)); delete f.u['eg-bnm'].a[U.was.a[0]];
+          return [EG.passed(U, e), EG.passed(U, f), EG.steps(U, e).map(s => s.n + '/' + s.of).join(' '), U.was.a.length, U.was.w]; })()""")
+        assert was == [True, False, '8/8 2/2', 6, 'eg-bnm-whole2'], was
 
         # ---- the deep links come back to the same place
         for h, view in (('#egcourse', 'course'), ('#egunit.eg-kp', 'egunit'), ('#endings', 'endings')):

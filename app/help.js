@@ -39,6 +39,7 @@ const Help = {
       ]],
       ['endings', 'Endings', [
         ['How are the endings taught?', ['On the Endings tab, under Learn: eight endings, each a step at a time. Watch a step, then play it yourself with no arrow.', 'A move as good as the step\'s is fine: the step\'s own move is played in its place. Then win the ending alone, from the start, and new positions of it.']],
+        ['What do the rings and tinted squares mean?', ['In the bishop and knight mate, a red ring is a square your move takes from their king, and a blue arrow is the move it prepares.', 'The tinted squares are the ones their king can step to now. The line over your move says why their king went where it went.']],
         ['Can I get a hint?', ['Yes, in any ending: the first hint says which piece to move, the second shows the move.', 'A step or an ending played with a hint doesn\'t count: play it once more without one.']],
         ['What is Practise?', ['Every kind of ending at your level: pick the ones you want, or Everything. Easier and Harder move the level.']]
       ]],
@@ -53,6 +54,7 @@ const Help = {
       ]],
       ['games', 'Your games', [
         ['Where do my games come from?', ['Your chess.com or Lichess username, given when you start: your book is built around the openings you already play.', 'On the website your newest games are read again for the monthly recap and the check on your last games.']],
+        ['What if I have few games, or none?', ['You get a book all the same. A few games are read as they are; with none, you pick your openings yourself.', 'Connect a chess account later from Your games, and your book stays as you made it.']],
         ['What is on Your games?', ['<b>Overview</b>: how you score, by kind of game.', '<b>Openings</b>: each opening of your book, and where your games leave it.', '<b>Games</b>: your last three games, checked against your book.', '<b>Recap</b>: each month in numbers.']]
       ]],
       ['account', 'Account and devices', [

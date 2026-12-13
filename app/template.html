@@ -3187,7 +3187,9 @@ function renderDrillBoard(anim){
   else if (D.kind === 'puz' && D.after){ fen = D.after.fen; o = {coords: true, last: [D.after.u.slice(0,2), D.after.u.slice(2,4)]}; }
   else if (D.kind === 'rv'){ fen = dFen(); o = {coords: true}; const lu = Review.lastU(D); if (lu) o.last = [lu.slice(0, 2), lu.slice(2, 4)]; }
   else if (D.kind === 'eg' || D.kind === 'egq'){ fen = EG.fen(D); o = {coords: true}; const lu = EG.lastU(D); if (lu) o.last = [lu.slice(0, 2), lu.slice(2, 4)]; if (D.arrows) o.arrows = D.arrows.slice();
-    if ((D.cage || (S.egCage && D.kind === 'eg' && !D.guided && (D.prac ? D.pcage : EGC.fits(D.k)))) && D.state !== 'done') o.cage = EGC.of(fen, D.me); }
+    if ((D.cage || (S.egCage && D.kind === 'eg' && !D.guided && (D.prac ? D.pcage : EGC.fits(D.k)))) && D.state !== 'done') o.cage = D.kind === 'eg' ? EG.squares(D, fen) : EGC.of(fen, D.me);
+    const sh = D.kind === 'eg' ? EG.showAt(D) : null;      // what a step's move is about: the squares it takes, the move after it
+    if (sh){ if (sh.circles) o.circles = sh.circles.slice(); if (sh.arrows) o.arrows = (o.arrows || []).concat(sh.arrows); } }
   else { const idx = dNode(); fen = N[idx].f; o = {coords: true}; if (N[idx].u) o.last = [N[idx].u.slice(0, 2), N[idx].u.slice(2, 4)];
     // the word comes with the move and goes again: a board drawn a second time for the same move (a piece picked up) has the signs only
     if (D.kind === 'sb' || D.kind === 'line'){ o.marks = liveMarks(idx, D.mkAt !== idx); D.mkAt = idx; } }
