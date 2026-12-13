@@ -438,6 +438,7 @@ with sync_playwright() as p:
         u = route.request.url
         if u.endswith('/player/vladapl/games/archives'): route.fulfill(status=200, content_type='application/json', body=json.dumps({'archives': [f'https://api.chess.com/pub/player/vladapl/games/2026/{m}' for m in arch]}))
         elif u[-2:] in arch: route.fulfill(status=200, content_type='application/json', body=json.dumps({'games': [{'rules': 'chess', 'time_class': 'blitz', 'pgn': g} for g in arch[u[-2:]]]}))
+        elif '/player/vladapl/games/' in u: route.fulfill(status=200, content_type='application/json', body='{"games": []}')   # (a month with nothing in it: the playbook's own checks once it is open)
         else: route.fulfill(status=404, content_type='application/json', body='{}')
     N1.route('https://api.chess.com/**', chesscom)
     n1.goto(APP); n1.wait_for_timeout(900)
@@ -451,16 +452,33 @@ with sync_playwright() as p:
     n1.fill('#acctPanel input[name=chess]', 'VladAPL'); n1.screenshot(path=out + 'acct_signup_connect.png')
     sheet(n1, 'signup', 'player@example.com', 'a long password'); assert synced(n1), n1.evaluate('[!!Cloud.user, Cloud.state, Cloud.err, Cloud.writing, Cloud.pulling, Acct.mode, Acct.msg]')
     if n1.evaluate('!!Acct.mode'): n1.evaluate('Acct.close()')
-    # straight to the games: this made-up player has too few of them, so the playbook waits for more
-    n1.wait_for_function("S.view === 'setup' && !!document.querySelector('.pshort')", timeout=20000); n1.wait_for_timeout(1800)
+    # straight to the games. This made-up player has a hundred of them: a bar of two hundred once turned such an account
+    # away and left everything locked, so the games are read whatever their number.
+    n1.wait_for_function("S.view === 'findings'", timeout=60000); n1.wait_for_timeout(1800)
     assert S.users['player@example.com']['meta'] == {'chess_site': 'chess.com', 'chess_user': 'VladAPL'}
-    row = S.rows[S.users['player@example.com']['id']]['data']; print('after sign-up:', row['me'], '| reminders', row.get('mail'))
-    assert row['me']['state'] == 'new' and row['me']['short']['user'] == 'vladapl' and row['me']['auto'] == 1 and row['mail']['on'] is True, row.get('me')
-    n1.reload(); n1.wait_for_timeout(1200); assert n1.evaluate('Product.busy') is False and n1.locator('.pshort').count() == 1, 'the games are read once, not on every visit'
-    n1.evaluate("go('start')"); n1.wait_for_timeout(300)
-    assert n1.locator('.whero [data-pgo="setup"]').inner_text() == 'Check my games again' and n1.locator('.steps3 li.done').count() == 1
-    n1.click('.whero [data-pgo="setup"]'); n1.wait_for_timeout(200); n1.click('[data-other]'); n1.wait_for_timeout(200); assert n1.locator('#uform').count() == 1
-    print('new player: account first, then', n1.inner_text('.chead h2'))
+    row = S.rows[S.users['player@example.com']['id']]['data']; print('after sign-up:', {k: row['me'].get(k) for k in ('state', 'src', 'short', 'auto')}, 'games', row['me']['P']['n'], '| reminders', row.get('mail'))
+    assert row['me']['state'] == 'new' and row['me']['P']['n'] == 100 and row['me']['src'] == {'site': 'chess.com', 'user': 'vladapl'} and 'short' not in row['me'] and row['mail']['on'] is True, row.get('me')
+    n1.reload(); n1.wait_for_timeout(1200); assert n1.evaluate('[S.view, Product.busy]') == ['findings', False], 'a visit that left with the games read comes back to them'
+    n1.click('.tabs [data-view="drill"]'); n1.wait_for_timeout(300); assert 'Pick your lines' in n1.inner_text('.plocked'), n1.inner_text('.plocked')
+    n1.click('.plocked [data-pgo]'); n1.wait_for_timeout(300); n1.click('[data-pgo="choices"]'); n1.wait_for_timeout(500)
+    for _ in range(12):
+        if n1.evaluate('S.view') != 'choices': break
+        n1.click('.duo .wopt >> nth=0'); n1.wait_for_timeout(450)
+    assert n1.evaluate('S.view') == 'built'; n1.click('[data-open]')
+    n1.wait_for_function("typeof PERSONA !== 'undefined' && PERSONA === 'ready' && typeof Cloud !== 'undefined'", timeout=20000); n1.wait_for_timeout(1500)
+    assert n1.locator('.tabs button.lock').count() == 0 and synced(n1)
+    assert S.rows[S.users['player@example.com']['id']]['data']['me']['state'] == 'ready'
+    print('new player: account, games, lines, and nothing locked:', n1.evaluate('[PERSONA, S.view]'))
+    # an account that bar turned away (kept as `short`): its games are read by themselves on its next visit
+    S.users['waited@example.com'] = {'id': 'u-waited', 'email': 'waited@example.com', 'password': 'a long password', 'confirmed': True, 'meta': {'chess_site': 'chess.com', 'chess_user': 'VladAPL'}}
+    S.rows['u-waited'] = {'data': {'lines': {}, 'puz': {}, 'updated': 5, 'owner': 'u-waited', 'me': {'state': 'new', 'since': 5, 'auto': 1, 'short': {'site': 'chess.com', 'user': 'vladapl', 'n': 99, 'at': 5}}}}
+    N3 = nb.new_context(viewport={'width': 1280, 'height': 860}); wire(N3); N3.route('https://api.chess.com/**', chesscom); n3 = N3.new_page(); hook(n3, 'N3')
+    n3.goto(APP); n3.wait_for_timeout(900); n3.click('.whero [data-acct="signin"]'); n3.wait_for_timeout(200)
+    sheet(n3, 'signin', 'waited@example.com', 'a long password')
+    n3.wait_for_function("S.view === 'findings'", timeout=60000); n3.wait_for_timeout(1800)
+    row = S.rows['u-waited']['data']['me']; print('an account once turned away:', row['state'], row['P']['n'], 'games,', 'short' in row)
+    assert row['P']['n'] == 100 and 'short' not in row
+    N3.close()
     N2 = nb.new_context(viewport={'width': 1280, 'height': 860}); wire(N2); n2 = N2.new_page(); hook(n2, 'N2')
     n2.goto(APP); n2.wait_for_timeout(900); assert n2.evaluate('PERSONA') == 'new'
     n2.click('.whero [data-acct="signin"]'); n2.wait_for_timeout(200)

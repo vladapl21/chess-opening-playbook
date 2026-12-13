@@ -1,7 +1,9 @@
 """A new visitor, start to finish: the welcome screen, locked sections, the sandbox, games in (by username against a
 stubbed chess.com, and by PGN file), the reading screen, findings, the would-you-rather cards and the personal playbook.
-The games are the ones in data/games, read as if they belonged to a new player."""
-import json
+The games are the ones in data/games, read as if they belonged to a new player. Then every way an account once stayed
+locked after its chess account was named: a few games, none, only bullet, a site that can't be reached, games that
+can't be read, a visit left half-way. Each one ends in a playbook with nothing locked."""
+import json, re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from e2e_white import launch, out
@@ -14,7 +16,7 @@ errors = []
 
 def hook(pg):
     pg.on('pageerror', lambda e: errors.append(f'pageerror: {e}'))
-    pg.on('console', lambda m: errors.append(f'console {m.type}: {m.text}') if m.type == 'error' and 'ERR_' not in m.text and '404' not in m.text else None)
+    pg.on('console', lambda m: errors.append(f'console {m.type}: {m.text}') if m.type == 'error' and 'ERR_' not in m.text and '404' not in m.text and '503' not in m.text and 'reading the games failed' not in m.text else None)
 
 
 def games_of(name):
@@ -64,30 +66,24 @@ with sync_playwright() as p:
     pg.fill('#uname', 'nobody_here'); pg.click('#uform button[type=submit]'); pg.wait_for_timeout(600)
     print('unknown player:', pg.inner_text('.pmsg')); assert 'no player called' in pg.inner_text('.pmsg')
     assert not any(x in pg.inner_text('#view') for x in ('150', '200')), 'no game counts on the connect screen'
-    # this player has fewer games than a repertoire needs (bullet left out): play more first
+    # this player has a hundred games. A bar of two hundred once turned them away ("Not enough games yet") and left every
+    # section locked: the games are read whatever their number, and nothing on the way says a count
     pg.fill('#uname', 'VladAPL'); pg.click('#uform button[type=submit]'); pg.wait_for_timeout(900)
-    assert pg.evaluate('S.view') == 'setup' and pg.locator('.pshort').count() == 1, pg.inner_text('#view')[:300]
-    sh = pg.inner_text('.pshort'); print('not enough games:', sh.replace('\n', ' | ')[:200]); assert 'Not enough games yet' in sh and 'vladapl' in sh and not any(c.isdigit() for c in sh)
-    assert pg.evaluate("Prog.d.me.short.user") == 'vladapl'
-    pg.screenshot(path=out + 'o_short.png', full_page=True)
-    pg.reload(); pg.wait_for_timeout(800)
-    assert pg.locator('.pshort').count() == 1, 'still not enough after a reload'
-    pg.evaluate("go('start')"); pg.wait_for_timeout(300)
-    assert pg.locator('.whero [data-pgo="setup"]').inner_text() == 'Check my games again'
-    pg.click('.whero [data-pgo="setup"]'); pg.wait_for_timeout(300); assert pg.locator('.pshort').count() == 1
-    # (the made-up player gets a lower bar here, so the rest of the flow can run on the games in data/games)
-    pg.evaluate("Product.need = 90"); pg.click('[data-recheck]'); pg.wait_for_timeout(900)
     assert pg.evaluate('S.view') == 'reading', pg.evaluate('S.view')
     pg.wait_for_timeout(1500); pg.screenshot(path=out + 'o_reading.png')
     pg.wait_for_function("S.view === 'findings'", timeout=60000); pg.wait_for_timeout(400)
     me = pg.evaluate("({state: Prog.d.me.state, n: Prog.d.me.P.n, user: Prog.d.me.P.user, src: Prog.d.me.src, rating: Prog.d.me.P.rating, leaks: Prog.d.me.P.leaks.length})")
-    print('profile:', me); assert me['state'] == 'new' and me['n'] == 99 and me['user'] == 'vladapl' and me['src']['site'] == 'chess.com' and me['rating'] > 800   # the one bullet game is left out
+    print('profile:', me); assert me['state'] == 'new' and me['n'] == 100 and me['user'] == 'vladapl' and me['src']['site'] == 'chess.com' and me['rating'] > 800   # the one bullet game fills up a small set
     assert pg.evaluate("Prog.d.me.short") is None
     pg.screenshot(path=out + 'o_findings.png', full_page=True)
     assert pg.locator('.tiles .tile').count() == 4 and pg.locator('.brow').count() >= 3 and pg.locator('.leak').count() >= 1
-    pg.reload(); pg.wait_for_timeout(800)   # the profile is kept: the welcome screen offers to carry on
-    assert pg.evaluate('S.view') in ('findings', 'start')
-    if pg.evaluate('S.view') == 'start': pg.click('[data-pgo="findings"]'); pg.wait_for_timeout(300)
+    pg.reload(); pg.wait_for_timeout(800)   # the profile is kept, and the visit comes back to where it was
+    assert pg.evaluate('S.view') == 'findings'
+    # a tab still locked says which step is left, and its button goes there (it once said Connect your account again)
+    pg.click('.tabs [data-view="drill"]'); pg.wait_for_timeout(300)
+    lk = pg.inner_text('.plocked'); print('locked with the games read:', lk.replace('\n', ' | ')); assert 'Pick your lines' in lk and 'Connect your account' not in lk
+    pg.click('.plocked [data-pgo]'); pg.wait_for_timeout(300); assert pg.evaluate('S.view') == 'findings'
+    pg.evaluate("go('start')"); pg.wait_for_timeout(300); assert pg.locator('.whero [data-pgo="findings"]').count() == 1; pg.click('.whero [data-pgo="findings"]'); pg.wait_for_timeout(300)
 
     # would you rather
     pg.click('[data-pgo="choices"]'); pg.wait_for_timeout(500)
@@ -173,20 +169,93 @@ with sync_playwright() as p:
     wide = lambda tag: (lambda w: (print('  phone', tag, w), w)[1])(ph.evaluate('document.documentElement.scrollWidth'))
     assert wide('start') <= 390; ph.screenshot(path=out + 'o_phone_start.png', full_page=True)
     ph.click('.tabs [data-view="drill"]'); ph.wait_for_timeout(300); assert wide('locked') <= 390
-    ph.evaluate("go('setup'); Product.need = 40"); ph.wait_for_timeout(300); assert wide('setup') <= 390
+    ph.evaluate("go('setup')"); ph.wait_for_timeout(300); assert wide('setup') <= 390
+    assert ph.evaluate("Math.round(document.querySelector('[data-nogames]').getBoundingClientRect().height)") >= 40, 'the way in without games is a target on a phone'
     ph.set_input_files('#pgnFile', str(ROOT / 'data' / 'games' / 'aqua_alpaca.pgn')); ph.wait_for_timeout(600)
     assert ph.evaluate('S.view') == 'reading', ph.inner_text('#view')[:200]
     assert wide('reading') <= 390; ph.screenshot(path=out + 'o_phone_reading.png')
     ph.wait_for_function("S.view === 'findings'", timeout=60000); ph.wait_for_timeout(300)
-    assert ph.evaluate("[Prog.d.me.P.user, Prog.d.me.P.n, Prog.d.me.src.site]") == ['aqua_alpaca', 43, 'pgn']   # seven bullet games left out
+    assert ph.evaluate("[Prog.d.me.P.user, Prog.d.me.P.n, Prog.d.me.src.site]") == ['aqua_alpaca', 50, 'pgn']   # the seven bullet games fill up a small set
     assert wide('findings') <= 390; ph.screenshot(path=out + 'o_phone_findings.png', full_page=True)
     ph.click('[data-pgo="choices"]'); ph.wait_for_timeout(400); assert wide('choices') <= 390; ph.screenshot(path=out + 'o_phone_choice.png', full_page=True)
-    # too few games in a file: the same 'play more first' screen, no counts, and another try is one tap away
+    # twenty games in a file are read like any others
     c3 = b.new_context(viewport={'width': 1280, 'height': 900}); q = c3.new_page(); hook(q); q.goto(URL + '#setup'); q.wait_for_timeout(800)
     small = ROOT / 'tests' / 'out' / 'few.pgn'; small.write_text(''.join(games_of('aqua_alpaca.pgn')[:20]))
-    q.set_input_files('#pgnFile', str(small)); q.wait_for_timeout(500)
-    sh = q.inner_text('.pshort'); print('too few:', sh.replace('\n', ' | ')[:160]); assert 'Not enough games yet' in sh and 'these files' in sh and q.evaluate('S.view') == 'setup'
-    assert q.locator('[data-recheck]').count() == 0; q.click('[data-other]'); q.wait_for_timeout(300); assert q.locator('#uform').count() == 1
+    q.set_input_files('#pgnFile', str(small)); q.wait_for_function("S.view === 'findings'", timeout=60000)
+    print('twenty games in a file:', q.evaluate('Prog.d.me.P.n')); assert q.evaluate('Prog.d.me.P.n') == 20 and q.locator('.pshort').count() == 0
+    c3.close()
+
+    # ---- nobody with an account and a chess account named stays locked
+    def of(name, who, tc=None):
+        gs = ['[Event ' + g for g in (ROOT / 'data' / 'games' / name).read_text().replace('vladapl', who).split('[Event ')[1:]]
+        return [re.sub(r'\[TimeControl "[^"]*"\]', f'[TimeControl "{tc}"]', g) for g in gs] if tc else gs
+    players = {'fewgames': ('blitz', of('vladapl_1.pgn', 'fewgames')[:12]), 'nogames': ('blitz', []), 'bulletonly': ('bullet', of('vladapl_2.pgn', 'bulletonly', '60')[:30]), 'onegame': ('blitz', of('vladapl_1.pgn', 'onegame')[:1])}
+    net = {'down': False, 'flaky': 0, 'hits': 0}
+    def api2(route):
+        u = route.request.url; net['hits'] += 1
+        if net['down']: return route.abort()
+        if net['flaky'] > 0: net['flaky'] -= 1; return route.fulfill(status=503, content_type='application/json', body='{}')
+        for who, (tc, gs) in players.items():
+            if f'/player/{who}/games/archives' in u: return route.fulfill(status=200, content_type='application/json', body=json.dumps({'archives': [f'https://api.chess.com/pub/player/{who}/games/2026/10'] if gs else []}))
+            if f'/player/{who}/games/2026/10' in u: return route.fulfill(status=200, content_type='application/json', body=json.dumps({'games': [{'rules': 'chess', 'time_class': tc, 'pgn': g} for g in gs]}))
+        route.fulfill(status=404, content_type='application/json', body='{}')
+    def fresh():
+        c = b.new_context(viewport={'width': 1280, 'height': 900}); c.route('https://api.chess.com/**', api2); x = c.new_page(); hook(x)
+        x.goto(URL); x.wait_for_timeout(900); x.evaluate('Importer.wait = 30'); return c, x
+    def connect(x, name): x.evaluate("go('setup')"); x.wait_for_timeout(300); x.fill('#uname', name); x.click('#uform button[type=submit]')
+    def pick_all(x):
+        x.wait_for_function("S.view === 'choices'", timeout=60000); x.wait_for_timeout(300); ids = x.evaluate('Product.shown().map(c => c.id)')
+        for _ in range(12):
+            if x.evaluate('S.view') != 'choices': break
+            x.click('.duo .wopt >> nth=0'); x.wait_for_timeout(450)
+        assert x.evaluate('S.view') == 'built', x.evaluate('S.view'); return ids
+    def open_all(x, tag):
+        """The playbook opens, and no tab of it is locked or empty."""
+        x.click('[data-open]'); x.wait_for_timeout(1500)
+        assert x.evaluate('PERSONA') == 'ready' and x.evaluate("[...document.querySelectorAll('.tabs button.lock')].length") == 0, tag
+        for v in ('course', 'sandbox', 'endings', 'drill', 'games', 'social', 'shop'):
+            x.evaluate(f"go('{v}')"); x.wait_for_timeout(450)
+            assert x.locator('.plocked').count() == 0 and len(x.inner_text('#view')) > 40, (tag, v, x.inner_text('#view')[:200])
+        for part in ('open', 'games'): x.evaluate(f"S.gseg = '{part}'; go('games')"); x.wait_for_timeout(250)
+        x.evaluate("go('course')"); x.wait_for_timeout(300); u = x.locator('#view [data-unit]').first
+        if u.count(): u.click(); x.wait_for_timeout(400); assert x.locator('.plocked').count() == 0, tag
+        print(f'  {tag}: a playbook, and every tab opens')
+    # a dozen games, the name pasted as the profile's address
+    c, x = fresh(); connect(x, 'https://www.chess.com/member/FewGames'); x.wait_for_function("S.view === 'findings'", timeout=60000); x.wait_for_timeout(300)
+    assert x.evaluate("[Prog.d.me.P.n, Prog.d.me.P.user, Prog.d.me.state]") == [12, 'fewgames', 'new']
+    assert not any(w in x.inner_text('#view') for w in ('Not enough', 'Play some more')); x.screenshot(path=out + 'o_few_findings.png', full_page=True)
+    x.click('[data-pgo="choices"]'); ids = pick_all(x); assert ids[:3] == ['white', 'blackE4', 'blackD4'], ids   # the three first choices are asked of everyone
+    open_all(x, 'a dozen games'); c.close()
+    # an account with no games yet: straight to the picks, and its games are read as they are played
+    c, x = fresh(); connect(x, 'nogames'); x.wait_for_function("S.view === 'choices'", timeout=20000); x.wait_for_timeout(300)
+    note = x.inner_text('.wyr .pmsg'); print('no games:', note); assert 'No games to read for nogames yet' in note
+    x.screenshot(path=out + 'o_none_choices.png', full_page=True)
+    ids = pick_all(x); assert ids[:3] == ['white', 'blackE4', 'blackD4'], ids; open_all(x, 'no games')
+    x.evaluate("S.gseg = 'over'; go('games')"); x.wait_for_timeout(400); g = x.inner_text('#view'); assert 'No games yet' in g and x.locator('[data-dact="connect"]').count() == 0 and x.evaluate('Recap.aid()') == 'chess.com:nogames', g[:200]
+    c.close()
+    # only bullet: read from the bullet games. One game is enough to start.
+    c, x = fresh(); connect(x, 'bulletonly'); x.wait_for_function("S.view === 'findings'", timeout=60000); assert x.evaluate('Prog.d.me.P.n') == 30; c.close()
+    c, x = fresh(); connect(x, 'onegame'); x.wait_for_function("S.view === 'findings'", timeout=60000); x.wait_for_timeout(300); assert x.evaluate('Prog.d.me.P.n') == 1
+    x.screenshot(path=out + 'o_one_findings.png', full_page=True); x.click('[data-pgo="choices"]'); pick_all(x); open_all(x, 'one game'); c.close()
+    # the site answers badly twice and then well: asked again without a word
+    c, x = fresh(); net['flaky'] = 2; h0 = net['hits']; connect(x, 'fewgames'); x.wait_for_function("S.view === 'findings'", timeout=60000); print('a busy site: read after', net['hits'] - h0, 'requests'); c.close()
+    # the site can't be reached at all: said so, with a way in all the same; the account is connected later from Your games
+    c, x = fresh(); net['down'] = True; connect(x, 'fewgames'); x.wait_for_function("!Product.busy", timeout=20000); x.wait_for_timeout(200)
+    msg = x.inner_text('.pmsg'); print('site down:', msg); assert "Couldn't reach chess.com" in msg and 'start without your games' in msg
+    x.screenshot(path=out + 'o_down.png', full_page=True)
+    x.click('[data-nogames]'); x.wait_for_function("S.view === 'choices'", timeout=20000); x.wait_for_timeout(300); assert x.locator('.wyr .pmsg').count() == 0
+    pick_all(x); open_all(x, 'without games'); net['down'] = False
+    x.evaluate("S.gseg = 'over'; go('games')"); x.wait_for_timeout(400); assert x.locator('[data-dact="connect"]').count() == 1, x.inner_text('#view')[:200]
+    x.screenshot(path=out + 'o_starter_games.png')
+    x.click('[data-dact="connect"]'); x.wait_for_timeout(400); v = x.inner_text('#view'); assert 'Step 2 of 3' not in v and 'Pick your coach' not in v and x.locator('[data-nogames]').count() == 0, v[:200]
+    x.evaluate('Importer.wait = 30'); x.fill('#uname', 'fewgames'); x.click('#uform button[type=submit]'); x.wait_for_function("S.view === 'findings'", timeout=60000); x.wait_for_timeout(300)
+    me = x.evaluate("({n: Prog.d.me.P.n, state: Prog.d.me.state, picks: !!Prog.d.me.picks, site: Prog.d.me.src.site})"); print('connected later:', me)
+    assert me == {'n': 12, 'state': 'ready', 'picks': True, 'site': 'chess.com'}, 'the playbook stays a playbook while its games are read'
+    x.goto(URL); x.wait_for_timeout(1200); assert x.evaluate('PERSONA') == 'ready' and x.locator('.tabs button.lock').count() == 0; c.close()
+    # games that can't be read still end in a playbook
+    c, x = fresh(); x.evaluate("(() => { const run = Analyze.run; let n = 0; Analyze.run = function(){ if (!n++) return Promise.reject(new Error('boom')); return run.apply(this, arguments); }; })()")
+    connect(x, 'fewgames'); x.wait_for_function("S.view === 'choices'", timeout=20000); x.wait_for_timeout(300)
+    note = x.inner_text('.wyr .pmsg'); print('unreadable games:', note); assert "couldn't be read" in note; pick_all(x); open_all(x, 'unreadable games'); c.close()
     b.close()
 site.stop()
 print('ERRORS:', errors); assert not errors

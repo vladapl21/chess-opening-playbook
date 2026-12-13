@@ -86,9 +86,12 @@ function egMid(fen){
 // it is checked on is no way out); its own square counts unless it is in check there. pipeline/method.py has the
 // same cage (the build writes its size after every move of a step's line, and tests/cage_check.mjs holds the two to
 // each other). Drawn on the board in the lines of a mate taught a step at a time, and wherever a player asks for it.
+// EGC.next is its first ring alone: the squares their king could step to now (a mate taught by what each move takes
+// from it, bishop and knight, draws those: the build writes their count as `ns`).
 const EGC = {
   KD: [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]], ND: [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]],
-  of(fen, strong){
+  next(fen, strong){ return this.of(fen, strong, true); },
+  of(fen, strong, one){
     const a = fenArr(fen.split(' ')[0]), mine = p => !!p && (p === p.toUpperCase()) === (strong === 'w');
     let k0 = -1; for (let i = 0; i < 64; i++) if (a[i] && a[i].toLowerCase() === 'k' && !mine(a[i])) k0 = i;
     if (k0 < 0) return [];
@@ -100,10 +103,10 @@ const EGC = {
       if (t === 'k') hop(i, this.KD); else if (t === 'n') hop(i, this.ND);
       else if (t === 'p') hop(i, strong === 'w' ? [[1, 1], [-1, 1]] : [[1, -1], [-1, -1]]);
       else { if (t !== 'b') for (const d of this.KD.slice(0, 4)) ray(i, d[0], d[1]); if (t !== 'r') for (const d of this.KD.slice(4)) ray(i, d[0], d[1]); } }
-    const seen = new Set(att[k0] ? [] : [k0]), todo = [k0];
+    const seen = new Set(att[k0] || one ? [] : [k0]), todo = [k0];
     while (todo.length){ const s = todo.pop();
       for (const [df, dr] of this.KD){ const f = (s & 7) + df, r = (s >> 3) + dr; if (!on(f, r)) continue; const t = r * 8 + f;
-        if (t === k0 || seen.has(t) || att[t] || a[t]) continue; seen.add(t); todo.push(t); } }
+        if (t === k0 || seen.has(t) || att[t] || a[t]) continue; seen.add(t); if (!one) todo.push(t); } }
     return [...seen].map(sqn);
   },
   // the kinds it means something for: one king against pieces alone
@@ -183,6 +186,9 @@ const EG = {
   // solution, that game's reply
   solOf(it){ return it.sol && it.sol.length ? it.sol : null; },
   onSol(D){ const s = D.it.pz && this.solOf(D.it); return !!s && D.moves.every((u, k) => s[k] === u); },
+  // their answer comes from the line while it is followed: a real game's own replies, and a unit's whole line whose
+  // defence is the longest there is (def: bishop and knight; what was learnt a step at a time is what is met alone)
+  lineReply(D){ const s = (D.it.pz || D.it.def) && this.solOf(D.it); return s && D.moves.every((u, k) => s[k] === u) ? s[D.moves.length] || null : null; },
 
   // ---- a game against the engine (and Play along, the same board with the green arrow)
   async start(id, o = {}){
@@ -191,7 +197,7 @@ const EG = {
     const K = this.kindFor(it);
     if (['kqk', 'krk', 'kpk'].includes(K.how) && !EGTB.t){ toast('This ending needs a newer browser.'); return; }
     this.last = id;
-    S.egState = {kind: 'eg', id, it, k: K, me: it.me, hist: [it.fen], moves: [], keys: [egKey(it.fen)], state: 'play', busy: false, sel: null, flash: null,
+    S.egState = {kind: 'eg', id, it, k: K, me: it.me, near: !!it.ns, hist: [it.fen], moves: [], keys: [egKey(it.fen)], state: 'play', busy: false, sel: null, flash: null,
       hint: null, hl: 0, htext: '', hinted: false, msg: '', feed: '', tries: 0, slips: 0, mine: 0, unit: o.unit || null, tick: 0};
     S.view = 'endings'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
   },
@@ -200,7 +206,7 @@ const EG = {
     await EGTB.load();
     const U = this.unit(uid), L = U && U.along[k]; if (!L) return;
     const it = {id: L.id, fen: L.fen, me: L.me, k: U.kinds[0]};
-    S.egState = {kind: 'eg', guided: true, id: L.id, it, L, lk: k, cage: !!L.cg, k: Object.assign({}, this.kind(U.kinds[0]), {goal: 'along'}), me: L.me, line: L.moves, ex: L.ex || '', hist: [L.fen], moves: [],
+    S.egState = {kind: 'eg', guided: true, id: L.id, it, L, lk: k, cage: !!(L.cg || L.ns), near: !!L.ns, k: Object.assign({}, this.kind(U.kinds[0]), {goal: 'along'}), me: L.me, line: L.moves, ex: L.ex || '', hist: [L.fen], moves: [],
       keys: [egKey(L.fen)], state: 'play', busy: false, sel: null, flash: null, hint: L.moves[0], msg: '', feed: '', tries: 0, slips: 0, mine: 0, unit: uid, tick: 0};
     S.view = 'endings'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
   },
@@ -214,7 +220,7 @@ const EG = {
     await EGTB.load();
     const U = this.unit(uid), L = U && U.along[k], P = L && L.prac; if (!P) return;
     const it = {id: L.id + '-p', fen: P.fen, me: L.me, k: U.kinds[0]};
-    S.egState = {kind: 'eg', prac: true, id: it.id, it, L, P, lk: k, cage: false, pcage: !!L.cg, k: this.kind(U.kinds[0]), me: L.me, line: P.moves, hist: [P.fen], moves: [], keys: [egKey(P.fen)],
+    S.egState = {kind: 'eg', prac: true, id: it.id, it, L, P, lk: k, cage: false, pcage: !!(L.cg || L.ns), near: !!L.ns, k: this.kind(U.kinds[0]), me: L.me, line: P.moves, hist: [P.fen], moves: [], keys: [egKey(P.fen)],
       state: 'play', busy: false, sel: null, flash: null, hint: null, msg: '', feed: '', good: '', tries: 0, slips: 0, hl: 0, htext: '', hinted: false, mine: 0, unit: uid, tick: 0};
     this.seen(L.id);
     S.view = 'endings'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
@@ -234,7 +240,8 @@ const EG = {
     const said = rep ? `${OPP}: ${lc(wordsAt(ch.fen(), rep))}` : '';
     D.msg = {stale: 'Stalemate: a draw.', draw: said ? `${said}. That lets it go.` : 'That lets it go.', lose: `${said}. That loses.`, mated: `${said}: mate.`,
       slower: said ? `${said}. Still a mate, but a slower one.` : 'Still a mate, but a slower one.', out: said ? `${said}. Their king gets out of the box: a slower mate.` : 'Their king gets out of the box: a slower mate.'}[why] || '';
-    D.good = ''; D.feed = ''; D.htext = '';
+    D.good = ''; D.goodTag = ''; D.feed = ''; D.htext = '';
+    const tag = this.tagAt(D, i >> 1); if (tag && D.msg) D.msg += ` The rule here: ${lc(tag)}.`;      // (a mate taught as a method: which of its rules the move is)
     if (D.tries >= 2){ D.hint = want; D.hinted = true; D.msg += ' Play the arrow\'s move.'; }
     renderDrillBoard(); renderDrillPanel();
     setTimeout(() => { if (S.drill === D && D.flash && !D.flash.ok){ D.flash = null; renderDrillBoard(); } }, 650);
@@ -245,7 +252,7 @@ const EG = {
     const fen1 = ch.fen(), t = ++D.tick, j = D.moves.length >> 1;
     D.hist.push(fen1); D.moves.push(u); D.keys.push(egKey(fen1));
     D.tries = 0; D.mine++; D.hint = null; D.hl = 0; D.htext = ''; D.flash = null; D.feed = ''; D.sel = null;
-    D.msg = note; D.good = ends ? '' : D.P.say[j] || '';
+    D.msg = note; D.good = ends ? '' : D.P.say[j] || ''; D.goodTag = ends ? '' : this.tagAt(D, j);
     const slide = note ? {u, meta: {}} : undefined;                   // your own move lands at once; the step's, played for you, slides
     const r = ends ? null : D.line[D.moves.length];
     if (!r){ renderDrillBoard(slide); return this.pracDone(D); }
@@ -269,8 +276,8 @@ const EG = {
       if (S.drill !== D || D.state !== 'play' || !u) return;
       D.hl = lv; D.hinted = true;
       if (lv >= 2) D.hint = u;
-      else { const p = new Chess(this.fen(D)).get(u.slice(0, 2)), rule = this.ruleAt(D);
-        D.htext = `Move your ${PIECE_NAME[p ? p.type : 'k']}.` + (rule ? ' ' + rule : ''); }
+      else { const p = new Chess(this.fen(D)).get(u.slice(0, 2)), rule = this.ruleAt(D), tag = this.tagAt(D, D.mine);
+        D.htext = `${tag ? tag + ': m' : 'M'}ove your ${PIECE_NAME[p ? p.type : 'k']}.` + (rule ? ' ' + rule : ''); }
       renderDrillBoard(); renderDrillPanel();
     };
     if (D.prac) return put(D.line[D.moves.length]);
@@ -300,7 +307,26 @@ const EG = {
     if (!U || !it.at || !s || !D.moves.every((m, k) => s[k] === m)) return '';
     const L = U.along[it.at[Math.min(D.mine, it.at.length - 1)]]; return L ? L.rule : '';
   },
-  cageBtn(D){ return `<button class="btn small gcagebtn" id="egCage" type="button" aria-pressed="${!!S.egCage}">${S.egCage ? `Their king can reach ${EGC.of(this.fen(D), D.me).length}` : 'Show their king\'s squares'}</button>`; },
+  // their king's squares on the board: all it can walk to, or (near: a mate taught by what each move takes from it) the
+  // ones it can step to now
+  squares(D, fen){ return D.near ? EGC.next(fen, D.me) : EGC.of(fen, D.me); },
+  cageWords(D, n){ return `Their king can ${D.near ? 'step to' : 'reach'} <b class="tnum">${n}</b> ${n === 1 ? 'square' : 'squares'}`; },
+  cageBtn(D){ return `<button class="btn small gcagebtn" id="egCage" type="button" aria-pressed="${!!S.egCage}">${S.egCage ? `Their king can ${D.near ? 'step to' : 'reach'} ${this.squares(D, this.fen(D)).length}` : 'Show their king\'s squares'}</button>`; },
+  // What a line taught a step at a time may say beside its moves (bishop and knight does): tag, the rule each move of
+  // yours follows; opp, why their king went where it went; show, the squares and arrows drawn with a move of yours.
+  // From the step's line, its practice, or the unit's whole line while it is followed.
+  notes(D){
+    if (D.prac) return D.P;
+    if (D.L && D.L.step) return D.L;
+    const it = D.it, s = it && it.whole && this.solOf(it);
+    return s && D.moves.every((m, k) => s[k] === m) ? it : null;
+  },
+  tagAt(D, k){ const M = this.notes(D); return (M && M.tag && M.tag[k]) || ''; },
+  // why their king made the move it just made
+  oppNote(D){ const M = this.notes(D), k = (D.moves.length >> 1) - 1; return (D.feed && M && M.opp && k >= 0 && M.opp[k]) || ''; },
+  oppHTML: note => `<p class="gopp"><b>Their king</b>${esc(note)}</p>`,
+  // what is drawn with the move the arrow shows (a step watched, Show me how)
+  showAt(D){ const M = D.guided && D.state === 'play' && !D.busy && D.hint ? this.notes(D) : null; return (M && M.show && M.show[D.mine]) || null; },
   hintBtn(D){
     if (D.state !== 'play' || D.hint) return '';
     return `<button class="btn small eghint" id="egHint" type="button" ${D.busy ? 'disabled' : ''}>${D.hl ? 'Show the move' : 'Hint'}</button>`;
@@ -314,7 +340,7 @@ const EG = {
     const K = this.kindFor(it), line = this.solOf(it);
     if (!line && Engine.state === 'failed'){ toast('Show me how needs the engine, and it couldn\'t start here.'); return; }
     this.last = id;
-    S.egState = {kind: 'eg', guided: true, show: true, live: !line, cage: EGC.fits(K), id, it, k: K, me: it.me, line, ex: line ? it.ex || '' : '', hist: [it.fen], moves: [], keys: [egKey(it.fen)],
+    S.egState = {kind: 'eg', guided: true, show: true, live: !line, cage: EGC.fits(K), near: !!it.ns, id, it, k: K, me: it.me, line, ex: line ? it.ex || '' : '', hist: [it.fen], moves: [], keys: [egKey(it.fen)],
       state: 'play', busy: false, sel: null, flash: null, hint: line ? line[0] : null, msg: '', feed: '', tries: 0, slips: 0, mine: 0, unit: o.unit || null, tick: 0};
     S.view = 'endings'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
     if (!line) this.liveHint(S.egState);
@@ -394,7 +420,7 @@ const EG = {
     // a position from a real game is solved once its solution's moves are played, each one good
     if (D.it.pz && D.k.how !== 'mate' && D.mine >= Math.ceil(D.it.sol.length / 2)) return this.finish(D, 'won');
     if (D.mine >= this.cap(D)) return this.finish(D, 'slow');
-    this.reply(D, fen1, this.onSol(D) ? D.it.sol[D.moves.length] || v.reply : v.reply, t);
+    this.reply(D, fen1, this.lineReply(D) || v.reply, t);
   },
   // their move, after a moment, sliding in
   reply(D, fen1, r, t){
@@ -489,13 +515,13 @@ const EG = {
       // a step of a mate taught a step at a time: its number and name, and its rule; the whole mate names the step
       // each move belongs to as it comes
       const L = D.L && D.L.name ? D.L : null, at = L && L.at ? L.at[Math.min(D.mine, L.at.length - 1)] : null;
-      const cageN = D.cage && D.state !== 'done' ? EGC.of(this.fen(D), D.me).length : null;
+      const cageN = D.cage && D.state !== 'done' ? this.squares(D, this.fen(D)).length : null;
       // (the rule comes after the move and its reason: on a phone the panel is under the board, and the move is what is read first)
       const rule = L ? `<p class="grule"><b>The step.</b> ${esc(L.step ? L.rule : L.rules[at])}</p>` : '';
       const head = L ? `<p class="kicker">${L.step ? `Step ${L.step[0]} of ${L.step[1]}` : `${esc(L.name)} · step ${at + 1} of ${L.steps.length}`}</p><h3>${esc(L.step ? L.name : L.steps[at])}</h3>${bar}`
         : `<p class="kicker">${D.show ? 'Show me how' : 'Play along'}</p><h3>${esc(D.show ? this.goalOf(K, D.it) : U ? U.title : K.name)}</h3>${bar}`
         + (D.show ? `<p class="egcount tnum">${plural(D.mine, 'move')}${par ? ` · par ${par}` : ''}</p>` : '');
-      const cageLine = cageN !== null ? `<p class="gcage"><i aria-hidden="true"></i>Their king can reach <b class="tnum">${cageN}</b> ${cageN === 1 ? 'square' : 'squares'}</p>` : '';
+      const cageLine = cageN !== null ? `<p class="gcage"><i aria-hidden="true"></i>${this.cageWords(D, cageN)}</p>` : '';
       if (D.state === 'done' && L && L.step && L.prac && !D.show)
         return `<div class="dpanel">${head}<div class="donebox"><h4>Now you</h4><p class="egsub">The same step, with no arrow.</p>
           <div class="lesson-actions"><button class="btn primary" id="egPrac">Your turn</button><button class="btn" id="egAgain">Watch it again</button></div></div></div>`;
@@ -504,14 +530,16 @@ const EG = {
           <div class="lesson-actions"><button class="btn primary" id="egTry">Try it yourself</button><button class="btn" id="egAgain">Again</button></div><div id="deng"></div></div></div>`;
         return `<div class="dpanel">${head}<div class="donebox"><h4>${L && !L.step ? `That is ${lc(L.name)}` : 'Played along'}</h4><div class="lesson-actions">${this.nextBtn(D)}<button class="btn" id="egAgain">Again</button></div><div id="deng"></div></div></div>`;
       }
-      const my = !D.busy && D.hint, fen = this.fen(D), said = D.feed ? `<p class="gsaid">${esc(D.feed)}</p>` : '';
+      // (what their king did and why, then the rule your move follows, the move, and its reason)
+      const my = !D.busy && D.hint, fen = this.fen(D), opp = this.oppNote(D), tag = my ? this.tagAt(D, D.mine) : '';
+      const said = !D.feed ? '' : opp ? this.oppHTML(opp) : `<p class="gsaid">${esc(D.feed)}</p>`;
       const why = my ? this.whyOf(D, fen, D.hint, D.mine) : '', point = D.show && !D.moves.length && D.it.pt ? `<p class="gsaid">${esc(D.it.pt)}</p>` : '';
-      return `<div class="dpanel">${head}<div class="coachnote gcoach" role="status"><div class="cntx">${point}${said}${my ? `<p class="gmove">${esc(wordsAt(fen, D.hint))}</p>${why ? `<p class="gwhy">${esc(why)}</p>` : ''}` : '<p class="gmove wait">&nbsp;</p>'}${D.msg ? `<p class="gwarn">${esc(D.msg)}</p>` : ''}</div></div>${cageLine}${rule}
+      return `<div class="dpanel">${head}<div class="coachnote gcoach" role="status"><div class="cntx">${point}${said}${my ? `<p class="gmove">${tag ? `${esc(tag)}<span class="sr">: ${esc(lc(wordsAt(fen, D.hint)))}</span>` : esc(wordsAt(fen, D.hint))}</p>${why ? `<p class="gwhy">${esc(why)}</p>` : ''}` : '<p class="gmove wait">&nbsp;</p>'}${D.msg ? `<p class="gwarn">${esc(D.msg)}</p>` : ''}</div></div>${cageLine}${rule}
         ${D.show && my ? '<div class="lesson-actions"><button class="btn" id="egPlayIt">Play it</button></div>' : ''}</div>`;
     }
     const par = D.it.par, cnt = K.goal === 'hold' ? `<div class="progressbar" aria-hidden="true"><i style="width:${Math.round(Math.min(1, D.mine / (D.it.hold || 10)) * 100)}%"></i></div><p class="egcount tnum">${D.mine} of ${D.it.hold || 10} moves held</p>`
       : K.how === 'mate' ? '' : `<p class="egcount tnum">${D.mine} ${D.mine === 1 ? 'move' : 'moves'}${par ? ` · par ${par}` : ''}</p>`;
-    const head = `<p class="kicker">${esc(K.name)}${D.it.src ? ' · vs ' + esc(D.it.src.split(' ').slice(1).join(' ')) : U ? ' · ' + esc(U.title) : ''}</p><h3>${this.goalText(D)}</h3>${cnt}`;
+    const head = `<p class="kicker">${esc(K.name)}${D.it.src ? ' · vs ' + esc(D.it.src.split(' ').slice(1).join(' ')) : U && U.title !== K.name ? ' · ' + esc(U.title) : ''}</p><h3>${this.goalText(D)}</h3>${cnt}`;
     if (D.state === 'done') return `<div class="dpanel">${head}${this.doneBox(D)}</div>`;
     const status = 'Your move';
     // their king's squares, for the asking: the same cage the step-by-step lines draw
@@ -532,7 +560,7 @@ const EG = {
         <div class="lesson-actions">${ok ? this.nextBtn(D) : '<button class="btn primary" id="egPracAgain">Again</button>'}${ok ? '<button class="btn" id="egPracAgain">Again</button>' : ''}<button class="btn" id="egWatch">Watch the step</button>${mineT ? '<button class="btn" id="egTries">From your game</button>' : ''}</div></div></div>`;
     }
     // (a slip's answer alone; else a move as good as the step's first, then the step's reason for the move, then their reply)
-    const note = (D.msg ? `<p class="${D.tries ? 'gwarn' : 'gnote'}">${esc(D.msg)}</p>` : '') + (D.good ? `<p class="gok">${ICON.check}<span>${esc(D.good)}</span></p>` : '') + (D.feed ? `<p class="gsaid">${esc(D.feed)}</p>` : '') + (D.htext ? `<p class="eghtext">${esc(D.htext)}</p>` : '');
+    const note = (D.msg ? `<p class="${D.tries ? 'gwarn' : 'gnote'}">${esc(D.msg)}</p>` : '') + (D.good ? `<p class="gok">${ICON.check}<span>${D.goodTag ? `<b>${esc(D.goodTag)}</b>` : ''}${esc(D.good)}</span></p>` : '') + (!D.feed ? '' : this.oppNote(D) ? this.oppHTML(this.oppNote(D)) : `<p class="gsaid">${esc(D.feed)}</p>`) + (D.htext ? `<p class="eghtext">${esc(D.htext)}</p>` : '');
     return `<div class="dpanel">${head}<div class="status ${D.tries ? 'bad' : ''}"><span class="bub"></span>Your move</div>
       ${note ? `<div class="coachnote gcoach" role="status"><div class="cntx">${note}</div></div>` : ''}
       <div class="egacts">${this.hintBtn(D)}${D.pcage ? this.cageBtn(D) : ''}</div></div>`;
@@ -634,8 +662,8 @@ const EG = {
   // e: the endings' part of a record (the player's own unless another is given: Level.xp counts any record)
   steps(U, e){
     const u = ((e || this.rd()).u || {})[U.id] || {}, a = u.a || {}, won = this.won(U, e), hold = this.kind(U.kinds[0]).goal === 'hold';
-    const st = [];
-    if (U.along.length) st.push({key: 'along', title: this.walk(U) ? 'Step by step' : 'Play along', n: U.along.filter(l => a[l.id]).length, of: U.along.length, done: U.along.every(l => a[l.id])});
+    const st = [], was = !!U.was && U.was.a.every(id => a[id]);      // (a unit written again: the steps it had, all done, stand for the new ones)
+    if (U.along.length) st.push({key: 'along', title: this.walk(U) ? 'Step by step' : 'Play along', n: was ? U.along.length : U.along.filter(l => a[l.id]).length, of: U.along.length, done: was || U.along.every(l => a[l.id])});
     st.push({key: 'prac', title: hold ? 'Hold them alone' : 'Win them alone', n: Math.min(won, U.need), of: U.need, done: won >= U.need});
     return st;
   },
@@ -644,7 +672,9 @@ const EG = {
   // the unit's whole line, played alone from its start: the first ending its last step asks for
   whole(U){ return EGD.items.find(it => it.whole === U.id) || null; },
   // the endings of the unit won (or held) without a slip, each position once: its whole line and its kinds' positions
-  won(U, e){ const p = (e || this.rd()).p || {}; return EGD.items.filter(it => (it.whole ? it.whole === U.id : U.kinds.includes(it.k)) && p[it.id] && p[it.id][1] > 0).length; },
+  // (a unit written again: its old whole line, won, counts while the new one isn't)
+  won(U, e){ const p = (e || this.rd()).p || {}, ok = id => p[id] && p[id][1] > 0, W = U.was && this.whole(U);
+    return EGD.items.filter(it => (it.whole ? it.whole === U.id : U.kinds.includes(it.k)) && ok(it.id)).length + (W && !ok(W.id) && ok(U.was.w) ? 1 : 0); },
   // passed: every step done, or an old checkpoint passed
   passed(U, e){ return this.steps(U, e).every(s => s.done) || this.oldPass(((e || this.rd()).u || {})[U.id]); },
   // the next ending to win in a unit: the whole line first, then the unit's kinds in turn (a different kind each
@@ -822,11 +852,17 @@ const EG = {
   // ---- the tab's two parts: Learn, the course (up to it, until every unit is passed), and Practise
   tab(){ return S.egTab || (this.cur() ? 'learn' : 'prac'); },
   tabsHTML(t){ return segHTML([['eglearn', 'Learn'], ['egprac', 'Practise']], t === 'learn' ? 'eglearn' : 'egprac', 'egtab'); },
+  // the course's progress: a pip a unit, and the count in words
+  meterHTML(){ const all = this.mineU().concat(this.libU()), n = all.filter(U => this.passed(U)).length;
+    return `<div class="cmeter"><div class="bar" aria-hidden="true">${all.map(U => `<i class="${this.passed(U) ? 'on' : ''}"></i>`).join('')}</div><span>${n} of ${all.length} passed</span></div>`; },
+  // the tab's own header, the same on Learn and on Practise: the switch, and the rest of the row is the course's
+  // progress and the ending rating (the switch alone on a bar as wide as the page, most of it empty, was sent back). On
+  // a phone the switch is the whole row, and the progress and the rating keep their places further down (`.egph`).
+  headHTML(t){ return `<div class="eghd">${this.tabsHTML(t)}<div class="egstat">${this.meterHTML()}${typeof Rating !== 'undefined' ? Rating.statHTML('e') : ''}</div></div>`; },
   wireTabs(){ view.querySelectorAll('[data-egtab]').forEach(b => b.onclick = () => { S.egTab = b.dataset.egtab === 'eglearn' ? 'learn' : 'prac'; this.peek = null; S.egIdea = null; this.render(); pageTo(0); }); },
   // Learn: the unit up next, with its steps and the one button that leads on, then every unit of the course
   renderLearn(){
-    const all = this.mineU().concat(this.libU()), cur = this.cur(), passedN = all.filter(U => this.passed(U)).length;
-    const bar = all.map(U => `<i class="${this.passed(U) ? 'on' : ''}"></i>`).join('');
+    const all = this.mineU().concat(this.libU()), cur = this.cur();
     let hero;
     if (cur){
       const act = this.unitNext(cur), a = (this.rd().u[cur.id] || {}).a || {}, last = this.steps(cur).slice(-1)[0], nx = cur.along.find(l => !a[l.id]);
@@ -836,7 +872,7 @@ const EG = {
           <ol class="ministeps" aria-label="Steps in this unit">${cur.along.map(l => li(l.name || cur.title, a[l.id], l === nx)).join('')}${li(last.title, last.done, !nx)}</ol>
           <div class="cta"><button class="btn primary" id="egLGo">${esc(act ? act.cta : 'Open the unit')}</button><button class="btn" data-egunit="${cur.id}">Open the unit</button></div></div></section>`;
     } else hero = `<section class="chero done eghero"><div><h3>Every ending passed</h3><div class="cta"><button class="btn primary" data-egtab="egprac">Practise</button></div></div></section>`;
-    view.innerHTML = `${this.tabsHTML('learn')}<div class="chead solo"><div class="cmeter"><div class="bar" aria-hidden="true">${bar}</div><span>${passedN} of ${all.length} passed</span></div></div>
+    view.innerHTML = `${this.headHTML('learn')}<div class="chead solo egph">${this.meterHTML()}</div>
       ${hero}<ol class="path egpath" aria-label="The endings course">${all.map((U, k) => this.rowHTML(U, k, cur)).join('')}</ol>`;
     this.wireTabs();
     view.querySelectorAll('[data-egunit]').forEach(b => b.onclick = () => this.openUnit(b.dataset.egunit, 'tab'));
@@ -854,11 +890,11 @@ const EG = {
     const prev = !D && this.peek, K0 = prev && this.kind(prev.k), I = prev && S.egIdea && K0.idea ? K0.idea[S.egIdea.i || 0] : null;
     // before a game the board shows the next ending, or a picture of its idea
     const shown = I ? this.slideBoard(I) : prev ? boardSVG(prev.fen.split(' ')[0], {coords: true, flip: prev.me === 'b'}) : '';
-    view.innerHTML = `${D ? '' : this.tabsHTML('prac')}<div class="sgrid ${up ? 'hasup' : ''}">${up ? `<div class="upbar">${up}</div>` : ''}
+    view.innerHTML = `${D ? '' : this.headHTML('prac')}<div class="sgrid ${up ? 'hasup' : ''}">${up ? `<div class="upbar">${up}</div>` : ''}
       <div class="bcol"><div class="mat top"></div><div class="board ${D && (D.state === 'play' || drillOver(D)) ? 'input' : ''} ${D && D.guided ? 'guided' : ''}" id="db">${D ? '' : shown}</div><div class="mat bot"></div>
         <div class="sbtool"><div id="dctl"></div><p class="evaltext" id="deval" ${drillOver(D) ? '' : 'hidden'}>Engine: thinking…</p></div></div>
       <div class="ccol"><div id="dpanel">${D ? this.panelHTML(D) : this.topHTML(prev)}</div>
-        <div id="egside">${U ? '' : (D ? '' : (typeof Rating !== 'undefined' ? Rating.cardHTML('e') : '')) + this.sideHTML()}</div></div></div>`;
+        <div id="egside">${U ? '' : (D ? '' : (typeof Rating !== 'undefined' ? `<div class="egph">${Rating.cardHTML('e')}</div>` : '')) + this.sideHTML()}</div></div></div>`;
     if (D) renderDrillBoard(); else { const el = document.getElementById('db'); matUpdate(el, I ? I.fen : prev.fen, I ? I.me === 'b' : prev.me === 'b', true); }
     wireBoardInput(); this.wirePanel(); this.wireSide(); this.wireTabs();
     const st = document.getElementById('egStart'); if (st) st.onclick = () => { const it = this.peek || this.next(); this.peek = null; S.egIdea = null; if (it) this.start(it.id); };

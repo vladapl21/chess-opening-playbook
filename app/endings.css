@@ -45,6 +45,9 @@ details.egg > .seg{padding:0 12px 12px}
 .eghtext{margin:10px 0 0;padding:9px 12px;border-radius:var(--r-2);background:var(--accent-soft);color:var(--ink);font-size:14px;line-height:1.45}
 .gcoach .eghtext{margin:8px 0 0}
 .gcoach .gnote{margin:0 0 6px;font-weight:600;color:var(--ink)}
+/* a mate taught as a method: the rule a move of yours follows, over the move; why their king went where it went, under its move */
+.gcoach .cntx .gopp{font-size:14px;line-height:1.45;color:var(--ink);margin:0 0 10px} .gcoach .cntx .gopp b{color:var(--muted)}
+.gcoach .cntx .gopp:last-child{margin-bottom:0}
 .gcoach .gok{display:flex;gap:8px;align-items:flex-start;margin:0 0 6px;font-size:14.5px;line-height:1.45;color:var(--ink)} .gcoach .gok svg{flex:none;width:16px;height:16px;margin-top:2px;color:var(--accent)}
 
 /* a step on the unit's page: watch it (the row), or play it alone (Your turn) */
@@ -55,3 +58,17 @@ details.egg > .seg{padding:0 12px 12px}
 .eghero .egwhy{font-size:15px;margin-top:0}
 .eghero .ministeps{margin:16px 0}
 .eghero .cta{display:flex;flex-wrap:wrap;gap:8px}
+
+/* the tab's header: the switch, then the course's progress and the ending rating fill the row */
+.eghd{display:flex;align-items:center;gap:14px 22px;margin:0 0 16px;min-width:0}
+.eghd > .gseg{margin:0;flex:none}
+.egstat{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:22px}
+.egstat .cmeter{flex:1 1 0;display:flex;align-items:center;gap:12px;min-width:0}
+.egstat .cmeter .bar{flex:1 1 0;min-width:60px} .egstat .cmeter .bar i{height:10px;border-radius:3px}
+.egstat .cmeter span{white-space:nowrap;font-size:13px}
+.rstat{flex:none;display:flex;align-items:baseline;gap:10px;padding-left:22px;border-left:1px solid var(--line);white-space:nowrap}
+.rstat .kicker{margin:0} .rstat > b{font-family:var(--f-body);font-variant-numeric:tabular-nums;font-size:22px;font-weight:700;line-height:1;letter-spacing:-.01em}
+.rstat .rwait{font-size:13px;color:var(--muted)} .rstat .linkish{font-size:13px;margin-left:4px}
+@media (min-width:641px){ .egph{display:none !important} }
+@media (max-width:860px){ .rstat .linkish{display:none} }
+@media (max-width:640px){ .eghd{display:block;margin:0} .egstat{display:none} .eghd > .gseg{margin:0 0 18px} }

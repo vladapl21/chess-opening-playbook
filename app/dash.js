@@ -497,7 +497,9 @@ const Dash = {
   },
   overHTML(){
     const T = this.fold(), top = this.statusHTML(T) + this.rangeHTML(T);
-    if (!T.n) return `${top}<section class="rcempty"><div class="cface">${knightSVG('think')}</div><div><h3>${Recap.busy || this.filling ? 'Reading your games…' : T.src === 'months' ? 'No games in this range' : 'No games yet'}</h3></div></section>`;
+    // a playbook started without games: the account can be connected from here, and the playbook stays as it is
+    const link = PERSONA === 'ready' && !Recap.on() && SITE && !(Product.me().P || {}).n ? `<div class="cta"><button class="btn primary" data-dact="connect">Connect your chess account</button></div>` : '';
+    if (!T.n) return `${top}<section class="rcempty"><div class="cface">${knightSVG('think')}</div><div><h3>${Recap.busy || this.filling ? 'Reading your games…' : T.src === 'months' ? 'No games in this range' : 'No games yet'}</h3>${link}</div></section>`;
     const inb = T.inb ? Math.round(T.bp / T.inb / 2 * 10) / 10 : 0, first = T.me + T.them ? Math.round(T.me / (T.me + T.them) * 100) : 0;
     const tiles = `<ul class="rctiles dtiles">
       ${this.tile('Games', this.n(T.n), `${this.bar(T.all)}<span class="rcsub">${this.wld3(T.all)}</span>`)}
@@ -590,6 +592,7 @@ const Dash = {
     if (k === 'open'){ useSide(x); return setChapter(y, true); }
     if (k === 'line'){ useSide(x); if (LINES[y]) startDrillLine(y); return; }
     if (k === 'drillch') return Train.openChapter(x, y);       // the opening opened in Train, a spot at a time
+    if (k === 'connect'){ Product.msg = null; return go('setup'); }   // a playbook started without games: connect the account now
   },
 
   /* ---- the same numbers on an opening's own page: its record under the hero's buttons, each lesson's on its card */

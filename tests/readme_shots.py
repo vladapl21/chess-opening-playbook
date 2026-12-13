@@ -507,8 +507,19 @@ with sync_playwright() as p:
         bottom = q.evaluate("Math.max(document.getElementById('dpanel').getBoundingClientRect().bottom, document.getElementById('db').parentElement.getBoundingClientRect().bottom) + scrollY + 28")
         full = q.screenshot(full_page=True); w, h = Image.open(io.BytesIO(full)).size
         save(full, 'endings-hold.png', crop=(0, 0, w, min(h, round(bottom * 2))))
-        # a step played alone: bishop and knight driving the king to the edge, two moves in, with the first hint
-        q.evaluate("S.drill = S.egState = null; EG.practice('eg-bnm', 1)"); q.wait_for_timeout(700)
+        # bishop and knight as a method: the wall, the last move of the first step (the rule as the move's headline, why
+        # their king went where it went, the wall's four squares ringed, the squares it can step to tinted)
+        q.evaluate("S.drill = S.egState = null; EG.along('eg-bnm', 0)"); q.wait_for_timeout(700)
+        for _ in range(4):
+            q.wait_for_function("S.drill && !S.drill.busy && S.drill.hint", timeout=15000)
+            q.evaluate("EG.tryMove(S.drill.hint, S.drill.hint.slice(2, 4))"); q.wait_for_timeout(300)
+        q.wait_for_function("S.drill && !S.drill.busy && S.drill.hint", timeout=15000)
+        q.evaluate("window.scrollTo(0, 0); Coach.hush()"); settle(q, 500)
+        bottom = q.evaluate("Math.max(document.getElementById('dpanel').getBoundingClientRect().bottom, document.getElementById('db').parentElement.getBoundingClientRect().bottom) + scrollY + 28")
+        full = q.screenshot(full_page=True); w, h = Image.open(io.BytesIO(full)).size
+        save(full, 'endings-bn.png', crop=(0, 0, w, min(h, round(bottom * 2))))
+        # a step played alone: bishop and knight when their king runs for the middle, two moves in, with the first hint
+        q.evaluate("S.drill = S.egState = null; EG.practice('eg-bnm', 3)"); q.wait_for_timeout(700)
         for _ in range(2):
             q.wait_for_function("S.drill && !S.drill.busy", timeout=15000)
             q.evaluate("(() => { const u = S.drill.line[S.drill.moves.length]; EG.tryMove(u, u.slice(2, 4)); })()"); q.wait_for_timeout(300)

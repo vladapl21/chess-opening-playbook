@@ -141,14 +141,17 @@ with sync_playwright() as p:
     # a new player who already plays the Caro-Kann is offered it first, as ready
     cards = pg.evaluate("""makeChoices({slots: {blackE4: {n: 20, opts: {caro: {n: 15, w: 8, l: 6, d: 1}, e5: {n: 5, w: 2, l: 3, d: 0}}},
         blackD4: {n: 12, opts: {slav: {n: 12, w: 6, l: 5, d: 1}}}}}).map(c => [c.id, (c.opts || []).map(o => [o.id, !!o.ready])])""")
-    print('cards for a Caro-Kann player:', cards[:2]); assert cards[0] == ['blackE4', [['caro', True], ['e5', True], ['sicilian', True], ['scandi', True], ['french', True]]], cards[0]
+    print('cards for a Caro-Kann player:', cards[:3])
+    # (no games with White among those read: the three first choices are asked of everyone, and with no games of a kind the pick is the player's own)
+    assert cards[0] == ['white', [['e4', True], ['d4', True], ['flank', True]]], cards[0]
+    assert cards[1] == ['blackE4', [['caro', True], ['e5', True], ['sicilian', True], ['scandi', True], ['french', True]]], cards[1]
     # the Sicilian has two variations, so "which Sicilian?" is a card of its own: a second step, shown once the Sicilian is picked
-    assert cards[1] == ['blackSic', [['kan', True], ['dragon', True]]], cards[1]
+    assert cards[2] == ['blackSic', [['kan', True], ['dragon', True]]], cards[2]
     assert pg.evaluate("makeChoices({slots: {blackE4: {n: 20, opts: {e5: {n: 20, w: 9, l: 9, d: 2}}}}}).find(c => c.id === 'blackSic').within") == ['blackE4', 'sicilian']
     own = pg.evaluate("""makeChoices({slots: {blackE4: {n: 20, opts: {sicilian: {n: 20, w: 9, l: 9, d: 2}}}, blackSic: {n: 20, opts: {dragon: {n: 14, w: 7, l: 6, d: 1}, kan: {n: 6, w: 2, l: 3, d: 1}}}}})
         .find(c => c.id === 'blackSic').opts.map(o => o.id)"""); assert own == ['dragon', 'kan'], own       # a Dragon player sees the Dragon first
-    assert cards[2] == ['blackD4', [['slav', True], ['kid', True], ['qgd', True]]] and cards[3][0] == 'order', 'the d-pawn has a second system now, so it gets a card'
-    three = pg.evaluate("""makeChoices({slots: {blackE4: {n: 20, opts: {sicilian: {n: 16, w: 8, l: 7, d: 1}, e5: {n: 4, w: 2, l: 2, d: 0}}}}})[0].opts.map(o => o.id)""")
+    assert cards[3] == ['blackD4', [['slav', True], ['kid', True], ['qgd', True]]] and cards[4][0] == 'order', 'the d-pawn has a second system now, so it gets a card'
+    three = pg.evaluate("""makeChoices({slots: {blackE4: {n: 20, opts: {sicilian: {n: 16, w: 8, l: 7, d: 1}, e5: {n: 4, w: 2, l: 2, d: 0}}}}}).find(c => c.id === 'blackE4').opts.map(o => o.id)""")
     assert three == ['sicilian', 'e5', 'caro', 'scandi', 'french'], three
 
     # the Sicilian is a pack too
