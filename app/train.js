@@ -323,7 +323,7 @@ const Train = {
     const r = T.res[D.id] || (T.res[D.id] = {}), mine = LINES[D.id].n.slice(D.s0 + 1).filter(i => isMine(N[i])).length;
     if (D.tn){ r.t = (r.t || 0) + 1; T.out[T.k] = 't'; if (!T.back[D.id]){ T.back[D.id] = 1; T.ids.push(D.id); } }
     else { this.timed('mem', (Date.now() - (D.t0 || Date.now())) / 1000, mine);
-      Prog.record(D.id, D.mistakes === 0, D.slipAt); r.c = D.mistakes === 0; T.out[T.k] = r.c; if (r.first === undefined) r.first = r.c; if (D.mistakes) r.m = (r.m || 0) + D.mistakes; else Sound.play('done');
+      D.grade = Rating.ofLine(D); Prog.record(D.id, D.mistakes === 0, D.slipAt, {g: D.grade.g}); r.c = D.mistakes === 0; T.out[T.k] = r.c; if (r.first === undefined) r.first = r.c; if (D.mistakes) r.m = (r.m || 0) + D.mistakes; else Sound.play('done');
       if (r.c === false && !T.back[D.id]){ T.back[D.id] = 1; T.ids.push(D.id); } }
     this.keep(T.k + 1); render();
   },
@@ -386,7 +386,7 @@ const Train = {
       if (this.done()) return `<div class="dpanel wpanel"><div class="trnhead"><p class="kicker">The end</p><span class="trndots" aria-hidden="true">${dots}</span></div><h3>${esc(T.title || this.branchName(id))}</h3>${this.sumHTML()}<div id="pastwhy"></div><div id="deng"></div></div>`;
       const last = T.k + 1 >= T.ids.length;
       const h = D.tn ? `${D.tn === 1 ? 'A move' : D.tn + ' moves'} shown` : D.mistakes ? `${D.mistakes} ${D.mistakes === 1 ? 'slip' : 'slips'}` : 'Clean';
-      const sub = (D.tn || D.mistakes) && T.ids.indexOf(id) === T.k && T.ids.lastIndexOf(id) > T.k ? '<p class="egsub">It comes round again at the end, from memory.</p>' : '';
+      const sub = (D.mistakes && !D.tn && D.grade ? `<p class="rworth">${esc(Rating.worth(D.grade))}</p>` : '') + ((D.tn || D.mistakes) && T.ids.indexOf(id) === T.k && T.ids.lastIndexOf(id) > T.k ? '<p class="egsub">It comes round again at the end, from memory.</p>' : '');
       return `<div class="dpanel wpanel">${head}<div id="pastwhy"></div><div class="donebox ${D.mistakes ? 'bad' : ''}"><h4>${h}</h4>${sub}
         <div class="lesson-actions"><button class="btn primary" id="trNext">${last ? 'See how it went' : 'Next branch'}</button>${D.mistakes ? '<button class="btn" id="trAgain">Again</button>' : ''}</div><div id="deng"></div></div></div>`;
     }

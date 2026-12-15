@@ -10,6 +10,20 @@
 .dtiles{grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))} .dtiles .wdl{margin:6px 0 3px}
 /* the coach's read beside the rating and the colours */
 .dgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start} .dstack{display:grid;gap:16px;min-width:0}
+/* the ratings by time control: a tile each (the switch), and the one picked drawn through the months under them */
+.drts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:0 0 14px}
+.drt{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;align-items:center;text-align:left;padding:11px 12px 10px;border:1px solid var(--line);border-radius:var(--r-2);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;min-width:0;transition:border-color .12s,background .12s}
+.drt:active{transform:translateY(1px)}
+.drt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.drt .drth{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.drt .drth i{display:grid;place-items:center;width:22px;height:22px;border-radius:var(--r-1);background:var(--bg);color:var(--accent);flex:none} .drt .drth svg{width:15px;height:15px;display:block}
+.drt[aria-pressed="true"] .drth{color:var(--ink)} .drt[aria-pressed="true"] .drth i{background:var(--accent);color:var(--accent-ink)}
+.drt b{font:700 28px/1.1 var(--f-display);font-variant-numeric:tabular-nums} .drt .rcsub{white-space:nowrap}
+.drt .dspark{display:block;width:100%;height:24px;margin-top:7px;stroke:var(--muted);opacity:.75;overflow:visible} .drt[aria-pressed="true"] .dspark{stroke:var(--accent);opacity:1}
+.drtnote{margin:8px 0 0}
+@media (max-width:640px){ .drt .dspark{height:20px;margin-top:5px} .drt{padding:10px 10px 9px} .drt b{font-size:25px} .drt .drth{letter-spacing:.05em;gap:5px}
+  .dtiles.n3 > li:first-child{grid-column:1 / -1} }      /* three tiles two to a row: the games take the first row whole */
+@media (hover:hover){ .drt:hover{border-color:var(--accent)} }
 .dch{display:flex;align-items:center;gap:10px} .dch .cface{width:40px;flex:none} .dch .kicker{margin:0}
 .dadv{display:grid;gap:10px;margin-top:12px}
 .adv{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:var(--r-2);padding:12px 14px;background:var(--surface);min-width:0}
@@ -91,6 +105,8 @@
 .lrec{margin-left:auto;font-weight:650;white-space:nowrap} .lrec.up{color:var(--accent)} .lrec.dn{color:var(--rosso)}
 @media (max-width:860px){
   .dgrid{grid-template-columns:minmax(0,1fr)}
+  /* one column: the ratings come before the coach's read */
+  .dgrid > .dstack{display:contents} .dgrid > .dstack > .drtc{order:-1}
   .dop{grid-template-columns:52px minmax(0,1fr) 56px 18px} .dop .orc{grid-column:2 / 4;grid-row:2} .dop .osc{grid-column:3;grid-row:1} .dop .ogo{grid-column:4;grid-row:1} .dop .oknow{grid-column:2 / 4;grid-row:3} .dop .thumb{grid-row:1 / span 3;align-self:start}
   .dop.unmet .orc,.dop.unmet .osc{display:none} .dop.unmet .oknow{grid-row:2}
   .dophd{display:none} .dop .osc::after{content:"score";display:block;margin-top:3px;font:700 10px/1 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}

@@ -275,7 +275,7 @@ const EG = {
     const put = u => {
       if (S.drill !== D || D.state !== 'play' || !u) return;
       D.hl = lv; D.hinted = true;
-      if (lv >= 2) D.hint = u;
+      if (lv >= 2){ D.hint = u; D.shown = true; }
       else { const p = new Chess(this.fen(D)).get(u.slice(0, 2)), rule = this.ruleAt(D), tag = this.tagAt(D, D.mine);
         D.htext = `${tag ? tag + ': m' : 'M'}ove your ${PIECE_NAME[p ? p.type : 'k']}.` + (rule ? ' ' + rule : ''); }
       renderDrillBoard(); renderDrillPanel();
@@ -445,14 +445,16 @@ const EG = {
     const mu = D.moves[D.moves.length - 1];
     D.hist.pop(); D.moves.pop(); D.keys.pop(); D.busy = false;
     if (v.why === 'noeng'){ D.msg = this.whyText(v, fen1); renderDrillBoard(); renderDrillPanel(); return; }
-    if (D.tries === 0) D.slips++;
+    // what the slip threw away, for the rating (Rating.ofEnding): a slower win costs half of what letting the result go does
+    if (D.tries === 0){ D.slips++; (D.costs = D.costs || []).push({slower: .5, nomate: .8, lose: 1.4, mated: 1.4}[v.why] || 1); }
+    else if (D.tries === 1 && D.costs && D.costs.length) D.costs[D.costs.length - 1] += .4;      // (the same move missed twice)
     D.tries++; D.flash = {sq: to, ok: false};
     D.msg = this.whyText(v, fen1); keepSaid(D, fen0, D.msg, typeof mu === 'string' ? mu : null);      // kept for a step back to this move once the ending is over
     renderDrillBoard(); renderDrillPanel();
     setTimeout(() => { if (S.drill === D && D.flash && !D.flash.ok){ D.flash = null; renderDrillBoard(); } }, 650);
     if (D.tries < 2) return;
     // the second miss: the arrow
-    const hint = u => { if (S.drill !== D || D.tick !== t || !u) return; D.hint = u; D.msg = 'Play the arrow\'s move.'; renderDrillBoard(); renderDrillPanel(); };
+    const hint = u => { if (S.drill !== D || D.tick !== t || !u) return; D.hint = u; D.shown = true; D.msg = 'Play the arrow\'s move.'; renderDrillBoard(); renderDrillPanel(); };
     const tb = EGTB.probe(fen0);
     if (tb) hint(EGTB.best(fen0)); else egSearch(fen0, r => hint(r && r.pv[0]), 16, 900);
   },
@@ -494,8 +496,9 @@ const EG = {
     else if (res === 'along' && D.L && D.L.step) this.seen(D.L.id);    // a step watched: it counts once it is played alone (EG.practice)
     else if (res === 'along'){ const u = this.up(D.unit), a = u.a || (u.a = {}); a[D.id] = Date.now(); Prog.save(); }
     else if (!D.tour){
-      const p = this.st().p, r = p[D.id] || [0, 0, 0, 0];
-      p[D.id] = [r[0] + 1, r[1] + (clean ? 1 : 0), Date.now(), Math.max(r[3] || 0, D.stars)];
+      // (its last three runs as they were worth, the newest last: the ending rating reads them)
+      const p = this.st().p, r = p[D.id] || [0, 0, 0, 0]; D.grade = Rating.ofEnding(D, won);
+      p[D.id] = [r[0] + 1, r[1] + (clean ? 1 : 0), Date.now(), Math.max(r[3] || 0, D.stars), (r[4] || []).concat([Math.round(D.grade.g * 100)]).slice(-3)];
       const n = this.st().n || (this.st().n = [0, 0]); n[0]++; if (clean) n[1]++;
       Prog.save();
     }
@@ -572,8 +575,9 @@ const EG = {
     const clean = won && !D.slips && !D.hinted;
     const sub = won ? (D.hinted ? (D.unit ? `With a hint: ${D.k.goal === 'hold' ? 'hold' : 'win'} it without one to count it` : 'With a hint') : D.slips ? plural(D.slips, 'slip') : 'Clean')
       : D.res === 'slow' ? `${D.k.goal === 'mate' ? 'No mate' : 'Not won'} in ${this.cap(D)} moves` : '';
+    const worth = won && !clean && D.grade ? `<p class="rworth">Worth ${Math.round(D.grade.g * 100)}% of a clean one for your rating</p>` : '';
     const showme = this.canShow(D.it) && !(clean && D.stars === 3) ? '<button class="btn" id="egShow">Show me how</button>' : '';
-    return `<div class="donebox ${clean ? '' : 'bad'}"><h4>${h}</h4>${won ? this.starsHTML(D.stars) : ''}${sub ? `<p class="egsub">${esc(sub)}</p>` : ''}${D.it.why ? `<p class="egsub">In the game: ${esc(lc(D.it.why))}</p>` : D.it.pt ? `<p class="egsub">${esc(D.it.pt)}</p>` : ''}
+    return `<div class="donebox ${clean ? '' : 'bad'}"><h4>${h}</h4>${won ? this.starsHTML(D.stars) : ''}${sub ? `<p class="egsub">${esc(sub)}</p>` : ''}${worth}${D.it.why ? `<p class="egsub">In the game: ${esc(lc(D.it.why))}</p>` : D.it.pt ? `<p class="egsub">${esc(D.it.pt)}</p>` : ''}
       <div class="lesson-actions">${this.nextBtn(D)}<button class="btn" id="egAgain">Again</button>${showme}</div><div id="deng"></div></div>`;
   },
   // Show me how can play a position when it has a line, or when the engine is there to play one
@@ -925,7 +929,9 @@ function egXP(d){ return EGD ? EG.xp(d) : 0; }
 function egMerge(o, r){
   if (!r.end) return;
   const a = o.end || (o.end = {}), b = r.end;
-  a.p = a.p || {}; for (const id in (b.p || {})){ const x = a.p[id] || [0, 0, 0, 0], y = b.p[id]; a.p[id] = x.map((v, k) => Math.max(v || 0, y[k] || 0)); }
+  // a position: the higher of each count; what its last runs were worth (the fifth), from the copy played last
+  a.p = a.p || {}; for (const id in (b.p || {})){ const x = a.p[id] || [0, 0, 0, 0], y = b.p[id], g = ((y[2] || 0) > (x[2] || 0) ? y[4] : x[4]) || y[4] || x[4];
+    a.p[id] = [0, 1, 2, 3].map(k => Math.max(x[k] || 0, y[k] || 0)); if (g) a.p[id][4] = g.slice(-3); }
   a.u = a.u || {};
   for (const id in (b.u || {})){
     const x = a.u[id] || (a.u[id] = {}), y = b.u[id];

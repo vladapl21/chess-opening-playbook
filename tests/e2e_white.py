@@ -167,7 +167,7 @@ if __name__ == '__main__':
         pg.click('.tabs button[data-view="drill"]'); pg.wait_for_timeout(300)
         n = pg.evaluate('DATA.puzzles.length'); solved = 0
         for k in range(n):
-            pg.evaluate(f'startPuzzle({k})'); pg.wait_for_timeout(250)
+            pg.evaluate(f'startPuzzle({k})'); pg.wait_for_timeout(250); pg.wait_for_function("S.drill && !S.drill.intro && !S.drill.busy", timeout=6000)      # (the moves that led to the shot are played in first)
             u = pg.evaluate(f'DATA.puzzles[{k}].ok[0]'); drag(pg, u[:2], u[2:4]); pg.wait_for_timeout(350)
             solved += pg.evaluate('S.drill.state') == 'done'
         print('puzzles solved', solved, '/', n)

@@ -158,6 +158,11 @@ try:
             if st['b']: k.wait_for_timeout(120); continue
             u = k.evaluate('expectedMove()[0]'); k.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); k.wait_for_timeout(250)
         assert k.evaluate("[S.drill.state, drillOver(S.drill), Object.keys(S.drill.whys).length]") == ['done', True, 1]
+        # what the run was worth for the opening rating: part of a clean one, by what the engine made of the slip, said under the result
+        gl = k.evaluate("[S.drill.grade, Prog.d.lines[S.drill.id].g, (document.querySelector('.donebox .rworth') || {}).innerText || '', Object.values(S.drill.whys)[0].eng ? Rating.cost(Object.values(S.drill.whys)[0], 1) : null]"); print('  what the line was worth:', gl)
+        pc = round(gl[0]['g'] * 100)
+        assert gl[0]['slips'] == 1 and 0 < gl[0]['g'] <= .75 and not gl[0]['twice'] and gl[1] == [pc] and gl[3] is not None and abs(gl[0]['worst'] - gl[3]) < 1e-9, gl
+        assert gl[2].startswith(f'Worth {pc}% of a clean run: ') and gl[2].endswith(f" in {gl[0]['n']} moves") and any(w in gl[2] for w in ('a small slip', 'an inaccuracy', 'a mistake', 'a blunder')), gl
         assert k.locator('#pastwhy').count() == 1 and k.inner_text('#pastwhy').strip() == '' and k.inner_text('#dSlip').strip() == 'See the slip on the board'
         seen = None
         for _ in range(40):
@@ -178,6 +183,10 @@ try:
             if st['b'] or not st['m']: k.wait_for_timeout(120); continue
             u = k.evaluate("N[sbMyKids(sbAt(S.drill))[0]].u"); k.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); k.wait_for_timeout(250)
         assert k.evaluate("[S.drill.state, S.drill.slips.length]") == ['done', 1] and k.locator('.donebox button.slipc[data-sbslip]').count() == 1
+        gg = k.evaluate("[S.drill.grade, S.drill.line ? Prog.d.lines[S.drill.line].g : null, (document.querySelector('.donebox .rworth') || {}).innerText || '']"); print('  what the game was worth:', gg)
+        pc = round(gg[0]['g'] * 100)
+        assert gg[0]['slips'] == 1 and 0 < gg[0]['g'] <= .75 and gg[2].startswith(f'Worth {pc}% of a clean game: '), gg
+        assert gg[1] is None or gg[1][-1] == 1000 + pc, ('kept on the line as a practice game', gg)
         k.click('.donebox [data-sbslip]'); k.wait_for_timeout(500)
         sv = k.evaluate("[S.drill.vi, S.drill.hist.indexOf(S.drill.slips[0].at), !!document.querySelector('#pastwhy .wycard'), document.querySelectorAll('#db .arr.r').length, document.querySelectorAll('#db .arr.g').length]")
         print('a game, the slip tapped in the report:', sv); assert sv[0] == sv[1] and sv[2:] == [True, 1, 1], sv

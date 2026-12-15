@@ -52,7 +52,7 @@ ONLY = set(filter(None, os.environ.get('ONLY', '').split(',')))     # ONLY=endin
 def save(png, name, width=1600, crop=None):
     if ONLY and name not in ONLY: return
     im = Image.open(io.BytesIO(png)).convert('RGB')
-    if crop: im = im.crop(crop)
+    if crop: im = im.crop((max(0, crop[0]), max(0, crop[1]), min(im.width, crop[2]), min(im.height, crop[3])))      # (never past the picture: a panel that scrolls inside itself is taller than the page)
     if width and im.width > width: im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
     im.save(IMG / name, optimize=True)
     print(f'{name:16s} {im.size[0]}x{im.size[1]}  {os.path.getsize(IMG / name) // 1024} KB')
@@ -210,7 +210,8 @@ with sync_playwright() as p:
     box = pg.evaluate("(() => { const r = document.querySelector('.today').getBoundingClientRect(); return [r.left - 16, r.top - 16, r.right + 16, r.bottom + 16]; })()")
     save(shot, 'today.png', width=1100, crop=tuple(round(v * 2) for v in box))
     # the opening rating on top of Train, with a month of daily snapshots behind it, rising
-    pg.evaluate("""(() => { const now = Rating.now().o, rt = Prog.d.rt = Prog.d.rt || {}; rt.o = {};
+    pg.evaluate("""(() => { Rating.FROM = dayKey(-40);      // (as if the rating as it is worked out now were forty days old)
+      const now = Rating.now().o, rt = Prog.d.rt = Prog.d.rt || {}; rt.o = {};
       for (let k = 30; k >= 1; k--) rt.o[dayKey(-k)] = [Math.round(now - 9 - (k - 1) * 3.2 + Math.sin(k * 1.7) * 5), Date.now() - k * DAY];
       Prog.save(); render(); Coach.hush(); })()"""); pg.wait_for_timeout(500); pg.evaluate("pageTo(0, 'auto')"); settle(pg)
     box = pg.evaluate("(() => { const r = document.querySelector('.trnpage > .rcard').getBoundingClientRect(); return [r.left - 16, r.top - 16, r.right + 16, r.bottom + 16]; })()")
@@ -315,7 +316,7 @@ with sync_playwright() as p:
     pg.evaluate("window.scrollTo(0, document.querySelector('#chapter > .gseg').getBoundingClientRect().top + scrollY - 16)"); settle(pg)
     save(pg.screenshot(), 'glance.png'); pg.evaluate("S.lview = 'lessons'; useSide('b')")
     pg.evaluate("go('drill')"); pg.wait_for_timeout(300)
-    pg.evaluate("startPuzzle(DATA.puzzles.findIndex(p => p.id === 'gb-charizard-47'))"); pg.wait_for_timeout(500); settle(pg)
+    pg.evaluate("startPuzzle(DATA.puzzles.findIndex(p => p.id === 'gb-charizard-47'))"); pg.wait_for_timeout(500); pg.wait_for_function("S.drill && !S.drill.intro && !S.drill.busy", timeout=6000); settle(pg)
     save(pg.screenshot(), 'puzzle.png')
     ctx.close()
 

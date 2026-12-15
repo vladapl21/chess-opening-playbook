@@ -1,10 +1,12 @@
 """The ratings and the Social tab (app/rating.js).
 
 Both ratings are performance ratings that start from a few draws against 1000. The opening rating counts every line
-played from memory as up to three games against that line's own rating (clean wins, a slip loses, a line past its
-review fades): a new player is rated after ten lines, the first games move it a long way and later ones less. The
-ending rating is a performance over the endings played. Each is on its own page (Train, Endings) with the change since
-yesterday and the best so far, and a snapshot a day goes with the progress (the opening rating's from RT_O_FROM on).
+played from memory as up to three games against that line's own rating (a clean run wins; a run with slips is worth
+part of a win, by how much each slip gave away, how many there were, a move missed twice and the line's length; the
+newest run counts most, a practice game counts against a higher rating, a line past its review fades): a new player is
+rated after ten lines, the first games move it a long way and later ones less. The ending rating is a performance over
+the endings played, graded the same way, a hint capping what one is worth. Each is on its own page (Train, Endings) with the change since
+yesterday and the best so far, and a snapshot a day goes with the progress (the opening rating's from Rating.FROM on).
 The Social tab is the board and, beside it, you: everyone best first with no tags but You, the coaches with their
 pictures in their rows, your place, the next badge every hundred points, the players either side; one click on the
 switch changes the board, and a table that can't be read is not read again and again. The rating badges, the merge of
@@ -36,10 +38,39 @@ try:
     nine = pg.evaluate("(() => { for (const id of DRILLABLE.slice(0, 9)) Prog.record(id, true); Prog.save(); return [Rating.now().n, Rating.rated('o')]; })()"); assert nine == [9, False], nine
     ten = pg.evaluate("(() => { Prog.record(DRILLABLE[9], true); Prog.save(); return [Rating.now().n, Rating.rated('o'), Rating.now().o]; })()")
     print('after ten clean lines:', ten); assert ten[0] == 10 and ten[1] and ten[2] > 1100, ten
-    # a slip early moves it a long way; the same slip after many more lines moves it less
-    d1 = pg.evaluate("(() => { const a = Rating.now().o; Prog.record(DRILLABLE[10], false); Prog.save(); return a - Rating.now().o; })()")
-    d2 = pg.evaluate("(() => { for (const id of DRILLABLE.slice(11, 81)) Prog.record(id, Math.random() < .85); Prog.save(); const a = Rating.now().o; Prog.record(DRILLABLE[81], false); Prog.save(); return a - Rating.now().o; })()")
-    print('a slip at eleven lines and at eighty:', d1, d2); assert d1 > 0 and d2 >= 0 and d1 > 2 * d2, (d1, d2)
+    # ---- what a run with slips is worth: by how much each slip gave away, how many, a move missed twice, the line's length
+    G = pg.evaluate("""(() => { const c = (give, tries) => Rating.cost({eng: {give}}, tries || 1), R = (n, cs, tw) => Rating.result(n, cs, tw).g;
+      return {cap: Rating.CAP, clean: R(8, []), sound: R(8, [c(0)]), slip: R(8, [c(.09)]), mistake: R(8, [c(.16)]), blunder: R(8, [c(.4)]), mate: R(8, [Rating.cost({eng: {mated: true}}, 1)]),
+        two: R(8, [c(.16), c(.16)]), three: R(8, [c(.16), c(.16), c(.16)]), twice: R(8, [c(.16, 2)], true), long: R(14, [c(.16)]), short: R(4, [c(.16)]), five: R(4, [c(.4), c(.4), c(.4), c(.4), c(.4)]),
+        board: [Rating.cost({pun: {kind: 'mate'}}, 1), Rating.cost({pun: {kind: 'take', gain: 3}}, 1), Rating.cost({pun: {kind: 'take', gain: 1}}, 1), Rating.cost({early: 2}, 1), Rating.cost(null, 1)],
+        words: [Rating.worth(Rating.result(8, [c(.16)])), Rating.worth(Rating.result(9, [c(.4), c(0), c(.16, 2)], true)), Rating.worth(Rating.result(8, [c(0)]), 'game'), Rating.worth(Rating.result(8, []))]}; })()""")
+    print('what a run is worth:', {k: v for k, v in G.items() if k not in ('board', 'words')}); print('  ', G['words'])
+    assert G['clean'] == 1 and G['cap'] == .75 and G['sound'] <= .75, 'a clean run is a win, a run with a slip three quarters of one at most'
+    assert G['sound'] > G['slip'] > G['mistake'] > G['blunder'] >= G['mate'] > 0, 'a small slip costs less than a big one'
+    assert G['mistake'] > G['two'] > G['three'] >= 0 and G['five'] == 0, 'two slips cost more than one, three more than two, and a run can be worth nothing'
+    assert G['mistake'] > G['twice'], 'a move missed twice costs more'
+    assert G['long'] > G['mistake'] > G['short'], 'one slip in a long line costs less than one in a short line'
+    assert G['board'][0] == G['board'][1] > G['board'][2] > G['board'][4] > G['board'][3], ('with no engine, what the board shows', G['board'])
+    assert G['words'][0] == f"Worth {round(G['mistake'] * 100)}% of a clean run: a mistake in 8 moves" and 'Worth' in G['words'][1] and '3 slips, the worst a blunder, one missed twice in 9 moves' in G['words'][1] and G['words'][2].endswith('of a clean game: a small slip in 8 moves') and G['words'][3] == '', G['words']
+    # on the rating: against an easy line a run with a slip costs points, a small slip fewer than a blunder, one slip fewer than three;
+    # the same slip after many more lines moves it less; a line put right comes back
+    by = pg.evaluate("DRILLABLE.filter(id => !Prog.d.lines[id] || !Prog.d.lines[id].seen).map(id => [Rating.diff(SIDE, id), id]).sort((a, b) => a[0] - b[0]).map(x => x[1])")
+    easy = by[0]
+    drop = pg.evaluate(f"""(() => {{ const a = Rating.now().o, id = '{easy}', out = {{}}, at = how => {{ delete Prog.d.lines[id]; Prog.record(id, false, null, how); Prog.save(); return a - Rating.now().o; }};
+      out.sound = at({{g: {G['sound']}}}); out.blunder = at({{g: {G['blunder']}}}); out.three = at({{g: {G['three']}}}); out.loss = at({{g: 0}}); out.game = at({{g: {G['sound']}, game: true}}); out.unknown = at(); return out; }})()""")
+    print('a slip on an easy line, in points:', drop)
+    assert 0 < drop['sound'] < drop['blunder'] < drop['three'] <= drop['loss'], drop
+    assert drop['sound'] < drop['unknown'] < drop['loss'] and drop['game'] < drop['sound'], ('a slip nothing is known of is in between; a practice game counts against a higher rating', drop)
+    d1 = drop['unknown']
+    back = pg.evaluate(f"(() => {{ const a = Rating.now().o, r = Prog.d.lines['{easy}']; r.due = Date.now() - 1; Prog.record('{easy}', true); Prog.save(); const b = Rating.now().o; r.due = Date.now() - 1; Prog.record('{easy}', true); Prog.save(); return [a, b, Rating.now().o, Prog.d.lines['{easy}'].g]; }})()")
+    print('the line put right, once and twice:', back); assert back[0] < back[1] < back[2] and back[3] == [-1, 100, 100], back
+    d2 = pg.evaluate(f"(() => {{ const ids = {by[1:72]!r}; for (const id of ids.slice(0, 70)) Prog.record(id, Math.random() < .85); Prog.save(); const a = Rating.now().o; Prog.record(ids[70], false); Prog.save(); return a - Rating.now().o; }})()")
+    print('a slip at eleven lines and at eighty:', d1, d2); assert d1 > 0 and d1 > 2 * abs(d2), (d1, d2)
+    # runs from before they were graded are read from the counts, as they were: clean runs since the last slip are wins
+    leg = pg.evaluate("""(() => { const id = DRILLABLE[0], n = Rating.mineOf(SIDE, id), now = Date.now(), f = r => { const x = Rating.games(Object.assign({last: now, due: now + 864e5}, r), now, SIDE, id); return [x[0], Math.round(x[1] * 100) / 100, x[2]]; };
+      return {unk: Rating.unknown(n), a: f({seen: 1, clean: 1, box: 1}), b: f({seen: 1, clean: 0, box: 0}), c: f({seen: 4, clean: 4, box: 4}), d: f({seen: 3, clean: 2, box: 2}), e: f({seen: 3, clean: 3, box: 3, g: [1100, 1100, 1100]}), m: f({seen: 3, clean: 2, box: 1, g: [100]})}; })()""")
+    print('records from before:', leg)
+    assert leg['a'] == [1, 1, 0] and leg['b'] == [1, round(leg['unk'], 2), 0] and leg['c'] == [3, 1, 0] and leg['e'] == [3, 1, 3] and leg['unk'] < leg['d'][1] < 1 and leg['m'][0] == 3 and leg['m'][1] < 1, leg
     twice = pg.evaluate("(() => { const id = DRILLABLE[0], a = Rating.now().o, r = Prog.rec(id); r.due = Date.now() - 1; Prog.record(id, true); Prog.save(); return [a, Rating.now().o]; })()")
     assert twice[1] >= twice[0], ('a line clean again: a game more won', twice)
     late = pg.evaluate("(() => { const now = Date.now(); return [Rating.opening(now), Rating.opening(now + 40 * 864e5)]; })()")
@@ -57,12 +88,15 @@ try:
     assert f"{pg.evaluate('Rating.fmt(Rating.now().o)')}" in card and ('▲' in card or '▼' in card) and 'today' in card and 'Best' in card and pg.locator('.trnpage > .rcard .rspark').count() == 1
     pg.screenshot(path=out + 's_train_card.png')
 
-    # ---- the ending rating: a performance over the endings played; up with a hard one won, down with one that got away
+    # ---- the ending rating: a performance over the endings played; up with a hard one won, down with one that got away,
+    # and an ending won with a slip or a hint in between (records from before they were graded count as they did)
     e = pg.evaluate("""(() => { const d = Prog.d.end = Prog.d.end || {}; d.p = d.p || {}; d.u = d.u || {};
-      const hard = EGD.items.find(i => i.r >= 1900), easy = EGD.items.find(i => i.r <= 900);
-      d.p[hard.id] = [1, 1, Date.now(), 3]; Prog.save(); const a = Rating.now().e;
-      d.p[easy.id] = [2, 0, Date.now(), 0]; Prog.save(); return [a, Rating.now().e]; })()""")
+      const hard = EGD.items.find(i => i.r >= 1900), easy = EGD.items.find(i => i.r <= 900), at = v => { d.p[easy.id] = v; Prog.save(); return Rating.now().e; };
+      d.p[hard.id] = [1, 1, Date.now(), 3]; Prog.save(); const a = Rating.now().e, now = Date.now();
+      const g = {clean: at([1, 1, now, 3, [100]]), slip: at([1, 0, now, 2, [60]]), hint: at([1, 0, now, 0, [40]]), lost: at([1, 0, now, 0, [0]]), old: at([1, 0, now, 0]), oldClean: at([1, 1, now, 3])};
+      return [a, at([2, 0, now, 0]), g]; })()""")
     print('ending rating:', e); assert e[0] > 1000 and e[1] < e[0], e
+    g = e[2]; assert g['clean'] > g['slip'] > g['hint'] > g['lost'] and g['old'] == g['lost'] and g['oldClean'] == g['clean'], g
 
     # ---- the Social tab: the board and, beside it, you
     pg.click('.tabs [data-view="social"]'); pg.wait_for_timeout(600)

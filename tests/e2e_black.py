@@ -75,7 +75,7 @@ with sync_playwright() as p:
     # ---- puzzles
     n = pg.evaluate('DATA.puzzles.length'); solved = 0
     for k in range(n):
-        pg.evaluate(f'startPuzzle({k})'); pg.wait_for_timeout(350)
+        pg.evaluate(f'startPuzzle({k})'); pg.wait_for_timeout(350); pg.wait_for_function("S.drill && !S.drill.intro && !S.drill.busy", timeout=6000)      # (the moves that led to the shot are played in first)
         u = pg.evaluate(f'DATA.puzzles[{k}].ok[0]')
         if u in ('e8g8', 'e8c8'): drag(pg, 'e8', 'h8' if u == 'e8g8' else 'a8')
         else: click_move(pg, u[:2], u[2:4])

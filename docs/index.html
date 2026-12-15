@@ -452,6 +452,7 @@ g.udraw{pointer-events:none} .usq.o{fill:var(--dr-sq-o)} .usq.g{fill:var(--dr-sq
 .donebox{display:grid;gap:12px;padding:14px;border-radius:var(--r-2);background:var(--accent-soft)}
 .donebox.bad{background:var(--oro-soft)}
 .donebox h4{font-size:17px}
+.rworth{margin:0;font-size:13.5px;color:var(--muted)}      /* what a run with slips was worth to the rating (Rating.worth) */
 /* a picture on a tile, the sidebar's own: wherever a box leads with a picture */
 .itile{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--surface-2);color:var(--muted)} .itile svg{width:24px;height:24px}
 .itile.ok{background:var(--accent-soft);color:var(--accent)} .itile.warn{background:var(--oro-soft);color:var(--oro)} .itile.fl .flame{width:28px;height:28px}
@@ -596,6 +597,10 @@ g.udraw{pointer-events:none} .usq.o{fill:var(--dr-sq-o)} .usq.g{fill:var(--dr-sq
 @keyframes sbvs{0%{opacity:0;transform:translate(-50%,-50%) scale(.82)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}20%{transform:translate(-50%,-50%) scale(1)}72%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
 /* under the board: one row, the steps on the left and the engine's word on the right */
 .sbtool{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:6px}
+/* a drill in play looked back on (Past): the board steps aside a little, and the way back to the move to play is marked */
+.board.past{cursor:default} .board.past svg{filter:saturate(.5) opacity(.86)}
+.pastctl.back .ctl.now{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+@media (max-width:640px){ .pastctl{display:none} }
 @media (min-width:981px){ .sgrid > .bcol .sbtool{min-height:40px} .sgrid > .bcol .sbtool .evaltext:not([hidden]){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden} }      /* the row keeps its room before the steps come, and the engine's word takes two lines inside it at most, so the board's column never changes height in a game (Fit) */
 .sbtool .controls{margin:0;flex-wrap:nowrap;flex:none} .sbtool .evaltext{margin:0;text-align:right;font-size:13px;line-height:1.35;min-width:0}
 /* the menu: the score, then what the next game is made of, then Play */
@@ -1542,6 +1547,20 @@ body:has(.wycard) .coach:not(:has(.cbub)){display:none}      /* the coach is spe
 .dtiles{grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))} .dtiles .wdl{margin:6px 0 3px}
 /* the coach's read beside the rating and the colours */
 .dgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start} .dstack{display:grid;gap:16px;min-width:0}
+/* the ratings by time control: a tile each (the switch), and the one picked drawn through the months under them */
+.drts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:0 0 14px}
+.drt{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;align-items:center;text-align:left;padding:11px 12px 10px;border:1px solid var(--line);border-radius:var(--r-2);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;min-width:0;transition:border-color .12s,background .12s}
+.drt:active{transform:translateY(1px)}
+.drt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.drt .drth{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.drt .drth i{display:grid;place-items:center;width:22px;height:22px;border-radius:var(--r-1);background:var(--bg);color:var(--accent);flex:none} .drt .drth svg{width:15px;height:15px;display:block}
+.drt[aria-pressed="true"] .drth{color:var(--ink)} .drt[aria-pressed="true"] .drth i{background:var(--accent);color:var(--accent-ink)}
+.drt b{font:700 28px/1.1 var(--f-display);font-variant-numeric:tabular-nums} .drt .rcsub{white-space:nowrap}
+.drt .dspark{display:block;width:100%;height:24px;margin-top:7px;stroke:var(--muted);opacity:.75;overflow:visible} .drt[aria-pressed="true"] .dspark{stroke:var(--accent);opacity:1}
+.drtnote{margin:8px 0 0}
+@media (max-width:640px){ .drt .dspark{height:20px;margin-top:5px} .drt{padding:10px 10px 9px} .drt b{font-size:25px} .drt .drth{letter-spacing:.05em;gap:5px}
+  .dtiles.n3 > li:first-child{grid-column:1 / -1} }      /* three tiles two to a row: the games take the first row whole */
+@media (hover:hover){ .drt:hover{border-color:var(--accent)} }
 .dch{display:flex;align-items:center;gap:10px} .dch .cface{width:40px;flex:none} .dch .kicker{margin:0}
 .dadv{display:grid;gap:10px;margin-top:12px}
 .adv{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:var(--r-2);padding:12px 14px;background:var(--surface);min-width:0}
@@ -1623,6 +1642,8 @@ body:has(.wycard) .coach:not(:has(.cbub)){display:none}      /* the coach is spe
 .lrec{margin-left:auto;font-weight:650;white-space:nowrap} .lrec.up{color:var(--accent)} .lrec.dn{color:var(--rosso)}
 @media (max-width:860px){
   .dgrid{grid-template-columns:minmax(0,1fr)}
+  /* one column: the ratings come before the coach's read */
+  .dgrid > .dstack{display:contents} .dgrid > .dstack > .drtc{order:-1}
   .dop{grid-template-columns:52px minmax(0,1fr) 56px 18px} .dop .orc{grid-column:2 / 4;grid-row:2} .dop .osc{grid-column:3;grid-row:1} .dop .ogo{grid-column:4;grid-row:1} .dop .oknow{grid-column:2 / 4;grid-row:3} .dop .thumb{grid-row:1 / span 3;align-self:start}
   .dop.unmet .orc,.dop.unmet .osc{display:none} .dop.unmet .oknow{grid-row:2}
   .dophd{display:none} .dop .osc::after{content:"score";display:block;margin-top:3px;font:700 10px/1 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -5647,12 +5668,12 @@ function fxRun(svg, el, dx, dy, a, cap){
 function slide(el, dx, dy, kind, cap){ const a = animSpec(dx, dy, kind);
   if (a.lift){ const w = +el.getAttribute('width') || 100; el.style.transformBox = 'view-box'; el.style.transformOrigin = `${+el.getAttribute('x') + w / 2}px ${+el.getAttribute('y') + w * .86}px`; }
   fxRun(el.ownerSVGElement, el, dx, dy, a, cap); return el.animate(a.frames, a.opts); }
-function animateMove(svg, uci, meta, back){
-  if (reduced || !svg || SET.anim === false) return;
+function animateMove(svg, uci, meta, back, kind){
+  if (reduced || !svg || SET.anim === false || !uci) return;
   const from = uci.slice(0, 2), to = uci.slice(2, 4);
   const go = (land, origin) => { const el = svg.querySelector(`use[data-sq="${land}"]`); if (!el) return;
     const [x1, y1] = sqxy(sqi(origin)), [x2, y2] = sqxy(sqi(land));
-    slide(el, x1 - x2, y1 - y2); };
+    slide(el, x1 - x2, y1 - y2, kind || undefined); };
   if (back){ go(from, to); if (meta && meta.x) go(meta.x.slice(0, 2), meta.x.slice(2, 4)); }
   else { go(to, from); if (meta && meta.x) go(meta.x.slice(2, 4), meta.x.slice(0, 2)); }
 }
@@ -5757,7 +5778,7 @@ document.addEventListener('pointerdown', () => { if (SET.snd) Sound.ac(); }, {on
 // A big board was drawn again. One move away from what was on it before (two to four squares differ): that move's sound.
 const _bpos = {}, _blast = {};
 function boardSound(id, fen){
-  const now = fen.split(' ')[0], was = _bpos[id]; _bpos[id] = now; delete _blast[id]; if (!was || was === now) return;
+  const now = fen.split(' ')[0], was = _bpos[id]; _bpos[id] = now; delete _blast[id]; if (!was || was === now || (typeof Past !== 'undefined' && Past.quiet)) return;
   const a = fenArr(was), b = fenArr(now); let ch = 0, na = 0, nb = 0; for (let i = 0; i < 64; i++){ if (a[i] !== b[i]) ch++; if (a[i]) na++; if (b[i]) nb++; }
   if (ch < 2 || ch > 4) return;
   _blast[id] = {cap: nb < na, t: Date.now()};   // for the move's flair (fxRun)
@@ -5869,12 +5890,15 @@ const Prog = {
   rec(id){ return this.d.lines[id] || null; },
   staleCount(side){ return (side ? BOOKS[side].drillable : BOOKS.w.drillable.concat(BOOKS.b.drillable)).filter(id => this.stale(id)).length; },
   // slips: [[index in the line, the move played instead], …]; r.sl counts the slips at each move of the line, so the coach
-  // can tell a move that keeps catching the player from a one-off
-  record(id, clean, slips){
+  // can tell a move that keeps catching the player from a one-off. how: {g: what the run was worth, 0 to 1 (Rating.grade:
+  // by how many moves slipped, how badly, and how long the line is), game: true for a practice game}; r.g keeps the last
+  // three, the newest last, each as a whole number of hundredths (a practice game's with 1,000 added): the ratings read them
+  record(id, clean, slips, how){
     let r = this.d.lines[id];
     if (!r) r = {box: 0, seen: 0, clean: 0};
     if (VER[id]) r.v = VER[id];
     r.seen++; r.last = Date.now();
+    r.g = (r.g || []).concat([(clean ? 100 : how && typeof how.g === 'number' ? Math.round(Math.max(0, Math.min(.75, how.g)) * 100) : -1) + (how && how.game ? 1000 : 0)]).slice(-3);      // (-1: a slip nothing more is known of)
     if (clean){ r.clean++; r.box = Math.min(5, (r.box || 0) + 1); } else r.box = 0;
     if (slips && slips.length){ r.sl = r.sl || {}; for (const [i] of slips) r.sl[i] = (r.sl[i] || 0) + 1; }
     r.due = Date.now() + INTERVALS[r.box] * DAY - 60e3;
@@ -6073,7 +6097,11 @@ function mergeProg(a, b){
     for (const k in (y.m || {})) if (!m[k] || (y.m[k].at || 0) > (m[k].at || 0)) m[k] = y.m[k];
     o.recap = {m}; const chk = Math.max(x.chk || 0, y.chk || 0); if (chk) o.recap.chk = chk;
     const seen = [x.seen, y.seen].filter(Boolean).sort().pop(); if (seen) o.recap.seen = seen;
-    for (const f of ['full', 'old']){ const v = [x[f], y[f]].filter(Boolean).sort((p, q) => (q.at || 0) - (p.at || 0))[0]; if (v) o.recap[f] = JSON.parse(JSON.stringify(v)); } }   // the whole history read, and its older months as one summary (app/dash.js): the newest copy of each
+    for (const f of ['full', 'old']){ const v = [x[f], y[f]].filter(Boolean).sort((p, q) => (q.at || 0) - (p.at || 0))[0]; if (v) o.recap[f] = JSON.parse(JSON.stringify(v)); }   // the whole history read, and its older months as one summary (app/dash.js): the newest copy of each
+    // the ratings by time control (Recap.rated): of one account, a month at a time, the copy that holds more games; of two accounts, the newer
+    if (x.rh || y.rh){ const [p, q] = [x.rh, y.rh].filter(Boolean).sort((u, v) => (v.at || 0) - (u.at || 0)), h = JSON.parse(JSON.stringify(p)), n = t => Object.values(t || {}).reduce((c, v) => c + (v[2] || 0), 0);
+      if (q && q.a === h.a){ for (const k in (q.m || {})) if (!h.m[k] || n(q.m[k]) > n(h.m[k])) h.m[k] = JSON.parse(JSON.stringify(q.m[k])); h.full = Math.max(h.full || 0, q.full || 0); }
+      o.recap.rh = h; } }
   if (o.sw || r.sw){ const w = Object.assign({}, o.sw); for (const k in (r.sw || {})) w[k] = Math.max(w[k] || 0, r.sw[k] || 0); o.sw = w; }   // when each slot's system was last switched
   if (r.tz && !o.tz) o.tz = r.tz;
   if (o.rg || r.rg){ const x = o.rg || {}, y = r.rg || {}, by = {};   // the last three games' reviews (app/product.js): per game, what each copy has
@@ -7244,6 +7272,10 @@ document.addEventListener('keydown', e => {
     const k = {ArrowRight: 1, ArrowLeft: -1, Home: -999, End: 999}[e.key];
     if (k){ e.preventDefault(); drillView(k); }
   }
+  else if (S.drill && S.drill.state === 'play' && document.getElementById('db') && !e.metaKey && !e.ctrlKey && !e.altKey){      // a drill in play: back through the moves so far
+    const k = {ArrowRight: 1, ArrowLeft: -1, Home: -999, End: 999}[e.key];
+    if (k && Past.has(S.drill)){ e.preventDefault(); Past.step(k); }
+  }
   else if (S.view === 'explore' && S.ex){
     const k = {ArrowRight: 1, ArrowLeft: -1, Home: -999, End: 999}[e.key];
     if (k){ e.preventDefault(); exStopAuto(); exStep(k); }
@@ -7319,6 +7351,7 @@ function dFen(){
 // both ask), so a line ends once and each opponent move is played once: the timer checks the line is still where it was.
 function drillAdvance(){
   const D = S.drill; if (!D || D.kind !== 'line' || S.view !== 'drill' || D.state !== 'play') return;
+  if (Past.wait(D, drillAdvance)) return;      // (the moves that led here are still being played in)
   const n = LINES[D.id].n;
   if (D.i >= n.length - 1 || (D.stop !== undefined && D.i >= D.stop)){ finishLine(); return; }      // (a step of a unit ends where its moves do)
   const nx = N[n[D.i + 1]];
@@ -7344,7 +7377,7 @@ const earlyHTML = c => `<b>That move comes ${movesLater(c)} later.</b>`;
 function tryMove(from, to){
   const D = S.drill; if (sbOver(D)) return sbEndTry(from, to);
   if (drillOver(D)) return drillEndTry(from, to);
-  if (!D || D.busy || D.state !== 'play') return;
+  if (!D || D.busy || D.state !== 'play' || D.pv !== undefined) return;      // (a board looked back on takes no move)
   let u = from + to;
   const legal = legalFor();
   if (!legal.includes(u)){ // king onto own rook = castle
@@ -7380,6 +7413,7 @@ function tryMove(from, to){
   } else {
     if (D.tries === 0){ D.mistakes++; if (D.kind === 'puz') Prog.puz(DATA.puzzles[D.k].id, false); else (D.slipAt || (D.slipAt = [])).push([D.i + 1, u]); }   // where the line caught them, and with what
     D.tries++; D.flash = {sq: to, ok: false};
+    if (D.kind === 'line') (D.missed = D.missed || {})[dNode()] = D.tries;      // how often this move was missed (the rating reads it: Rating.ofLine)
     if (D.kind === 'puz') D.msg = D.tries >= 2 ? 'Play the arrow\'s move.' : 'Not that one.';
     else {
       // what the move tried allows, when it loses something: kept for the coach's note at the end of the line
@@ -7407,7 +7441,7 @@ function finishLine(){
   if (D.walk) return walkFinish(D);
   D.state = 'done'; D.busy = false;      // not busy: the board stays live, a move plays on from here
   if (D.guided){ const L = lessonOf(D.id); D.hint = null; if (L && LINES[D.id].main && !D.tour) markSeen(L.id); render(); return; }
-  if (!D.tour) Prog.record(D.id, D.mistakes === 0, D.slipAt);
+  if (!D.tour){ D.grade = Rating.ofLine(D); Prog.record(D.id, D.mistakes === 0, D.slipAt, {g: D.grade.g}); }
   if (D.mistakes === 0) Sound.play('done');
   else if (typeof Coach !== 'undefined') D.note = Coach.lineNote(D.id, D.mistakes === 0, null, D);   // the tour's line: the note, no record
   render();
@@ -7424,8 +7458,10 @@ function liveMarks(idx, word){
 function renderDrillBoard(anim){
   const D = S.drill, el = document.getElementById('db'); if (!el || !D) return;
   let fen, o;
-  const V = drillOver(D) ? drillAt(D) : null;
-  if (V && !V.end){ fen = V.fen; o = {coords: true}; if (V.u) o.last = [V.u.slice(0, 2), V.u.slice(2, 4)]; if (V.node !== undefined) o.marks = liveMarks(V.node, false); }
+  Past.meet(D);
+  const V = drillOver(D) ? drillAt(D) : null, PV = V ? null : Past.at(D);      // (a drill in play looked back on: an earlier position, and nothing else drawn on it)
+  if (PV){ fen = PV.f; o = {coords: true}; if (PV.u) o.last = [PV.u.slice(0, 2), PV.u.slice(2, 4)]; }
+  else if (V && !V.end){ fen = V.fen; o = {coords: true}; if (V.u) o.last = [V.u.slice(0, 2), V.u.slice(2, 4)]; if (V.node !== undefined) o.marks = liveMarks(V.node, false); }
   else if (D.demo){ const k = D.demo.k, lu = k ? D.demo.us[k - 1] : null; fen = D.demo.fens[k]; o = {coords: true}; if (lu) o.last = [lu.slice(0, 2), lu.slice(2, 4)]; }   // Show me: what follows the move played
   else if (D.kind === 'q'){
     const it = D.items[D.k], lu = D.lastU || it.last || (it.node !== undefined ? N[it.node].u : null);
@@ -7440,18 +7476,24 @@ function renderDrillBoard(anim){
   else { const idx = dNode(); fen = N[idx].f; o = {coords: true}; if (N[idx].u) o.last = [N[idx].u.slice(0, 2), N[idx].u.slice(2, 4)];
     // the word comes with the move and goes again: a board drawn a second time for the same move (a piece picked up) has the signs only
     if (D.kind === 'sb' || D.kind === 'line'){ o.marks = liveMarks(idx, D.mkAt !== idx); D.mkAt = idx; } }
+  if (PV) o = {coords: true, last: o.last};
+  else {
   if (D.flash){ o.flash = D.flash; if (!D.flash.ok && D._buzz !== D.flash){ D._buzz = D.flash; Sound.play('wrong'); } }
   if (D.sel){ o.sel = D.sel; o.dots = legalFor().filter(m => m.startsWith(D.sel)).map(m => m.slice(2, 4)); }
   if (D.hint && !D.demo) o.hint = D.hint;
   if (D.why && !D.demo && (D.kind === 'line' || D.kind === 'sb')) o.arrows = (o.arrows || []).concat(Why.arrows(D.why));
+  }
   const pw = pastWhy(D); if (pw) o.arrows = (o.arrows || []).concat([pw.u.slice(0, 4) + 'r', pw.book.slice(0, 4) + 'g']);      // stepped back to a slip: the move played and the book's move
   const ps = pw ? null : pastSaid(D); if (ps && ps.u) o.arrows = (o.arrows || []).concat([ps.u.slice(0, 4) + 'r']);
   o.aria = 'Drill board';
-  el.classList.toggle('wynext', !!(D.why && !D.demo && D.hint));       // the coach's word is up: the green arrow is the move to play now
+  el.classList.toggle('wynext', !PV && !!(D.why && !D.demo && D.hint));       // the coach's word is up: the green arrow is the move to play now
+  el.classList.toggle('past', !!PV && !D.intro);
+  Past.quiet = !!D.intro;      // (the moves played in make no sound)
   el.innerHTML = boardSVG(fen.split(' ')[0], o); matUpdate(el, fen, FLIP, D.kind === 'eg' || D.kind === 'egq');
+  Past.quiet = false;
   if (drillOver(D)) drillEngine();
-  else { drillCtl(); if (EngineUI.host && EngineUI.host.board === 'db'){ if (sbOver(D)) EngineUI.arrows(); else EngineUI.detach(); } }
-  if (anim) animateMove(el.querySelector('svg'), anim.u, anim.meta, false);
+  else { drillCtl(); Past.ctl(); if (EngineUI.host && EngineUI.host.board === 'db'){ if (sbOver(D)) EngineUI.arrows(); else EngineUI.detach(); } }
+  if (anim && (!PV || anim.past) && (!D.intro || anim.past)) animateMove(el.querySelector('svg'), anim.u, anim.meta, false, anim.past && (D.intro || PV) ? 'fast' : null);
   pastWhyDraw();
 }
 // A game or a line that is over, stepped back to a move where the player slipped (the arrows under the board, the arrow
@@ -7526,7 +7568,7 @@ function drillView(d){
 function drillCtl(){
   const el = document.getElementById('dctl'), D = S.drill; if (!el) return;
   const at = drillOver(D) && (S.view === 'drill' || S.view === 'endings') ? drillAt(D) : null;
-  if (!at || at.n < 1){ if (el.innerHTML) el.innerHTML = ''; return; }
+  if (!at || at.n < 1){ if (el.innerHTML && !Past.shows(D)) el.innerHTML = ''; return; }      // (a drill in play has its own steps there: Past.ctl)
   const ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`, i = at.i, n = at.n;
   const fk = el.contains(document.activeElement) ? document.activeElement.dataset.dv : null;
   el.innerHTML = `<div class="controls"><button class="ctl" data-dv="-999" aria-label="First move" data-key="Home" ${i > 0 ? '' : 'disabled'}>${ic('M6 5v14M18 6l-8 6 8 6V6z')}</button>
@@ -7536,6 +7578,105 @@ function drillCtl(){
   el.querySelectorAll('[data-dv]').forEach(b => b.onclick = () => drillView(+b.dataset.dv));
   if (fk){ const b = el.querySelector(`[data-dv="${fk}"]:not([disabled])`) || el.querySelector('[data-dv]:not([disabled])'); if (b) b.focus(); }
 }
+/* ---- the moves that led here. A drill seldom starts at move one: a line starts where it leaves the lines before it, a
+   Train branch at its spot, a unit's step where the last one ended, a practice game at the position set up, a drill of
+   a game of your own where it left the book. So the board first plays the moves that led there, quickly (meet), and
+   while the drill is on, ← and → (Home, End, the steps under the board from 641px) go back through every move so far.
+   A board looked back on is only looked at: it takes no move until it is at the position to play again, and a tap on
+   it goes back there. D.pv is the position on the board (undefined: the one to play); D.intro while the moves are
+   being played in, when the drill's own first move waits (wait). */
+const Past = {
+  cur: null, last: '', t: 0, then: null,
+  // every position from move one to the one to play: {f: the board, u: the move that reached it, m: its node}
+  seq(D){
+    if (!D || D.state !== 'play' || D.demo) return null;
+    let ns = null;
+    if (D.kind === 'line') ns = LINES[D.id].n.slice(0, D.i + 1);
+    else if (D.kind === 'sb') ns = D.hist;
+    else if (D.kind === 'puz' && !D.after) ns = pathTo(DATA.puzzles[D.k].node);
+    else if (D.kind === 'q'){ const it = D.items[D.k]; if (it && it.node !== undefined && !it.fen && !D.view && !D.lastU) ns = pathTo(it.node); }
+    else if (D.kind === 'rv' && typeof Review !== 'undefined'){
+      const c = D._pq; if (c && c.i === D.i) return c.q;
+      const R = Review.get(D.rid), us = R ? R.u.slice(0, Review.spot(R, D.part)).concat(D.moves.slice(0, D.i)) : [], ch = new Chess(), q = [{f: ch.fen().split(' ')[0], u: null, m: {}}];
+      for (const u of us){ if (!ch.move(uciObj(u))) break; q.push({f: ch.fen().split(' ')[0], u, m: {}}); }
+      if (q.length !== us.length + 1 || q[q.length - 1].f !== dFen()) return null;      // (moves that don't lead to the board: no looking back)
+      D._pq = {i: D.i, q}; return q;
+    }
+    return ns && ns.length && ns.every(i => N[i]) ? ns.map(i => ({f: N[i].f, u: N[i].u || null, m: N[i]})) : null;
+  },
+  has(D){ const q = this.seq(D); return !!q && q.length > 1; },
+  // the earlier position on the board, if one is ({i, n, f, u}); null at the position to play
+  at(D){
+    if (!D || D.pv === undefined) return null;
+    const q = this.seq(D); if (!q){ D.pv = undefined; D.intro = false; return null; }
+    const n = q.length - 1; if (D.pv >= n && !D.intro){ D.pv = undefined; return null; }
+    const i = Math.max(0, Math.min(n, D.pv)); return {i, n, f: q[i].f, u: q[i].u};
+  },
+  // a drill seen for the first time: its moves so far are played in (not the same start twice running, not in the tour,
+  // not a practice set's questions, and not with animations off)
+  meet(D){
+    if (!D || D === this.cur || D.state !== 'play') return;
+    this.stop(); this.cur = D;
+    const q = this.seq(D); if (!q || q.length < 2 || D.tour) return;
+    const key = D.side + q[q.length - 1].f + q.length % 2, same = key === this.last; this.last = key;
+    if (same || D.kind === 'q' || reduced || SET.anim === false) return;
+    const ms = Math.max(85, Math.min(230, Math.round(1300 / (q.length - 1))));
+    D.pv = 0; D.intro = true; D._pb = !!D.busy; D.busy = true;      // (busy meanwhile: nothing of the drill's own happens, and nothing is asked of the player)
+    const tick = () => {
+      if (S.drill !== D || !D.intro || !document.getElementById('db')) return this.stop();
+      const q2 = this.seq(D); if (!q2 || D.pv >= q2.length - 2) return this.live(D, true);
+      D.pv++; renderDrillBoard({past: true, u: q2[D.pv].u, meta: q2[D.pv].m}); this.t = setTimeout(tick, ms);
+    };
+    this.t = setTimeout(tick, 240);      // (a beat on the first position)
+  },
+  // (a drill left while its moves were being played in: if its own first move was waiting, it stays busy, which is
+  // what sets it going again when it is come back to)
+  stop(){ clearTimeout(this.t); const D = this.cur; if (D && D.intro){ D.intro = false; D.pv = undefined; D.busy = this.then ? true : !!D._pb; } this.then = null; },
+  // the moves are in (or a key took the board over): the drill is as busy as it was, unless its own first move is
+  // waiting, which then says so itself
+  free(D){ if (!this.then) D.busy = !!D._pb; },
+  // while the moves are played in, the drill's own first move waits
+  wait(D, fn){ if (D && D.intro && this.cur === D){ this.then = fn; return true; } return false; },
+  go(){ const f = this.then, D = this.cur; this.then = null; if (f) setTimeout(() => { if (S.drill === D && D.state === 'play') f(); }, 120); },      // (not for a drill left or ended meanwhile)
+  // back at the position to play
+  live(D, slide){
+    D = D || S.drill; if (!D || (D.pv === undefined && !D.intro)) return;
+    clearTimeout(this.t); const q = this.seq(D), was = D.pv, L = q && q[q.length - 1]; if (D.intro) this.free(D); D.intro = false; D.pv = undefined; D.sel = null;
+    renderDrillBoard(slide && L && L.u && was === q.length - 2 ? {past: true, u: L.u, meta: L.m} : null); this.ctl(); this.go();
+  },
+  // ← → Home End, and the steps under the board
+  step(d){
+    const D = S.drill, q = this.seq(D); if (!q || q.length < 2) return false;
+    const n = q.length - 1, i = D.pv === undefined ? n : Math.min(n, D.pv), to = Math.max(0, Math.min(n, d <= -999 ? 0 : d >= 999 ? n : i + d));
+    if (D.intro){ clearTimeout(this.t); this.free(D); D.intro = false; this.go(); }      // a key takes the board over: the drill goes on behind it
+    if (to === i && D.pv !== undefined) return true;
+    if (to === n){ this.live(D, to === i + 1); return true; }
+    D.pv = to; D.sel = null; D.flash = null;
+    renderDrillBoard(to === i + 1 ? {past: true, u: q[to].u, meta: q[to].m} : null); this.ctl(); return true;
+  },
+  // the steps under the board while a drill is on (the same four as under a finished one). The row is there from the
+  // drill's first drawing, greyed at move one: a row that came with the first move made the board smaller under the
+  // player's hand. Not in the tour, and not for a practice set (its questions come and go: the keys only).
+  shows(D){ return !!D && D.state === 'play' && !D.tour && D.kind !== 'q' && !!this.seq(D); },
+  html(D){
+    if (!this.shows(D)) return ''; const q = this.seq(D);
+    const n = q.length - 1, i = D.pv === undefined ? n : D.pv, ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+    return `<div class="controls pastctl ${i < n ? 'back' : ''}" data-s="${i}/${n}"><button class="ctl" data-pv="-999" aria-label="First move" data-key="Home" ${i > 0 ? '' : 'disabled'}>${ic('M6 5v14M18 6l-8 6 8 6V6z')}</button>
+    <button class="ctl" data-pv="-1" aria-label="Back one move" data-key="←" ${i > 0 ? '' : 'disabled'}>${ic('M15 6l-6 6 6 6')}</button>
+    <button class="ctl" data-pv="1" aria-label="Forward one move" data-key="→" ${i < n ? '' : 'disabled'}>${ic('M9 6l6 6-6 6')}</button>
+    <button class="ctl now" data-pv="999" aria-label="Back to your move" data-key="End" ${i < n ? '' : 'disabled'}>${ic('M18 5v14M6 6l8 6-8 6V6z')}</button></div>`;
+  },
+  wire(el){ el.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => this.step(+b.dataset.pv)); },
+  ctl(){
+    const D = S.drill; if (!D || D.state !== 'play') return;
+    const el = document.getElementById(D.kind === 'sb' ? 'sbctl' : 'dctl'); if (!el) return;
+    const h = D.kind === 'sb' ? sbCtlHTML() : this.html(D), now = el.querySelector('.pastctl'), want = (/data-s="([^"]*)"/.exec(h) || [])[1] || '';
+    if ((now ? now.dataset.s : '') === want && (now || !el.firstElementChild)) return;
+    const fk = el.contains(document.activeElement) ? document.activeElement.dataset.pv : null;
+    el.innerHTML = h; this.wire(el);
+    if (fk){ const b = el.querySelector(`[data-pv="${fk}"]:not([disabled])`) || el.querySelector('[data-pv]:not([disabled])'); if (b) b.focus(); }
+  }
+};
 function drillExplore(D, o){ const e = drillEnd(D), at = drillAt(D); EngineUI.detach();
   exploreFrom(at.fen, Object.assign({pre: at.pre, title: at.end ? e.title : e.name || e.title, plan: at.end ? e.plan || null : null, rel: D.kind === 'eg'}, o)); }
 // the engine on a finished drill's board: the verdict under it, the arrows on it, the card in the panel, for the
@@ -7600,7 +7741,7 @@ function drillPanelHTML(){
     // the fifth line of the day is the coach's to celebrate; without the coach the panel says it
     const cnote = D.daily && !left && !SET.coach ? `${Daily.streak()} ${Daily.streak() === 1 ? 'day' : 'days'} in a row` : '';
     doneBox = `<div class="donebox ${clean ? '' : 'bad'}"><h4>${clean ? 'Clean run' : `${D.mistakes} ${D.mistakes === 1 ? 'slip' : 'slips'}`}</h4>
-      ${bullets([clean ? `Back in ${days} ${days === 1 ? 'day' : 'days'}` : '', cnote])}
+      ${bullets([clean ? `Back in ${days} ${days === 1 ? 'day' : 'days'}` : '', cnote])}${!clean && D.grade ? `<p class="rworth">${esc(Rating.worth(D.grade))}</p>` : ''}
       ${D.note || ''}${!clean && D.whys && D.kind === 'line' ? '<p class="slipgo"><button class="linkbtn" type="button" id="dSlip">See the slip on the board</button></p>' : ''}<div class="lesson-actions">${acts}</div>${D.tour ? '' : '<div id="deng"></div>'}</div>${clean && pl ? planCardHTML(pl, planKick(D.id)) : ''}${D.tour ? '' : goesOnHTML(D.id)}`;
   }
   // before the opening has a name the heading is the line's own title: the kicker then says only what the heading doesn't
@@ -7783,8 +7924,10 @@ function renderDrill(){
     <div class="ccol"><div id="dpanel">${drillPanelHTML()}</div></div></div>`;
   renderDrillBoard();
   wireDrillPanel();
-  if (D.kind === 'line' && D.state === 'play' && D.busy){ D.busy = false; setTimeout(drillAdvance, PACE.start); }
-  if (RV && D.state === 'play' && (D.busy || D.i === 0)){ D.busy = false; setTimeout(() => Review.advance(), PACE.start); }
+  // a drill come back to with a move of the other side's still owed is set going again (not one whose moves are being
+  // played in: it is busy with that, and its own first move is waiting for them)
+  if (D.kind === 'line' && D.state === 'play' && D.busy && !D.intro){ D.busy = false; setTimeout(drillAdvance, PACE.start); }
+  if (RV && D.state === 'play' && (D.busy || D.i === 0)){ if (D.intro) Past.wait(D, () => Review.advance()); else { D.busy = false; setTimeout(() => Review.advance(), PACE.start); } }
   const rc = document.getElementById('rvCrumb'); if (rc) rc.onclick = () => Review.back();
   const dh = document.getElementById('dHome'); if (dh) dh.onclick = () => { Nav.back = performance.now(); S.drill = S.drillState = null; render(); setHash(); };
   const tl = document.getElementById('trLeave'); if (tl) tl.onclick = () => Train.leave();
@@ -7819,7 +7962,9 @@ function wireBoardInput(){
   const el = document.getElementById('db'); if (!el || el.dataset.wired) return; el.dataset.wired = '1';
   let drag = null;
   el.addEventListener('pointerdown', e => {
-    const D = S.drill, over = !!D && (sbOver(D) || drillOver(D)); if (!D || (D.busy && !over) || D.demo || (D.state !== 'play' && !over)) return;   // a finished board is never busy
+    const D = S.drill, over = !!D && (sbOver(D) || drillOver(D));
+    if (D && !over && D.pv !== undefined){ e.preventDefault(); Past.live(D); return; }      // looked back on: a tap goes back to the position to play, and makes no move
+    if (!D || (D.busy && !over) || D.demo || (D.state !== 'play' && !over)) return;   // a finished board is never busy
     const svg = el.querySelector('svg'); if (!svg) return;
     const sq = squareAt(svg, e); if (!sq) return;
     // the position drawn: a finished line stepped back is on its step (drillAt), not on its last move (dFen), and a
@@ -8023,6 +8168,7 @@ function sbEndsElse(c, last){
 }
 function sbContinue(){
   const D = S.drill;
+  if (Past.wait(D, sbContinue)) return;      // (the moves to the position set up are still being played in)
   if (myTurnAt(D.node)){
     if (!sbMyKids(sbAt(D)).length && !sbJump(D)) return sbFinish();
     D.busy = false; D.tries = 0; renderSbPanel();
@@ -8058,6 +8204,7 @@ function sbTry(u, to){
   const warnKid = (N[at].k || []).find(c => N[c].u === u && isWarnNode(c));
   if (!D.slipAt.has(D.node)){ D.slipAt.add(D.node); D.slips.push({at: D.node, book: at, tried: u, warn: warnKid}); }
   D.tries++; D.flash = {sq: to, ok: false};
+  (D.slips.find(x => x.at === D.node) || {}).n = D.tries;      // how often this move was missed (Rating.ofGame)
   // the coach's word, as in a line drill: why not this move, why the book's, and the book's move as the arrow
   const ni = sbMyKids(at)[0], later = [];
   for (let i = ni, n = 0; n < 3; n++){ const ok2 = sbOppKids(i); if (!ok2.length) break; const mk = sbMyKids(ok2[0]); if (!mk.length) break; later.push(mk[0]); i = mk[0]; }
@@ -8125,7 +8272,7 @@ function sbEndTry(from, to){
   }
   EngineUI.detach(); exploreNode(idx, {title: sbEndTitle(D), plan: sbEndPlan(D), moves: [u], land: true});
 }
-function wireSbCtl(ctl){ ctl.querySelectorAll('[data-sbstep]').forEach(b => b.onclick = () => sbSetStep(+b.dataset.sbstep)); ctl.querySelectorAll('[data-sbv]').forEach(b => b.onclick = () => sbView(+b.dataset.sbv));
+function wireSbCtl(ctl){ ctl.querySelectorAll('[data-sbstep]').forEach(b => b.onclick = () => sbSetStep(+b.dataset.sbstep)); ctl.querySelectorAll('[data-sbv]').forEach(b => b.onclick = () => sbView(+b.dataset.sbv)); Past.wire(ctl);
   // Flip the board: the set-up board turns round and shows the other colour's book
   ctl.querySelectorAll('[data-sbset]').forEach(b => b.onclick = () => { if (b.dataset.sbset !== SIDE){ useSide(b.dataset.sbset); S.view = 'sandbox'; sbSetupStart(); } });
   doneBar(); }
@@ -8139,6 +8286,7 @@ function sbCtlHTML(){
       <button class="ctl" data-sbv="999" aria-label="Last move" data-key="End" ${i < n ? '' : 'disabled'}>${ic('M18 5v14M6 6l8 6-8 6V6z')}</button></div>
     <p class="evaltext" id="sbeval">${(ei => ei ? `Engine: <b>${esc(ei.txt)}</b>${evNum(ei)}` : 'Engine: thinking…')(evalInfo(N[D.hist[i]].e))}</p></div>`;
   }
+  if (D && D.kind === 'sb' && D.state === 'play'){ const h = Past.html(D); return h ? `<div class="sbtool">${h}</div>` : ''; }      // a game in play: back through its moves so far
   if (!D || D.kind !== 'sbset') return '';
   const back = D.hist.length > 1, fwd = D.fwd.length > 0;
   return `<div class="sbtool"><div class="controls"><button class="ctl" data-sbstep="-999" aria-label="First move" data-key="Home" ${back ? '' : 'disabled'}>${ic('M6 5v14M18 6l-8 6 8 6V6z')}</button>
@@ -8169,11 +8317,12 @@ function sbFinish(){
   D.line = sbLineFor(D.node); if (D.line && !D.tour) SB_PREVL[D.side] = D.line;
   D.vi = D.hist.length - 1;
   const clean = D.slips.length === 0;
-  if (D.line) Prog.record(D.line, clean);
+  D.grade = Rating.ofGame(D);
+  if (D.line) Prog.record(D.line, clean, null, {g: D.grade.g, game: true});
   const sb = Prog.d.sb || (Prog.d.sb = {games: 0, clean: 0, slips: 0, seen: {}});
   sb.games++; if (clean) sb.clean++; sb.slips += D.slips.length; if (D.line) sb.seen[D.line] = (sb.seen[D.line] || 0) + 1;
   // a line the game played to its end before it went on by another order of moves counts too, clean up to there
-  for (const x of D.passed || []) if (x.id !== D.line){ Prog.record(x.id, !D.slips.some(s => D.hist.indexOf(s.at) < x.k)); sb.seen[x.id] = (sb.seen[x.id] || 0) + 1; }
+  for (const x of D.passed || []) if (x.id !== D.line){ const gx = Rating.ofGame(D, x.k); Prog.record(x.id, !gx.slips, null, {g: gx.g, game: true}); sb.seen[x.id] = (sb.seen[x.id] || 0) + 1; }
   // the run: clean games in a row, with the time so the newest copy stands on every device; the best is kept beside it
   if (!D.tour){ const was = sb.best || 0, had = (sb.run || [0])[0] || 0, run = clean ? had + 1 : 0; sb.run = [run, Date.now()]; D.run = run; D.top = run > was && run > 1; D.ended = !clean && had > 1 ? had : 0; if (run > was) sb.best = run; }
   // a course's game: a clean one wins its line; the last line won passes the unit (and the last unit the course)
@@ -8225,6 +8374,7 @@ function sbReport(){
       ${CU ? `<p class="sbcmsg ${D.passedNow ? 'good' : ''}">${esc(cmsg)}</p>` : ''}
       <div class="lesson-actions">${cacts}<button class="btn ${CU && (cAll || cacts) ? '' : 'primary'}" id="sbAgain">${CU && !cAll ? 'Next game' : CU ? 'Play another game' : 'Next game'}</button>${CU ? `<button class="btn ${cAll && !cacts ? 'primary' : ''}" data-unit="${CU.id}">Back to the ${uword(CU)}</button>` : ''}${lid ? `<button class="btn" data-line="${lid}">Study this line</button>${CU ? '' : '<button class="btn ghost" id="sbDrill">Drill it</button>'}` : ''}</div>
       ${(t => t ? `<p class="sbdue">${t}</p>` : '')([!n && days ? `Back in ${days} ${days === 1 ? 'day' : 'days'}` : '', !n && !D.tour && best > run ? `Best run ${best}` : '', D.ended ? `A run of ${D.ended} ends here` : ''].filter(Boolean).join(' · '))}
+      ${n && D.grade && !D.tour ? `<p class="rworth">${esc(Rating.worth(D.grade, 'game'))}</p>` : ''}
       ${n ? `<div class="slips">${slipCards}</div>` : ''}${D.tour ? '' : '<div id="sbeng"></div>'}</div>
       ${lid && planOf(lid) ? planCardHTML(planOf(lid), planKick(lid)) : ''}${lid && !D.tour ? goesOnHTML(lid) : ''}`;
 }
@@ -8388,7 +8538,7 @@ function renderSandbox(){
   // leave a course practice game: the Sandbox goes back to its own state, where you choose the openings
   const fr = document.getElementById('sbFree'); if (fr) fr.onclick = () => { S.sbState = S.drill = null; S.sbSession = null; render(); };
   const fd = document.getElementById('sbfeed'); if (fd) fd.scrollTop = fd.scrollHeight;
-  if (D && D.state === 'play' && D.busy){ D.busy = false; const t = ++D.tick; setTimeout(() => { if (S.drill === D && D.tick === t) sbContinue(); }, PACE.start); }
+  if (D && D.state === 'play' && D.busy && !D.intro){ D.busy = false; const t = ++D.tick; setTimeout(() => { if (S.drill === D && D.tick === t) sbContinue(); }, PACE.start); }
 }
 
 /* ------------------------------------------------------------------ GAMES */
@@ -8487,6 +8637,10 @@ const ICON = {
   prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
   next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'};
 const PIC = {
+  tcbullet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 20.500V11c0-3.400 1.400-6.300 3.500-8 2.100 1.700 3.500 4.600 3.500 8v9.500z"/><path d="M8.500 16.300h7"/></svg>',
+  tcblitz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.200 2.800 5 13.600h6.200l-1 7.600L18.800 10h-6.400z"/></svg>',
+  tcrapid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.400" r="7.600"/><path d="M12 9.400v4l2.600 1.700M9.700 2.800h4.600M12 2.800v3"/></svg>',
+  tcclassical: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.500 3h11M6.500 21h11M8 3c0 5 8 5.500 8 9s-8 4-8 9M16 3c0 5-8 5.500-8 9s8 4 8 9"/></svg>',
   odds: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.500 19V5M10 19v-9.500M14.500 19v-6M19 19v-3" stroke-width="2.4"/></svg>',
   even: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.500 19V9M10 19V9M14.500 19V9M19 19V9" stroke-width="2.4"/></svg>',
   idea: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.4 18.2h5.2M10.3 21h3.4"/><path d="M12 3.2a6 6 0 0 0-3.7 10.7c.7.6 1.100 1.300 1.100 2.100v.2h5.200v-.2c0-.8.4-1.500 1.100-2.100A6 6 0 0 0 12 3.200z"/></svg>',
@@ -10937,6 +11091,29 @@ const Recap = {
   owed(){ const now = Date.now(), prev = this.shift(this.key(now), -1), M = this.month(prev); return !!M && !M.fin && now > this.end(prev) + 36e5; },
   due(){ return !this.last() || Date.now() >= this.nextAt() || (this.owed() && Date.now() - this.last() > 36e5); },
   auto(){ if (this.can() && !this.busy && this.due()) this.check(); },
+  /* The ratings by time control, bullet too (d.recap.rh: {a, at, full, m: {month: {bullet: [the rating at the month's
+     end, its best in the month, rated games], blitz: …, rapid: …}}}). Bullet and daily games are not read for their
+     moves, but the months as they come from chess.com hold every game with the rating it left, so each month read
+     keeps its ratings (rated, keepRated); Lichess gives the whole history in one answer (lichessRated). Merged a month
+     at a time, the copy with more games; Your games draws them (Dash.ratings). */
+  rated(games, user){
+    const me = String(user || '').trim().toLowerCase(), out = {};
+    for (const g of games || []){ if (g.rules !== 'chess' || g.rated === false || !g.time_class) continue;
+      const of = p => p && String(p.username || '').toLowerCase() === me ? +p.rating || 0 : 0, r = of(g.white) || of(g.black); if (!r) continue;
+      const o = out[g.time_class] || (out[g.time_class] = [0, 0, 0, -1]);
+      if ((g.end_time || 0) >= o[3]){ o[0] = r; o[3] = g.end_time || 0; } o[1] = Math.max(o[1], r); o[2]++; }
+    for (const k in out) out[k].length = 3;
+    return out;
+  },
+  rh(){ const st = this.st(), aid = this.aid(); if (!st.rh || st.rh.a !== aid) st.rh = {a: aid, at: 0, full: 0, m: {}}; return st.rh; },
+  keepRated(k, rt){ const h = this.rh(), n = o => Object.values(o || {}).reduce((t, v) => t + (v[2] || 0), 0); if (Object.keys(rt).length && n(rt) >= n(h.m[k])){ h.m[k] = rt; h.at = Date.now(); } },
+  async lichessRated(a){
+    const r = await fetch(`https://lichess.org/api/user/${encodeURIComponent(a.user.trim())}/rating-history`); if (!r.ok) return;
+    const h = this.rh(), m = {};
+    for (const p of await r.json()){ const tc = String(p.name || '').toLowerCase(); if (!['bullet', 'blitz', 'rapid', 'classical'].includes(tc)) continue;
+      for (const [y, mo, , v] of p.points || []){ const k = `${y}-${String(mo + 1).padStart(2, '0')}`, o = (m[k] = m[k] || {})[tc] || (m[k][tc] = [0, 0, 0]); o[0] = v; o[1] = Math.max(o[1], v); } }      // (a point a day played: how many games is not said, so none are counted)
+    h.m = m; h.at = h.full = Date.now();
+  },
   // one month's games as PGN text, blitz and slower
   async read(a, k){
     const [y, m] = k.split('-');
@@ -10946,7 +11123,8 @@ const Recap = {
     }
     const r = await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(a.user.trim().toLowerCase())}/games/${y}/${m}`);
     if (r.status === 404) return ''; if (!r.ok) throw new Error('http ' + r.status);
-    return ((await r.json()).games || []).filter(g => g.rules === 'chess' && g.pgn && g.time_class !== 'daily' && g.time_class !== 'bullet').map(tagged).join('\n\n');
+    const games = (await r.json()).games || []; this.keepRated(k, this.rated(games, a.user));
+    return games.filter(g => g.rules === 'chess' && g.pgn && g.time_class !== 'daily' && g.time_class !== 'bullet').map(tagged).join('\n\n');
   },
   // a month in a few numbers: the record (and by colour), the rating through the month in the time control played
   // most, how long the games stayed in the book and who left it first, each opening met, the place the player left
@@ -10990,6 +11168,7 @@ const Recap = {
         const text = await this.read(a, k), P = await Analyze.run(text, a.user, {w: BOOKS.w.full, b: BOOKS.b.full}, p => { this.got = p.done; this.paint(true); }, packsNow());
         st.m[k] = this.sum(P, k);
       }
+      if (a.site === 'lichess') try { await this.lichessRated(a); } catch(e){}
       st.chk = Date.now(); Prog.save();
     } catch(e){ this.err = e.missing ? 'missing' : 'net'; }
     this.busy = false; this.paint();
@@ -11009,6 +11188,8 @@ const Recap = {
   },
   score(t){ return t && t[0] ? Math.round((t[1] + t[3] / 2) / t[0] * 100) : 0; },
   rating(M){ return M.rs.length && M.r0 ? M.rs[M.rs.length - 1][1] - M.r0 : 0; },
+  // the month's other ratings (bullet is never read for its moves, but its rating is kept: Recap.rated), under the tile of the one played most
+  othersHTML(k, tc){ const m = (this.rh().m || {})[k] || {}, t = ['bullet', 'blitz', 'rapid', 'classical'].filter(x => x !== tc && m[x] && m[x][0]).map(x => `${x[0].toUpperCase() + x.slice(1)} ${m[x][0]}`); return t.length ? `<span class="rcsub rcoth">${t.join(' · ')}<\/span>` : ''; },
   depth(M){ return M.inb ? Math.round(M.bp / M.inb / 2 * 10) / 10 : 0; },
   first(M){ return M.me + M.them ? Math.round(M.me / (M.me + M.them) * 100) : 0; },
   chName(s, id){ return ((BOOKS[s].full || BOOKS[s]).chapters.find(c => c.id === id) || {}).name || ''; },
@@ -11080,7 +11261,7 @@ const Recap = {
     const tiles = `<ul class="rctiles">
       ${tile('Games', n, `<span class="rcsub">${M.all[1]} won · ${M.all[2]} lost${M.all[3] ? ` · ${M.all[3]} drawn` : ''}<\/span>`)}
       ${tile('Score', s + '%', pv ? this.delta(s - this.score(pv.all), ' pts', true, pn) : '<span class="rcsub">points per game<\/span>')}
-      ${tile(`${M.tc ? M.tc[0].toUpperCase() + M.tc.slice(1) : 'Rating'} rating`, M.rs.length ? M.rs[M.rs.length - 1][1] : '–', M.r0 && M.rs.length ? this.delta(dr, '', true, 'the start of the month') : '<span class="rcsub">no rated games<\/span>')}
+      ${tile(`${M.tc ? M.tc[0].toUpperCase() + M.tc.slice(1) : 'Rating'} rating`, M.rs.length ? M.rs[M.rs.length - 1][1] : '–', (M.r0 && M.rs.length ? this.delta(dr, '', true, 'the start of the month') : '<span class="rcsub">no rated games<\/span>') + this.othersHTML(k, M.tc))}
       ${tile('Moves in the book', this.depth(M), pv && pv.inb ? this.delta(Math.round((this.depth(M) - this.depth(pv)) * 10) / 10, '', true, pn) : '<span class="rcsub">on average, per game<\/span>')}<\/ul>`;
     const ch = pv ? this.changes(M, pv, pn) : null;
     const chg = ch && (ch.up.length || ch.down.length) ? `<section class="pcard rcchg"><p class="kicker">Since ${pn}<\/p>
@@ -11413,6 +11594,7 @@ const Review = {
   },
   advance(){
     const D = S.drill; if (!D || D.kind !== 'rv' || S.view !== 'drill' || D.state !== 'play') return;
+    if (Past.wait(D, () => this.advance())) return;      // (the game's moves to this spot are still being played in)
     if (D.i >= D.moves.length) return this.finish();
     if (D.i % 2 === 0){ D.busy = false; D.tries = 0; renderDrillPanel(); return; }
     D.busy = true; const at = D.i;
@@ -11461,11 +11643,11 @@ render = function(){
 };
 // (Your games is drawn by app/dash.js, for the house playbook and a personal one alike)
 const record0 = Prog.record.bind(Prog);
-Prog.record = function(id, clean, slips){
+Prog.record = function(id, clean, slips, how){
   const before = Daily.count(), nb = Badges.n, r0 = Prog.rec(id), prev = r0 ? JSON.parse(JSON.stringify(r0)) : null;
   const D = S.view === 'drill' && S.drill && S.drill.kind === 'line' && S.drill.id === id ? S.drill : null;   // a line played in Drill: its panel speaks
   if (D && D.rv) Review.drilled(D.rv, clean);          // before the save inside the record
-  record0(id, clean, slips);
+  record0(id, clean, slips, how);
   if (D) D.note = Coach.lineNote(id, clean, prev, D);
   const day = before < DAILY && Daily.count() >= DAILY;
   if (Badges.n !== nb) return;                           // a new badge says it louder (now, or once the line is over)
@@ -11577,7 +11759,7 @@ const render1 = render;
 render = function(){ render1(); OwnerUI.paint(); syncPlay(); };
 // a level reached while a line was being played waits for the line to end
 const record1 = Prog.record;
-Prog.record = function(id, clean, slips){ record1.call(Prog, id, clean, slips); if (Lv.pending && !(S.drill && S.drill.state === 'play')) Lv.up(Lv.pending); };
+Prog.record = function(id, clean, slips, how){ record1.call(Prog, id, clean, slips, how); if (Lv.pending && !(S.drill && S.drill.state === 'play')) Lv.up(Lv.pending); };
 const refreshSoon0 = refreshSoon, refresh0 = refresh;
 refreshSoon = function(){ Lv.sync(); Lv.paint(); refreshSoon0(); };
 refresh = function(){ Lv.sync(); refresh0(); };
@@ -11786,6 +11968,7 @@ const DASH_MIN = 8, DASH_LINE = 5, DASH_GAP = 8, DASH_FAR = 12, DASH_KEEP = 24;
 // the shape a month is kept in: 3 added the kinds of game, the clock and the material (`x`, app/insight.js), so a month
 // kept in an older shape is read again once
 const DASH_V = 3;
+const DASH_TCS = ['bullet', 'blitz', 'rapid', 'classical'];      // the ratings shown, in this order (those the account has)
 // the kinds of game on the Overview (app/insight.js): a table's title, and each row's words and the clause the sentence
 // over a part uses ("You score 61% when the kings castle on opposite sides"); no clause, no sentence about that row
 const XMIN = 10;      // a score on fewer games than this is shown, but greyed and never picked out
@@ -11883,7 +12066,22 @@ const Dash = {
 
   /* ---- the numbers */
   range(){ return ['12', '3'].includes(S.grange) ? S.grange : 'all'; },
-  blank(src){ const T = () => [0, 0, 0, 0]; return {src, all: T(), col: {w: T(), b: T()}, ch: {}, own: {}, ls: {}, bk: {}, leaks: [], inb: 0, bp: 0, me: 0, them: 0, early: 0, clock: 0, per: [], tc: '', now: 0, peak: 0, pts: [], x: null, xn: 0}; },
+  blank(src){ const T = () => [0, 0, 0, 0]; return {src, all: T(), col: {w: T(), b: T()}, ch: {}, own: {}, ls: {}, bk: {}, leaks: [], inb: 0, bp: 0, me: 0, them: 0, early: 0, clock: 0, per: [], tc: '', now: 0, peak: 0, pts: [], rts: [], x: null, xn: 0}; },
+  // The ratings by time control, bullet first: [{tc, now, peak, pts: [[month, the rating at its end]], n}]. `now` is
+  // the newest there is whatever the range, the best and the line are the range's. From the months' own ratings
+  // (Recap.rated: every game the account played, bullet too); while those are still being read, the time control
+  // played most stands in from the months' summaries (`one`).
+  ratings(range, one){
+    const h = Recap.on() ? Recap.st().rh : null, out = [], lo = !range || range === 'all' ? '' : Recap.shift(Recap.key(Date.now()), -(+range));
+    if (h && h.a === Recap.aid()){ const ks = Object.keys(h.m || {}).sort();
+      for (const tc of DASH_TCS){ const all = ks.filter(k => h.m[k][tc] && h.m[k][tc][0]); if (!all.length) continue;
+        const inr = all.filter(k => k > lo);
+        out.push({tc, now: h.m[all[all.length - 1]][tc][0], peak: Math.max(0, ...inr.map(k => h.m[k][tc][1] || h.m[k][tc][0])), pts: inr.map(k => [k, h.m[k][tc][0]]), n: inr.reduce((t, k) => t + (h.m[k][tc][2] || 0), 0)}); } }
+    if (one && one.tc && one.now && (!out.some(r => r.tc === one.tc) || (one.pts.length > (out.find(r => r.tc === one.tc) || {pts: []}).pts.length && !(h && h.full)))){
+      const i = out.findIndex(r => r.tc === one.tc), r = {tc: one.tc, now: one.now, peak: one.peak, pts: one.pts, n: one.n || 0}; if (i >= 0) out[i] = r; else out.push(r);
+      out.sort((a, b) => DASH_TCS.indexOf(a.tc) - DASH_TCS.indexOf(b.tc)); }
+    return out.filter(r => DASH_TCS.includes(r.tc));
+  },
   plus(a, b){ for (let i = 0; i < b.length; i++) a[i] = (a[i] || 0) + (b[i] || 0); return a; },
   // the months, once they hold the whole history or more games than what there was before them (the profile the
   // playbook was made from, or the games the house book was built on): numbers never go down while the history is read
@@ -11939,6 +12137,7 @@ const Dash = {
     const newest = Recap.months().map(k => Recap.month(k)).find(M => M.tc === T.tc && M.rs.length); T.now = newest ? newest.rs[newest.rs.length - 1][1] : T.pts.length ? T.pts[T.pts.length - 1][1] : 0;
     for (const e of Object.values(lk)){ const node = this.nodeAt(e.side, e.path); if (node < 0 || !Review.inBook(e.side).has(node)) continue; e.node = node; T.leaks.push(e); }
     if (T.xgap) T.x = null;
+    T.rts = this.ratings(range, {tc: T.tc, now: T.now, peak: T.peak, pts: T.pts, n: tcs[T.tc] || 0});
     return T;
   },
   fromProfile(P){
@@ -11956,6 +12155,11 @@ const Dash = {
     T.leaks = (P.leaks || []).filter(L => BOOKS[L.side].nodes[L.node] && this.ch(L.side, L.ch)).map(L => ({side: L.side, node: L.node, uci: L.uci, n: L.n, w: L.w, l: L.l, d: L.d}));
     T.x = P.ins ? Insight.merge(P.ins, null) : null;            // (whole arrays: a sum is kept without its trailing zeros)
     for (const g of (P.games || [])) if (g.r === 1 && g.oe && (!T.best || g.oe > T.best.oe)) T.best = {opp: g.opp, oe: g.oe, k: g.t ? Recap.key(g.t) : ''};
+    // the ratings by time control: the account's own months where they are read, else what the games it was made from say
+    const by = {}; for (const g of (P.games || []).slice().reverse()){ if (!g.e || !g.tc || !g.t) continue; const o = by[g.tc] || (by[g.tc] = {tc: g.tc, now: 0, peak: 0, n: 0, mon: {}}); o.now = g.e; o.peak = Math.max(o.peak, g.e); o.n++; o.mon[Recap.key(g.t)] = g.e; }
+    T.rts = this.ratings('all', null);
+    for (const o of Object.values(by)) if (DASH_TCS.includes(o.tc) && !T.rts.some(r => r.tc === o.tc)) T.rts.push({tc: o.tc, now: o.now, peak: o.peak, n: o.n, pts: Object.keys(o.mon).sort().map(k => [k, o.mon[k]])});
+    T.rts.sort((a, b) => DASH_TCS.indexOf(a.tc) - DASH_TCS.indexOf(b.tc));
     return T;
   },
   // the house playbook where its account can't be read: the games the book was built on
@@ -11971,6 +12175,10 @@ const Dash = {
   mark(T, s, t){ if (!t || t[0] < DASH_MIN) return 0; const g = this.score(t) - this.score(T.col[s]); return g >= DASH_GAP ? 1 : g <= -DASH_GAP ? -1 : 0; },
 
   /* ---- the whole history: every month of the account not read yet, newest first, once (the website only) */
+  // (the list of months at most once an hour: the two passes over the history ask for the same one; rread: the months
+  // this visit has read, whose ratings are kept or have none to keep)
+  rread: {},
+  async months(a){ const id = a.site + ':' + a.user, now = Date.now(); if (!this._ar || this._ar.id !== id || now - this._ar.at > 36e5) this._ar = {id, at: now, ks: await this.archive(a)}; return this._ar.ks; },
   async archive(a){
     if (a.site === 'lichess'){
       const r = await fetch(`https://lichess.org/api/user/${encodeURIComponent(a.user.trim())}`); if (!r.ok) throw new Error('http ' + r.status);
@@ -11987,10 +12195,10 @@ const Dash = {
     const keep = () => { if (O.from) st.old = this.seal(O); Prog.save(); };
     try {
       // what is not kept yet: a month of the newest DASH_KEEP that is not final in its newest form, an older one the summary doesn't hold
-      const todo = (await this.archive(a)).filter(k => k < cur && (k > cut ? !((Recap.month(k) || {}).v >= DASH_V && Recap.month(k).fin) : !(O.from && k >= O.from && k <= O.to))).reverse(); this.fp.n = todo.length;
+      const todo = (await this.months(a)).filter(k => k < cur && (k > cut ? !((Recap.month(k) || {}).v >= DASH_V && Recap.month(k).fin) : !(O.from && k >= O.from && k <= O.to))).reverse(); this.fp.n = todo.length;
       for (const k of todo){
         this.fp.k = k; this.paint(true);
-        const P = await Analyze.run(await Recap.read(a, k), a.user, {w: BOOKS.w.full, b: BOOKS.b.full}, null, packsNow());
+        const P = await Analyze.run(await Recap.read(a, k), a.user, {w: BOOKS.w.full, b: BOOKS.b.full}, null, packsNow()); this.rread[k] = 1;
         if (Recap.aid() !== aid) throw new Error('account changed');
         const M = Recap.sum(P, k); if (k > cut) st.m[k] = M; else { this.into(O, k, M); delete st.m[k]; }
         this.fp.i++; if (this.fp.i % 6 === 0){ keep(); this.paint(); }
@@ -11999,7 +12207,21 @@ const Dash = {
     } catch(e){ this.ferr = 'net'; if (this.fp.i) keep(); }
     this.filling = false; this.paint();
   },
-  auto(){ this.compact(); if (!Recap.can()) return; Recap.auto(); if (!Recap.busy && !Recap.err && Recap.st().chk) this.fill(); },
+  // The ratings by time control through the whole history (d.recap.rh). A month keeps its own as it is read, so a new
+  // account has them all once its history is in; an account whose history was read before they were kept has its
+  // months fetched once more, for the ratings alone (nothing is read again for its moves).
+  async rfill(){
+    if (this.rfilling || this.filling || this.held || this.rerr || !Recap.can() || Recap.busy) return;
+    const a = Recap.acct(), aid = Recap.aid(); if (a.site !== 'chess.com' || Recap.rh().full) return;
+    this.rfilling = true;
+    try {
+      const cur = Recap.key(Date.now()), todo = (await this.months(a)).filter(k => k < cur && !Recap.rh().m[k] && !this.rread[k]).reverse(); let i = 0;
+      for (const k of todo){ await Recap.read(a, k); if (Recap.aid() !== aid) throw new Error('account changed'); if (++i % 12 === 0){ Prog.save(); this.paint(); } }
+      const h = Recap.rh(); h.full = h.at = Date.now(); Prog.save();
+    } catch(e){ this.rerr = 'net'; }
+    this.rfilling = false; this.paint();
+  },
+  auto(){ this.compact(); if (!Recap.can()) return; Recap.auto(); if (!Recap.busy && !Recap.err && Recap.st().chk){ this.fill(); if (!this.filling && this.full()) this.rfill(); } },
   paint(soft){
     if (S.view !== 'games' || !['over', 'open'].includes(this.seg())) return;
     if (soft){ const w = document.getElementById('dWhen'); if (w) w.textContent = this.whenText(); return; }
@@ -12104,12 +12326,29 @@ const Dash = {
     const W = innerWidth < 620 ? 360 : 600, H = innerWidth < 620 ? 170 : 160, px = 36, py = 14, lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1])), pad = Math.max(8, Math.round((hi - lo) * 0.15));
     const y0 = lo - pad, y1 = hi + pad, X = i => px + i / Math.max(1, pts.length - 1) * (W - px - 10), Y = e => py + (1 - (e - y0) / (y1 - y0)) * (H - py * 2 - 8);
     const marks = [...new Set([0, Math.floor((pts.length - 1) / 2), pts.length - 1])], few = pts.length <= 36;
-    return `<div class="rcchart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Rating from ${pts[0][1]} in ${Recap.name(pts[0][0], true)} to ${pts[pts.length - 1][1]} in ${Recap.name(pts[pts.length - 1][0], true)}">
+    return `<div class="rcchart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${XK.tc[1][T.tc] ? XK.tc[1][T.tc][0] + ' rating' : 'Rating'} from ${pts[0][1]} in ${Recap.name(pts[0][0], true)} to ${pts[pts.length - 1][1]} in ${Recap.name(pts[pts.length - 1][0], true)}">
       ${[y0 + pad, y1 - pad].map(v => `<line class="rcg" x1="${px}" x2="${W - 10}" y1="${Y(v)}" y2="${Y(v)}"/><text class="rcax" x="${px - 6}" y="${Y(v) + 4}" text-anchor="end">${v}<\/text>`).join('')}
       ${marks.map((i, j) => `<text class="rcax" x="${X(i)}" y="${H - 1}" text-anchor="${j === 0 ? 'start' : j === marks.length - 1 ? 'end' : 'middle'}">${this.mon(pts[i][0], true)}<\/text>`).join('')}
       <polyline class="rcl" points="${pts.map(([, e], i) => `${X(i).toFixed(1)},${Y(e).toFixed(1)}`).join(' ')}"/>
       ${pts.map(([k, e], i) => `${few || i === pts.length - 1 ? `<circle class="rcp${i === pts.length - 1 ? ' end' : ''}" cx="${X(i)}" cy="${Y(e)}" r="${few ? 4 : 5}"/>` : ''}<circle class="rch" cx="${X(i)}" cy="${Y(e)}" r="${Math.max(6, Math.min(14, (W - px) / pts.length / 2))}" data-tip="${this.mon(k, true)}: ${e}" tabindex="0"/>`).join('')}
       <\/svg><span class="rctip" hidden><\/span><\/div>`;
+  },
+  // a line with no axis along the foot of a rating's tile (stretched to the tile's width, its stroke kept as it is)
+  sparkHTML(pts){
+    if (!pts || pts.length < 2) return '';
+    const v = pts.map(p => p[1]), lo = Math.min(...v), sp = Math.max(8, Math.max(...v) - lo), w = 120, h = 24;
+    return `<svg class="dspark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${v.map((x, i) => `${(i / (v.length - 1) * w).toFixed(1)},${(h - 3 - (x - lo) / sp * (h - 6)).toFixed(1)}`).join(' ')}"/><\/svg>`;
+  },
+  // The ratings: a tile for each time control the account has a rating in (bullet, blitz, rapid; classical on Lichess),
+  // and the one picked drawn through the months under them. The tiles are the switch (S.grt; the time control played
+  // most to start with).
+  rtPick(T){ const R = T.rts; return R.find(r => r.tc === S.grt) || R.find(r => r.tc === T.tc) || R.slice().sort((a, b) => b.n - a.n)[0] || null; },
+  rtHTML(T){
+    const R = T.rts, pick = this.rtPick(T); if (!pick) return '';
+    const nm = tc => XK.tc[1][tc] ? XK.tc[1][tc][0] : tc;
+    const tile = r => `<button type="button" class="drt" data-drt="${r.tc}" aria-pressed="${r === pick}" aria-label="${nm(r.tc)} rating ${r.now}${r.peak > r.now ? `, best ${r.peak}` : ''}"><span class="drth"><i aria-hidden="true">${PIC['tc' + r.tc] || ''}<\/i>${nm(r.tc)}<\/span><b class="tnum">${r.now}<\/b><span class="rcsub">${r.peak > r.now ? `best ${r.peak}` : 'your best'}<\/span>${this.sparkHTML(r.pts)}<\/button>`;
+    return `<section class="pcard drtc"><p class="kicker">${R.length > 1 ? 'Ratings' : nm(pick.tc) + ' rating'}<\/p><div class="drts n${R.length}" role="group" aria-label="Which rating">${R.map(tile).join('')}<\/div>
+      ${this.lineHTML({pts: pick.pts, tc: pick.tc})}<p class="rcsub drtnote">${pick.n ? `${this.n(pick.n)} rated ${pick.n === 1 ? 'game' : 'games'}` : ''}${pick.tc === 'bullet' ? `${pick.n ? ' · ' : ''}not read for openings` : ''}<\/p><\/section>`;
   },
   // a bar a month: how many games, and a tap opens that month's recap
   barsHTML(T){
@@ -12266,13 +12505,12 @@ const Dash = {
     const link = PERSONA === 'ready' && !Recap.on() && SITE && !(Product.me().P || {}).n ? `<div class="cta"><button class="btn primary" data-dact="connect">Connect your chess account<\/button><\/div>` : '';
     if (!T.n) return `${top}<section class="rcempty"><div class="cface">${knightSVG('think')}<\/div><div><h3>${Recap.busy || this.filling ? 'Reading your games…' : T.src === 'months' ? 'No games in this range' : 'No games yet'}<\/h3>${link}<\/div><\/section>`;
     const inb = T.inb ? Math.round(T.bp / T.inb / 2 * 10) / 10 : 0, first = T.me + T.them ? Math.round(T.me / (T.me + T.them) * 100) : 0;
-    const tiles = `<ul class="rctiles dtiles">
+    const tiles = `<ul class="rctiles dtiles ${T.inb ? 'n3' : ''}">
       ${this.tile('Games', this.n(T.n), `${this.bar(T.all)}<span class="rcsub">${this.wld3(T.all)}<\/span>`)}
       ${this.tile('Score', this.score(T.all) + '%', `<span class="rcsub">of the points: a win counts 1, a draw ½<\/span>`)}
-      ${T.now ? this.tile(`${T.tc ? T.tc[0].toUpperCase() + T.tc.slice(1) : ''} rating`, T.now, T.peak && T.peak > T.now ? `<span class="rcsub">best ${T.peak}<\/span>` : '<span class="rcsub">your best so far<\/span>') : ''}
       ${T.inb ? this.tile('Moves in the book', inb, `<span class="rcsub">${T.me + T.them ? `you're first to leave it in ${first}% of games` : 'on average, per game'}<\/span>`) : ''}<\/ul>`;
     const cols = `<section class="pcard dcol"><p class="kicker">By colour<\/p><ul class="dcols">${['w', 'b'].map(s => { const t = T.col[s]; return t[0] ? `<li><span class="dcn"><i class="sw ${s}" aria-hidden="true"><\/i>${s === 'w' ? 'White' : 'Black'}<\/span>${this.bar(t)}<b class="tnum">${this.score(t)}%<\/b><span class="rcsub">${this.n(t[0])} games · ${this.wld3(t)} · score ${this.score(t)}%<\/span><\/li>` : ''; }).join('')}<\/ul><\/section>`;
-    const chart = T.pts.length ? `<section class="pcard"><p class="kicker">${T.tc ? T.tc[0].toUpperCase() + T.tc.slice(1) + ' rating' : 'Rating'}<\/p>${this.lineHTML(T)}<\/section>` : '';
+    const chart = this.rtHTML(T);
     const bars = this.barsHTML(T), right = chart + (bars ? `<section class="pcard"><p class="kicker">Games a month<\/p>${bars}<\/section>` : '');
     // with nothing to draw over time (the book's own games) the colours stand beside the coach's read
     return `${top}${tiles}<div class="dgrid">${this.adviceHTML(T)}${right ? `<div class="dstack">${right}<\/div>` : cols}<\/div>${T.x ? this.deepHTML(T) : this.xold(T)}`;
@@ -12330,6 +12568,7 @@ const Dash = {
   wire(seg){
     view.querySelectorAll('[data-gseg]').forEach(b => b.onclick = () => { S.gseg = b.dataset.gseg; renderGames(); });
     view.querySelectorAll('[data-drange]').forEach(b => b.onclick = () => { S.grange = b.dataset.drange; renderGames(); });
+    view.querySelectorAll('[data-drt]').forEach(b => b.onclick = () => { if (S.grt === b.dataset.drt) return; S.grt = b.dataset.drt; renderGames(); const again = document.querySelector(`[data-drt="${S.grt}"]`); if (again) again.focus({preventScroll: true}); });
     view.querySelectorAll('[data-dact]').forEach(b => b.onclick = () => this.act(b.dataset.dact));
     view.querySelectorAll('[data-dmon]').forEach(b => { const go1 = () => { Recap.sel = b.dataset.dmon; S.gseg = 'recap'; renderGames(); pageTo(0); }; b.onclick = go1; b.onkeydown = e => { if (e.key === 'Enter') go1(); }; });
     view.querySelectorAll('[data-leak]').forEach(b => b.onclick = () => { const [s, line, kid] = b.dataset.leak.split(':'); useSide(s); openLine(line, Math.max(0, LINES[line].n.indexOf(+kid)), 'games'); });
@@ -12396,6 +12635,7 @@ const Help = {
       ]],
       ['board', 'On the board', [
         ['How do I move a piece?', ['Drag it, or tap it and then tap the square.', 'On a phone the piece grows under your finger, and a soft disc marks the square it will land on.']],
+        ['Why does the board play some moves by itself at the start?', ['A drill often starts part-way into a line. The board plays the moves that led there first, quickly, so you know where you are.', 'Press ← to go back through them and → to come forward again. The steps under the board do the same.', 'The board takes no move while you look back: come back to your move first, or tap the board.']],
         ['What do the arrows mean?', [`${sw('g')}<b>Green<\/b>: your book's move.`, `${sw('r')}<b>Red<\/b>: the move you played when it wasn't your book's, or a threat to watch.`,
           `${sw('e')}<b>Purple<\/b>: the engine's best moves, the boldest first.`, `${sw('b')}<b>Blue<\/b>: another idea a lesson points out.`, '<i class="hsw" style="--c:var(--dr-o)" aria-hidden="true"><\/i><b>Orange<\/b>: an arrow you draw yourself (a square you mark is red).']],
         ['Can I draw on the board?', ['Yes, with a mouse: press the right button on a square and drag to another to draw an arrow; press it on a square to mark the square. The same again takes it off.', 'Hold Shift to draw in green, Alt (Option on a Mac) in blue. A left click on the board clears it all, and so does a move. On a Mac, Control and a click is the right button.']],
@@ -12424,13 +12664,15 @@ const Help = {
       ['progress', 'Streaks, levels, ratings and the shop', [
         ['How does the streak work?', ['A day with five lines played counts: today\'s five, or any five.', 'Miss up to three days in a row and the streak is on hold, not lost: play five lines and it carries on.']],
         ['How do I earn points?', ['Everything played on a board: lessons, steps, clean lines, practice games, endings, practice sets, missed shots, your last games drilled, units passed and finished days.', 'Each level needs a few more points than the one before.']],
-        ['What is my opening rating?', ['A rating like a chess rating: every line you play from memory is a game against that line. Clean wins it, a slip loses it, and a long line or a rare one is rated higher.', 'You are rated after ten lines. The first games move it a long way, later ones less. A line left past its review counts for less each day.']],
-        ['What is my ending rating?', ['Every ending you play is a game against its rating: won or held without a slip wins it.', 'It is on the Endings tab and on Social.']],
+        ['What is my opening rating?', ['A rating like a chess rating: every line you play from memory is a game against that line. A long line or a rare one is rated higher.', 'A clean run is a win. A run with slips is worth part of one, up to three quarters.', 'You are rated after ten lines. The first games move it a long way, later ones less. A line left past its review counts for less each day.']],
+        ['What does a slip cost my rating?', ['It depends on the slip. A fine move that just isn\'t your book\'s costs little, a blunder about five times as much.', 'One slip in a long line costs less than one in a short line. Several slips cost more, and so does missing the same move twice.', 'A practice game counts for more than a drill: nobody says which line is coming.', 'The newest run of a line counts most. The box at the end of a run says what it was worth.']],
+        ['What is my ending rating?', ['Every ending you play is a game against its rating: won or held without a slip or a hint wins it.', 'A slip costs by what it threw away: a slower win costs less than letting the win go. A hint costs more, and the move shown more still.', 'It is on the Endings tab and on Social.']],
         ['Who is on the leaderboard?', ['You, the players of the website who are signed in, the three coaches and practice rivals. The coaches and the rivals play a little every day.', 'Settings, Show me on the leaderboard, takes you off it.']],
         ['When do I get a rating badge?', ['Every hundred points from 1,100, for each rating. Your profile shows the ones you have and the next.']],
         ['How do I get tokens?', ['One for each badge, one for every third day in a row, and one for each level from 5 on.', 'The shop opens at level 5, with a new shelf every day.']]
       ]],
       ['games', 'Your games', [
+        ['Which ratings does Your games show?', ['Bullet, blitz and rapid, each with its best and its line through the months. Tap one to see its chart.', 'Your openings are read from blitz and rapid games. Bullet is too fast for that: only its rating is kept.']],
         ['Where do my games come from?', ['Your chess.com or Lichess username, given when you start: your book is built around the openings you already play.', 'On the website your newest games are read again for the monthly recap and the check on your last games.']],
         ['What if I have few games, or none?', ['You get a book all the same. A few games are read as they are; with none, you pick your openings yourself.', 'Connect a chess account later from Your games, and your book stays as you made it.']],
         ['What is on Your games?', ['<b>Overview<\/b>: how you score, by kind of game.', '<b>Openings<\/b>: each opening of your book, and where your games leave it.', '<b>Games<\/b>: your last three games, checked against your book.', '<b>Recap<\/b>: each month in numbers.']]
@@ -12443,7 +12685,7 @@ const Help = {
       ]]
     ];
   },
-  KEYS: [['← →', 'Back or forward one move'], ['Home End', 'The first or the last move'], ['F', 'Flip the board (the board with the engine)'], ['Enter', 'The next practice game (Sandbox)'], ['Esc', 'Close a sheet'], ['?', 'This help'],
+  KEYS: [['← →', 'Back or forward one move (during a drill too: back through the moves so far)'], ['Home End', 'The first or the last move'], ['F', 'Flip the board (the board with the engine)'], ['Enter', 'The next practice game (Sandbox)'], ['Esc', 'Close a sheet'], ['?', 'This help'],
     ['Right-drag', 'Draw an arrow (Shift: green, Alt: blue)'], ['Right-click', 'Mark a square'], ['Click', 'Clear what you drew']],
   sheet(){ return document.getElementById('helpSheet'); },
   isOpen(){ const h = this.sheet(); return !!h && !h.hidden; },
@@ -12822,7 +13064,7 @@ const Train = {
     const r = T.res[D.id] || (T.res[D.id] = {}), mine = LINES[D.id].n.slice(D.s0 + 1).filter(i => isMine(N[i])).length;
     if (D.tn){ r.t = (r.t || 0) + 1; T.out[T.k] = 't'; if (!T.back[D.id]){ T.back[D.id] = 1; T.ids.push(D.id); } }
     else { this.timed('mem', (Date.now() - (D.t0 || Date.now())) / 1000, mine);
-      Prog.record(D.id, D.mistakes === 0, D.slipAt); r.c = D.mistakes === 0; T.out[T.k] = r.c; if (r.first === undefined) r.first = r.c; if (D.mistakes) r.m = (r.m || 0) + D.mistakes; else Sound.play('done');
+      D.grade = Rating.ofLine(D); Prog.record(D.id, D.mistakes === 0, D.slipAt, {g: D.grade.g}); r.c = D.mistakes === 0; T.out[T.k] = r.c; if (r.first === undefined) r.first = r.c; if (D.mistakes) r.m = (r.m || 0) + D.mistakes; else Sound.play('done');
       if (r.c === false && !T.back[D.id]){ T.back[D.id] = 1; T.ids.push(D.id); } }
     this.keep(T.k + 1); render();
   },
@@ -12885,7 +13127,7 @@ const Train = {
       if (this.done()) return `<div class="dpanel wpanel"><div class="trnhead"><p class="kicker">The end<\/p><span class="trndots" aria-hidden="true">${dots}<\/span><\/div><h3>${esc(T.title || this.branchName(id))}<\/h3>${this.sumHTML()}<div id="pastwhy"><\/div><div id="deng"><\/div><\/div>`;
       const last = T.k + 1 >= T.ids.length;
       const h = D.tn ? `${D.tn === 1 ? 'A move' : D.tn + ' moves'} shown` : D.mistakes ? `${D.mistakes} ${D.mistakes === 1 ? 'slip' : 'slips'}` : 'Clean';
-      const sub = (D.tn || D.mistakes) && T.ids.indexOf(id) === T.k && T.ids.lastIndexOf(id) > T.k ? '<p class="egsub">It comes round again at the end, from memory.<\/p>' : '';
+      const sub = (D.mistakes && !D.tn && D.grade ? `<p class="rworth">${esc(Rating.worth(D.grade))}<\/p>` : '') + ((D.tn || D.mistakes) && T.ids.indexOf(id) === T.k && T.ids.lastIndexOf(id) > T.k ? '<p class="egsub">It comes round again at the end, from memory.<\/p>' : '');
       return `<div class="dpanel wpanel">${head}<div id="pastwhy"><\/div><div class="donebox ${D.mistakes ? 'bad' : ''}"><h4>${h}<\/h4>${sub}
         <div class="lesson-actions"><button class="btn primary" id="trNext">${last ? 'See how it went' : 'Next branch'}<\/button>${D.mistakes ? '<button class="btn" id="trAgain">Again<\/button>' : ''}<\/div><div id="deng"><\/div><\/div><\/div>`;
     }
@@ -12922,14 +13164,24 @@ const Train = {
    moves the rating a long way, and as they add up it settles, as a new player's rating does.
 
    Openings: every line of the books in play that you have played from memory is a game against the line (up to three
-   games each: its last results, read from its record), its own rating being how many moves of yours it asks for and
-   how rare it is (`diff`). A clean line wins, a slip loses, and a line left past its review fades towards a loss, as a
-   memory fades unpractised. A new player is rated after ten lines (NEED): until then the cards say how many to go,
-   the rating is not on the leaderboard and earns no badge. Snapshots of the opening rating before Rating.FROM were of
-   the rating as it was then (a share of the book known) and are not read.
+   games each: its last runs, read from its record), its own rating being how many moves of yours it asks for and how
+   rare it is (`diff`). A run is not won or lost: it is worth what it was (`grade`). A clean run is a win. A run with
+   slips is worth up to three quarters of one, less by what its slips cost set against how long the line is: one slip
+   in thirteen moves costs far less than one in four, three slips more than one, and each slip costs by how bad it
+   was (`cost`: the share of the point it gives up, as the coach's word on it found; a fine move that just isn't the
+   book's a fifth of what a blunder costs), more again when the same move was missed twice and had to be shown. A
+   slip that scored nought whatever it was, a tiny one in a long line the same as three blunders in a short one, was
+   what was sent back. The newest run of a line counts three times, the one before twice, the one before that once; a
+   practice game counts as a game against a line rated GAME higher, since nobody says which line is coming; and a line
+   left past its review fades towards a loss, as a memory fades unpractised. Runs from before they were graded count as
+   they were: clean, or one slip nothing more is known of. A new player is rated after ten lines (NEED): until then the
+   cards say how many to go, the rating is not on the leaderboard and earns no badge. Snapshots of the opening rating
+   before Rating.FROM were of the rating as it was then and are not read.
 
-   Endings: each position played is a game against its own rating (the lichess puzzle scale), won or held without a
-   slip scoring 1, otherwise 0, each counted up to three times.
+   Endings: each position played is a game against its own rating (the lichess puzzle scale), up to three times, the
+   newest counting most. Won or held without a slip or a hint is a win. With a slip it is worth up to three quarters
+   of one, by what the slips threw away (a slower win costs half of what a draw let go does) against how long the
+   ending is; with a hint up to six tenths, with the move shown up to four; not won, nothing.
 
    The Social tab is a leaderboard of both: you, the players of the website (a row each in the leaderboard table,
    supabase/leaderboard.sql, read and written only while signed in, and only for a player who has not switched it off in
@@ -12940,7 +13192,9 @@ const Train = {
 const RT_EPOCH = Date.UTC(2026, 10, 1);       // the day the rivals' ratings start from
 const Rating = {
   STR: [.15, .35, .55, .72, .87, 1], NEED: 10,
-  FROM: '2026-12-05',          // the first day of the opening rating as a rating of games: snapshots before it were of the old kind
+  GAME: 80,                    // a practice game is a game against the line rated this much higher: the line isn't known beforehand
+  CAP: .75,                    // the most a run with a slip is worth
+  FROM: '2026-12-15',          // the first day of the opening rating as it is worked out now (graded runs): snapshots before it were of another kind
   _c: {}, t: 0,
   // a line's knowledge today: nothing while new; its box's strength, faded once it is overdue (Train reads it)
   know(r, now){ return !r || !r.seen ? 0 : this.STR[Math.min(5, r.box || 0)] * this.fade(r, now); },
@@ -12967,13 +13221,73 @@ const Rating = {
     }
     return B._dif.get(id) || 1100;
   },
-  // a line's last games (up to three) and what they scored: the clean runs since its last slip are wins, the slip before
-  // them a loss, any before that scored at the line's own rate; the whole faded by the time past its review
-  games(r, now){
+  /* ---- what a run was worth */
+  // one slip, in moves. From the coach's word on it (app/why.js: X.eng.give, the share of the point the move gives up):
+  // a fine move that just isn't the book's .3, an inaccuracy about .7, a mistake about 1, a blunder or a move into mate
+  // 1.6. With no engine to ask, what the board shows: the answer that wins a piece or mates 1.5, another that wins
+  // something 1, the line's own move played before its turn .6, nothing known .9. A move missed twice, .4 more.
+  cost(X, tries){
+    const E = X && X.eng; let c;
+    if (E) c = E.mated ? 1.6 : Math.max(.3, Math.min(1.6, .3 + 4.5 * Math.max(0, E.give || 0)));
+    else if (X && X.pun) c = X.pun.kind === 'mate' || (X.pun.gain || 0) - (X.pun.took || 0) >= 3 ? 1.5 : 1;
+    else if (X && X.early) c = .6;
+    else c = .9;
+    return c + (tries >= 2 ? .4 : 0);
+  },
+  // a run of n moves of yours with these slips: {g: what it is worth (1 clean, else CAP at most), n, slips, worst, twice}
+  result(n, costs, twice){
+    n = Math.max(1, n); const C = costs.reduce((a, b) => a + b, 0);
+    return {g: costs.length ? Math.max(0, Math.round(this.CAP * (1 - C * 3 / (n + 2)) * 100) / 100) : 1, n, slips: costs.length, worst: costs.length ? Math.max(...costs) : 0, twice: !!twice};
+  },
+  // a line just played from memory (a line drill, a Train branch): from where it started to where it ended
+  ofLine(D){
+    const n = LINES[D.id].n, end = D.stop !== undefined ? Math.min(D.stop, n.length - 1) : n.length - 1, W = D.whys || {}, M = D.missed || {}; let mine = 0;
+    for (let i = (D.s0 || 0) + 1; i <= end; i++) if (isMine(N[n[i]])) mine++;
+    const at = (D.slipAt || []).map(([i]) => n[i - 1]);
+    return this.result(mine, at.map(p => this.cost(W[p], M[p] || 1)), at.some(p => (M[p] || 1) >= 2));
+  },
+  // a practice game (upto: only its moves before that one, for a line it played to its end on the way)
+  ofGame(D, upto){
+    const h = D.hist, h0 = D.from ? Math.max(0, h.indexOf(D.from)) : 0, end = upto === undefined ? h.length : Math.min(h.length, upto), W = D.whys || {}; let mine = 0;
+    for (let k = h0 + 1; k < end; k++) if (isMine(N[h[k]])) mine++;
+    const sl = D.slips.filter(x => upto === undefined || h.indexOf(x.at) < upto);
+    return this.result(mine, sl.map(x => this.cost(W[x.at], x.n || 1)), sl.some(x => (x.n || 1) >= 2));
+  },
+  // in a line under the result of a run with slips: what it was worth and why ("Worth 53% of a clean run: a mistake in 8 moves")
+  worth(R, what){
+    if (!R || !R.slips) return '';
+    const w = R.worst < .5 ? 'a small slip' : R.worst < .85 ? 'an inaccuracy' : R.worst < 1.3 ? 'a mistake' : 'a blunder';
+    return `Worth ${Math.round(R.g * 100)}% of a clean ${what || 'run'}: ${R.slips === 1 ? w : `${R.slips} slips, the worst ${w}`}${R.twice ? (R.slips === 1 ? ', missed twice' : ', one missed twice') : ''} in ${R.n} ${R.n === 1 ? 'move' : 'moves'}`;
+  },
+  /* ---- the games the ratings are worked out from */
+  // the last runs (three at most) as one score: the newest counts three times, the one before twice, the one before that once
+  blend(gs){ let w = 0, t = 0; for (let k = 0; k < gs.length; k++){ const x = 3 - (gs.length - 1 - k); w += x; t += x * gs[k]; } return w ? t / w : 0; },
+  // one slip nothing more is known of, in a line of this many moves of yours (a run from before runs were graded)
+  unknown(n){ return this.result(n, [.9]).g; },
+  mineOf(s, id){
+    const B = BOOKS[s], c = B._mine || (B._mine = new Map()); if (c.has(id)) return c.get(id);
+    const l = (B.lineMap || (B.lineMap = Object.fromEntries(B.lines.map(x => [x.id, x]))))[id], me = s === 'w' ? 1 : 0; let m = 0;
+    if (l) for (const i of l.n){ const nd = B.nodes[i]; if (nd && nd.w === me && nd.u) m++; }
+    c.set(id, Math.max(1, m - 2)); return c.get(id);      // (a line drilled starts a few moves in: its first moves are not asked for)
+  },
+  // a line's last games (up to three): [how many, their score, how many of them were practice games]. Its record keeps
+  // what each of its last runs was worth (r.g); runs from before that are read from its counts, as they always were:
+  // the clean runs since its last slip are wins, the slip before them a slip of unknown size, any before that at the
+  // line's own rate. The whole is faded by the time past its review.
+  games(r, now, s, id){
     const n = Math.min(3, r.seen || 0); if (!n) return null;
-    const box = r.box || 0, w = Math.min(box, n), l = r.seen > box && n > w ? 1 : 0, rest = n - w - l;
-    const p = rest ? Math.max(0, Math.min(1, ((r.clean || 0) - box) / Math.max(1, r.seen - box - 1))) : 0;
-    return [n, (w + rest * p) / n * this.fade(r, now)];
+    const unk = this.unknown(this.mineOf(s, id)), kept = (r.g || []).slice(-n), gs = [], box = r.box || 0; let gm = 0;
+    for (const v of kept){ const game = v >= 1000 - 1, x = game ? v - 1000 : v; if (game) gm++; gs.push(x < 0 ? unk : x / 100); }
+    if (gs.length < n){      // older runs, from the counts
+      const old = n - gs.length, seenB = r.seen - gs.length, cleanK = kept.filter(v => v % 1000 === 100).length, cleanB = Math.max(0, (r.clean || 0) - cleanK);
+      const streak = gs.length ? 0 : Math.min(box, old), rest = old - streak, slipFirst = !gs.length && r.seen > box && rest > 0 ? 1 : 0, more = rest - slipFirst;
+      const rate = more ? Math.max(0, Math.min(1, (cleanB - streak) / Math.max(1, seenB - streak - slipFirst))) : 0, leg = [];
+      for (let k = 0; k < more; k++) leg.push(rate + (1 - rate) * unk);
+      if (slipFirst) leg.push(unk);
+      for (let k = 0; k < streak; k++) leg.push(1);
+      gs.unshift(...leg);
+    }
+    return [n, this.blend(gs) * this.fade(r, now), gm];
   },
   // the lines of the books in play played from memory so far
   played(){ let n = 0; for (const s of ['w', 'b']){ const B = BOOKS[s]; if (!B || !B.drillable) continue; for (const id of B.drillable){ const r = Prog.rec(id); if (r && r.seen) n++; } } return n; },
@@ -12987,13 +13301,26 @@ const Rating = {
   opening(now = Date.now()){
     const xs = [[1000, 5, .5]];
     for (const s of ['w', 'b']){ const B = BOOKS[s]; if (!B || !B.drillable) continue;
-      for (const id of B.drillable){ const r = Prog.rec(id), g = r && this.games(r, now); if (g) xs.push([this.diff(s, id), g[0], g[1]]); } }
+      for (const id of B.drillable){ const r = Prog.rec(id), g = r && this.games(r, now, s, id); if (g) xs.push([this.diff(s, id) + this.GAME * g[2] / g[0], g[0], g[1]]); } }
     return this.perf(xs);
+  },
+  // an ending just played: what it was worth. won: won or held; slips: what each threw away (EG.slip: a slower win .5,
+  // a named mate let go .8, the win or the draw let go 1, a lost position 1.4; .4 more for a move missed twice); a hint
+  // caps it at .6, the move shown at .4.
+  ofEnding(D, won){
+    if (!won) return {g: 0, n: D.mine || 0, slips: D.slips || 0, worst: 0};
+    const costs = D.costs || [], n = Math.max(1, D.it && D.it.par ? D.it.par : D.mine || 1), R = this.result(n, costs, false);
+    const cap = D.shown ? .4 : D.hinted ? .6 : costs.length ? this.CAP : 1;
+    R.g = costs.length ? Math.round(cap / this.CAP * R.g * 100) / 100 : cap; R.hint = D.shown ? 2 : D.hinted ? 1 : 0; return R;
   },
   ending(){
     if (typeof EGD === 'undefined' || !EGD) return 1000;
     const its = this._its || (this._its = new Map(EGD.items.map(i => [i.id, i]))), p = (Prog.d.end || {}).p || {}, xs = [[1000, 3, .5]];
-    for (const id in p){ const it = its.get(id), r = p[id]; if (!it || !r || !r[0]) continue; xs.push([it.r || 1200, Math.min(3, r[0]), (r[1] || 0) / r[0]]); }
+    for (const id in p){ const it = its.get(id), r = p[id]; if (!it || !r || !r[0]) continue;
+      // its last runs as they were graded (r[4]); runs from before that, by its share of clean ones
+      const n = Math.min(3, r[0]), kept = (r[4] || []).slice(-n).map(v => v / 100), old = n - kept.length, cleanK = (r[4] || []).filter(v => v === 100).length;
+      const rate = old ? Math.max(0, Math.min(1, ((r[1] || 0) - cleanK) / Math.max(1, r[0] - (r[4] || []).length))) : 0;
+      xs.push([it.r || 1200, n, this.blend(Array(old).fill(rate).concat(kept))]); }
     return this.perf(xs);
   },
   // both, worked out again when the record or the hour changes (a line fades by the hour, not by the second); _v counts
@@ -13135,7 +13462,7 @@ function renderSocial(){
   const near = you && n > 1 ? `<div class="socbox socnear"><p class="kicker">Either side of you<\/p><ol>${[at - 1, at + 1].filter(i => i >= 0 && i < n).map(i => `<li>${av(L[i])}<span class="sname"><b>${esc(L[i].name)}<\/b><\/span><span class="tnum">${Rating.fmt(Math.abs(L[i].r - you.r))} ${i < at ? 'ahead' : 'behind'}<\/span><\/li>`).join('')}<\/ol><\/div>` : '';
   // what moves the number, with the button that does it
   const due = k === 'o' ? Prog.dueCount() : 0;
-  const climb = `<div class="socbox socclimb"><p class="kicker">What moves it<\/p>${bullets(k === 'o' ? ['Every line you play from memory is a game against it: clean wins, a slip loses', 'A line left past its review counts for less each day', 'Early games move it a long way, later ones less'] : ['Every ending is a game against its rating: won or held without a slip wins it', 'Endings rated above you count for more'])}
+  const climb = `<div class="socbox socclimb"><p class="kicker">What moves it<\/p>${bullets(k === 'o' ? ['Every line from memory is a game against it: a clean run wins', 'A slip costs by how bad it was and how long the line is', 'Several slips, or a move missed twice, cost more', 'A practice game counts for more than a drill', 'A line left past its review counts for less each day'] : ['Every ending is a game against its rating: clean wins it', 'A slip costs by what it threw away', 'A hint costs more, the move shown more still', 'Endings rated above you count for more'])}
       <button class="btn small ${due ? 'primary' : ''}" data-go="${k === 'o' ? 'drill' : 'endings'}">${k === 'o' ? (due ? `Train · ${plural(due, 'line')} due` : 'Train') : 'Play an ending'}<\/button><\/div>`;
   const signIn = Cloud.sb && !Cloud.user ? '<p class="socnote">Sign in to see the other players and to be on the board yourself.<\/p>' : Cloud.sb && Lead.on() === false ? '<p class="socnote">You are hidden from the other players (Settings).<\/p>' : '';
   view.innerHTML = `<section class="soc">
@@ -13425,7 +13752,7 @@ const EG = {
     const put = u => {
       if (S.drill !== D || D.state !== 'play' || !u) return;
       D.hl = lv; D.hinted = true;
-      if (lv >= 2) D.hint = u;
+      if (lv >= 2){ D.hint = u; D.shown = true; }
       else { const p = new Chess(this.fen(D)).get(u.slice(0, 2)), rule = this.ruleAt(D), tag = this.tagAt(D, D.mine);
         D.htext = `${tag ? tag + ': m' : 'M'}ove your ${PIECE_NAME[p ? p.type : 'k']}.` + (rule ? ' ' + rule : ''); }
       renderDrillBoard(); renderDrillPanel();
@@ -13595,14 +13922,16 @@ const EG = {
     const mu = D.moves[D.moves.length - 1];
     D.hist.pop(); D.moves.pop(); D.keys.pop(); D.busy = false;
     if (v.why === 'noeng'){ D.msg = this.whyText(v, fen1); renderDrillBoard(); renderDrillPanel(); return; }
-    if (D.tries === 0) D.slips++;
+    // what the slip threw away, for the rating (Rating.ofEnding): a slower win costs half of what letting the result go does
+    if (D.tries === 0){ D.slips++; (D.costs = D.costs || []).push({slower: .5, nomate: .8, lose: 1.4, mated: 1.4}[v.why] || 1); }
+    else if (D.tries === 1 && D.costs && D.costs.length) D.costs[D.costs.length - 1] += .4;      // (the same move missed twice)
     D.tries++; D.flash = {sq: to, ok: false};
     D.msg = this.whyText(v, fen1); keepSaid(D, fen0, D.msg, typeof mu === 'string' ? mu : null);      // kept for a step back to this move once the ending is over
     renderDrillBoard(); renderDrillPanel();
     setTimeout(() => { if (S.drill === D && D.flash && !D.flash.ok){ D.flash = null; renderDrillBoard(); } }, 650);
     if (D.tries < 2) return;
     // the second miss: the arrow
-    const hint = u => { if (S.drill !== D || D.tick !== t || !u) return; D.hint = u; D.msg = 'Play the arrow\'s move.'; renderDrillBoard(); renderDrillPanel(); };
+    const hint = u => { if (S.drill !== D || D.tick !== t || !u) return; D.hint = u; D.shown = true; D.msg = 'Play the arrow\'s move.'; renderDrillBoard(); renderDrillPanel(); };
     const tb = EGTB.probe(fen0);
     if (tb) hint(EGTB.best(fen0)); else egSearch(fen0, r => hint(r && r.pv[0]), 16, 900);
   },
@@ -13644,8 +13973,9 @@ const EG = {
     else if (res === 'along' && D.L && D.L.step) this.seen(D.L.id);    // a step watched: it counts once it is played alone (EG.practice)
     else if (res === 'along'){ const u = this.up(D.unit), a = u.a || (u.a = {}); a[D.id] = Date.now(); Prog.save(); }
     else if (!D.tour){
-      const p = this.st().p, r = p[D.id] || [0, 0, 0, 0];
-      p[D.id] = [r[0] + 1, r[1] + (clean ? 1 : 0), Date.now(), Math.max(r[3] || 0, D.stars)];
+      // (its last three runs as they were worth, the newest last: the ending rating reads them)
+      const p = this.st().p, r = p[D.id] || [0, 0, 0, 0]; D.grade = Rating.ofEnding(D, won);
+      p[D.id] = [r[0] + 1, r[1] + (clean ? 1 : 0), Date.now(), Math.max(r[3] || 0, D.stars), (r[4] || []).concat([Math.round(D.grade.g * 100)]).slice(-3)];
       const n = this.st().n || (this.st().n = [0, 0]); n[0]++; if (clean) n[1]++;
       Prog.save();
     }
@@ -13722,8 +14052,9 @@ const EG = {
     const clean = won && !D.slips && !D.hinted;
     const sub = won ? (D.hinted ? (D.unit ? `With a hint: ${D.k.goal === 'hold' ? 'hold' : 'win'} it without one to count it` : 'With a hint') : D.slips ? plural(D.slips, 'slip') : 'Clean')
       : D.res === 'slow' ? `${D.k.goal === 'mate' ? 'No mate' : 'Not won'} in ${this.cap(D)} moves` : '';
+    const worth = won && !clean && D.grade ? `<p class="rworth">Worth ${Math.round(D.grade.g * 100)}% of a clean one for your rating<\/p>` : '';
     const showme = this.canShow(D.it) && !(clean && D.stars === 3) ? '<button class="btn" id="egShow">Show me how<\/button>' : '';
-    return `<div class="donebox ${clean ? '' : 'bad'}"><h4>${h}<\/h4>${won ? this.starsHTML(D.stars) : ''}${sub ? `<p class="egsub">${esc(sub)}<\/p>` : ''}${D.it.why ? `<p class="egsub">In the game: ${esc(lc(D.it.why))}<\/p>` : D.it.pt ? `<p class="egsub">${esc(D.it.pt)}<\/p>` : ''}
+    return `<div class="donebox ${clean ? '' : 'bad'}"><h4>${h}<\/h4>${won ? this.starsHTML(D.stars) : ''}${sub ? `<p class="egsub">${esc(sub)}<\/p>` : ''}${worth}${D.it.why ? `<p class="egsub">In the game: ${esc(lc(D.it.why))}<\/p>` : D.it.pt ? `<p class="egsub">${esc(D.it.pt)}<\/p>` : ''}
       <div class="lesson-actions">${this.nextBtn(D)}<button class="btn" id="egAgain">Again<\/button>${showme}<\/div><div id="deng"><\/div><\/div>`;
   },
   // Show me how can play a position when it has a line, or when the engine is there to play one
@@ -14075,7 +14406,9 @@ function egXP(d){ return EGD ? EG.xp(d) : 0; }
 function egMerge(o, r){
   if (!r.end) return;
   const a = o.end || (o.end = {}), b = r.end;
-  a.p = a.p || {}; for (const id in (b.p || {})){ const x = a.p[id] || [0, 0, 0, 0], y = b.p[id]; a.p[id] = x.map((v, k) => Math.max(v || 0, y[k] || 0)); }
+  // a position: the higher of each count; what its last runs were worth (the fifth), from the copy played last
+  a.p = a.p || {}; for (const id in (b.p || {})){ const x = a.p[id] || [0, 0, 0, 0], y = b.p[id], g = ((y[2] || 0) > (x[2] || 0) ? y[4] : x[4]) || y[4] || x[4];
+    a.p[id] = [0, 1, 2, 3].map(k => Math.max(x[k] || 0, y[k] || 0)); if (g) a.p[id][4] = g.slice(-3); }
   a.u = a.u || {};
   for (const id in (b.u || {})){
     const x = a.u[id] || (a.u[id] = {}), y = b.u[id];
