@@ -151,8 +151,15 @@ with sync_playwright() as p:
     assert not re.search(r'\b[a-h][1-8]\b', ' '.join([t0, t1, t2]).replace('f7', '').replace('f2', '')), 'no squares in the words'
 
     # ---- Drill it: White's new move, the engine's answer from the position in the game
-    cards.nth(0).locator('[data-rvd$=":o"]').click(); pg.wait_for_timeout(900)
+    cards.nth(0).locator('[data-rvd$=":o"]').click(); pg.wait_for_timeout(260)
+    # the game's moves up to the spot are played in first, and once they are in the keys go back through them
+    lead = pg.evaluate("[!!S.drill.intro, S.drill.pv, Past.seq(S.drill).length - 1, Review.spot(Review.get(S.drill.rid), S.drill.part)]"); print('the moves that led to the spot:', lead)
+    assert lead[0] and lead[1] is not None and lead[2] == lead[3] and lead[2] >= 2, lead
+    pg.wait_for_function("S.drill && !S.drill.intro && S.drill.pv === undefined", timeout=6000); pg.wait_for_timeout(500)
     assert pg.evaluate("[S.view, S.drill.kind, S.drill.part, SIDE, FLIP]") == ['drill', 'rv', 'o', 'b', True]
+    pg.wait_for_function("S.drill && !S.drill.busy", timeout=6000); i0 = pg.evaluate('S.drill.i')
+    pg.keyboard.press('ArrowLeft'); pg.wait_for_timeout(200); assert pg.evaluate("[S.drill.pv, document.getElementById('db').classList.contains('past')]") == [pg.evaluate('Past.seq(S.drill).length') - 2, True]
+    pg.keyboard.press('End'); pg.wait_for_timeout(200); assert pg.evaluate("[S.drill.pv === undefined, S.drill.i]") == [True, i0]
     assert pg.evaluate("!document.querySelector('.today, .trnpage')"), 'the drill board and its panel, nothing else'
     pg.screenshot(path=out + 'rv_drill.png')
     play_rv(pg, slip=True)

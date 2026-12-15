@@ -146,6 +146,7 @@ try:
         print('rook mate:', st)
         assert st[0] == 'done' and st[1] == 'won' and st[3] == 0 and st[4] == 3
         assert pg.evaluate("EG.rd().p['r-1'][0]") == 1 and pg.evaluate("EG.rd().p['r-1'][1]") == 1 and pg.evaluate('Level.xp()') > xp0
+        assert pg.evaluate("EG.rd().p['r-1'][4]") == [100] and 'Worth' not in pg.inner_text('#dpanel .donebox'), 'a clean one is a whole win for the rating, and nothing says what it was worth'
         pg.wait_for_timeout(1200)
         assert pg.evaluate("EngineUI.host && EngineUI.host.board") == 'db' and pg.locator('#deng').count() == 1
         assert 'Mate in' in pg.inner_text('#dpanel')
@@ -165,6 +166,9 @@ try:
         st = play(pg, 'S.drill.hint || EGTB.best(EG.fen(S.drill))')
         assert st[1] == 'won' and st[3] == 1 and st[4] == 2, st
         assert pg.evaluate("EG.rd().p['q-1']")[:2] == [1, 0], 'a slip: played, not clean'
+        gq = pg.evaluate("[EG.rd().p['q-1'][4], S.drill.grade, S.drill.costs, (document.querySelector('#dpanel .donebox .rworth') || {}).innerText || '']"); print('  what it was worth:', gq)
+        assert len(gq[0]) == 1 and 0 < gq[0][0] <= 40 and gq[0][0] == round(gq[1]['g'] * 100) and len(gq[2]) == 1 and gq[2][0] > 1, ('the win let go, missed twice and the move shown: two fifths of a win at most', gq)
+        assert gq[3] == f'Worth {gq[0][0]}% of a clean one for your rating', gq
         # the ending is over: stepped back to the move that slipped, what was said about it is said again over the box,
         # the move tried is a red arrow, and the engine's arrows step aside; a step on and it is gone
         pg.wait_for_timeout(600); pg.keyboard.press('Home'); pg.wait_for_timeout(300)
@@ -185,6 +189,10 @@ try:
         pg.screenshot(path=out + 'eg_hint.png'); clean(pg, 'a hint')
         st = play(pg, 'S.drill.hint || EGTB.best(EG.fen(S.drill))'); print('won with a hint:', st)
         assert st[1] == 'won' and st[3] == 0 and st[4] == 0 and pg.evaluate("EG.rd().p['r-2']")[:2] == [1, 0] and 'With a hint' in pg.inner_text('#dpanel .donebox'), st
+        gh = pg.evaluate("[EG.rd().p['r-2'][4], S.drill.shown, Rating.ofEnding({slips: 0, costs: [], hinted: true}, true).g, Rating.ofEnding({slips: 0, costs: [], hinted: true, shown: true}, true).g, Rating.ofEnding({slips: 1, costs: [.5], mine: 8}, true).g, Rating.ofEnding({slips: 1, costs: [1.4], mine: 8}, true).g, Rating.ofEnding({slips: 0, costs: [], mine: 8}, false).g]")
+        print('  with a hint, for the rating:', gh)
+        assert gh[0] == [40] and gh[1] and gh[2] == .6 and gh[3] == .4, ('the piece named: three fifths; the move shown: two fifths', gh)
+        assert .4 < gh[4] <= .75 and gh[5] < gh[4] and gh[6] == 0, ('a slower win costs less than the win let go, and an ending not won is a loss', gh)
 
         # ---- hold a king and pawn draw against the table's trickiest tries
         pg.evaluate("EG.start('kpd-1')"); pg.wait_for_timeout(500)
@@ -239,6 +247,7 @@ try:
         pg.set_viewport_size({'width': 1280, 'height': 900}); pg.wait_for_timeout(250)
         assert 'q' not in ks and 'kp' not in ks and 'pzz' in ks and 'luc' in ks, ks
         assert pg.evaluate("(() => { const P = EG.pool(); return [...new Set(P.map(i => i.k))].every(k => P.some(i => i.k === k && EG.dist(i) === 0)); })()"), 'Everything: only kinds with positions at the level'
+        pg.evaluate("Coach.hush && Coach.hush()")      # (a badge for the ending rating may be on the coach's bubble by now)
         for _ in range(3):
             pg.click('[data-eglv="-1"]'); pg.wait_for_timeout(150)
         ks = pg.evaluate("[...new Set(EG.pool().map(i => i.k))]")

@@ -18,6 +18,7 @@ const Help = {
       ]],
       ['board', 'On the board', [
         ['How do I move a piece?', ['Drag it, or tap it and then tap the square.', 'On a phone the piece grows under your finger, and a soft disc marks the square it will land on.']],
+        ['Why does the board play some moves by itself at the start?', ['A drill often starts part-way into a line. The board plays the moves that led there first, quickly, so you know where you are.', 'Press ← to go back through them and → to come forward again. The steps under the board do the same.', 'The board takes no move while you look back: come back to your move first, or tap the board.']],
         ['What do the arrows mean?', [`${sw('g')}<b>Green</b>: your book's move.`, `${sw('r')}<b>Red</b>: the move you played when it wasn't your book's, or a threat to watch.`,
           `${sw('e')}<b>Purple</b>: the engine's best moves, the boldest first.`, `${sw('b')}<b>Blue</b>: another idea a lesson points out.`, '<i class="hsw" style="--c:var(--dr-o)" aria-hidden="true"></i><b>Orange</b>: an arrow you draw yourself (a square you mark is red).']],
         ['Can I draw on the board?', ['Yes, with a mouse: press the right button on a square and drag to another to draw an arrow; press it on a square to mark the square. The same again takes it off.', 'Hold Shift to draw in green, Alt (Option on a Mac) in blue. A left click on the board clears it all, and so does a move. On a Mac, Control and a click is the right button.']],
@@ -46,13 +47,15 @@ const Help = {
       ['progress', 'Streaks, levels, ratings and the shop', [
         ['How does the streak work?', ['A day with five lines played counts: today\'s five, or any five.', 'Miss up to three days in a row and the streak is on hold, not lost: play five lines and it carries on.']],
         ['How do I earn points?', ['Everything played on a board: lessons, steps, clean lines, practice games, endings, practice sets, missed shots, your last games drilled, units passed and finished days.', 'Each level needs a few more points than the one before.']],
-        ['What is my opening rating?', ['A rating like a chess rating: every line you play from memory is a game against that line. Clean wins it, a slip loses it, and a long line or a rare one is rated higher.', 'You are rated after ten lines. The first games move it a long way, later ones less. A line left past its review counts for less each day.']],
-        ['What is my ending rating?', ['Every ending you play is a game against its rating: won or held without a slip wins it.', 'It is on the Endings tab and on Social.']],
+        ['What is my opening rating?', ['A rating like a chess rating: every line you play from memory is a game against that line. A long line or a rare one is rated higher.', 'A clean run is a win. A run with slips is worth part of one, up to three quarters.', 'You are rated after ten lines. The first games move it a long way, later ones less. A line left past its review counts for less each day.']],
+        ['What does a slip cost my rating?', ['It depends on the slip. A fine move that just isn\'t your book\'s costs little, a blunder about five times as much.', 'One slip in a long line costs less than one in a short line. Several slips cost more, and so does missing the same move twice.', 'A practice game counts for more than a drill: nobody says which line is coming.', 'The newest run of a line counts most. The box at the end of a run says what it was worth.']],
+        ['What is my ending rating?', ['Every ending you play is a game against its rating: won or held without a slip or a hint wins it.', 'A slip costs by what it threw away: a slower win costs less than letting the win go. A hint costs more, and the move shown more still.', 'It is on the Endings tab and on Social.']],
         ['Who is on the leaderboard?', ['You, the players of the website who are signed in, the three coaches and practice rivals. The coaches and the rivals play a little every day.', 'Settings, Show me on the leaderboard, takes you off it.']],
         ['When do I get a rating badge?', ['Every hundred points from 1,100, for each rating. Your profile shows the ones you have and the next.']],
         ['How do I get tokens?', ['One for each badge, one for every third day in a row, and one for each level from 5 on.', 'The shop opens at level 5, with a new shelf every day.']]
       ]],
       ['games', 'Your games', [
+        ['Which ratings does Your games show?', ['Bullet, blitz and rapid, each with its best and its line through the months. Tap one to see its chart.', 'Your openings are read from blitz and rapid games. Bullet is too fast for that: only its rating is kept.']],
         ['Where do my games come from?', ['Your chess.com or Lichess username, given when you start: your book is built around the openings you already play.', 'On the website your newest games are read again for the monthly recap and the check on your last games.']],
         ['What if I have few games, or none?', ['You get a book all the same. A few games are read as they are; with none, you pick your openings yourself.', 'Connect a chess account later from Your games, and your book stays as you made it.']],
         ['What is on Your games?', ['<b>Overview</b>: how you score, by kind of game.', '<b>Openings</b>: each opening of your book, and where your games leave it.', '<b>Games</b>: your last three games, checked against your book.', '<b>Recap</b>: each month in numbers.']]
@@ -65,7 +68,7 @@ const Help = {
       ]]
     ];
   },
-  KEYS: [['← →', 'Back or forward one move'], ['Home End', 'The first or the last move'], ['F', 'Flip the board (the board with the engine)'], ['Enter', 'The next practice game (Sandbox)'], ['Esc', 'Close a sheet'], ['?', 'This help'],
+  KEYS: [['← →', 'Back or forward one move (during a drill too: back through the moves so far)'], ['Home End', 'The first or the last move'], ['F', 'Flip the board (the board with the engine)'], ['Enter', 'The next practice game (Sandbox)'], ['Esc', 'Close a sheet'], ['?', 'This help'],
     ['Right-drag', 'Draw an arrow (Shift: green, Alt: blue)'], ['Right-click', 'Mark a square'], ['Click', 'Clear what you drew']],
   sheet(){ return document.getElementById('helpSheet'); },
   isOpen(){ const h = this.sheet(); return !!h && !h.hidden; },

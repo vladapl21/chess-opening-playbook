@@ -282,6 +282,14 @@ with sync_playwright() as p:
     got = bp.evaluate("[Prog.d.end.p['r-1'], Prog.d.end.p['q-1'], Prog.d.end.u['eg-r'].q, Prog.d.end.u['eg-r'].a['eg-r-a1']]"); print('endings on the other device:', got)
     assert got == [[3, 1, 1700000002000, 3], [1, 1, 1700000002500, 3], [4, 5, 1700000003000], 1700000000600], got
     assert S.rows[uid]['data']['end']['p']['q-1'][1] == 1
+    # what the last runs were worth for the ratings: a position's from the copy played last, a line's with its record
+    # (the newer one, whole); the ratings by time control a month at a time, the copy that holds more of its games
+    bp.evaluate("Prog.d.end.p['r-1'] = [4, 1, 1700000004000, 3, [100, 60, 40]]; Prog.record(DRILLABLE[5], false, null, {g: .52}); Prog.d.recap.rh = {a: 'chess.com:aqua_alpaca', at: 30, full: 0, m: {'2026-10': {bullet: [1040, 1060, 12], blitz: [1180, 1190, 30]}, '2026-09': {blitz: [1150, 1160, 9]}}}; Prog.save()"); bp.wait_for_timeout(1800); a.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); a.wait_for_timeout(900)
+    got = a.evaluate("[Prog.d.end.p['r-1'], Prog.d.lines[DRILLABLE[5]].g, Prog.d.recap.rh.m['2026-10'].bullet]"); assert got == [[4, 1, 1700000004000, 3, [100, 60, 40]], [52], [1040, 1060, 12]], got
+    a.evaluate("(() => { const id = DRILLABLE[5]; Prog.d.lines[id].due = Date.now() - 1; Prog.record(id, true, null, {g: 1, game: true}); Prog.d.end.p['r-1'] = [4, 1, 1700000003000, 3, [0]]; Prog.d.recap.rh = {a: 'chess.com:aqua_alpaca', at: 40, full: 77, m: {'2026-10': {blitz: [1170, 1175, 20]}, '2026-09': {blitz: [1155, 1165, 14], rapid: [1300, 1310, 3]}, '2026-08': {rapid: [1290, 1295, 5]}}}; Prog.save(); })()"); a.wait_for_timeout(1800); bp.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); bp.wait_for_timeout(900)
+    got = bp.evaluate("(() => { const h = Prog.d.recap.rh; return [Prog.d.end.p['r-1'][4], Prog.d.lines[DRILLABLE[5]].g, h.m['2026-10'], h.m['2026-09'], h.m['2026-08'], h.full]; })()"); print('graded runs and the ratings by time control on the other device:', got)
+    assert got == [[100, 60, 40], [52, 1100], {'bullet': [1040, 1060, 12], 'blitz': [1180, 1190, 30]}, {'blitz': [1155, 1165, 14], 'rapid': [1300, 1310, 3]}, {'rapid': [1290, 1295, 5]}, 77], got
+    assert S.rows[uid]['data']['recap']['rh']['m']['2026-10']['bullet'] == [1040, 1060, 12] and S.rows[uid]['data']['end']['p']['r-1'][4] == [100, 60, 40]
     # the ratings' snapshot of each day (the newer copy of a day) and the points for the last games' moves drilled (the higher)
     bp.evaluate("Prog.d.rt = {o: {'2026-12-01': [1100, 1700000001000]}, e: {}}; Prog.d.rvx = [3, 2]; Prog.save()"); bp.wait_for_timeout(1800)
     a.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); a.wait_for_timeout(900)

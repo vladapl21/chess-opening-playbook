@@ -261,11 +261,12 @@ try:
         # a line drill under way never has it, nor does the next line
         pg.click('#dAgain'); pg.wait_for_timeout(400)
         assert pg.evaluate('S.drill.state') == 'play' and pg.evaluate('EngineUI.host') is None and pg.locator('#deval').is_hidden()
-        assert pg.locator('#dctl .ctl').count() == 0, 'no steps while a line is being played'
+        assert pg.locator('#dctl [data-dv]').count() == 0 and pg.locator('#dctl .pastctl [data-pv]').count() == 4, "a line being played has the steps back through its own moves, not a finished line's"
 
         # ---- a missed shot found: the engine on the position after it
         pg.evaluate('startPuzzle(0)'); pg.wait_for_timeout(400)
         assert pg.evaluate('EngineUI.host') is None
+        pg.wait_for_function("S.drill && !S.drill.intro && !S.drill.busy", timeout=6000)      # (the moves that led to the shot are played in first)
         u = pg.evaluate('expectedMove()[0]'); pg.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); pg.wait_for_timeout(500)
         assert pg.evaluate('S.drill.state') == 'done' and pg.evaluate("EngineUI.host && EngineUI.host.board") == 'db'
         assert pg.evaluate('EngineUI.host.fen') == pg.evaluate('fenAfter(nodeFen(DATA.puzzles[S.drill.k].node), [S.drill.after.u])')

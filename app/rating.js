@@ -9,14 +9,24 @@
    moves the rating a long way, and as they add up it settles, as a new player's rating does.
 
    Openings: every line of the books in play that you have played from memory is a game against the line (up to three
-   games each: its last results, read from its record), its own rating being how many moves of yours it asks for and
-   how rare it is (`diff`). A clean line wins, a slip loses, and a line left past its review fades towards a loss, as a
-   memory fades unpractised. A new player is rated after ten lines (NEED): until then the cards say how many to go,
-   the rating is not on the leaderboard and earns no badge. Snapshots of the opening rating before Rating.FROM were of
-   the rating as it was then (a share of the book known) and are not read.
+   games each: its last runs, read from its record), its own rating being how many moves of yours it asks for and how
+   rare it is (`diff`). A run is not won or lost: it is worth what it was (`grade`). A clean run is a win. A run with
+   slips is worth up to three quarters of one, less by what its slips cost set against how long the line is: one slip
+   in thirteen moves costs far less than one in four, three slips more than one, and each slip costs by how bad it
+   was (`cost`: the share of the point it gives up, as the coach's word on it found; a fine move that just isn't the
+   book's a fifth of what a blunder costs), more again when the same move was missed twice and had to be shown. A
+   slip that scored nought whatever it was, a tiny one in a long line the same as three blunders in a short one, was
+   what was sent back. The newest run of a line counts three times, the one before twice, the one before that once; a
+   practice game counts as a game against a line rated GAME higher, since nobody says which line is coming; and a line
+   left past its review fades towards a loss, as a memory fades unpractised. Runs from before they were graded count as
+   they were: clean, or one slip nothing more is known of. A new player is rated after ten lines (NEED): until then the
+   cards say how many to go, the rating is not on the leaderboard and earns no badge. Snapshots of the opening rating
+   before Rating.FROM were of the rating as it was then and are not read.
 
-   Endings: each position played is a game against its own rating (the lichess puzzle scale), won or held without a
-   slip scoring 1, otherwise 0, each counted up to three times.
+   Endings: each position played is a game against its own rating (the lichess puzzle scale), up to three times, the
+   newest counting most. Won or held without a slip or a hint is a win. With a slip it is worth up to three quarters
+   of one, by what the slips threw away (a slower win costs half of what a draw let go does) against how long the
+   ending is; with a hint up to six tenths, with the move shown up to four; not won, nothing.
 
    The Social tab is a leaderboard of both: you, the players of the website (a row each in the leaderboard table,
    supabase/leaderboard.sql, read and written only while signed in, and only for a player who has not switched it off in
@@ -27,7 +37,9 @@
 const RT_EPOCH = Date.UTC(2026, 10, 1);       // the day the rivals' ratings start from
 const Rating = {
   STR: [.15, .35, .55, .72, .87, 1], NEED: 10,
-  FROM: '2026-12-05',          // the first day of the opening rating as a rating of games: snapshots before it were of the old kind
+  GAME: 80,                    // a practice game is a game against the line rated this much higher: the line isn't known beforehand
+  CAP: .75,                    // the most a run with a slip is worth
+  FROM: '2026-12-15',          // the first day of the opening rating as it is worked out now (graded runs): snapshots before it were of another kind
   _c: {}, t: 0,
   // a line's knowledge today: nothing while new; its box's strength, faded once it is overdue (Train reads it)
   know(r, now){ return !r || !r.seen ? 0 : this.STR[Math.min(5, r.box || 0)] * this.fade(r, now); },
@@ -54,13 +66,73 @@ const Rating = {
     }
     return B._dif.get(id) || 1100;
   },
-  // a line's last games (up to three) and what they scored: the clean runs since its last slip are wins, the slip before
-  // them a loss, any before that scored at the line's own rate; the whole faded by the time past its review
-  games(r, now){
+  /* ---- what a run was worth */
+  // one slip, in moves. From the coach's word on it (app/why.js: X.eng.give, the share of the point the move gives up):
+  // a fine move that just isn't the book's .3, an inaccuracy about .7, a mistake about 1, a blunder or a move into mate
+  // 1.6. With no engine to ask, what the board shows: the answer that wins a piece or mates 1.5, another that wins
+  // something 1, the line's own move played before its turn .6, nothing known .9. A move missed twice, .4 more.
+  cost(X, tries){
+    const E = X && X.eng; let c;
+    if (E) c = E.mated ? 1.6 : Math.max(.3, Math.min(1.6, .3 + 4.5 * Math.max(0, E.give || 0)));
+    else if (X && X.pun) c = X.pun.kind === 'mate' || (X.pun.gain || 0) - (X.pun.took || 0) >= 3 ? 1.5 : 1;
+    else if (X && X.early) c = .6;
+    else c = .9;
+    return c + (tries >= 2 ? .4 : 0);
+  },
+  // a run of n moves of yours with these slips: {g: what it is worth (1 clean, else CAP at most), n, slips, worst, twice}
+  result(n, costs, twice){
+    n = Math.max(1, n); const C = costs.reduce((a, b) => a + b, 0);
+    return {g: costs.length ? Math.max(0, Math.round(this.CAP * (1 - C * 3 / (n + 2)) * 100) / 100) : 1, n, slips: costs.length, worst: costs.length ? Math.max(...costs) : 0, twice: !!twice};
+  },
+  // a line just played from memory (a line drill, a Train branch): from where it started to where it ended
+  ofLine(D){
+    const n = LINES[D.id].n, end = D.stop !== undefined ? Math.min(D.stop, n.length - 1) : n.length - 1, W = D.whys || {}, M = D.missed || {}; let mine = 0;
+    for (let i = (D.s0 || 0) + 1; i <= end; i++) if (isMine(N[n[i]])) mine++;
+    const at = (D.slipAt || []).map(([i]) => n[i - 1]);
+    return this.result(mine, at.map(p => this.cost(W[p], M[p] || 1)), at.some(p => (M[p] || 1) >= 2));
+  },
+  // a practice game (upto: only its moves before that one, for a line it played to its end on the way)
+  ofGame(D, upto){
+    const h = D.hist, h0 = D.from ? Math.max(0, h.indexOf(D.from)) : 0, end = upto === undefined ? h.length : Math.min(h.length, upto), W = D.whys || {}; let mine = 0;
+    for (let k = h0 + 1; k < end; k++) if (isMine(N[h[k]])) mine++;
+    const sl = D.slips.filter(x => upto === undefined || h.indexOf(x.at) < upto);
+    return this.result(mine, sl.map(x => this.cost(W[x.at], x.n || 1)), sl.some(x => (x.n || 1) >= 2));
+  },
+  // in a line under the result of a run with slips: what it was worth and why ("Worth 53% of a clean run: a mistake in 8 moves")
+  worth(R, what){
+    if (!R || !R.slips) return '';
+    const w = R.worst < .5 ? 'a small slip' : R.worst < .85 ? 'an inaccuracy' : R.worst < 1.3 ? 'a mistake' : 'a blunder';
+    return `Worth ${Math.round(R.g * 100)}% of a clean ${what || 'run'}: ${R.slips === 1 ? w : `${R.slips} slips, the worst ${w}`}${R.twice ? (R.slips === 1 ? ', missed twice' : ', one missed twice') : ''} in ${R.n} ${R.n === 1 ? 'move' : 'moves'}`;
+  },
+  /* ---- the games the ratings are worked out from */
+  // the last runs (three at most) as one score: the newest counts three times, the one before twice, the one before that once
+  blend(gs){ let w = 0, t = 0; for (let k = 0; k < gs.length; k++){ const x = 3 - (gs.length - 1 - k); w += x; t += x * gs[k]; } return w ? t / w : 0; },
+  // one slip nothing more is known of, in a line of this many moves of yours (a run from before runs were graded)
+  unknown(n){ return this.result(n, [.9]).g; },
+  mineOf(s, id){
+    const B = BOOKS[s], c = B._mine || (B._mine = new Map()); if (c.has(id)) return c.get(id);
+    const l = (B.lineMap || (B.lineMap = Object.fromEntries(B.lines.map(x => [x.id, x]))))[id], me = s === 'w' ? 1 : 0; let m = 0;
+    if (l) for (const i of l.n){ const nd = B.nodes[i]; if (nd && nd.w === me && nd.u) m++; }
+    c.set(id, Math.max(1, m - 2)); return c.get(id);      // (a line drilled starts a few moves in: its first moves are not asked for)
+  },
+  // a line's last games (up to three): [how many, their score, how many of them were practice games]. Its record keeps
+  // what each of its last runs was worth (r.g); runs from before that are read from its counts, as they always were:
+  // the clean runs since its last slip are wins, the slip before them a slip of unknown size, any before that at the
+  // line's own rate. The whole is faded by the time past its review.
+  games(r, now, s, id){
     const n = Math.min(3, r.seen || 0); if (!n) return null;
-    const box = r.box || 0, w = Math.min(box, n), l = r.seen > box && n > w ? 1 : 0, rest = n - w - l;
-    const p = rest ? Math.max(0, Math.min(1, ((r.clean || 0) - box) / Math.max(1, r.seen - box - 1))) : 0;
-    return [n, (w + rest * p) / n * this.fade(r, now)];
+    const unk = this.unknown(this.mineOf(s, id)), kept = (r.g || []).slice(-n), gs = [], box = r.box || 0; let gm = 0;
+    for (const v of kept){ const game = v >= 1000 - 1, x = game ? v - 1000 : v; if (game) gm++; gs.push(x < 0 ? unk : x / 100); }
+    if (gs.length < n){      // older runs, from the counts
+      const old = n - gs.length, seenB = r.seen - gs.length, cleanK = kept.filter(v => v % 1000 === 100).length, cleanB = Math.max(0, (r.clean || 0) - cleanK);
+      const streak = gs.length ? 0 : Math.min(box, old), rest = old - streak, slipFirst = !gs.length && r.seen > box && rest > 0 ? 1 : 0, more = rest - slipFirst;
+      const rate = more ? Math.max(0, Math.min(1, (cleanB - streak) / Math.max(1, seenB - streak - slipFirst))) : 0, leg = [];
+      for (let k = 0; k < more; k++) leg.push(rate + (1 - rate) * unk);
+      if (slipFirst) leg.push(unk);
+      for (let k = 0; k < streak; k++) leg.push(1);
+      gs.unshift(...leg);
+    }
+    return [n, this.blend(gs) * this.fade(r, now), gm];
   },
   // the lines of the books in play played from memory so far
   played(){ let n = 0; for (const s of ['w', 'b']){ const B = BOOKS[s]; if (!B || !B.drillable) continue; for (const id of B.drillable){ const r = Prog.rec(id); if (r && r.seen) n++; } } return n; },
@@ -74,13 +146,26 @@ const Rating = {
   opening(now = Date.now()){
     const xs = [[1000, 5, .5]];
     for (const s of ['w', 'b']){ const B = BOOKS[s]; if (!B || !B.drillable) continue;
-      for (const id of B.drillable){ const r = Prog.rec(id), g = r && this.games(r, now); if (g) xs.push([this.diff(s, id), g[0], g[1]]); } }
+      for (const id of B.drillable){ const r = Prog.rec(id), g = r && this.games(r, now, s, id); if (g) xs.push([this.diff(s, id) + this.GAME * g[2] / g[0], g[0], g[1]]); } }
     return this.perf(xs);
+  },
+  // an ending just played: what it was worth. won: won or held; slips: what each threw away (EG.slip: a slower win .5,
+  // a named mate let go .8, the win or the draw let go 1, a lost position 1.4; .4 more for a move missed twice); a hint
+  // caps it at .6, the move shown at .4.
+  ofEnding(D, won){
+    if (!won) return {g: 0, n: D.mine || 0, slips: D.slips || 0, worst: 0};
+    const costs = D.costs || [], n = Math.max(1, D.it && D.it.par ? D.it.par : D.mine || 1), R = this.result(n, costs, false);
+    const cap = D.shown ? .4 : D.hinted ? .6 : costs.length ? this.CAP : 1;
+    R.g = costs.length ? Math.round(cap / this.CAP * R.g * 100) / 100 : cap; R.hint = D.shown ? 2 : D.hinted ? 1 : 0; return R;
   },
   ending(){
     if (typeof EGD === 'undefined' || !EGD) return 1000;
     const its = this._its || (this._its = new Map(EGD.items.map(i => [i.id, i]))), p = (Prog.d.end || {}).p || {}, xs = [[1000, 3, .5]];
-    for (const id in p){ const it = its.get(id), r = p[id]; if (!it || !r || !r[0]) continue; xs.push([it.r || 1200, Math.min(3, r[0]), (r[1] || 0) / r[0]]); }
+    for (const id in p){ const it = its.get(id), r = p[id]; if (!it || !r || !r[0]) continue;
+      // its last runs as they were graded (r[4]); runs from before that, by its share of clean ones
+      const n = Math.min(3, r[0]), kept = (r[4] || []).slice(-n).map(v => v / 100), old = n - kept.length, cleanK = (r[4] || []).filter(v => v === 100).length;
+      const rate = old ? Math.max(0, Math.min(1, ((r[1] || 0) - cleanK) / Math.max(1, r[0] - (r[4] || []).length))) : 0;
+      xs.push([it.r || 1200, n, this.blend(Array(old).fill(rate).concat(kept))]); }
     return this.perf(xs);
   },
   // both, worked out again when the record or the hour changes (a line fades by the hour, not by the second); _v counts
@@ -222,7 +307,7 @@ function renderSocial(){
   const near = you && n > 1 ? `<div class="socbox socnear"><p class="kicker">Either side of you</p><ol>${[at - 1, at + 1].filter(i => i >= 0 && i < n).map(i => `<li>${av(L[i])}<span class="sname"><b>${esc(L[i].name)}</b></span><span class="tnum">${Rating.fmt(Math.abs(L[i].r - you.r))} ${i < at ? 'ahead' : 'behind'}</span></li>`).join('')}</ol></div>` : '';
   // what moves the number, with the button that does it
   const due = k === 'o' ? Prog.dueCount() : 0;
-  const climb = `<div class="socbox socclimb"><p class="kicker">What moves it</p>${bullets(k === 'o' ? ['Every line you play from memory is a game against it: clean wins, a slip loses', 'A line left past its review counts for less each day', 'Early games move it a long way, later ones less'] : ['Every ending is a game against its rating: won or held without a slip wins it', 'Endings rated above you count for more'])}
+  const climb = `<div class="socbox socclimb"><p class="kicker">What moves it</p>${bullets(k === 'o' ? ['Every line from memory is a game against it: a clean run wins', 'A slip costs by how bad it was and how long the line is', 'Several slips, or a move missed twice, cost more', 'A practice game counts for more than a drill', 'A line left past its review counts for less each day'] : ['Every ending is a game against its rating: clean wins it', 'A slip costs by what it threw away', 'A hint costs more, the move shown more still', 'Endings rated above you count for more'])}
       <button class="btn small ${due ? 'primary' : ''}" data-go="${k === 'o' ? 'drill' : 'endings'}">${k === 'o' ? (due ? `Train · ${plural(due, 'line')} due` : 'Train') : 'Play an ending'}</button></div>`;
   const signIn = Cloud.sb && !Cloud.user ? '<p class="socnote">Sign in to see the other players and to be on the board yourself.</p>' : Cloud.sb && Lead.on() === false ? '<p class="socnote">You are hidden from the other players (Settings).</p>' : '';
   view.innerHTML = `<section class="soc">

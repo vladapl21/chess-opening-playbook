@@ -56,7 +56,30 @@ with sync_playwright() as p:
 
     # ---- the overview: the tiles, the range, the charts
     tiles = [t.replace('\n', ' | ') for t in pg.locator('.dtiles li').all_inner_texts()]; print('tiles:', tiles)
-    assert len(tiles) == 4 and tiles[0].split(' | ')[1] == f'{TOTAL:,}' and f"{T['all'][1]} won" in tiles[0] and tiles[1].split(' | ')[1].endswith('%') and 'RATING' in tiles[2] and 'MOVES IN THE BOOK' in tiles[3]
+    assert len(tiles) == 3 and tiles[0].split(' | ')[1] == f'{TOTAL:,}' and f"{T['all'][1]} won" in tiles[0] and tiles[1].split(' | ')[1].endswith('%') and 'MOVES IN THE BOOK' in tiles[2]
+    # ---- the ratings: a tile for bullet, blitz and rapid, each with its number, its best and its line; the one played
+    # most is drawn under them to start with, and a tap on another draws that one. Bullet is rating only: its games are
+    # never read for their moves (the games counted above are the blitz and rapid ones)
+    RT = history.ratings(M); assert set(RT) == {'bullet', 'blitz', 'rapid'}, set(RT)
+    RTS = "(() => { const c = document.querySelector('.drtc'); return {kick: c.querySelector('.kicker').innerText, tiles: [...c.querySelectorAll('.drt')].map(b => [b.dataset.drt, b.getAttribute('aria-pressed'), +b.querySelector('b').innerText, b.querySelector('.rcsub').innerText, !!b.querySelector('.dspark polyline'), b.querySelector('.drth').innerText.trim(), b.getAttribute('aria-label')]), note: c.querySelector('.drtnote').innerText, pts: c.querySelectorAll('.rcchart .rch').length, label: c.querySelector('.rcchart svg').getAttribute('aria-label'), h: Math.round(c.getBoundingClientRect().height)}; })()"
+    rt = pg.evaluate(RTS); print('ratings:', rt['tiles'], '|', rt['note'])
+    assert rt['kick'].upper() == 'RATINGS' and [t[0] for t in rt['tiles']] == ['bullet', 'blitz', 'rapid'] and [t[5].upper() for t in rt['tiles']] == ['BULLET', 'BLITZ', 'RAPID'], rt
+    for tc, pressed, now, sub, spark, _, label in rt['tiles']:
+        E = RT[tc]; assert now == E['now'] and sub == (f"best {E['peak']}" if E['peak'] > E['now'] else 'your best') and spark and label.startswith(f"{tc.capitalize()} rating {E['now']}"), (tc, now, sub, E['now'], E['peak'])
+    assert [t[1] for t in rt['tiles']] == ['false', 'true', 'false'] and pg.evaluate('Dash.fold().tc') == 'blitz', 'the time control played most is the one drawn'
+    assert rt['pts'] == len(RT['blitz']['pts']) and rt['note'] == f"{RT['blitz']['n']:,} rated games" and rt['label'].startswith(f"Blitz rating from {RT['blitz']['pts'][0][1]} "), rt
+    assert sum(RT[tc]['n'] for tc in ('blitz', 'rapid')) == TOTAL and pg.evaluate("Dash.fold().n") == TOTAL, 'blitz and rapid games are the ones read; bullet adds none'
+    kept = pg.evaluate("(() => { const h = Prog.d.recap.rh; return [h.a, !!h.full, Object.keys(h.m).length, Object.values(h.m).every(m => Object.values(m).every(v => v.length === 3 && v[0] > 0 && v[1] >= v[0] && v[2] > 0))]; })()")
+    assert kept == ['chess.com:aqua_alpaca', True, 8, True], ('kept with the progress, a month at a time', kept)
+    pg.click('.drt[data-drt="bullet"]'); pg.wait_for_timeout(250); rb = pg.evaluate(RTS)
+    assert [t[1] for t in rb['tiles']] == ['true', 'false', 'false'] and rb['pts'] == len(RT['bullet']['pts']) and rb['label'].startswith('Bullet rating from') and pg.evaluate('S.grt') == 'bullet', rb
+    assert rb['note'] == f"{RT['bullet']['n']:,} rated games · not read for openings" and rb['h'] == rt['h'], ('the card keeps its height when another rating is picked', rb['note'], rb['h'], rt['h'])
+    assert pg.evaluate("Dash.fold().n") == TOTAL and [t.replace('\n', ' | ') for t in pg.locator('.dtiles li').all_inner_texts()] == tiles, 'picking a rating changes nothing else on the page'
+    pg.screenshot(path=out + 'd_ratings_bullet.png')
+    pg.click('.drt[data-drt="rapid"]'); pg.wait_for_timeout(250); rr = pg.evaluate(RTS)
+    assert [t[1] for t in rr['tiles']] == ['false', 'false', 'true'] and rr['pts'] == len(RT['rapid']['pts']) and rr['note'] == f"{RT['rapid']['n']:,} rated games", rr
+    pg.keyboard.press('Tab'); pg.evaluate("document.querySelector('.drt[data-drt=\"blitz\"]').focus()"); pg.keyboard.press('Enter'); pg.wait_for_timeout(250)
+    assert pg.evaluate("[S.grt, document.querySelector('.drt[aria-pressed=true]').dataset.drt]") == ['blitz', 'blitz'], 'the tiles are buttons: the keyboard picks one too'
     assert pg.locator('.dtiles .wdl i').count() >= 2 and pg.get_attribute('.dtiles .wdl', 'aria-label').startswith(f"{T['all'][1]} won")
     # ---- the parts under the coach's read: every table adds up to the games, with its columns named once over each part
     secs = pg.evaluate("[...document.querySelectorAll('.xsec')].map(d => [d.dataset.xsec, d.open, d.querySelector('summary').innerText.replace(/\\n+/g, ' | ')])"); print('parts:', secs)
@@ -202,7 +225,19 @@ with sync_playwright() as p:
     assert A['src'] == 'book' and A['n'] == a.evaluate("BOOKS.w.stats.total + BOOKS.b.stats.total") and 'website' in a.inner_text('.rcstat') and a.locator('.drange, #dGo').count() == 0 and not seen2
     assert a.locator('.dcols li').count() == 2 and a.locator('.xsec').count() == 0, 'no charts and no parts: the colours stand beside the coach'
     games(a, 'open'); assert a.locator('button.dop').count() == a.evaluate('BOOKS.w.chapters.length + BOOKS.b.chapters.length') and a.locator('.dop:not(.unmet)').count() >= 10
-    b.close()
+    # ---- Lichess gives its whole rating history in one answer, a point a day played: kept a month at a time, the
+    # month's last and best, other kinds of chess left out, and no games counted (the answer doesn't say how many)
+    lc = b.new_context(viewport={'width': 1280, 'height': 900}); calls = []
+    def lich(r):
+        calls.append(r.request.url)
+        r.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=json.dumps([{'name': 'Bullet', 'points': [[2026, 9, 3, 1500], [2026, 9, 20, 1540], [2026, 9, 28, 1510], [2026, 10, 2, 1520]]},
+            {'name': 'Rapid', 'points': [[2026, 10, 5, 1700]]}, {'name': 'Chess960', 'points': [[2026, 10, 5, 2222]]}, {'name': 'Classical', 'points': []}]))
+    lc.route('https://lichess.org/**', lich); history.route(lc, M); q = lc.new_page(); hook(q); q.goto(URL); q.evaluate(QUIET + '; Dash.held = true'); q.wait_for_timeout(900)
+    got = q.evaluate("(async () => { Recap.st().rh = null; await Recap.lichessRated({site: 'lichess', user: 'Some One'}); const h = Recap.rh(); return [h.m, !!h.full, Dash.ratings('all').map(r => [r.tc, r.now, r.peak, r.pts.length, r.n])]; })()")
+    print('Lichess rating history:', got[2])
+    assert [u for u in calls if 'rating-history' in u] == ['https://lichess.org/api/user/Some%20One/rating-history'], calls
+    assert got[0] == {'2026-10': {'bullet': [1510, 1540, 0]}, '2026-11': {'bullet': [1520, 1520, 0], 'rapid': [1700, 1700, 0]}} and got[1] and got[2] == [['bullet', 1520, 1540, 2, 0], ['rapid', 1700, 1700, 1, 0]], got
+    lc.close(); b.close()
 
 site.stop()
 print('ERRORS:', errors); assert not errors

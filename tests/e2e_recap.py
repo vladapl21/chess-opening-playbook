@@ -48,7 +48,8 @@ def chesscom(route):
     if m and m.group(1) == 'aqua_alpaca' and (int(m.group(2)), int(m.group(3))) in MONTHS:
         ym = (int(m.group(2)), int(m.group(3)))
         return route.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=json.dumps({'games': [{'rules': 'chess', 'time_class': 'blitz', 'pgn': g} for g in MONTHS[ym]]
-            + [{'rules': 'chess', 'time_class': 'bullet', 'pgn': MONTHS[ym][0]}, {'rules': 'chess960', 'time_class': 'blitz', 'pgn': MONTHS[ym][1]}]}))
+            + [{'rules': 'chess', 'time_class': 'bullet', 'pgn': MONTHS[ym][0], 'end_time': 1, 'white': {'username': 'Aqua_Alpaca', 'rating': 900 + ym[1]}, 'black': {'username': 'quick', 'rating': 950}},
+               {'rules': 'chess960', 'time_class': 'blitz', 'pgn': MONTHS[ym][1], 'end_time': 2, 'white': {'username': 'aqua_alpaca', 'rating': 2000}, 'black': {'username': 'odd', 'rating': 950}}]}))
     route.fulfill(status=404, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body='{}')
 
 
@@ -77,6 +78,9 @@ with sync_playwright() as p:
     assert 'chess.com · aqua_alpaca' in txt and 'Checked just now' in txt and 'Next check after' in txt
     # first the month that has just ended (opening it marks it seen), then this month so far, then the one before
     assert pg.locator('.rctiles li').count() == 4 and pg.inner_text('.rctiles li:first-child b') == '45' and 'So far' not in pg.inner_text('.rcnav h3')
+    # the month's other ratings under the rating's tile: bullet, which is never read for its moves (and no other kind of chess)
+    oth = pg.evaluate("[(document.querySelector('.rctiles .rcoth') || {}).innerText || '', Object.keys(Prog.d.recap.rh.m).length, JSON.stringify(Object.values(Prog.d.recap.rh.m)[0])]"); print('other ratings in the month:', oth)
+    assert re.fullmatch(r'Bullet 9\d\d', oth[0]) and oth[1] >= 2 and '2000' not in oth[2] and '"bullet":[9' in oth[2], oth
     assert pg.evaluate('Prog.d.recap.seen') == key(KEYS[1]) and pg.locator('.gseg .sgdot').count() == 0
     assert 'since ' in pg.inner_text('.rcchg').lower() and pg.locator('.rcprac .rcrow').count() >= 4 and pg.locator('.rchist tbody tr').count() == 3
     assert not re.search(r'\b[KQRBN]?[a-h]x?[a-h]?[1-8]\b', re.sub(r'\b(f7|f2)\b', '', pg.inner_text('.gbody'))), 'no chess notation'

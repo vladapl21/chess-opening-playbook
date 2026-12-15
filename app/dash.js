@@ -21,6 +21,7 @@ const DASH_MIN = 8, DASH_LINE = 5, DASH_GAP = 8, DASH_FAR = 12, DASH_KEEP = 24;
 // the shape a month is kept in: 3 added the kinds of game, the clock and the material (`x`, app/insight.js), so a month
 // kept in an older shape is read again once
 const DASH_V = 3;
+const DASH_TCS = ['bullet', 'blitz', 'rapid', 'classical'];      // the ratings shown, in this order (those the account has)
 // the kinds of game on the Overview (app/insight.js): a table's title, and each row's words and the clause the sentence
 // over a part uses ("You score 61% when the kings castle on opposite sides"); no clause, no sentence about that row
 const XMIN = 10;      // a score on fewer games than this is shown, but greyed and never picked out
@@ -118,7 +119,22 @@ const Dash = {
 
   /* ---- the numbers */
   range(){ return ['12', '3'].includes(S.grange) ? S.grange : 'all'; },
-  blank(src){ const T = () => [0, 0, 0, 0]; return {src, all: T(), col: {w: T(), b: T()}, ch: {}, own: {}, ls: {}, bk: {}, leaks: [], inb: 0, bp: 0, me: 0, them: 0, early: 0, clock: 0, per: [], tc: '', now: 0, peak: 0, pts: [], x: null, xn: 0}; },
+  blank(src){ const T = () => [0, 0, 0, 0]; return {src, all: T(), col: {w: T(), b: T()}, ch: {}, own: {}, ls: {}, bk: {}, leaks: [], inb: 0, bp: 0, me: 0, them: 0, early: 0, clock: 0, per: [], tc: '', now: 0, peak: 0, pts: [], rts: [], x: null, xn: 0}; },
+  // The ratings by time control, bullet first: [{tc, now, peak, pts: [[month, the rating at its end]], n}]. `now` is
+  // the newest there is whatever the range, the best and the line are the range's. From the months' own ratings
+  // (Recap.rated: every game the account played, bullet too); while those are still being read, the time control
+  // played most stands in from the months' summaries (`one`).
+  ratings(range, one){
+    const h = Recap.on() ? Recap.st().rh : null, out = [], lo = !range || range === 'all' ? '' : Recap.shift(Recap.key(Date.now()), -(+range));
+    if (h && h.a === Recap.aid()){ const ks = Object.keys(h.m || {}).sort();
+      for (const tc of DASH_TCS){ const all = ks.filter(k => h.m[k][tc] && h.m[k][tc][0]); if (!all.length) continue;
+        const inr = all.filter(k => k > lo);
+        out.push({tc, now: h.m[all[all.length - 1]][tc][0], peak: Math.max(0, ...inr.map(k => h.m[k][tc][1] || h.m[k][tc][0])), pts: inr.map(k => [k, h.m[k][tc][0]]), n: inr.reduce((t, k) => t + (h.m[k][tc][2] || 0), 0)}); } }
+    if (one && one.tc && one.now && (!out.some(r => r.tc === one.tc) || (one.pts.length > (out.find(r => r.tc === one.tc) || {pts: []}).pts.length && !(h && h.full)))){
+      const i = out.findIndex(r => r.tc === one.tc), r = {tc: one.tc, now: one.now, peak: one.peak, pts: one.pts, n: one.n || 0}; if (i >= 0) out[i] = r; else out.push(r);
+      out.sort((a, b) => DASH_TCS.indexOf(a.tc) - DASH_TCS.indexOf(b.tc)); }
+    return out.filter(r => DASH_TCS.includes(r.tc));
+  },
   plus(a, b){ for (let i = 0; i < b.length; i++) a[i] = (a[i] || 0) + (b[i] || 0); return a; },
   // the months, once they hold the whole history or more games than what there was before them (the profile the
   // playbook was made from, or the games the house book was built on): numbers never go down while the history is read
@@ -174,6 +190,7 @@ const Dash = {
     const newest = Recap.months().map(k => Recap.month(k)).find(M => M.tc === T.tc && M.rs.length); T.now = newest ? newest.rs[newest.rs.length - 1][1] : T.pts.length ? T.pts[T.pts.length - 1][1] : 0;
     for (const e of Object.values(lk)){ const node = this.nodeAt(e.side, e.path); if (node < 0 || !Review.inBook(e.side).has(node)) continue; e.node = node; T.leaks.push(e); }
     if (T.xgap) T.x = null;
+    T.rts = this.ratings(range, {tc: T.tc, now: T.now, peak: T.peak, pts: T.pts, n: tcs[T.tc] || 0});
     return T;
   },
   fromProfile(P){
@@ -191,6 +208,11 @@ const Dash = {
     T.leaks = (P.leaks || []).filter(L => BOOKS[L.side].nodes[L.node] && this.ch(L.side, L.ch)).map(L => ({side: L.side, node: L.node, uci: L.uci, n: L.n, w: L.w, l: L.l, d: L.d}));
     T.x = P.ins ? Insight.merge(P.ins, null) : null;            // (whole arrays: a sum is kept without its trailing zeros)
     for (const g of (P.games || [])) if (g.r === 1 && g.oe && (!T.best || g.oe > T.best.oe)) T.best = {opp: g.opp, oe: g.oe, k: g.t ? Recap.key(g.t) : ''};
+    // the ratings by time control: the account's own months where they are read, else what the games it was made from say
+    const by = {}; for (const g of (P.games || []).slice().reverse()){ if (!g.e || !g.tc || !g.t) continue; const o = by[g.tc] || (by[g.tc] = {tc: g.tc, now: 0, peak: 0, n: 0, mon: {}}); o.now = g.e; o.peak = Math.max(o.peak, g.e); o.n++; o.mon[Recap.key(g.t)] = g.e; }
+    T.rts = this.ratings('all', null);
+    for (const o of Object.values(by)) if (DASH_TCS.includes(o.tc) && !T.rts.some(r => r.tc === o.tc)) T.rts.push({tc: o.tc, now: o.now, peak: o.peak, n: o.n, pts: Object.keys(o.mon).sort().map(k => [k, o.mon[k]])});
+    T.rts.sort((a, b) => DASH_TCS.indexOf(a.tc) - DASH_TCS.indexOf(b.tc));
     return T;
   },
   // the house playbook where its account can't be read: the games the book was built on
@@ -206,6 +228,10 @@ const Dash = {
   mark(T, s, t){ if (!t || t[0] < DASH_MIN) return 0; const g = this.score(t) - this.score(T.col[s]); return g >= DASH_GAP ? 1 : g <= -DASH_GAP ? -1 : 0; },
 
   /* ---- the whole history: every month of the account not read yet, newest first, once (the website only) */
+  // (the list of months at most once an hour: the two passes over the history ask for the same one; rread: the months
+  // this visit has read, whose ratings are kept or have none to keep)
+  rread: {},
+  async months(a){ const id = a.site + ':' + a.user, now = Date.now(); if (!this._ar || this._ar.id !== id || now - this._ar.at > 36e5) this._ar = {id, at: now, ks: await this.archive(a)}; return this._ar.ks; },
   async archive(a){
     if (a.site === 'lichess'){
       const r = await fetch(`https://lichess.org/api/user/${encodeURIComponent(a.user.trim())}`); if (!r.ok) throw new Error('http ' + r.status);
@@ -222,10 +248,10 @@ const Dash = {
     const keep = () => { if (O.from) st.old = this.seal(O); Prog.save(); };
     try {
       // what is not kept yet: a month of the newest DASH_KEEP that is not final in its newest form, an older one the summary doesn't hold
-      const todo = (await this.archive(a)).filter(k => k < cur && (k > cut ? !((Recap.month(k) || {}).v >= DASH_V && Recap.month(k).fin) : !(O.from && k >= O.from && k <= O.to))).reverse(); this.fp.n = todo.length;
+      const todo = (await this.months(a)).filter(k => k < cur && (k > cut ? !((Recap.month(k) || {}).v >= DASH_V && Recap.month(k).fin) : !(O.from && k >= O.from && k <= O.to))).reverse(); this.fp.n = todo.length;
       for (const k of todo){
         this.fp.k = k; this.paint(true);
-        const P = await Analyze.run(await Recap.read(a, k), a.user, {w: BOOKS.w.full, b: BOOKS.b.full}, null, packsNow());
+        const P = await Analyze.run(await Recap.read(a, k), a.user, {w: BOOKS.w.full, b: BOOKS.b.full}, null, packsNow()); this.rread[k] = 1;
         if (Recap.aid() !== aid) throw new Error('account changed');
         const M = Recap.sum(P, k); if (k > cut) st.m[k] = M; else { this.into(O, k, M); delete st.m[k]; }
         this.fp.i++; if (this.fp.i % 6 === 0){ keep(); this.paint(); }
@@ -234,7 +260,21 @@ const Dash = {
     } catch(e){ this.ferr = 'net'; if (this.fp.i) keep(); }
     this.filling = false; this.paint();
   },
-  auto(){ this.compact(); if (!Recap.can()) return; Recap.auto(); if (!Recap.busy && !Recap.err && Recap.st().chk) this.fill(); },
+  // The ratings by time control through the whole history (d.recap.rh). A month keeps its own as it is read, so a new
+  // account has them all once its history is in; an account whose history was read before they were kept has its
+  // months fetched once more, for the ratings alone (nothing is read again for its moves).
+  async rfill(){
+    if (this.rfilling || this.filling || this.held || this.rerr || !Recap.can() || Recap.busy) return;
+    const a = Recap.acct(), aid = Recap.aid(); if (a.site !== 'chess.com' || Recap.rh().full) return;
+    this.rfilling = true;
+    try {
+      const cur = Recap.key(Date.now()), todo = (await this.months(a)).filter(k => k < cur && !Recap.rh().m[k] && !this.rread[k]).reverse(); let i = 0;
+      for (const k of todo){ await Recap.read(a, k); if (Recap.aid() !== aid) throw new Error('account changed'); if (++i % 12 === 0){ Prog.save(); this.paint(); } }
+      const h = Recap.rh(); h.full = h.at = Date.now(); Prog.save();
+    } catch(e){ this.rerr = 'net'; }
+    this.rfilling = false; this.paint();
+  },
+  auto(){ this.compact(); if (!Recap.can()) return; Recap.auto(); if (!Recap.busy && !Recap.err && Recap.st().chk){ this.fill(); if (!this.filling && this.full()) this.rfill(); } },
   paint(soft){
     if (S.view !== 'games' || !['over', 'open'].includes(this.seg())) return;
     if (soft){ const w = document.getElementById('dWhen'); if (w) w.textContent = this.whenText(); return; }
@@ -339,12 +379,29 @@ const Dash = {
     const W = innerWidth < 620 ? 360 : 600, H = innerWidth < 620 ? 170 : 160, px = 36, py = 14, lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1])), pad = Math.max(8, Math.round((hi - lo) * 0.15));
     const y0 = lo - pad, y1 = hi + pad, X = i => px + i / Math.max(1, pts.length - 1) * (W - px - 10), Y = e => py + (1 - (e - y0) / (y1 - y0)) * (H - py * 2 - 8);
     const marks = [...new Set([0, Math.floor((pts.length - 1) / 2), pts.length - 1])], few = pts.length <= 36;
-    return `<div class="rcchart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Rating from ${pts[0][1]} in ${Recap.name(pts[0][0], true)} to ${pts[pts.length - 1][1]} in ${Recap.name(pts[pts.length - 1][0], true)}">
+    return `<div class="rcchart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${XK.tc[1][T.tc] ? XK.tc[1][T.tc][0] + ' rating' : 'Rating'} from ${pts[0][1]} in ${Recap.name(pts[0][0], true)} to ${pts[pts.length - 1][1]} in ${Recap.name(pts[pts.length - 1][0], true)}">
       ${[y0 + pad, y1 - pad].map(v => `<line class="rcg" x1="${px}" x2="${W - 10}" y1="${Y(v)}" y2="${Y(v)}"/><text class="rcax" x="${px - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`).join('')}
       ${marks.map((i, j) => `<text class="rcax" x="${X(i)}" y="${H - 1}" text-anchor="${j === 0 ? 'start' : j === marks.length - 1 ? 'end' : 'middle'}">${this.mon(pts[i][0], true)}</text>`).join('')}
       <polyline class="rcl" points="${pts.map(([, e], i) => `${X(i).toFixed(1)},${Y(e).toFixed(1)}`).join(' ')}"/>
       ${pts.map(([k, e], i) => `${few || i === pts.length - 1 ? `<circle class="rcp${i === pts.length - 1 ? ' end' : ''}" cx="${X(i)}" cy="${Y(e)}" r="${few ? 4 : 5}"/>` : ''}<circle class="rch" cx="${X(i)}" cy="${Y(e)}" r="${Math.max(6, Math.min(14, (W - px) / pts.length / 2))}" data-tip="${this.mon(k, true)}: ${e}" tabindex="0"/>`).join('')}
       </svg><span class="rctip" hidden></span></div>`;
+  },
+  // a line with no axis along the foot of a rating's tile (stretched to the tile's width, its stroke kept as it is)
+  sparkHTML(pts){
+    if (!pts || pts.length < 2) return '';
+    const v = pts.map(p => p[1]), lo = Math.min(...v), sp = Math.max(8, Math.max(...v) - lo), w = 120, h = 24;
+    return `<svg class="dspark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${v.map((x, i) => `${(i / (v.length - 1) * w).toFixed(1)},${(h - 3 - (x - lo) / sp * (h - 6)).toFixed(1)}`).join(' ')}"/></svg>`;
+  },
+  // The ratings: a tile for each time control the account has a rating in (bullet, blitz, rapid; classical on Lichess),
+  // and the one picked drawn through the months under them. The tiles are the switch (S.grt; the time control played
+  // most to start with).
+  rtPick(T){ const R = T.rts; return R.find(r => r.tc === S.grt) || R.find(r => r.tc === T.tc) || R.slice().sort((a, b) => b.n - a.n)[0] || null; },
+  rtHTML(T){
+    const R = T.rts, pick = this.rtPick(T); if (!pick) return '';
+    const nm = tc => XK.tc[1][tc] ? XK.tc[1][tc][0] : tc;
+    const tile = r => `<button type="button" class="drt" data-drt="${r.tc}" aria-pressed="${r === pick}" aria-label="${nm(r.tc)} rating ${r.now}${r.peak > r.now ? `, best ${r.peak}` : ''}"><span class="drth"><i aria-hidden="true">${PIC['tc' + r.tc] || ''}</i>${nm(r.tc)}</span><b class="tnum">${r.now}</b><span class="rcsub">${r.peak > r.now ? `best ${r.peak}` : 'your best'}</span>${this.sparkHTML(r.pts)}</button>`;
+    return `<section class="pcard drtc"><p class="kicker">${R.length > 1 ? 'Ratings' : nm(pick.tc) + ' rating'}</p><div class="drts n${R.length}" role="group" aria-label="Which rating">${R.map(tile).join('')}</div>
+      ${this.lineHTML({pts: pick.pts, tc: pick.tc})}<p class="rcsub drtnote">${pick.n ? `${this.n(pick.n)} rated ${pick.n === 1 ? 'game' : 'games'}` : ''}${pick.tc === 'bullet' ? `${pick.n ? ' · ' : ''}not read for openings` : ''}</p></section>`;
   },
   // a bar a month: how many games, and a tap opens that month's recap
   barsHTML(T){
@@ -501,13 +558,12 @@ const Dash = {
     const link = PERSONA === 'ready' && !Recap.on() && SITE && !(Product.me().P || {}).n ? `<div class="cta"><button class="btn primary" data-dact="connect">Connect your chess account</button></div>` : '';
     if (!T.n) return `${top}<section class="rcempty"><div class="cface">${knightSVG('think')}</div><div><h3>${Recap.busy || this.filling ? 'Reading your games…' : T.src === 'months' ? 'No games in this range' : 'No games yet'}</h3>${link}</div></section>`;
     const inb = T.inb ? Math.round(T.bp / T.inb / 2 * 10) / 10 : 0, first = T.me + T.them ? Math.round(T.me / (T.me + T.them) * 100) : 0;
-    const tiles = `<ul class="rctiles dtiles">
+    const tiles = `<ul class="rctiles dtiles ${T.inb ? 'n3' : ''}">
       ${this.tile('Games', this.n(T.n), `${this.bar(T.all)}<span class="rcsub">${this.wld3(T.all)}</span>`)}
       ${this.tile('Score', this.score(T.all) + '%', `<span class="rcsub">of the points: a win counts 1, a draw ½</span>`)}
-      ${T.now ? this.tile(`${T.tc ? T.tc[0].toUpperCase() + T.tc.slice(1) : ''} rating`, T.now, T.peak && T.peak > T.now ? `<span class="rcsub">best ${T.peak}</span>` : '<span class="rcsub">your best so far</span>') : ''}
       ${T.inb ? this.tile('Moves in the book', inb, `<span class="rcsub">${T.me + T.them ? `you're first to leave it in ${first}% of games` : 'on average, per game'}</span>`) : ''}</ul>`;
     const cols = `<section class="pcard dcol"><p class="kicker">By colour</p><ul class="dcols">${['w', 'b'].map(s => { const t = T.col[s]; return t[0] ? `<li><span class="dcn"><i class="sw ${s}" aria-hidden="true"></i>${s === 'w' ? 'White' : 'Black'}</span>${this.bar(t)}<b class="tnum">${this.score(t)}%</b><span class="rcsub">${this.n(t[0])} games · ${this.wld3(t)} · score ${this.score(t)}%</span></li>` : ''; }).join('')}</ul></section>`;
-    const chart = T.pts.length ? `<section class="pcard"><p class="kicker">${T.tc ? T.tc[0].toUpperCase() + T.tc.slice(1) + ' rating' : 'Rating'}</p>${this.lineHTML(T)}</section>` : '';
+    const chart = this.rtHTML(T);
     const bars = this.barsHTML(T), right = chart + (bars ? `<section class="pcard"><p class="kicker">Games a month</p>${bars}</section>` : '');
     // with nothing to draw over time (the book's own games) the colours stand beside the coach's read
     return `${top}${tiles}<div class="dgrid">${this.adviceHTML(T)}${right ? `<div class="dstack">${right}</div>` : cols}</div>${T.x ? this.deepHTML(T) : this.xold(T)}`;
@@ -565,6 +621,7 @@ const Dash = {
   wire(seg){
     view.querySelectorAll('[data-gseg]').forEach(b => b.onclick = () => { S.gseg = b.dataset.gseg; renderGames(); });
     view.querySelectorAll('[data-drange]').forEach(b => b.onclick = () => { S.grange = b.dataset.drange; renderGames(); });
+    view.querySelectorAll('[data-drt]').forEach(b => b.onclick = () => { if (S.grt === b.dataset.drt) return; S.grt = b.dataset.drt; renderGames(); const again = document.querySelector(`[data-drt="${S.grt}"]`); if (again) again.focus({preventScroll: true}); });
     view.querySelectorAll('[data-dact]').forEach(b => b.onclick = () => this.act(b.dataset.dact));
     view.querySelectorAll('[data-dmon]').forEach(b => { const go1 = () => { Recap.sel = b.dataset.dmon; S.gseg = 'recap'; renderGames(); pageTo(0); }; b.onclick = go1; b.onkeydown = e => { if (e.key === 'Enter') go1(); }; });
     view.querySelectorAll('[data-leak]').forEach(b => b.onclick = () => { const [s, line, kid] = b.dataset.leak.split(':'); useSide(s); openLine(line, Math.max(0, LINES[line].n.indexOf(+kid)), 'games'); });

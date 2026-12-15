@@ -1324,6 +1324,29 @@ const Recap = {
   owed(){ const now = Date.now(), prev = this.shift(this.key(now), -1), M = this.month(prev); return !!M && !M.fin && now > this.end(prev) + 36e5; },
   due(){ return !this.last() || Date.now() >= this.nextAt() || (this.owed() && Date.now() - this.last() > 36e5); },
   auto(){ if (this.can() && !this.busy && this.due()) this.check(); },
+  /* The ratings by time control, bullet too (d.recap.rh: {a, at, full, m: {month: {bullet: [the rating at the month's
+     end, its best in the month, rated games], blitz: …, rapid: …}}}). Bullet and daily games are not read for their
+     moves, but the months as they come from chess.com hold every game with the rating it left, so each month read
+     keeps its ratings (rated, keepRated); Lichess gives the whole history in one answer (lichessRated). Merged a month
+     at a time, the copy with more games; Your games draws them (Dash.ratings). */
+  rated(games, user){
+    const me = String(user || '').trim().toLowerCase(), out = {};
+    for (const g of games || []){ if (g.rules !== 'chess' || g.rated === false || !g.time_class) continue;
+      const of = p => p && String(p.username || '').toLowerCase() === me ? +p.rating || 0 : 0, r = of(g.white) || of(g.black); if (!r) continue;
+      const o = out[g.time_class] || (out[g.time_class] = [0, 0, 0, -1]);
+      if ((g.end_time || 0) >= o[3]){ o[0] = r; o[3] = g.end_time || 0; } o[1] = Math.max(o[1], r); o[2]++; }
+    for (const k in out) out[k].length = 3;
+    return out;
+  },
+  rh(){ const st = this.st(), aid = this.aid(); if (!st.rh || st.rh.a !== aid) st.rh = {a: aid, at: 0, full: 0, m: {}}; return st.rh; },
+  keepRated(k, rt){ const h = this.rh(), n = o => Object.values(o || {}).reduce((t, v) => t + (v[2] || 0), 0); if (Object.keys(rt).length && n(rt) >= n(h.m[k])){ h.m[k] = rt; h.at = Date.now(); } },
+  async lichessRated(a){
+    const r = await fetch(`https://lichess.org/api/user/${encodeURIComponent(a.user.trim())}/rating-history`); if (!r.ok) return;
+    const h = this.rh(), m = {};
+    for (const p of await r.json()){ const tc = String(p.name || '').toLowerCase(); if (!['bullet', 'blitz', 'rapid', 'classical'].includes(tc)) continue;
+      for (const [y, mo, , v] of p.points || []){ const k = `${y}-${String(mo + 1).padStart(2, '0')}`, o = (m[k] = m[k] || {})[tc] || (m[k][tc] = [0, 0, 0]); o[0] = v; o[1] = Math.max(o[1], v); } }      // (a point a day played: how many games is not said, so none are counted)
+    h.m = m; h.at = h.full = Date.now();
+  },
   // one month's games as PGN text, blitz and slower
   async read(a, k){
     const [y, m] = k.split('-');
@@ -1333,7 +1356,8 @@ const Recap = {
     }
     const r = await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(a.user.trim().toLowerCase())}/games/${y}/${m}`);
     if (r.status === 404) return ''; if (!r.ok) throw new Error('http ' + r.status);
-    return ((await r.json()).games || []).filter(g => g.rules === 'chess' && g.pgn && g.time_class !== 'daily' && g.time_class !== 'bullet').map(tagged).join('\n\n');
+    const games = (await r.json()).games || []; this.keepRated(k, this.rated(games, a.user));
+    return games.filter(g => g.rules === 'chess' && g.pgn && g.time_class !== 'daily' && g.time_class !== 'bullet').map(tagged).join('\n\n');
   },
   // a month in a few numbers: the record (and by colour), the rating through the month in the time control played
   // most, how long the games stayed in the book and who left it first, each opening met, the place the player left
@@ -1377,6 +1401,7 @@ const Recap = {
         const text = await this.read(a, k), P = await Analyze.run(text, a.user, {w: BOOKS.w.full, b: BOOKS.b.full}, p => { this.got = p.done; this.paint(true); }, packsNow());
         st.m[k] = this.sum(P, k);
       }
+      if (a.site === 'lichess') try { await this.lichessRated(a); } catch(e){}
       st.chk = Date.now(); Prog.save();
     } catch(e){ this.err = e.missing ? 'missing' : 'net'; }
     this.busy = false; this.paint();
@@ -1396,6 +1421,8 @@ const Recap = {
   },
   score(t){ return t && t[0] ? Math.round((t[1] + t[3] / 2) / t[0] * 100) : 0; },
   rating(M){ return M.rs.length && M.r0 ? M.rs[M.rs.length - 1][1] - M.r0 : 0; },
+  // the month's other ratings (bullet is never read for its moves, but its rating is kept: Recap.rated), under the tile of the one played most
+  othersHTML(k, tc){ const m = (this.rh().m || {})[k] || {}, t = ['bullet', 'blitz', 'rapid', 'classical'].filter(x => x !== tc && m[x] && m[x][0]).map(x => `${x[0].toUpperCase() + x.slice(1)} ${m[x][0]}`); return t.length ? `<span class="rcsub rcoth">${t.join(' · ')}</span>` : ''; },
   depth(M){ return M.inb ? Math.round(M.bp / M.inb / 2 * 10) / 10 : 0; },
   first(M){ return M.me + M.them ? Math.round(M.me / (M.me + M.them) * 100) : 0; },
   chName(s, id){ return ((BOOKS[s].full || BOOKS[s]).chapters.find(c => c.id === id) || {}).name || ''; },
@@ -1467,7 +1494,7 @@ const Recap = {
     const tiles = `<ul class="rctiles">
       ${tile('Games', n, `<span class="rcsub">${M.all[1]} won · ${M.all[2]} lost${M.all[3] ? ` · ${M.all[3]} drawn` : ''}</span>`)}
       ${tile('Score', s + '%', pv ? this.delta(s - this.score(pv.all), ' pts', true, pn) : '<span class="rcsub">points per game</span>')}
-      ${tile(`${M.tc ? M.tc[0].toUpperCase() + M.tc.slice(1) : 'Rating'} rating`, M.rs.length ? M.rs[M.rs.length - 1][1] : '–', M.r0 && M.rs.length ? this.delta(dr, '', true, 'the start of the month') : '<span class="rcsub">no rated games</span>')}
+      ${tile(`${M.tc ? M.tc[0].toUpperCase() + M.tc.slice(1) : 'Rating'} rating`, M.rs.length ? M.rs[M.rs.length - 1][1] : '–', (M.r0 && M.rs.length ? this.delta(dr, '', true, 'the start of the month') : '<span class="rcsub">no rated games</span>') + this.othersHTML(k, M.tc))}
       ${tile('Moves in the book', this.depth(M), pv && pv.inb ? this.delta(Math.round((this.depth(M) - this.depth(pv)) * 10) / 10, '', true, pn) : '<span class="rcsub">on average, per game</span>')}</ul>`;
     const ch = pv ? this.changes(M, pv, pn) : null;
     const chg = ch && (ch.up.length || ch.down.length) ? `<section class="pcard rcchg"><p class="kicker">Since ${pn}</p>
@@ -1800,6 +1827,7 @@ const Review = {
   },
   advance(){
     const D = S.drill; if (!D || D.kind !== 'rv' || S.view !== 'drill' || D.state !== 'play') return;
+    if (Past.wait(D, () => this.advance())) return;      // (the game's moves to this spot are still being played in)
     if (D.i >= D.moves.length) return this.finish();
     if (D.i % 2 === 0){ D.busy = false; D.tries = 0; renderDrillPanel(); return; }
     D.busy = true; const at = D.i;
@@ -1848,11 +1876,11 @@ render = function(){
 };
 // (Your games is drawn by app/dash.js, for the house playbook and a personal one alike)
 const record0 = Prog.record.bind(Prog);
-Prog.record = function(id, clean, slips){
+Prog.record = function(id, clean, slips, how){
   const before = Daily.count(), nb = Badges.n, r0 = Prog.rec(id), prev = r0 ? JSON.parse(JSON.stringify(r0)) : null;
   const D = S.view === 'drill' && S.drill && S.drill.kind === 'line' && S.drill.id === id ? S.drill : null;   // a line played in Drill: its panel speaks
   if (D && D.rv) Review.drilled(D.rv, clean);          // before the save inside the record
-  record0(id, clean, slips);
+  record0(id, clean, slips, how);
   if (D) D.note = Coach.lineNote(id, clean, prev, D);
   const day = before < DAILY && Daily.count() >= DAILY;
   if (Badges.n !== nb) return;                           // a new badge says it louder (now, or once the line is over)
@@ -1964,7 +1992,7 @@ const render1 = render;
 render = function(){ render1(); OwnerUI.paint(); syncPlay(); };
 // a level reached while a line was being played waits for the line to end
 const record1 = Prog.record;
-Prog.record = function(id, clean, slips){ record1.call(Prog, id, clean, slips); if (Lv.pending && !(S.drill && S.drill.state === 'play')) Lv.up(Lv.pending); };
+Prog.record = function(id, clean, slips, how){ record1.call(Prog, id, clean, slips, how); if (Lv.pending && !(S.drill && S.drill.state === 'play')) Lv.up(Lv.pending); };
 const refreshSoon0 = refreshSoon, refresh0 = refresh;
 refreshSoon = function(){ Lv.sync(); Lv.paint(); refreshSoon0(); };
 refresh = function(){ Lv.sync(); refresh0(); };
