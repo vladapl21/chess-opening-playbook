@@ -660,6 +660,20 @@ with sync_playwright() as p:
         box = q.evaluate("(() => { const r = document.getElementById('helpPanel').getBoundingClientRect(); return [r.left, r.top, r.right, Math.min(r.bottom, innerHeight)]; })()")
         save(q.screenshot(), 'help.png', width=1100, crop=tuple(round(v * 2) for v in box))
         c.close()
+        # Your book: the Queen's Gambit added beside the e-pawn, the e-pawn's openings switched off while it is learnt,
+        # the Slav unfolded to its lessons and one lesson to its lines, a few of them played
+        c = b.new_context(viewport={'width': 1280, 'height': 1000}, device_scale_factor=2); local_fonts(c)
+        c.add_init_script("localStorage.setItem('playbook-packs', JSON.stringify({whiteQG: 'qg'}))")
+        q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(app + '#book'); q.wait_for_function("typeof Lines !== 'undefined' && typeof COURSE !== 'undefined'"); q.wait_for_timeout(900)
+        q.evaluate("""(() => { const now = Date.now(), D = 864e5; Prog.d.packs = {whiteQG: 'qg', updated: now};
+          const T = Lines.tree('w').T, slav = T.find(x => x.C.id === 'qgslav'), ids = Lines.linesOf(slav).map(l => l.id);
+          ids.slice(0, 9).forEach((id, k) => Prog.d.lines[id] = {box: k < 4 ? 3 : 1, seen: 3, clean: k < 4 ? 3 : 1, last: now - D, due: now + 3 * D, v: VER[id] || 1});
+          Prog.d.lines[ids[9]] = {box: 0, seen: 2, clean: 0, last: now - D, due: now - 1, sl: {9: 1}, v: VER[ids[9]] || 1};
+          Lines.set(T.filter(x => !/^qg/.test(x.C.id)).map(x => [x.key, false]));
+          S.bkOpen = {[slav.key]: true, [slav.les.find(y => y.lines.length > 1).L.id]: true}; Prog.d.lvl = Level.n(); Prog.save(); Badges.queue = []; go('course'); go('book'); Coach.hush(); })()"""); q.wait_for_timeout(500)
+        q.evaluate("Coach.hush(); document.querySelectorAll('#lvup, .xpf').forEach(e => e.remove()); document.querySelector('#toast').hidden = true; document.querySelector('[data-bkopen=\"c:w:qgslav\"]').scrollIntoView({block: 'start'}); pageBy(-222)"); q.wait_for_timeout(300); q.mouse.move(1279, 999)
+        save(q.screenshot(), 'book.png')
+        c.close()
     finally:
         site.stop()
     b.close()

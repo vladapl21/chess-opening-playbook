@@ -49,6 +49,7 @@ test: build
 	$(PY) tests/e2e_fit.py
 	$(PY) tests/e2e_social.py
 	$(PY) tests/e2e_past.py
+	$(PY) tests/e2e_lines.py
 	node tests/analyze_check.js
 	node tests/insight_check.js
 	node tests/nudge_check.mjs
