@@ -185,6 +185,7 @@ with sync_playwright() as p:
     assert pg.locator('[data-sbf^="pick:"]').count() == 0 and 'After move' not in pg.inner_text('#sbside'), 'the side panel leaves the openings out and no longer carries the position'
     frm = pg.evaluate(f"[document.querySelector('#sbside .queue div:nth-child(3) small').innerText, DRILLABLE.filter(id => LINES[id].n.includes({at})).length, document.querySelector('#sbside .queue div:nth-child(3) span').innerText]")
     print('lines from the position:', frm); assert frm[0] == '/' + str(frm[1]) and frm[1] >= len(lines) and frm[2] == 'lines met', frm
+    pg.evaluate("Coach.hush()")                               # a badge earned by the games above: its bubble sits over the menu
     pg.click('#sbFromClear'); pg.wait_for_timeout(300); opts(pg)
     assert pg.evaluate("sbFrom()") is None and pg.locator('[data-sbf^="pick:"]').count() > 0
     # from a lesson: Practise from here

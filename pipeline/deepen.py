@@ -11,7 +11,10 @@ A line as written often ends when the pieces are out. From there it is continued
        The engine's own first choice is often a quiet move no one would play or remember, where an obvious move wins
        as well (a pawn push that uncovers an attack on the queen, taking back before the in-between move).
 A line never comes back to a position it has had. It goes on until the line is MIN plies long and the next step is not a forced or only move (a capture to take back, or a
-position where the second-best move is ONLY centipawns worse), and never past MAX plies. Left alone: a line that
+position where the second-best move is ONLY centipawns worse), and never past MAX plies. One thing keeps it going past
+both: your king still in the middle with the other side's queen on the board and nothing decided. A line is not over
+before you have castled (pipeline/playable.py): it goes on for CAPK plies more at most, and never past MAXK. A line
+that still has its king in the middle then is one for a hand to look at (pipeline/lint_playable.py lists it). Left alone: a line that
 already ends with a won game, a mate, or on the other side's move (a line that shows a mistake on purpose), and a stem,
 a line whose last position other lines go on from (a lesson on the first three moves is not played on into one of the
 openings that follow it).
@@ -29,10 +32,14 @@ import paths
 import packs as PK
 import expand as X
 import natural as NAT
+import playable as PL
 
 CACHE = paths.CACHE / 'deepen_cache.json'
 MIN, MAX, WIN, ONLY, DEPTH, PV = 18, 26, 350, 70, 15, 4
-RULES = f'{MIN}.{MAX}.{WIN}.{ONLY}.nat{NAT.DELTA:g}'   # part of every cache key: other limits or another way to pick, other lines
+MAXK, CAPK = 32, 14           # a line whose king is still in the middle goes on (playable.py): CAPK plies past where it
+                              # would have ended, and never past MAXK
+BEFORE = f'{MIN}.{MAX}.{WIN}.{ONLY}.nat{NAT.DELTA:g}'      # the key from before a line had to see your king castled
+RULES = f'{BEFORE}.k{MAXK}.{CAPK}.c{PL.CASTLE:g}.p{PL.VERSION}'   # part of every cache key: other limits or another way to pick, other lines
 _c = json.load(open(CACHE)) if CACHE.exists() else {}
 _dirty = False
 
@@ -62,8 +69,9 @@ def _fixed_at():
 
 
 def choose(b, path, exclude=()):
-    """Your move from a position the book has no move for yet (rule 3): what a player would find among the good moves."""
-    return NAT.pick(b, path, exclude=exclude)[0]
+    """Your move from a position the book has no move for yet (rule 3): what a player would find among the good moves,
+    castling as soon as it is one of them and nothing odd in front of an uncastled king (pipeline/playable.py)."""
+    return PL.pick(b, path, exclude=exclude)[0]
 
 
 class Seen:
@@ -79,9 +87,11 @@ class Seen:
         return None
 
 
-def extension(path, me, ctx, seen):
-    """The moves to add to a line that ends at `path` (your move was the last one)."""
-    toks = path.split(); b = board_of(path); out = []
+def extension(path, me, ctx, seen, seed=()):
+    """The moves to add to a line that ends at `path` (your move was the last one). `seed`: moves added to it before
+    that stand as they are (a line worked out before a line had to see your king castled is played on from its end:
+    what a player has learnt of it does not change)."""
+    toks = path.split(); b = board_of(path); out = list(seed)
     if b.turn == me or b.is_game_over(): return out          # ends on the other side's move, or the game is over
 
     def stand():
@@ -95,11 +105,16 @@ def extension(path, me, ctx, seen):
         b.push_san(san); r = b.epd() in been; b.pop(); return r
     made = []                 # your moves added here: (position, move), one for every pair in `out`
     barred = {}               # position -> moves that led back to it: not played there again
+    late = 0                  # plies added only because your king was still in the middle
     while True:
         n = len(toks) + len(out); cur = ' '.join(toks + out)
-        if n >= MAX or b.is_game_over(): break
+        if b.is_game_over(): break
         mine = -_best(b)[0][1]                                # the position for your side, the other side to move
-        if mine >= WIN and n >= 8 and not forcing: break      # won already: nothing left to learn by heart
+        # your king still in the middle, their queen on, nothing decided: the line is not over (CAPK plies more at most)
+        hold = PL.in_middle(b, me) and not PL.decided(b, me, mine) and late < CAPK and n < MAXK
+        won = mine >= WIN and n >= 8 and not forcing          # won already: nothing left to learn by heart
+        if (n >= MAX or won) and not hold: break
+        over = n >= MAX or won                                # past here only for the king's sake
         if not out and mine <= -200: break                    # a line that shows what goes wrong stays as written
         hs = X.human(cur)
         opp = F.REPLY.get(cur) or (hs[0][0] if hs else None)
@@ -115,7 +130,7 @@ def extension(path, me, ctx, seen):
             if k is None: b.pop(); break                      # a position of the line as written: it ends before that
             barred.setdefault(epd, set()).add(made[k][1])
             for e, s in made[k:]: seen.drop(e, ctx, s)
-            del made[k:]; del out[2 * k:]
+            del made[k:]; del out[len(seed) + 2 * k:]
             b, been, forcing = stand()
             continue
         bar = barred.get(epd, ())
@@ -123,7 +138,9 @@ def extension(path, me, ctx, seen):
         if known in legal and (known in bar or circles(known)): known = None      # the book's move here leads back: play on instead
         if n >= MIN and not forcing and not cap and known is None and not bar:
             top = _best(b)
-            if len(top) < 2 or top[0][1] - top[1][1] < ONLY: b.pop(); break    # nothing forced comes next: the line can end here
+            if len(top) < 2 or top[0][1] - top[1][1] < ONLY:  # nothing forced comes next: the line can end here
+                if not hold: b.pop(); break
+                over = True
         san = known if known in legal else choose(b, nxt)
         if san in bar or circles(san):                        # a move that only repeats: the natural one that goes somewhere new
             top = NAT.candidates(b, nxt); bad = {s for s, _ in top if s in bar or circles(s)}
@@ -131,7 +148,30 @@ def extension(path, me, ctx, seen):
             if san is None or v is None or top[0][1] - v > 150: b.pop(); break      # repeating is all there is: the line ends before it
         m = b.parse_san(san); forcing = b.is_capture(m) or b.gives_check(m)
         been.add(epd); seen.add(epd, ctx, san); made.append((epd, san)); b.push(m); been.add(b.epd()); out += [opp, san]
+        if over: late += 2
     return out
+
+
+def standing(path, ext, me):
+    """(the moves of an answer worked out before playable.py that stand, whether the line has to be played on from
+    them). They stand up to a move of yours that a player would not make in front of an uncastled king (a king walk, a
+    rook leaving its corner, the g- or h-pawn sent up the board); the line is played on when something was cut or when
+    it ends with your king in the middle, the other queen on and nothing decided."""
+    toks = path.split(); b = board_of(path)
+    if b.turn == me or not ext: keep = list(ext)
+    else:
+        keep = []; w = b.copy()
+        for k in range(0, len(ext) - 1, 2):
+            w.push_san(ext[k]); m = w.parse_san(ext[k + 1])
+            if PL.odd(w, m, PL.shares(' '.join(toks + ext[:k + 1]))) in ('king', 'rook', 'storm'): break
+            w.push(m); keep += ext[k:k + 2]
+    if len(keep) < len(ext): return keep, True
+    b = board_of(' '.join(toks + keep))
+    if b.turn == me or b.is_game_over() or not PL.in_middle(b, me): return keep, False
+    mine = sum(1 for k in range(len(toks) + len(keep)) if (k % 2 == 0) == (me == chess.WHITE))
+    if mine < 8 and not keep: return keep, False               # a short line as written: it was left alone, and still is
+    if PL.decided(b, me, -_best(b)[0][1]): return keep, False     # decided: nothing left to learn by heart
+    return keep, True
 
 
 def stale(path, ext):
@@ -190,12 +230,50 @@ def apply(lessons, me, parts, packs, quiet=False):
         return False
     stems = {paths_[i] for i in range(len(paths_)) if goes_on(i)}
     key_of = lambda path: f'{me}|{RULES}|{path}'
+    # what was worked out before a line had to see your king castled: it stands where a player can play it, and the rest
+    # is played on from the moves that stand (`seeds`), further down with the lines that are new
+    seeds = {}
+    for les, lid, path, k in lines:
+        was = f'{me}|{BEFORE}|{path}'
+        if key_of(path) in _c or was not in _c or lid in F.KEEP or path in stems: continue
+        if stale(path, _c[was]): continue                                   # overtaken by a hand fix: worked out from nothing
+        keep, more = standing(path, _c[was], side)
+        # ... and where the book as written now plays the same move from the same position (a line written since may
+        # reach a position of this answer by another order of moves, with another move: one position, one move)
+        w = board_of(path)
+        for j in range(0, len(keep) - 1, 2):
+            w.push_san(keep[j]); known = seen.get(w.epd(), ctx[les])
+            if known and known != keep[j + 1]: keep, more = keep[:j], True; break
+            w.push_san(keep[j + 1])
+        if more: seeds[path] = keep
+        else: _c[key_of(path)] = keep; _dirty = True
     old = {path for _, _, path, _ in lines if key_of(path) in _c and stale(path, _c[key_of(path)])}
     for path in old: del _c[key_of(path)]                                    # overtaken by a hand fix: worked out again below
     for les, lid, path, k in lines:                                          # then what earlier builds worked out
-        ext = _c.get(key_of(path))
+        ext = _c.get(key_of(path)) or seeds.get(path)
         if ext and path not in stems: register(path + ' ' + ' '.join(ext), ctx[les])
     new = 0
+    # The lines to play on from what stood. Where that does not get the king castled in time the moves that stood were
+    # the trouble (a king left in the middle while the pieces went elsewhere): those lines are worked out again from
+    # their written end, all of them together, since they often share their moves.
+    def unsafe(path, ext):
+        w = board_of((path + ' ' + ' '.join(ext)).strip())
+        return w.turn != side and not w.is_game_over() and PL.in_middle(w, side) and not PL.decided(w, side, -_best(w)[0][1])
+    def forget(path, ext, c):
+        w = board_of(path)
+        for s_ in ext:
+            if w.turn == side: seen.drop(w.epd(), c, s_)
+            w.push_san(s_)
+    tmp = {}
+    for les, lid, path, k in lines:
+        if path in seeds and key_of(path) not in _c and path not in tmp:
+            tmp[path] = (extension(path, side, ctx[les], seen, seeds[path]), ctx[les]); new += 1
+            if new % 25 == 0: save(); print(f'  deepen {me}: {new} lines played on from where they stood', flush=True)
+    again = [p_ for p_, (e, c) in tmp.items() if unsafe(p_, e)]
+    for p_ in again: forget(p_, tmp[p_][0], tmp[p_][1])
+    for p_ in again: tmp[p_] = (extension(p_, side, tmp[p_][1], seen, ()), tmp[p_][1])
+    for p_, (e, c) in tmp.items(): _c[key_of(p_)] = e; _dirty = True
+    if tmp and not quiet: print(f'deepen {me}: {len(tmp)} lines played on until the king is castled, {len(again)} of them from their written end', flush=True)
     for les, lid, path, k in lines:
         key = key_of(path)
         if lid in F.KEEP or path in stems: ext = []
@@ -205,13 +283,14 @@ def apply(lessons, me, parts, packs, quiet=False):
             if new % 25 == 0: save(); print(f'  deepen {me}: {new} new lines', flush=True)
         if ext: grew[lid] = len(ext)
         full = (path + ' ' + ' '.join(ext)).strip()
+        PL.prime(full.split(), side)                          # the shares pipeline/lint_playable.py reads, kept with the rest
         L = next(l for l in lessons if l['id'] == les)
         if k is None: L['path'] = full
         else: L['alts'][k] = (L['alts'][k][0], L['alts'][k][1], full)
     for k in [k for k in _c if k.startswith(me + '|') and k.split('|')[1] != RULES]: del _c[k]; _dirty = True     # worked out by an older way of picking
     used = {key_of(path) for _, _, path, _ in lines}
     for k in [k for k in _c if k.startswith(f'{me}|{RULES}|') and k not in used]: del _c[k]; _dirty = True     # a line no lesson has any more
-    save()
+    save(); NAT.save()
     if new:                                                   # the engine was started for the new lines: quit it here, not at exit
         import draft
         if draft._eng is not None: draft._eng.quit(); draft._eng = None

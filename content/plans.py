@@ -844,6 +844,46 @@ LW = {
     ('pieces', 'So the dark bishop comes out with an attack on the queen, to pull her away from that pawn.')]),
 }
 LB = {
+  # the French with the f-pawn up and the middle shut (content/playable_ok.py: the king stays where it is, on purpose)
+  'bfr-f4-e5': dict(h='The middle is shut: your king stays, and you play on the queenside', b=[
+    ('king', 'White\'s pawns point at the kingside, so castling short walks into them. Behind the closed middle your king is safe where it stands.'),
+    ('pieces', 'Your bishop and queen hold the light squares on the queenside: the bishop sits in front of White\'s c-pawn, and your rook is on the c-file.'),
+    ('target', 'White\'s c-pawn can\'t move and no pawn can guard it.'),
+    ('them', 'White wants to push the kingside pawns. Castle only if the middle opens.')]),
+  'bfr-f4-e5c3': dict(h='The middle is shut: your king stays, and you play on the queenside', b=[
+    ('king', 'White\'s pawns point at the kingside, so castling short walks into them. Behind the closed middle your king is safe where it stands.'),
+    ('pieces', 'Your bishop and queen hold the light squares on the queenside: the bishop sits in front of White\'s c-pawn, and your rook is on the c-file.'),
+    ('target', 'White\'s c-pawn can\'t move and no pawn can guard it.'),
+    ('them', 'White wants to push the kingside pawns. Castle only if the middle opens.')]),
+  'bfr-f4-e5nf3c3': dict(h='The middle is shut: your king stays, and you play on the queenside', b=[
+    ('king', 'White\'s pawns point at the kingside, so castling short walks into them. Behind the closed middle your king is safe where it stands.'),
+    ('pieces', 'Your bishop and queen hold the light squares on the queenside: the bishop sits in front of White\'s c-pawn, and your rook is on the c-file.'),
+    ('target', 'White\'s c-pawn can\'t move and no pawn can guard it.'),
+    ('them', 'White wants to push the kingside pawns. Castle only if the middle opens.')]),
+  # the Kan with the e-pawn won (content/playable_ok.py: the line ends a move short of castling)
+  'bsi-open': dict(h='A pawn up: queens off, then castle', b=[
+    ('pieces', 'Your queen stands beside White\'s. If White takes, the b-pawn takes back; with the queens off, the extra pawn counts for more.'),
+    ('king', 'Castle short next: the bishop is out and nothing stands in the way.'),
+    ('pawns', 'Trade pieces, not pawns.')]),
+  'bsi-open-nc3': dict(h='A pawn up: queens off, then castle', b=[
+    ('pieces', 'Your queen stands beside White\'s. If White takes, the b-pawn takes back; with the queens off, the extra pawn counts for more.'),
+    ('king', 'Castle short next: the bishop is out and nothing stands in the way.'),
+    ('pawns', 'Trade pieces, not pawns.')]),
+  'bsi-d4-nf3': dict(h='A pawn up: queens off, then castle', b=[
+    ('pieces', 'Your queen stands beside White\'s. If White takes, the b-pawn takes back; with the queens off, the extra pawn counts for more.'),
+    ('king', 'Castle short next: the bishop is out and nothing stands in the way.'),
+    ('pawns', 'Trade pieces, not pawns.')]),
+  # the Italian's pawns at the king that castled into the pin (content/playable_ok.py)
+  'bi-oo-bg5': dict(h='Your pawns went at the castled king: yours stays in the middle for now', b=[
+    ('pawns', 'White castled into the pin, so your g- and h-pawns went at the king. The h-file is open for your rook.'),
+    ('king', 'Your own king stays in the middle for now: castle long once the queen has moved.'),
+    ('pieces', 'The knight in the middle hits White\'s c-pawn.'),
+    ('them', 'White\'s queen is in among your pieces and short of squares.')]),
+  'ba-bc4-nf3oo': dict(h='Your pawns went at the castled king: yours stays in the middle for now', b=[
+    ('pawns', 'White castled into the pin, so your g- and h-pawns went at the king. The h-file is open for your rook.'),
+    ('king', 'Your own king stays in the middle for now: castle long once the queen has moved.'),
+    ('pieces', 'The knight in the middle hits White\'s c-pawn.'),
+    ('them', 'White\'s queen is in among your pieces and short of squares.')]),
   'ba-odd2-g3exd5qf3': dict(h='Knight into the middle, castle long', b=[
     ('pieces', 'The queen\'s knight jumps into the middle and hits White\'s queen, which has to go back home.'),
     ('king', 'The other knight follows it into the middle, the light bishop comes out and you castle long.'),

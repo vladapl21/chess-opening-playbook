@@ -4,9 +4,10 @@ in PACKS, content2_meta.py: a player holds it with the e-pawn repertoire, and sw
 One setup in one order: d-pawn, c-pawn, queen's knight, e-pawn one square, king's knight, bishop in front of the queen,
 castle, then the e-pawn again. Against an early light bishop: trade the c-pawn for the d-pawn and bring the queen out at
 the b-pawn. Five lines were given move for move by a coach and are kept as given. Everywhere else the lines were drafted
-with pipeline/draft.py and pipeline/tricky.py: Black's moves by the Maia 1300/1500 odds, yours the move that does best
-against what club players answer, among the moves within half a pawn of Stockfish 17.1's best, with the setup's next
-move preferred. SAN is internal; notes are plain English."""
+with pipeline/draft.py: Black's moves by the Maia 1300/1500 odds, yours a move a player can play (pipeline/playable.py):
+the setup's next move, castling as soon as it is a good move, a piece coming out or a centre pawn while the king is in
+the middle, and otherwise the move players make most among the good ones (Stockfish 17.1 says which are good), with a
+trap set where a natural move sets one. SAN is internal; notes are plain English."""
 from content import n, J, L, PARTS
 
 PARTS.extend([
@@ -54,8 +55,8 @@ L('gs-qc7', 'gs-bf5', 'Slav Defense: the queen steps aside', 'The knight takes t
   why='Black keeps the knights on. Then the d-pawn has one guard too few, and you take it. The line runs long, and your king ends up in front of its pawns with a piece more.', outcome='A piece up')
 L('gs-b6', 'gs-bf5', 'Slav Defense: the b-pawn guards itself', 'Bishop check first, then the d-pawn falls', 'common',
   'd4 d5 c4 c6 Nc3 Nf6 e3 Bf5 cxd5 cxd5 Qb3 b6 Bb5+ Nbd7 Nxd5 Nxd5 Qxd5 e6 Bxd7+',
-  alts=[('gs-b6-qc7', 'Queen comes out', 'd4 d5 c4 c6 Nc3 Nf6 e3 Bf5 cxd5 cxd5 Qb3 Qc7 Nxd5 Nxd5 Qxd5 e6 Qb3'),
-        ('gs-b6-e6', 'Small e-pawn move', 'd4 d5 c4 c6 Nc3 Nf6 e3 Bf5 cxd5 cxd5 Qb3 e6 Nf3 b6 Bb5+ Nbd7 e4'),
+  alts=[('gs-b6-e6', 'Small e-pawn move', 'd4 d5 c4 c6 Nc3 Nf6 e3 Bf5 cxd5 cxd5 Qb3 e6 Nf3 b6 Bb5+ Nbd7 e4'),
+        ('gs-b6-qc7', 'Queen comes out', 'd4 d5 c4 c6 Nc3 Nf6 e3 Bf5 cxd5 cxd5 Qb3 Qc7 Nxd5 Nxd5 Qxd5 e6 Qb5+ Nc6 Nf3'),
         ('gs-b6-bd7', 'Bishop blocks the check', 'd4 d5 c4 c6 Nc3 Nf6 e3 Bf5 cxd5 cxd5 Qb3 b6 Bb5+ Bd7 Nxd5 Nxd5 Qxd5 Bxb5 Qxb5+')],
   why='The b-pawn steps up, or the queen guards from the side. A bishop check pulls a guard away from the d-pawn.', outcome='A pawn up')
 L('gs-nxd5', 'gs-bf5', 'Slav Defense: the knight takes back', 'King\'s knight out, then the queen at the b-pawn', 'common',
@@ -63,14 +64,14 @@ L('gs-nxd5', 'gs-bf5', 'Slav Defense: the knight takes back', 'King\'s knight ou
   alts=[('gs-nxd5-e6', 'Small e-pawn move', 'd4 d5 c4 c6 Nc3 Nf6 e3 Bf5 cxd5 Nxd5 Nf3 e6 Qb3 Qc7 e4')],
   why='One in four takes back with the knight to keep the pawns tidy. The queen still comes out at the b-pawn the bishop left.', outcome='Better for you')
 L('gs-bg4', 'gs-bf5', 'Slav Defense: the bishop goes the other way', 'The queen comes out at once', 'common',
-  'd4 d5 c4 c6 Nc3 Nf6 e3 Bg4 Qb3 b6 cxd5 cxd5 Bb5+ Nbd7 f3',
-  alts=[('gs-bg4-qc7', 'Queen comes out', 'd4 d5 c4 c6 Nc3 Nf6 e3 Bg4 Qb3 Qc7 cxd5 cxd5 Nxd5 Nxd5 Qxd5 e6 Qc4'),
-        ('gs-bg4-e6', 'Small e-pawn move', 'd4 d5 c4 c6 Nc3 Nf6 e3 Bg4 Qb3 e6 Qxb7 Nbd7 c5 Be7 Qxc6 O-O Be2')],
-  why='The bishop comes at your queen\'s diagonal instead. It left the b-pawn all the same, and the queen goes straight at it.', outcome='A pawn up or the bishop pair')
+  'd4 d5 c4 c6 Nc3 Nf6 e3 Bg4 Qb3 e6 Qxb7 Nbd7 Qxc6 Rc8 Qa4',
+  alts=[('gs-bg4-qc7', 'Queen comes out', 'd4 d5 c4 c6 Nc3 Nf6 e3 Bg4 Qb3 Qc7 cxd5 cxd5 Nxd5 Nxd5 Qxd5 e6 Qb5+ Nc6 Bd2'),
+        ('gs-bg4-b6', 'Small b-pawn move', 'd4 d5 c4 c6 Nc3 Nf6 e3 Bg4 Qb3 b6 cxd5 cxd5 Bb5+ Nbd7 Nxd5 Nxd5 Qxd5 e6 Bxd7+')],
+  why='The bishop comes at your queen\'s diagonal instead. It left the b-pawn all the same, and the queen goes straight at it.', outcome='A pawn up, often two')
 L('gs-bf53', 'gs-bf5', 'Slav Defense: the bishop a move early', 'The queen comes out before the e-pawn moves', 'common',
   'd4 d5 c4 c6 Nc3 Bf5 Qb3 b6 cxd5 cxd5 Nf3 e6 e4 dxe4 Bb5+ Nd7 Ne5',
-  alts=[('gs-bf53-e6', 'Small e-pawn move', 'd4 d5 c4 c6 Nc3 Bf5 Qb3 e6 cxd5 cxd5 e4 dxe4 Qxb7 Nd7 Bf4'),
-        ('gs-bf53-qc7', 'Queen comes out', 'd4 d5 c4 c6 Nc3 Bf5 Qb3 Qc7 cxd5 cxd5 Nxd5 Qa5+ Bd2'),
+  alts=[('gs-bf53-qc7', 'Queen comes out', 'd4 d5 c4 c6 Nc3 Bf5 Qb3 Qc7 cxd5 cxd5 Nxd5 Qa5+ Bd2'),
+        ('gs-bf53-e6', 'Small e-pawn move', 'd4 d5 c4 c6 Nc3 Bf5 Qb3 e6 Qxb7 Nd7 Qxc6 Rc8 Qa6 Rxc4 e4'),
         ('gs-bf53-qb6', 'Queen comes out on move 4', 'd4 d5 c4 c6 Nc3 Bf5 Qb3 Qb6 cxd5 Qxb3 axb3 cxd5 Nxd5 Na6 Rxa6 bxa6 Nc7+ Kd7 Nxa8')],
   why='The bishop comes out before the knight. The same queen move works a move sooner.', outcome='A pawn up')
 L('gs-semi', 'gs-semi', 'Semi-Slav Defense: the setup, then the e-pawn', 'Knight, bishop, castle, then the e-pawn again: the attack plays itself', 'core',
@@ -85,7 +86,7 @@ L('gs-4th', 'gs-semi', 'Slav Defense: the fianchetto', 'The setup, move for move
   'd4 d5 c4 c6 Nc3 Nf6 e3 g6 Nf3 Bg7 Bd3 O-O O-O Bg4 h3',
   why='Black fianchettoes behind the c-pawn. Nothing changes for you.', outcome='A little better for you')
 L('gs-dxc4', 'gs-side', 'Slav Defense: Black takes the c-pawn', 'E-pawn one square, and the a-pawn when the b-pawn guards', 'common',
-  'd4 d5 c4 c6 Nc3 dxc4 e3 b5 a4 a6 axb5 cxb5 Nxb5 Bb7 Na3',
+  'd4 d5 c4 c6 Nc3 dxc4 e3 b5 a4 a6 axb5 cxb5 Nxb5 Bb7 Nc3',
   alts=[('gs-dxc4-b4', 'Small b-pawn move', 'd4 d5 c4 c6 Nc3 dxc4 e3 b5 a4 b4 Ne4 c3 bxc3 bxc3 Ba3'),
         ('gs-dxc4-nf6', 'King\'s knight out', 'd4 d5 c4 c6 Nc3 dxc4 e3 Nf6 Bxc4 e6 Nf3 Bb4 O-O O-O a3')],
   why='Black takes and means to hold on with the b-pawn. The e-pawn opens your bishop\'s way to it, and the a-pawn breaks the guard.', outcome='The pawn back, and more')
@@ -99,85 +100,87 @@ L('gs-rest', 'gs-side', 'Slav Defense: other move orders', 'The c-pawn on move o
 L('ga-b5', 'ga-hold', 'Queen\'s Gambit Accepted: the queen trick', 'A-pawn at the b-pawn, trade, then the queen on the long diagonal', 'core',
   'd4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5 Qf3 Nc6 Qxc6+ Bd7 Qa6',
   alts=[('ga-b5-bb7', 'Fianchetto', 'd4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5 Qf3 Bb7 Qxb7 Nd7 Qxb5 Rb8 Qa4'),
-        ('ga-b5-nf6', 'King\'s knight out', 'd4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5 Qf3 Nf6 Qxa8 Qc7 Rxa7 Qb6 Bd2'),
-        ('ga-b5-qc7', 'Queen comes out', 'd4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5 Qf3 Qc7 Qxa8 Bb7 Rxa7 Bxa8 Rxc7 e6 Rc8+')],
+        ('ga-b5-qc7', 'Queen comes out', 'd4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5 Qf3 Qc7 Qxa8 Bb7 Rxa7 Bxa8 Rxc7 e6 Rc8+'),
+        ('ga-b5-nf6', 'King\'s knight out', 'd4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5 Qf3 Nf6 Qxa8 Qc7 Qxa7 Qxa7 Rxa7 Nc6 Rc7')],
   why='One in three who take the pawn try to keep it with the b-pawn. Two pawn moves open the long diagonal, and your queen lands on it with the rook in her sights.', outcome='A piece up')
 L('ga-b5x', 'ga-hold', 'Queen\'s Gambit Accepted: other ways to hold the pawn', 'The a-pawn first, every time', 'common',
   'd4 d5 c4 dxc4 e3 b5 a4 Bd7 axb5 Bxb5 Nc3 c6 b3 cxb3 Nxb5 cxb5 Bxb5+ Nd7 Qxb3',
   alts=[('ga-b5x-ba6', 'Bishop out', 'd4 d5 c4 dxc4 e3 b5 a4 Ba6 axb5 Bxb5 Nc3'),
         ('ga-b5x-ba6v2', 'Bishop steps back', 'd4 d5 c4 dxc4 e3 b5 a4 Bd7 axb5 Bxb5 Nc3 Ba6 Qf3'),
         ('ga-b5x-qd7', 'Queen comes out', 'd4 d5 c4 dxc4 e3 b5 a4 Bd7 axb5 Bxb5 Nc3 Qd7 Nf3'),
-        ('ga-b5x-a6', 'Small a-pawn move', 'd4 d5 c4 dxc4 e3 b5 a4 a6 axb5 Bb7 bxa6 Rxa6 Rxa6 Bxa6 Nd2'),
-        ('ga-b5x-a6v2', 'Small a-pawn move on move 6', 'd4 d5 c4 dxc4 e3 b5 a4 Bd7 axb5 Bxb5 Nc3 a6 Nxb5 axb5 Rxa8 e6 Nf3'),
-        ('ga-b5x-bxa4', 'Pawn takes the pawn', 'd4 d5 c4 dxc4 e3 b5 a4 bxa4 Bxc4 Bd7 Qf3 Bc6 Qxf7+ Kd7 Qf5+ Ke8 Bf7#')],
+        ('ga-b5x-a6', 'Small a-pawn move', 'd4 d5 c4 dxc4 e3 b5 a4 Bd7 axb5 Bxb5 Nc3 a6 Nxb5 axb5 Rxa8 e6 Nf3'),
+        ('ga-b5x-a6v2', 'Small a-pawn move on move 4', 'd4 d5 c4 dxc4 e3 b5 a4 a6 axb5 Bb7 Nc3 axb5 Rxa8 Bxa8 Nxb5 c6 Nc3'),
+        ('ga-b5x-bxa4', 'Pawn takes the pawn', 'd4 d5 c4 dxc4 e3 b5 a4 bxa4 Bxc4 Bd7 Nf3 e6 O-O Nf6 Nc3')],
   why='The bishop or the a-pawn backs the b-pawn up instead. The a-pawn still breaks the chain, and the pawn comes back with interest.', outcome='The pawn back, and more')
-L('ga-be6', 'ga-hold', 'Queen\'s Gambit Accepted: the bishop guards the pawn', 'Knight out, then the e-pawn takes the middle', 'common',
-  'd4 d5 c4 dxc4 e3 Be6 Nc3 Nf6 e4 Bg4 f3 Bh5 h4 e6 g4',
-  alts=[('ga-be6-nc6', 'Queen\'s knight out', 'd4 d5 c4 dxc4 e3 Be6 Nc3 Nc6 d5 Bxd5 Nxd5 e6 Nc3 Qxd1+ Kxd1 O-O-O+ Bd2'),
-        ('ga-be6-a6', 'Small a-pawn move', 'd4 d5 c4 dxc4 e3 Be6 Nc3 a6 a4 Nf6 e4 Bg4 f3 Bh5 h4'),
-        ('ga-be6-c6', 'Small c-pawn move', 'd4 d5 c4 dxc4 e3 Be6 Nc3 Nf6 e4 c6 a4 Qa5 Bd2 Qb6 Nf3'),
-        ('ga-be6-c6v2', 'Small c-pawn move on move 4', 'd4 d5 c4 dxc4 e3 Be6 Nc3 c6 Nf3 b5 Be2 Nf6 O-O g6 Ng5')],
-  why='The bishop guards the pawn from in front of its own e-pawn. It is in the way there, and your pawns roll at it.', outcome='A big center')
+L('ga-be6', 'ga-hold', 'Queen\'s Gambit Accepted: the bishop guards the pawn', 'Knight out, then a center pawn goes at the bishop', 'common',
+  'd4 d5 c4 dxc4 e3 Be6 Nc3 Nc6 d5 Bxd5 Qxd5 Qxd5 Nxd5 O-O-O Nc3',
+  alts=[('ga-be6-nf6', 'King\'s knight out', 'd4 d5 c4 dxc4 e3 Be6 Nc3 Nf6 e4 Bg4 f3 Bh5 Bxc4 e6 Nge2'),
+        ('ga-be6-nf6c6', 'King\'s knight out, then small c-pawn move', 'd4 d5 c4 dxc4 e3 Be6 Nc3 Nf6 e4 c6 a4 Qa5 Bd2 Qb6 Nf3'),
+        ('ga-be6-a6', 'Small a-pawn move', 'd4 d5 c4 dxc4 e3 Be6 Nc3 a6 Nf3 b5 Be2 c6 O-O Nf6 e4'),
+        ('ga-be6-c6', 'Small c-pawn move', 'd4 d5 c4 dxc4 e3 Be6 Nc3 c6 Nf3 b5 Be2 Nf6 O-O g6 b3')],
+  why='The bishop guards the pawn from in front of its own e-pawn. It is in the way there, and your center pawns go at it: the d-pawn forks it with a knight that comes out to the usual square.', outcome='A big center, or a piece')
 L('ga-nf6', 'ga-back', 'Queen\'s Gambit Accepted: the knight comes out', 'Bishop takes the pawn back; then the setup', 'core',
-  'd4 d5 c4 dxc4 e3 Nf6 Bxc4 e6 Nc3 Bb4 Nf3 Bxc3+ bxc3 O-O Bd3',
-  alts=[('ga-nf6-nc6', 'Queen\'s knight out', 'd4 d5 c4 dxc4 e3 Nf6 Bxc4 Nc6 Nf3 e6 Nc3'),
-        ('ga-nf6-oo', 'Castles', 'd4 d5 c4 dxc4 e3 Nf6 Bxc4 e6 Nc3 Bb4 Nf3 O-O Bd3 Nc6 O-O'),
-        ('ga-nf6-ne4', 'Knight jumps forward', 'd4 d5 c4 dxc4 e3 Nf6 Bxc4 e6 Nc3 Bb4 Nf3 Ne4 O-O Nxc3 bxc3 Bxc3 Rb1'),
-        ('ga-nf6-bg4', 'Bishop out to the side', 'd4 d5 c4 dxc4 e3 Nf6 Bxc4 Bg4 Ne2 e6 Nbc3 Bb4 f3 Bh5 Qa4+ Nc6 Ba6'),
-        ('ga-nf6-nc6v2', 'Queen\'s knight out on move 5', 'd4 d5 c4 dxc4 e3 Nf6 Bxc4 e6 Nc3 Nc6 Nf3 Bb4 a3 Bxc3+ bxc3 O-O O-O'),
+  'd4 d5 c4 dxc4 e3 Nf6 Bxc4 e6 Nc3 Bb4 Nf3 Bxc3+ bxc3 O-O O-O',
+  alts=[('ga-nf6-ne4', 'Knight jumps forward', 'd4 d5 c4 dxc4 e3 Nf6 Bxc4 e6 Nc3 Bb4 Nf3 Ne4 O-O Nxc3 bxc3 Bxc3 Rb1'),
+        ('ga-nf6-nc6', 'Queen\'s knight out', 'd4 d5 c4 dxc4 e3 Nf6 Bxc4 Nc6 Nf3 e6 O-O Bd6 Nbd2 O-O e4'),
+        ('ga-nf6-nc6v2', 'Queen\'s knight out on move 5', 'd4 d5 c4 dxc4 e3 Nf6 Bxc4 e6 Nc3 Nc6 Nf3 Bb4 O-O O-O Qc2'),
+        ('ga-nf6-bg4', 'Bishop out to the side', 'd4 d5 c4 dxc4 e3 Nf6 Bxc4 Bg4 Ne2 e6 O-O Bd6 f3 Bh5 e4'),
         ('ga-nf6-bf5', 'Light bishop out', 'd4 d5 c4 dxc4 e3 Nf6 Bxc4 Bf5 Qb3 e6 Nc3 b6 Nf3 Nc6 Bb5'),
-        ('ga-nf6-a6', 'Small a-pawn move', 'd4 d5 c4 dxc4 e3 Nf6 Bxc4 e6 Nc3 a6 Nf3 b5 Bd3 Bb7 Qe2'),
-        ('ga-nf6-be7', 'Bishop to the quiet square', 'd4 d5 c4 dxc4 e3 Nf6 Bxc4 e6 Nc3 Be7 Nf3 O-O Qe2 a6 e4'),
-        ('ga-nf6-nc6bg4', 'Queen\'s knight out, then bishop pins the knight', 'd4 d5 c4 dxc4 e3 Nf6 Bxc4 Nc6 Nf3 Bg4 Qb3 e6 Qxb7 Na5 Bb5+ Nd7 Bxd7+ Kxd7 Ne5+')],
+        ('ga-nf6-a6', 'Small a-pawn move', 'd4 d5 c4 dxc4 e3 Nf6 Bxc4 e6 Nc3 a6 Nf3 b5 Bd3 Bb7 O-O'),
+        ('ga-nf6-be7', 'Bishop to the quiet square', 'd4 d5 c4 dxc4 e3 Nf6 Bxc4 e6 Nc3 Be7 Nf3 O-O O-O a6 e4'),
+        ('ga-nf6-nc6bg4', 'Queen\'s knight out, then bishop pins the knight', 'd4 d5 c4 dxc4 e3 Nf6 Bxc4 Nc6 Nf3 Bg4 Qb3 e6 Qxb7 Na5 Bb5+ Nd7 Bxd7+ Kxd7 Qb5+'),
+        ('ga-nf6-oo', 'Castles', 'd4 d5 c4 dxc4 e3 Nf6 Bxc4 e6 Nc3 Bb4 Nf3 O-O O-O Bxc3 bxc3 Ne4 Qc2')],
   why='Four in ten give the pawn back and develop. The bishop takes it, and your setup comes out a move ahead of Black\'s.', outcome='A free game for your pieces')
 L('ga-e6', 'ga-back', 'Queen\'s Gambit Accepted: the e-pawn one square', 'Knight out, bishop takes back', 'common',
-  'd4 d5 c4 dxc4 e3 e6 Nf3 Bb4+ Bd2 Bxd2+ Nbxd2 b5 Ne5 Bb7 a4',
+  'd4 d5 c4 dxc4 e3 e6 Nf3 Bb4+ Bd2 Bxd2+ Nbxd2 b5 a4 c6 axb5 cxb5 b3',
   alts=[('ga-e6-nf6', 'Traditional System', 'd4 d5 c4 dxc4 e3 e6 Nf3 Nf6 Bxc4 Bb4+ Nc3'),
-        ('ga-e6-nf6nc6', 'Traditional System, then queen\'s knight out', 'd4 d5 c4 dxc4 e3 e6 Nf3 Nf6 Bxc4 Nc6 Nc3'),
-        ('ga-e6-nf6be7', 'Traditional System, then bishop to the quiet square', 'd4 d5 c4 dxc4 e3 e6 Nf3 Nf6 Bxc4 Be7 Nc3'),
-        ('ga-e6-nc6', 'Queen\'s knight out', 'd4 d5 c4 dxc4 e3 e6 Nf3 Nc6 Bxc4 Nf6 Nc3'),
-        ('ga-e6-b5', 'B-pawn two squares', 'd4 d5 c4 dxc4 e3 e6 Nf3 b5 a4 c6 Nc3 Bb4 Bd2 Bxc3 Bxc3 Nf6 axb5 cxb5 b3'),
-        ('ga-e6-b5bd7', 'B-pawn two squares, then bishop beside the queen', 'd4 d5 c4 dxc4 e3 e6 Nf3 b5 a4 Bd7 Ne5 Bb4+ Bd2 Bxd2+ Nxd2 Nf6 Qf3')],
+        ('ga-e6-nf6nc6', 'Traditional System, then queen\'s knight out', 'd4 d5 c4 dxc4 e3 e6 Nf3 Nf6 Bxc4 Nc6 O-O'),
+        ('ga-e6-nc6', 'Queen\'s knight out', 'd4 d5 c4 dxc4 e3 e6 Nf3 Nc6 Bxc4 Nf6 O-O'),
+        ('ga-e6-nf6be7', 'Traditional System, then bishop to the quiet square', 'd4 d5 c4 dxc4 e3 e6 Nf3 Nf6 Bxc4 Be7 O-O O-O Nc3'),
+        ('ga-e6-b5', 'B-pawn two squares', 'd4 d5 c4 dxc4 e3 e6 Nf3 b5 a4 Bd7 axb5 Bxb5 Nc3 c6 Nxb5 cxb5 Bd2'),
+        ('ga-e6-b5c6', 'B-pawn two squares, then small c-pawn move', 'd4 d5 c4 dxc4 e3 e6 Nf3 b5 a4 c6 Nc3 Bb4 Bd2 Bxc3 Bxc3 Nf6 axb5 cxb5 b3')],
   why='Black lets the bishop out before anything else. The king\'s knight comes out first here, so a bishop check can be blocked.', outcome='Equal, with more room')
 L('ga-e5', 'ga-back', 'Queen\'s Gambit Accepted: the e-pawn strikes back', 'Bishop takes the c-pawn; if Black grabs, the bishop takes f7', 'common',
   'd4 d5 c4 dxc4 e3 e5 Bxc4 exd4 Nf3 dxe3 Bxf7+ Ke7 Qb3',
-  alts=[('ga-e5-kxf7', 'King takes back', 'd4 d5 c4 dxc4 e3 e5 Bxc4 exd4 Nf3 dxe3 Bxf7+ Kxf7 Qxd8 exf2+ Kxf2 Bc5+ Ke1'),
+  alts=[('ga-e5-kxf7', 'King takes back', 'd4 d5 c4 dxc4 e3 e5 Bxc4 exd4 Nf3 dxe3 Bxf7+ Kxf7 Qxd8 exf2+ Kxf2 Bc5+ Kf1'),
         ('ga-e5-bb4', 'Bishop gives check', 'd4 d5 c4 dxc4 e3 e5 Bxc4 exd4 Nf3 Bb4+ Bd2 Bxd2+ Qxd2 dxe3 Bxf7+ Kxf7 Qxd8 exf2+ Kxf2')],
   why='Black hits your d-pawn at once. Take the c-pawn back and let Black take: one pawn too many, and the bishop takes on f7 with the queen behind it.', outcome='Winning if Black grabs')
 L('ga-nc6', 'ga-back', 'Queen\'s Gambit Accepted: the queen\'s knight', 'Knight out; the d-pawn pushes when a piece stands in front of it', 'common',
   'd4 d5 c4 dxc4 e3 Nc6 Nc3 Bf5 e4 Bg6 d5 Ne5 f4',
   alts=[('ga-nc6-be6', 'Bishop behind the center pawns', 'd4 d5 c4 dxc4 e3 Nc6 Nc3 Be6 d5'),
-        ('ga-nc6-nf6', 'King\'s knight out', 'd4 d5 c4 dxc4 e3 Nc6 Nc3 Nf6 Nf3 Bg4 Bxc4 e6 h3 Bh5 Bb5'),
-        ('ga-nc6-e6', 'Small e-pawn move', 'd4 d5 c4 dxc4 e3 Nc6 Nc3 e6 Nf3 Bb4 Bxc4 Nf6 a3'),
+        ('ga-nc6-nf6', 'King\'s knight out', 'd4 d5 c4 dxc4 e3 Nc6 Nc3 Nf6 Nf3 Bg4 Bxc4 e6 O-O Bb4 Bd3'),
+        ('ga-nc6-e6', 'Small e-pawn move', 'd4 d5 c4 dxc4 e3 Nc6 Nc3 e6 Nf3 Bb4 Bxc4 Nf6 O-O'),
         ('ga-nc6-e5', 'E-pawn two squares', 'd4 d5 c4 dxc4 e3 Nc6 Nc3 e5 d5 Nb4 Bxc4 Bf5 e4 Bg6 a3'),
-        ('ga-nc6-e5nce7', 'E-pawn two squares, then knight steps back', 'd4 d5 c4 dxc4 e3 Nc6 Nc3 e5 d5 Nce7 Nf3 Bg4 Bxc4 Bxf3 Qxf3 Nf6 Bb5+ c6 dxc6')],
+        ('ga-nc6-e5nce7', 'E-pawn two squares, then knight steps back', 'd4 d5 c4 dxc4 e3 Nc6 Nc3 e5 d5 Nce7 Nf3 Bg4 Bxc4 Bxf3 Qxf3 Nf6 O-O')],
   why='The knight eyes your d-pawn. Whenever a piece lands in front of that pawn, it goes forward and hits it.', outcome='Better for you')
-L('ga-bf5', 'ga-back', 'Queen\'s Gambit Accepted: the bishop comes out', 'The queen hits the bishop and the b-pawn at once', 'rare',
-  'd4 d5 c4 dxc4 e3 Bf5 Qf3 e6 Qxb7 Nd7 Nc3 Ngf6 Nf3 Bd6 Qc6',
-  alts=[('ga-bf5-bxb1', 'Bishop takes the knight', 'd4 d5 c4 dxc4 e3 Bf5 Qf3 Bxb1 Qxb7 Nd7 Rxb1 Rb8 Qxa7 e6 Bd2'),
-        ('ga-bf5-bg6', 'Bishop steps back', 'd4 d5 c4 dxc4 e3 Bf5 Qf3 Bg6 Qxb7 Nd7 Bxc4 e6 Nc3 Ngf6 Nf3')],
-  why='The bishop comes out and leaves the b-pawn behind, as in the Slav. Here the queen goes to the long diagonal and hits both.', outcome='A pawn up')
+L('ga-bf5', 'ga-back', 'Queen\'s Gambit Accepted: the bishop comes out', 'Bishop takes the pawn back, then the queen at the b-pawn', 'rare',
+  'd4 d5 c4 dxc4 e3 Bf5 Bxc4 Nc6 Nc3 Nb4 e4',
+  alts=[('ga-bf5-nf6', 'King\'s knight out', 'd4 d5 c4 dxc4 e3 Bf5 Bxc4 Nf6 Qb3'),
+        ('ga-bf5-e6', 'Small e-pawn move', 'd4 d5 c4 dxc4 e3 Bf5 Bxc4 e6 Qb3 b6 Nc3 Nf6 Nf3'),
+        ('ga-bf5-bxb1', 'Bishop takes the knight', 'd4 d5 c4 dxc4 e3 Bf5 Bxc4 Bxb1 Rxb1 e6 Qb3 b6 Nf3 Nf6 O-O')],
+  why='The bishop comes out and leaves the b-pawn behind, as in the Slav. Take the c-pawn back first, and then the queen comes out at the pawn the bishop left.', outcome='A lead in development')
 L('gd-main', 'gd-main', 'Queen\'s Gambit Declined: the setup', 'E-pawn, knight, bishop, castle: the same order as against the Slav', 'core',
   'd4 d5 c4 e6 Nc3 Nf6 e3 Be7 Nf3 O-O Bd3 c5 O-O cxd4 exd4 Nc6 a3',
   alts=[('gd-main-nc6', 'Queen\'s knight out', 'd4 d5 c4 e6 Nc3 Nf6 e3 Nc6 Nf3'),
-        ('gd-main-c5', 'C-pawn two squares', 'd4 d5 c4 e6 Nc3 Nf6 e3 c5 Nf3 Nc6 Bd3 cxd4 cxd5 dxc3 dxc6 cxb2 Bxb2 bxc6 O-O'),
-        ('gd-main-c5cxd4', 'C-pawn two squares, then pawn takes the pawn', 'd4 d5 c4 e6 Nc3 Nf6 e3 c5 Nf3 cxd4 Nxd4 Bb4 Qa4+ Nc6 Nxc6 Bxc3+ bxc3 bxc6 cxd5'),
+        ('gd-main-c5', 'C-pawn two squares', 'd4 d5 c4 e6 Nc3 Nf6 e3 c5 Nf3 Nc6 Bd3 cxd4 exd4 Bb4 O-O'),
+        ('gd-main-c5cxd4', 'C-pawn two squares, then pawn takes the pawn', 'd4 d5 c4 e6 Nc3 Nf6 e3 c5 Nf3 cxd4 exd4 Bb4 Bd3 O-O O-O'),
         ('gd-main-nc6v2', 'Queen\'s knight out on move 6', 'd4 d5 c4 e6 Nc3 Nf6 e3 Be7 Nf3 O-O Bd3 Nc6 O-O Nb4 Be2')],
   why='The most common answer of all: Black holds the d-pawn with the e-pawn. Your setup comes out in its usual order.', outcome='A small edge and an easy game')
-L('gd-pin', 'gd-main', 'Queen\'s Gambit Declined: the bishop pins your knight', 'King\'s knight out; if the knight jumps in, the queen guards', 'core',
-  'd4 d5 c4 e6 Nc3 Nf6 e3 Bb4 Nf3 Bxc3+ bxc3 Ne4 Bd3 Nxc3 Qc2',
-  alts=[('gd-pin-nc6', 'Queen\'s knight out', 'd4 d5 c4 e6 Nc3 Nf6 e3 Bb4 Nf3 Nc6 Bd2'),
-        ('gd-pin-ne4', 'Knight jumps forward', 'd4 d5 c4 e6 Nc3 Nf6 e3 Bb4 Nf3 Ne4 Qc2 Nxc3 bxc3 Ba5 Bd3'),
-        ('gd-pin-oo', 'Ragozin Variation', 'd4 d5 c4 e6 Nc3 Nf6 e3 Bb4 Nf3 O-O Bd3 Nc6 O-O Re8 Qc2'),
-        ('gd-pin-oov2', 'Castles', 'd4 d5 c4 e6 Nc3 Nf6 e3 Bb4 Nf3 Bxc3+ bxc3 O-O Bd3 Nc6 cxd5 Nxd5 e4'),
-        ('gd-pin-ne4oo', 'Knight jumps forward, then castles', 'd4 d5 c4 e6 Nc3 Nf6 e3 Bb4 Nf3 Ne4 Qc2 O-O Bd3 Nxc3 bxc3 Be7 Bxh7+ Kh8 Bd3'),
-        ('gd-pin-ooc5', 'Ragozin Variation, then Gligoric System', 'd4 d5 c4 e6 Nc3 Nf6 e3 Bb4 Nf3 O-O Bd3 c5 O-O cxd4 exd4 Nc6 c5')],
-  why='One in three brings the bishop out to your knight. Carry on, and when Black\'s knight jumps into the middle your queen backs the pinned knight up.', outcome='The bishop pair')
+L('gd-pin', 'gd-main', 'Queen\'s Gambit Declined: the bishop pins your knight', 'The setup goes on around the pin, and you castle', 'core',
+  'd4 d5 c4 e6 Nc3 Nf6 e3 Bb4 Nf3 O-O Bd3 c5 O-O cxd4 exd4 Nc6 c5',
+  alts=[('gd-pin-nc6', 'Queen\'s knight out', 'd4 d5 c4 e6 Nc3 Nf6 e3 Bb4 Nf3 Nc6 Bd3'),
+        ('gd-pin-nc6v2', 'Queen\'s knight out on move 6', 'd4 d5 c4 e6 Nc3 Nf6 e3 Bb4 Nf3 O-O Bd3 Nc6 O-O'),
+        ('gd-pin-ne4', 'Knight jumps forward', 'd4 d5 c4 e6 Nc3 Nf6 e3 Bb4 Nf3 Ne4 Bd2 Nxd2 Qxd2 O-O a3'),
+        ('gd-pin-bxc3', 'Bishop takes the knight with check', 'd4 d5 c4 e6 Nc3 Nf6 e3 Bb4 Nf3 Bxc3+ bxc3 Ne4 Bd3 Nxc3 Qc2'),
+        ('gd-pin-bxc3oo', 'Bishop takes the knight with check, then castles', 'd4 d5 c4 e6 Nc3 Nf6 e3 Bb4 Nf3 Bxc3+ bxc3 O-O Bd3 Nc6 O-O'),
+        ('gd-pin-ne4bxc3', 'Knight jumps forward, then bishop takes the knight', 'd4 d5 c4 e6 Nc3 Nf6 e3 Bb4 Nf3 Ne4 Bd2 Bxc3 Bxc3 Nxc3 bxc3 O-O Bd3'),
+        ('gd-pin-ne4nxc3', 'Knight jumps forward, then knight takes the knight', 'd4 d5 c4 e6 Nc3 Nf6 e3 Bb4 Nf3 Ne4 Bd2 Nxc3 bxc3 Ba5 Bd3')],
+  why='One in three brings the bishop out to your knight. Carry on: king\'s knight, bishop, castle. If Black\'s knight jumps into the middle first, your bishop steps up beside the pinned knight.', outcome='Your setup in full, and the bishop pair if Black trades')
 L('gd-bb4', 'gd-main', 'Queen\'s Gambit Declined: the bishop first', 'E-pawn one square; if it takes, the bishop gets a long diagonal', 'common',
   'd4 d5 c4 e6 Nc3 Bb4 e3 Bxc3+ bxc3 Nf6 Ba3 Ne4 Bd3 Nxc3 Qg4',
   alts=[('gd-bb4-nf6', 'King\'s knight out', 'd4 d5 c4 e6 Nc3 Bb4 e3 Nf6 Nf3'),
-        ('gd-bb4-nc6', 'Queen\'s knight out', 'd4 d5 c4 e6 Nc3 Bb4 e3 Nc6 Nf3 Nf6 Bd2'),
-        ('gd-bb4-c5', 'C-pawn two squares', 'd4 d5 c4 e6 Nc3 Bb4 e3 c5 dxc5 Bxc5 cxd5 exd5 Qxd5 Qxd5 Nxd5 Bd6 Nc3')],
+        ('gd-bb4-nc6', 'Queen\'s knight out', 'd4 d5 c4 e6 Nc3 Bb4 e3 Nc6 Nf3'),
+        ('gd-bb4-c5', 'C-pawn two squares', 'd4 d5 c4 e6 Nc3 Bb4 e3 c5 Nf3 cxd4 exd4 Nf6 Bd3')],
   why='The bishop comes out before the knight. If it takes your knight, your dark bishop gets the diagonal Black\'s king wants to castle across.', outcome='The bishop pair')
 L('gd-c5', 'gd-side', 'Tarrasch Defense: take the d-pawn', 'Trade in the middle, then play at the pawn left alone', 'common',
   'd4 d5 c4 e6 Nc3 c5 cxd5 exd5 Nf3 Nf6 Bg5 Be7 e3 O-O dxc5 Bxc5 Bd3',
@@ -199,16 +202,16 @@ L('gd-e6', 'gd-e6', 'The e-pawn on move one', 'C-pawn, knight: back to the Queen
   alts=[('gd-e6-nf6', 'King\'s knight out', 'd4 e6 c4 Nf6 Nc3'),
         ('gd-e6-c6', 'Small c-pawn move', 'd4 e6 c4 c6 Nc3 d5 e4'),
         ('gd-e6-bb4', 'Kangaroo Defense', 'd4 e6 c4 Bb4+ Nc3 Nf6 e3'),
-        ('gd-e6-bb4bxc3', 'Kangaroo Defense, then bishop takes the knight with check', 'd4 e6 c4 Bb4+ Nc3 Bxc3+ bxc3 Nf6 e3'),
         ('gd-e6-d6', 'Small d-pawn move', 'd4 e6 c4 d6 Nc3 Be7 Nf3 Nf6 e4'),
-        ('gd-e6-b6', 'English Defense', 'd4 e6 c4 b6 Nc3 Bb7 e4 Bb4 Bd3 Bxc3+ bxc3 Nf6 Qe2 O-O Bg5'),
-        ('gd-e6-c6nf6', 'Small c-pawn move, then king\'s knight out', 'd4 e6 c4 c6 Nc3 Nf6 e4 Bb4 e5 Ne4 Qg4 Nxc3 a3 Ba5 Qxg7 Rf8 b4'),
-        ('gd-e6-c6bb4', 'Small c-pawn move, then bishop pins the knight', 'd4 e6 c4 c6 Nc3 Bb4 e4 Bxc3+ bxc3 Qa5 Bd2 Nf6 Bd3 O-O c5'),
+        ('gd-e6-b6', 'English Defense', 'd4 e6 c4 b6 Nc3 Bb7 e4 Bb4 Bd3 Bxc3+ bxc3 Nf6 f3 O-O Ne2'),
+        ('gd-e6-bb4bxc3', 'Kangaroo Defense, then bishop takes the knight with check', 'd4 e6 c4 Bb4+ Nc3 Bxc3+ bxc3 Nf6 Bg5 h6 Bh4 g5 Bg3 Ne4 e3'),
+        ('gd-e6-c6nf6', 'Small c-pawn move, then king\'s knight out', 'd4 e6 c4 c6 Nc3 Nf6 e4 Bb4 e5 Ne4 Qg4 Nxc3 a3 Ba5 b4'),
+        ('gd-e6-c6bb4', 'Small c-pawn move, then bishop pins the knight', 'd4 e6 c4 c6 Nc3 Bb4 e3 Bxc3+ bxc3 Nf6 Bd3 O-O Ne2 d5 O-O'),
         ('gd-e6-d6nf6', 'Small d-pawn move, then king\'s knight out', 'd4 e6 c4 d6 Nc3 Nf6 e4 Be7 Nf3 O-O Bd3 Nbd7 O-O e5 h3'),
-        ('gd-e6-d6c6', 'Small d-pawn move, then small c-pawn move', 'd4 e6 c4 d6 Nc3 c6 e4 h6 Nf3 a6 Bd3 Nd7 O-O Ne7 e5')],
+        ('gd-e6-d6c6', 'Small d-pawn move, then small c-pawn move', 'd4 e6 c4 d6 Nc3 c6 e4 h6 Nf3 a6 Bd3 Nd7 O-O Ne7 Be3')],
   why='One in seven starts with the e-pawn and shows the d-pawn a move later. Your first three moves are the same.', outcome='Back in the lines you know')
 L('gd-e6c5', 'gd-e6', 'Franco-Benoni: push past', 'The d-pawn goes forward; knight and e-pawn follow', 'common',
-  'd4 e6 c4 c5 d5 e5 Nc3 d6 e3 Nf6 h3 Be7 Nf3 O-O Bd3',
+  'd4 e6 c4 c5 d5 e5 Nc3 d6 e4 Nf6 Nf3 Bg4 Be2 Be7 O-O',
   alts=[('gd-e6c5-exd5', 'Pawn takes the pawn', 'd4 e6 c4 c5 d5 exd5 cxd5 Nf6 Nc3'),
         ('gd-e6c5-exd5d6', 'Pawn takes the pawn, then small d-pawn move', 'd4 e6 c4 c5 d5 exd5 cxd5 d6 Nc3 Nf6 e4'),
         ('gd-e6c5-nf6', 'King\'s knight out', 'd4 e6 c4 c5 d5 Nf6 Nc3'),
@@ -216,89 +219,93 @@ L('gd-e6c5', 'gd-e6', 'Franco-Benoni: push past', 'The d-pawn goes forward; knig
   why='Black hits your d-pawn from the side. Push past: you get the room, and the knight and the e-pawn back the pawn up.', outcome='More room')
 L('gx-nf6', 'gx-marshall', 'Marshall Defense: take, then the big center', 'Take the d-pawn, knight out, e-pawn two squares at the knight', 'core',
   'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 e6 e4 Nf6 Nc3 Bb4 Bd3 O-O e5',
-  alts=[('gx-nf6-nc6', 'Queen\'s knight out', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 Nc6 e4'),
+  alts=[('gx-nf6-nc6', 'Queen\'s knight out', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 Nc6 e4 Nf6 Nc3 Bg4 d5 Ne5 Nxe5 Bxd1 Bb5+ c6 dxc6 bxc6 Bxc6+'),
         ('gx-nf6-g6', 'Small g-pawn move', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 g6 e4 Nf6 Nc3 Bg7 Bc4'),
-        ('gx-nf6-nb6', 'Knight steps back', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 e6 e4 Nb6 Nc3 Bb4 Bd3 O-O e5'),
-        ('gx-nf6-g6nb6', 'Small g-pawn move, then knight steps back', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 g6 e4 Nb6 Nc3 Bg7 Qc2 O-O Be3'),
-        ('gx-nf6-bxc3', 'Bishop takes the knight with check', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 e6 e4 Nf6 Nc3 Bb4 Bd3 Bxc3+ bxc3 O-O e5'),
-        ('gx-nf6-nb4', 'Knight jumps forward', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 e6 e4 Nb4 Nc3 N8c6 a3 Na6 Qc2'),
-        ('gx-nf6-bb4', 'Bishop gives check', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 e6 e4 Bb4+ Nbd2 Nf4 a3 Ba5 b4')],
+        ('gx-nf6-nc6ndb4', 'Queen\'s knight out, then knight jumps forward', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 Nc6 e4 Ndb4 a3 Na6 Bxa6 bxa6 O-O'),
+        ('gx-nf6-nc6nb6', 'Queen\'s knight out, then knight steps back', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 Nc6 e4 Nb6 Nc3 Bg4 d5 Ne5 Nxe5 Bxd1 Bb5+ c6 dxc6 bxc6 Bxc6+'),
+        ('gx-nf6-nc6nf6e6', 'Queen\'s knight out, then knight steps back, then small e-pawn move', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 Nc6 e4 Nf6 Nc3 e6 Bd3 Bb4 O-O O-O e5'),
+        ('gx-nf6-nc6nf6bg4', 'Queen\'s knight out, then knight steps back, then bishop pins the knight', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 Nc6 e4 Nf6 Nc3 Bg4 d5 Bxf3 gxf3 Ne5 f4'),
+        ('gx-nf6-nc6nb6e6', 'Queen\'s knight out, then knight steps back, then small e-pawn move on move 4', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 Nc6 e4 Nb6 Nc3 e6 Bd3 Bb4 O-O'),
+        ('gx-nf6-nb6', 'Knight steps back', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 e6 e4 Nb6 Nc3 Bb4 Bd3 O-O O-O'),
+        ('gx-nf6-g6nb6', 'Small g-pawn move, then knight steps back', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 g6 e4 Nb6 Nc3 Bg7 Be3 O-O Qd2'),
+        ('gx-nf6-bxc3', 'Bishop takes the knight with check', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 e6 e4 Nf6 Nc3 Bb4 Bd3 Bxc3+ bxc3 O-O O-O'),
+        ('gx-nf6-nb4', 'Knight jumps forward', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 e6 e4 Nb4 Nc3 N8c6 a3 Na6 Bb5'),
+        ('gx-nf6-bb4', 'Bishop gives check', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 e6 e4 Bb4+ Nbd2 Nf4 a3 Ba5 b4'),
+        ('gx-nf6-nc6nf6e5', 'Queen\'s knight out, then knight steps back, then e-pawn two squares', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 Nc6 e4 Nf6 Nc3 e5 d5 Nd4 Nxd4 exd4 Qxd4 Bd6 e5')],
   why='One in six club players guards the d-pawn with the knight. Take it: whichever piece takes back gets chased, and your pawns take the whole middle.', outcome='A big center, often an attack')
 L('gx-bish', 'gx-marshall', 'Marshall Defense: the bishop comes out', 'Knight to cover the check, then the e-pawn forks', 'common',
   'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 Bf5 Nbd2 e6 e4',
   alts=[('gx-bish-nc6', 'Queen\'s knight out', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 Bf5 Nbd2 Nc6 e4'),
-        ('gx-bish-bg4', 'Bishop comes at the knight', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 Bg4 Ne5 Bf5 Qb3 b6 e4'),
-        ('gx-bish-bg4bf5', 'Bishop comes at the knight, then bishop steps back', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 Bg4 Ne5 Bf5 Qb3 e6 Qxb7 Nd7 Nc6'),
-        ('gx-bish-bg4bh5e6', 'Bishop comes at the knight, then bishop steps back, then small e-pawn move', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 Bg4 Ne5 Bh5 Qb3 e6 e4 Nb6 Qh3'),
-        ('gx-bish-bg4bh5b6', 'Bishop comes at the knight, then bishop steps back, then small b-pawn move', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 Bg4 Ne5 Bh5 Qb3 b6 e4 Nf6 Bb5+ Nbd7 Bc6'),
-        ('gx-bish-nb4', 'Knight jumps forward', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 Bf5 Nbd2 Nb4 e4 Bg6 Qa4+ N4c6 d5'),
-        ('gx-bish-bg4be6', 'Bishop comes at the knight, then bishop steps back on move 4', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 Bg4 Ne5 Be6 e4 Nf6 d5 Nxe4 Qa4+ c6 dxe6 fxe6 Qxe4')],
+        ('gx-bish-bg4', 'Bishop comes at the knight', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 Bg4 e4 Nf6 Nc3 e6 Be3 Bb4 Qa4+ Nc6 Ne5'),
+        ('gx-bish-bg4bxf3', 'Bishop comes at the knight, then bishop takes the knight', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 Bg4 e4 Bxf3 Qxf3 Nf6 Qb3 b6 e5'),
+        ('gx-bish-bg4nb4', 'Bishop comes at the knight, then knight jumps forward', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 Bg4 e4 Nb4 Qa4+ N4c6 d5'),
+        ('gx-bish-bg4nb6', 'Bishop comes at the knight, then knight steps back', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 Bg4 e4 Nb6 Nc3 e6 Be3 Bb4 a3'),
+        ('gx-bish-bg4bxf3nb4', 'Bishop comes at the knight, then bishop takes the knight, then knight jumps forward', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 Bg4 e4 Bxf3 Qxf3 Nb4 Qb3 Qxd4 Nc3'),
+        ('gx-bish-nb4', 'Knight jumps forward', 'd4 d5 c4 Nf6 cxd5 Nxd5 Nf3 Bf5 Nbd2 Nb4 e4 Bg6 Qa4+ N4c6 d5')],
   why='Black brings the bishop out before your e-pawn moves. One quiet knight move, and the e-pawn hits knight and bishop together.', outcome='A piece up')
 L('gx-qxd5', 'gx-marshall', 'Marshall Defense: the queen takes back', 'Knight out at the queen, then the e-pawn', 'common',
   'd4 d5 c4 Nf6 cxd5 Qxd5 Nc3 Qa5 Bd2 Qb6 e3 Qxb2 Rb1',
   alts=[('gx-qxd5-qd8', 'Queen steps back', 'd4 d5 c4 Nf6 cxd5 Qxd5 Nc3 Qd8 Nf3 e6 e4'),
         ('gx-qxd5-qd8nc6', 'Queen steps back, then queen\'s knight out', 'd4 d5 c4 Nf6 cxd5 Qxd5 Nc3 Qd8 Nf3 Nc6 e4'),
         ('gx-qxd5-nc6', 'Queen\'s knight out', 'd4 d5 c4 Nf6 cxd5 Qxd5 Nc3 Qa5 Bd2 Nc6 e4 Nxd4 Nd5'),
-        ('gx-qxd5-qd8bg4', 'Queen steps back, then bishop comes at the knight', 'd4 d5 c4 Nf6 cxd5 Qxd5 Nc3 Qd8 Nf3 Bg4 Ne5 Bf5 Qb3 e6 Qxb7 Nbd7 Nc6'),
-        ('gx-qxd5-c6', 'Small c-pawn move', 'd4 d5 c4 Nf6 cxd5 Qxd5 Nc3 Qa5 Bd2 c6 e4 Qc7 Nf3 Bg4 h3'),
+        ('gx-qxd5-c6', 'Small c-pawn move', 'd4 d5 c4 Nf6 cxd5 Qxd5 Nc3 Qa5 Bd2 c6 e4 Qc7 Nf3 Bg4 Bc4'),
+        ('gx-qxd5-qd8bg4', 'Queen steps back, then bishop comes at the knight', 'd4 d5 c4 Nf6 cxd5 Qxd5 Nc3 Qd8 Nf3 Bg4 Qb3 b6 e4 Bxf3 gxf3 Qxd4 Be3'),
         ('gx-qxd5-qd6', 'Queen steps back on move 4', 'd4 d5 c4 Nf6 cxd5 Qxd5 Nc3 Qd6 Nf3 Bg4 e4 Bxf3 Qxf3 Qxd4 Be3'),
         ('gx-qxd5-qd8bf5', 'Queen steps back, then light bishop out', 'd4 d5 c4 Nf6 cxd5 Qxd5 Nc3 Qd8 Nf3 Bf5 Qb3 b6 e4 Nxe4 Bb5+ c6 Ne5')],
   why='The queen takes back and your knight hits her at once. Wherever she goes, you gain another move on her.', outcome='A lead in development')
-L('gx-e5', 'gx-gambit', 'Albin Countergambit', 'Take the pawn; the king\'s knight out before the e-pawn moves', 'common',
-  'd4 d5 c4 e5 dxe5 d4 Nf3 Nc6 g3 Bg4 Bg2 Bxf3 Bxf3 Nxe5 Bxb7 Rb8 Qa4+ Nd7 Bg2',
-  alts=[('gx-e5-c5', 'Tartakower Defense', 'd4 d5 c4 e5 dxe5 d4 Nf3 c5 e3 Nc6 Bd3 Bg4 exd4 Nxd4 Nc3'),
-        ('gx-e5-bb4', 'Bishop gives check', 'd4 d5 c4 e5 dxe5 d4 Nf3 Bb4+ Nbd2 Nc6 a3 Ba5 b4'),
-        ('gx-e5-bc5', 'Bishop aims at f2', 'd4 d5 c4 e5 dxe5 d4 Nf3 Bc5 Nbd2 Nc6 Nb3 Bb6 c5 Ba5+ Nxa5 Nxa5 Qxd4 Qxd4 Nxd4'),
+L('gx-e5', 'gx-gambit', 'Albin Countergambit', 'Take the pawn, king\'s knight out, then the fianchetto and castle', 'common',
+  'd4 d5 c4 e5 dxe5 d4 Nf3 Nc6 g3 Bg4 Bg2 Bxf3 Bxf3 Nxe5 Bxb7 Rb8 Qa4+ Nd7 Bc6',
+  alts=[('gx-e5-bb4', 'Bishop gives check', 'd4 d5 c4 e5 dxe5 d4 Nf3 Bb4+ Nbd2 Nc6 a3 Ba5 b4'),
+        ('gx-e5-bc5', 'Bishop aims at f2', 'd4 d5 c4 e5 dxe5 d4 Nf3 Nc6 g3 Bc5 Bg2 Nge7 O-O O-O a3'),
+        ('gx-e5-c5', 'Tartakower Defense', 'd4 d5 c4 e5 dxe5 d4 Nf3 c5 e3 Nc6 Bd3 Bg4 O-O Nxe5 exd4 Nxf3+ gxf3 Bh3 Re1+'),
+        ('gx-e5-bc5v2', 'Bishop aims at f2 on move 4', 'd4 d5 c4 e5 dxe5 d4 Nf3 Bc5 Nbd2 Nc6 Nb3 Bb6 c5 Ba5+ Nxa5 Nxa5 Qxd4 Qxd4 Nxd4'),
         ('gx-e5-bb4v2', 'Bishop gives check on move 5', 'd4 d5 c4 e5 dxe5 d4 Nf3 Nc6 g3 Bb4+ Nbd2 Bg4 Bg2 Bxf3 Bxf3 Nxe5 Qa4+ Nc6 Bxc6+'),
         ('gx-e5-nc6', 'Queen\'s knight out', 'd4 d5 c4 e5 dxe5 Nc6 cxd5 Nxe5 Nc3 Nf6 e4 Bb4 Qa4+ Bd7 Qxb4 b6 Nf3'),
-        ('gx-e5-bc5v2', 'Bishop aims at f2 on move 5', 'd4 d5 c4 e5 dxe5 d4 Nf3 Nc6 g3 Bc5 a3 Bg4 b4 Bxf3 exf3 Be7 f4'),
         ('gx-e5-dxc4', 'Pawn takes the pawn', 'd4 d5 c4 e5 dxe5 dxc4 Qxd8+ Kxd8 Nc3 Nc6 f4 Bb4 e4 Bxc3+ bxc3 Be6 Nf3')],
-  why='Black gives a pawn to plant one in your half. Take it and bring the king\'s knight out first: the e-pawn one square on move four walks into a famous trap.', outcome='A sound extra pawn')
-L('gx-nc6', 'gx-gambit', 'Chigorin Defense', 'King\'s knight first, then take the d-pawn', 'common',
-  'd4 d5 c4 Nc6 Nf3 Nf6 cxd5 Nxd5 e4 Nf6 d5 Nb4 Qa4+ Bd7 Qxb4 e6 Qb3',
-  alts=[('gx-nc6-bg4', 'Bishop comes at the knight', 'd4 d5 c4 Nc6 Nf3 Bg4 cxd5 Qxd5 Nc3 Qa5 d5 Nb4 a3'),
-        ('gx-nc6-bf5', 'Light bishop out', 'd4 d5 c4 Nc6 Nf3 Bf5 cxd5 Qxd5 Nc3 Qd8 e4 Bg6 d5'),
-        ('gx-nc6-nb6', 'Knight steps back', 'd4 d5 c4 Nc6 Nf3 Nf6 cxd5 Nxd5 e4 Nb6 d5 Nb4 Nc3 e6 a3'),
-        ('gx-nc6-qxd5', 'Queen takes back', 'd4 d5 c4 Nc6 Nf3 Nf6 cxd5 Qxd5 Nc3 Qd8 e4 Bg4 d5 Ne5 Nxe5 Bxd1 Bb5+ c6 dxc6'),
-        ('gx-nc6-dxc4', 'Pawn takes the pawn', 'd4 d5 c4 Nc6 Nf3 dxc4 d5 Nb4 Qa4+ Bd7 Qxb4 e6 Qxc4 exd5 Qxd5 Nf6 Qc4'),
-        ('gx-nc6-e6', 'Small e-pawn move', 'd4 d5 c4 Nc6 Nf3 e6 Nc3 Nf6 e3 Bb4 Bd2 O-O a3 Bxc3 Bxc3 Ne4 Qc2')],
-  why='Black develops a knight in front of the c-pawn. King\'s knight out, take the d-pawn, and your center pawns chase the knights.', outcome='A big center')
+  why='Black gives a pawn to plant one in your half. Take it and bring the king\'s knight out first: the e-pawn one square on move four walks into a famous trap. The bishop then comes out on the long diagonal, and the king castles behind it.', outcome='A sound extra pawn')
+L('gx-nc6', 'gx-gambit', 'Chigorin Defense', 'Queen\'s knight out; if Black takes, the d-pawn goes at the knight', 'common',
+  'd4 d5 c4 Nc6 Nc3 dxc4 d5 Ne5 f4 Ng6 e4 e6 Bxc4 exd5 Bxd5 c6 Bxf7+ Kxf7 Qxd8',
+  alts=[('gx-nc6-e6', 'Small e-pawn move', 'd4 d5 c4 Nc6 Nc3 e6 e3 Nf6 Nf3'),
+        ('gx-nc6-e6bb4', 'Small e-pawn move, then bishop pins the knight', 'd4 d5 c4 Nc6 Nc3 e6 e3 Bb4 Nf3 Nf6 Bd3'),
+        ('gx-nc6-nf6', 'King\'s knight out', 'd4 d5 c4 Nc6 Nc3 Nf6 e3 Bf5 Nf3 e6 Bd3 Bxd3 Qxd3 Bb4 O-O'),
+        ('gx-nc6-nf6e6', 'King\'s knight out, then small e-pawn move', 'd4 d5 c4 Nc6 Nc3 Nf6 e3 e6 Nf3 Bb4 Bd3 O-O O-O Re8 Qc2'),
+        ('gx-nc6-nb4', 'Knight jumps forward', 'd4 d5 c4 Nc6 Nc3 dxc4 d5 Nb4 Qa4+ Bd7 Qxb4 e6 Qxc4 exd5 Qxd5 Nf6 Qb3'),
+        ('gx-nc6-nf6e5', 'King\'s knight out, then e-pawn two squares', 'd4 d5 c4 Nc6 Nc3 Nf6 e3 e5 dxe5 Nxe5 cxd5 Bb4 Qa4+ Bd7 Qxb4 b6 Nf3')],
+  why='Black develops a knight in front of the c-pawn. Your setup carries on, and if the c-pawn is taken your center pawns chase the knight across the board.', outcome='A big center')
 L('gx-bf5', 'gx-gambit', 'Baltic Defense', 'Take the d-pawn; the knight hits the queen', 'rare',
   'd4 d5 c4 Bf5 cxd5 Qxd5 Nc3 Qa5 Bd2 Qb6 e4 Bg6 Nd5',
   alts=[('gx-bf5-e6', 'Small e-pawn move', 'd4 d5 c4 Bf5 cxd5 Qxd5 Nc3 Qa5 Bd2 e6 e4'),
         ('gx-bf5-qd8', 'Queen steps back', 'd4 d5 c4 Bf5 cxd5 Qxd5 Nc3 Qd8 e4 Bg6 Qb3 b6 d5 Nf6 Nf3'),
-        ('gx-bf5-qc6', 'Queen steps back on move 4', 'd4 d5 c4 Bf5 cxd5 Qxd5 Nc3 Qc6 e4 Bxe4 f3'),
-        ('gx-bf5-qd7', 'Queen steps back on move 4 (2)', 'd4 d5 c4 Bf5 cxd5 Qxd5 Nc3 Qd7 e4 Bg6 Nf3 e6 Ne5 Qe7 a3'),
+        ('gx-bf5-qc6', 'Queen steps back on move 4', 'd4 d5 c4 Bf5 cxd5 Qxd5 Nc3 Qc6 Nf3 e6 e4'),
+        ('gx-bf5-qd7', 'Queen steps back on move 4 (2)', 'd4 d5 c4 Bf5 cxd5 Qxd5 Nc3 Qd7 e4 Bg6 Nf3 e6 Ne5 Qe7 h4'),
         ('gx-bf5-bxb1', 'Bishop takes the knight', 'd4 d5 c4 Bf5 cxd5 Bxb1 Rxb1 Qxd5 e3 Qxa2 Bd2 e6 Nf3 Nf6 Bd3')],
   why='The bishop comes out on move two. Take the d-pawn: the queen has to take back, and your knight gains a move on her.', outcome='A lead in development')
 L('gx-c5', 'gx-gambit', 'Austrian Defense', 'Take the d-pawn, knight out at the queen', 'rare',
   'd4 d5 c4 c5 cxd5 Qxd5 Nf3 Nc6 Nc3 Qd8 d5 Nb4 e4',
   alts=[('gx-c5-cxd4', 'Pawn takes the pawn', 'd4 d5 c4 c5 cxd5 Qxd5 Nf3 cxd4 Nc3 Qd8 Qxd4 Qxd4 Nxd4 e5 Ndb5'),
         ('gx-c5-cxd4v2', 'Pawn takes the pawn on move 3', 'd4 d5 c4 c5 cxd5 cxd4 Qxd4 Nf6 Nc3 e6 e4 exd5 exd5 Bd6 Nf3'),
-        ('gx-c5-bg4', 'Bishop comes at the knight', 'd4 d5 c4 c5 cxd5 Qxd5 Nf3 Bg4 Nc3 Qd8 Ne5 Bf5 Qb3'),
+        ('gx-c5-bg4', 'Bishop comes at the knight', 'd4 d5 c4 c5 cxd5 Qxd5 Nf3 Bg4 Nc3 Qd8 d5 Nf6 Qb3 b6 e4'),
         ('gx-c5-nf6', 'King\'s knight out', 'd4 d5 c4 c5 cxd5 Qxd5 Nf3 Nf6 Nc3 Qd8 d5 e6 e4 exd5 exd5 Bd6 Qe2+ Qe7 Nb5')],
   why='Black copies you. Take first: the queen comes out and gets chased.', outcome='A lead in development')
-L('gi-kid', 'gi-fian', 'King\'s Indian Defense', 'E-pawn two squares, knight, then the small h-pawn move', 'core',
-  'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O h3 e5 d5 c6 Be2',
-  alts=[('gi-kid-oo', 'Castles', 'd4 Nf6 c4 g6 Nc3 Bg7 e4 O-O Nf3 d6 h3'),
+L('gi-kid', 'gi-fian', 'King\'s Indian Defense', 'E-pawn two squares, knight, bishop, castle', 'core',
+  'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 Nbd7 O-O e5 Be3',
+  alts=[('gi-kid-oo', 'Castles', 'd4 Nf6 c4 g6 Nc3 Bg7 e4 O-O Nf3 d6 Be2'),
         ('gi-kid-d6', 'Small d-pawn move', 'd4 Nf6 c4 g6 Nc3 d6 e4 Bg7 Nf3'),
-        ('gi-kid-nc6', 'Queen\'s knight out', 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O h3 Nc6 d5 Ne5 Nxe5 dxe5 Be3'),
-        ('gi-kid-nbd7', 'Queen\'s knight tucked in', 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O h3 Nbd7 Be3 c5 d5'),
-        ('gi-kid-bg4', 'Bishop pins the knight', 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 Bg4 Qa4+ Nc6 d5'),
-        ('gi-kid-re8', 'Rook to a new file', 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O h3 Re8 Be3 e5 d5'),
-        ('gi-kid-b6', 'Small b-pawn move', 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O h3 b6 Bd3 Bb7 O-O'),
-        ('gi-kid-nbd7e5', 'Queen\'s knight tucked in, then e-pawn two squares', 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O h3 Nbd7 Be3 e5 d5 c6 dxc6 bxc6 Qxd6'),
-        ('gi-kid-bg4c6', 'Bishop pins the knight, then small c-pawn move', 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 Bg4 Qa4+ c6 Be3 O-O Be2'),
-        ('gi-kid-bg4nbd7', 'Bishop pins the knight, then queen\'s knight tucked in', 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 Bg4 Qa4+ Nbd7 Nd2 O-O h3'),
-        ('gi-kid-c5', 'C-pawn two squares', 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O h3 c5 d5 e6 Bd3'),
-        ('gi-kid-nbd7v2', 'Queen\'s knight tucked in on move 5', 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 Nbd7 Be2 O-O h3 e5 d5')],
-  why='Black lets you have the middle and fianchettoes. Take it all: three pawns abreast, the knights behind them, and a small h-pawn move that keeps Black\'s pieces off your bishop.', outcome='More room')
-L('gi-gru', 'gi-fian', 'Grünfeld Defense', 'King\'s knight, then the queen at the d-pawn', 'common',
-  'd4 Nf6 c4 g6 Nc3 d5 Nf3 Bg7 Qb3 c6 cxd5 cxd5 Bg5 O-O e3',
-  alts=[('gi-gru-oo', 'Castles', 'd4 Nf6 c4 g6 Nc3 d5 Nf3 Bg7 Qb3 O-O cxd5 c6 e4 cxd5 e5'),
-        ('gi-gru-dxc4', 'Pawn takes the pawn', 'd4 Nf6 c4 g6 Nc3 d5 Nf3 dxc4 e4 Bg7 Bxc4 O-O e5 Nfd7 Bb3'),
-        ('gi-gru-dxc4v2', 'Pawn takes the pawn on move 5', 'd4 Nf6 c4 g6 Nc3 d5 Nf3 Bg7 Qb3 dxc4 Qxc4 O-O e4 Nc6 Be2')],
-  why='Black fianchettoes and hits the middle at once. Knight out, and the queen leans on the d-pawn.', outcome='Pressure on the d-pawn')
+        ('gi-kid-bg4', 'Bishop pins the knight', 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 Bg4 Be2 O-O O-O'),
+        ('gi-kid-c5', 'C-pawn two squares', 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 Nbd7 O-O c5 d5'),
+        ('gi-kid-re8', 'Rook to a new file', 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 Re8 O-O e5 d5'),
+        ('gi-kid-nc6', 'Queen\'s knight out', 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 Nc6 O-O e5 d5'),
+        ('gi-kid-c5v2', 'C-pawn two squares on move 6', 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 c5 O-O cxd4 Nxd4 Nc6 Be3'),
+        ('gi-kid-bg4v2', 'Bishop comes at the knight', 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 Bg4 O-O Nbd7 Qb3'),
+        ('gi-kid-bg4bxf3', 'Bishop pins the knight, then bishop takes the knight', 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 Bg4 Be2 Bxf3 Bxf3 O-O e5'),
+        ('gi-kid-nbd7', 'Queen\'s knight tucked in', 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 Nbd7 Bd3 O-O O-O e5 d5'),
+        ('gi-kid-e5', 'E-pawn two squares', 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O exd4 Nxd4 c5 Ndb5')],
+  why='Black lets you have the middle and fianchettoes. Take it all: three pawns abreast, the knights behind them, the bishop one square, and castle before anything else.', outcome='More room, and a safe king')
+L('gi-gru', 'gi-fian', 'Grünfeld Defense', 'King\'s knight, then the bishop at the knight that holds the d-pawn', 'common',
+  'd4 Nf6 c4 g6 Nc3 d5 Nf3 Bg7 Bg5 O-O e3 c6 Bd3 Bg4 O-O',
+  alts=[('gi-gru-dxc4', 'Pawn takes the pawn', 'd4 Nf6 c4 g6 Nc3 d5 Nf3 dxc4 e4 Bg7 Bxc4 O-O O-O Bg4 Be3'),
+        ('gi-gru-dxc4v2', 'Pawn takes the pawn on move 5', 'd4 Nf6 c4 g6 Nc3 d5 Nf3 Bg7 Bg5 dxc4 e4 O-O Bxc4 Bg4 O-O')],
+  why='Black fianchettoes and hits the middle at once. Knight out, and your bishop comes out at the knight that holds the d-pawn.', outcome='Pressure on the d-pawn')
 L('gi-nimzo', 'gi-e6', 'Nimzo-Indian Defense', 'E-pawn one square; the setup goes on around the pin', 'core',
   'd4 Nf6 c4 e6 Nc3 Bb4 e3 Bxc3+ bxc3 O-O Bd3 d5 cxd5 Nxd5 e4',
   alts=[('gi-nimzo-d5', 'D-pawn two squares', 'd4 Nf6 c4 e6 Nc3 Bb4 e3 d5 Nf3'),
@@ -310,96 +317,96 @@ L('gi-nimzo', 'gi-e6', 'Nimzo-Indian Defense', 'E-pawn one square; the setup goe
   why='The bishop pins your knight before the d-pawn shows itself. The e-pawn goes one square as always, and the setup carries on.', outcome='The bishop pair')
 L('gi-e6', 'gi-e6', 'Indian Defense: back to the Queen\'s Gambit', 'Knight out; most games join the lines you know', 'core',
   'd4 Nf6 c4 e6 Nc3 d5 e3',
-  alts=[('gi-e6-c5', 'C-pawn two squares', 'd4 Nf6 c4 e6 Nc3 c5 d5 exd5 cxd5 d6 e4 Be7 Nf3 O-O h3')],
+  alts=[('gi-e6-c5', 'C-pawn two squares', 'd4 Nf6 c4 e6 Nc3 c5 d5 exd5 cxd5 d6 e4 Be7 Nf3 O-O Bd3')],
   why='Knight, then the e-pawn: Black can still go three ways. Your knight comes out, and the d-pawn usually follows.', outcome='Back in the lines you know')
 L('gi-c5', 'gi-c5', 'Benoni Defense and the Benko Gambit', 'Push past; take the b-pawn when it is offered', 'common',
-  'd4 Nf6 c4 c5 d5 b5 cxb5 a6 bxa6 Bxa6 Nc3 e6 e4 Bxf1 Kxf1 exd5 e5',
+  'd4 Nf6 c4 c5 d5 b5 cxb5 a6 Nc3 axb5 Nxb5 Qa5+ Nc3 Ne4 Qc2',
   alts=[('gi-c5-e6', 'Small e-pawn move', 'd4 Nf6 c4 c5 d5 e6 Nc3'),
-        ('gi-c5-qa5', 'Queen gives check', 'd4 Nf6 c4 c5 d5 b5 cxb5 Qa5+ Nc3 Ne4 Qc2 Nxc3 Bd2 Qxb5 Bxc3 Bb7 b3'),
+        ('gi-c5-qa5', 'Queen gives check', 'd4 Nf6 c4 c5 d5 b5 cxb5 Qa5+ Nc3 Ne4 Qc2 Nxc3 Qxc3 Qxb5 e4'),
         ('gi-c5-bb7', 'Fianchetto', 'd4 Nf6 c4 c5 d5 b5 cxb5 Bb7 Nc3 e6 e4 exd5 exd5 Qe7+ Be2'),
-        ('gi-c5-d6', 'Small d-pawn move', 'd4 Nf6 c4 c5 d5 b5 cxb5 d6 Nc3 a6 e4 axb5 Bxb5+ Bd7 Bc4'),
+        ('gi-c5-d6', 'Small d-pawn move', 'd4 Nf6 c4 c5 d5 b5 cxb5 d6 Nc3 a6 e4 axb5 Bxb5+ Bd7 Bd3'),
         ('gi-c5-d6v2', 'Hromádka System', 'd4 Nf6 c4 c5 d5 d6 Nc3 e6 e4 exd5 exd5 Be7 Nf3 O-O Bd3'),
-        ('gi-c5-qa5bb7', 'Queen gives check, then fianchetto', 'd4 Nf6 c4 c5 d5 b5 cxb5 Qa5+ Nc3 Bb7 Bd2 Nxd5 Nxd5 Qxb5 Nc7+ Kd8 Nxb5 Nc6 e3')],
+        ('gi-c5-qa5bb7', 'Queen gives check, then fianchetto', 'd4 Nf6 c4 c5 d5 b5 cxb5 Qa5+ Nc3 Bb7 Bd2 Nxd5 Nxd5 Qxb5 Nc7+ Kd8 Nxb5 Nc6 Nc3')],
   why='Black hits the d-pawn from the side. Push past it. If the b-pawn is then offered, take it.', outcome='More room, or an extra pawn')
-L('gi-e5', 'gi-c5', 'Budapest Gambit', 'Take the pawn; the e-pawn two squares hits the knight', 'common',
-  'd4 Nf6 c4 e5 dxe5 Ng4 e4 Nxe5 f4 Nec6 Nc3 Bb4 Bd2 O-O Nf3',
-  alts=[('gi-e5-ng6', 'Knight steps back', 'd4 Nf6 c4 e5 dxe5 Ng4 e4 Nxe5 f4 Ng6 Nc3 Bb4 Ne2 O-O a3'),
-        ('gi-e5-ne4', 'Fajarowicz Defense', 'd4 Nf6 c4 e5 dxe5 Ne4 a3 Bc5 e3 O-O Qd5 Qh4 g3 Qg4 f3'),
-        ('gi-e5-ng8', 'Knight steps back on move 3', 'd4 Nf6 c4 e5 dxe5 Ng8 Nc3 Nc6 Nf3 Bb4 Bd2 Bxc3 Bxc3 Nge7 e3')],
-  why='Black gives the e-pawn to get the knight to your side of the board. Take it, and the e-pawn goes two squares at the knight.', outcome='A big center')
+L('gi-e5', 'gi-c5', 'Budapest Gambit', 'Take the pawn, then both knights out', 'common',
+  'd4 Nf6 c4 e5 dxe5 Ng4 Nf3 Nc6 Nc3 Ngxe5 Nxe5 Nxe5 e3 Bb4 Bd2',
+  alts=[('gi-e5-d6', 'Small d-pawn move', 'd4 Nf6 c4 e5 dxe5 Ng4 Nf3 d6 Bf4 Nc6 exd6 Bxd6 Bxd6 cxd6 e3'),
+        ('gi-e5-bc5', 'Bishop aims at f2', 'd4 Nf6 c4 e5 dxe5 Ng4 Nf3 Bc5 e3 O-O h3 Nh6 Bd3 d6 O-O'),
+        ('gi-e5-ne4', 'Fajarowicz Defense', 'd4 Nf6 c4 e5 dxe5 Ne4 Nf3 Bc5 e3 O-O Bd3 Ng5 O-O Nxf3+ Qxf3 Nc6 Nc3'),
+        ('gi-e5-ng8', 'Knight steps back', 'd4 Nf6 c4 e5 dxe5 Ng8 Nc3 Nc6 Nf3 Bb4 Bd2 Bxc3 Bxc3 Nge7 e3')],
+  why='Black gives the e-pawn to get the knight to your side of the board. Take it and bring your knights out: Black spends three moves winning the pawn back, and your pieces are out first.', outcome='An easy game with more room')
 L('gi-rest', 'gi-c5', 'Indian Defense: other second moves', 'The d-pawn two squares, or one', 'common',
   'd4 Nf6 c4 d5 cxd5',
   alts=[('gi-rest-d6', 'Old Indian Defense', 'd4 Nf6 c4 d6 Nc3 g6 e4'),
-        ('gi-rest-d6e5', 'Old Indian Defense, then Ukrainian Variation', 'd4 Nf6 c4 d6 Nc3 e5 Nf3 exd4 Nxd4 Be7 g3 O-O Bg2 c6 O-O')],
+        ('gi-rest-d6e5', 'Old Indian Defense, then Ukrainian Variation', 'd4 Nf6 c4 d6 Nc3 e5 e3 exd4 exd4 Be7 Nf3 O-O Bd3 Bg4 O-O')],
   why='The d-pawn two squares is the Marshall Defense by another road; one square leads to the King\'s Indian setups.', outcome='Back in the lines you know')
 L('gr-g6', 'gr-setup', 'Modern Defense', 'C-pawn, knight, e-pawn: the middle is yours', 'common',
-  'd4 g6 c4 Bg7 Nc3 e6 h4 Ne7 h5 O-O hxg6 fxg6 Bg5 Qe8 Nf3',
+  'd4 g6 c4 Bg7 Nc3 b6 e4 Bb7 Nf3 e6 Bd3 Ne7 O-O O-O Be3',
   alts=[('gr-g6-nf6', 'King\'s knight out', 'd4 g6 c4 Bg7 Nc3 Nf6 e4'),
         ('gr-g6-d6', 'Small d-pawn move', 'd4 g6 c4 Bg7 Nc3 d6 e4 Nf6 Nf3'),
         ('gr-g6-nf6v2', 'West Indian Defense', 'd4 g6 c4 Nf6 Nc3'),
+        ('gr-g6-e6', 'Small e-pawn move', 'd4 g6 c4 Bg7 Nc3 e6 e4 Ne7 Nf3 O-O Bd3 c6 O-O d5 e5'),
         ('gr-g6-d6nc6', 'Small d-pawn move, then Kotov Variation', 'd4 g6 c4 Bg7 Nc3 d6 e4 Nc6 d5 Ne5 f4 Nd7 Nf3 Ngf6 Bd3'),
-        ('gr-g6-d6e5', 'Small d-pawn move, then e-pawn two squares', 'd4 g6 c4 Bg7 Nc3 d6 e4 e5 Nf3 exd4 Nxd4 Nf6 Be2 O-O Bg5'),
-        ('gr-g6-h5', 'H-pawn two squares', 'd4 g6 c4 Bg7 Nc3 e6 h4 h5 Bg5 f6 Bd2 g5 hxg5 fxg5 e4'),
-        ('gr-g6-b6', 'Small b-pawn move', 'd4 g6 c4 Bg7 Nc3 b6 h4 Bb7 h5 gxh5 e4 Nf6 e5 Ng4 Rxh5 Nxf2 Kxf2 e6 Qg4'),
-        ('gr-g6-c6', 'Small c-pawn move', 'd4 g6 c4 Bg7 Nc3 c6 e4 d6 Nf3 Bg4 Be3 Nd7 Qd3 Bxf3 gxf3 Ngf6 h4')],
+        ('gr-g6-d6e5', 'Small d-pawn move, then e-pawn two squares', 'd4 g6 c4 Bg7 Nc3 d6 e4 e5 Nf3 exd4 Nxd4 Nf6 Be2 O-O O-O'),
+        ('gr-g6-c6', 'Small c-pawn move', 'd4 g6 c4 Bg7 Nc3 c6 e4 d6 Nf3 Bg4 Be3 Nd7 Be2 Ngf6 O-O')],
   why='Black fianchettoes first. Take the middle with three pawns.', outcome='More room')
 L('gr-d6', 'gr-setup', 'Old Indian setups', 'C-pawn and knight; the e-pawn two squares when you can', 'common',
-  'd4 d6 c4 e5 Nc3 exd4 Qxd4 Nc6 Qd2 Nf6 b3 Be7 g3 O-O Bg2',
+  'd4 d6 c4 e5 Nc3 exd4 Qxd4 Nc6 Qd1 Nf6 Bg5 Be7 e3 O-O Nf3',
   alts=[('gr-d6-nf6', 'King\'s knight out', 'd4 d6 c4 Nf6 Nc3'),
         ('gr-d6-e6', 'Small e-pawn move', 'd4 d6 c4 e6 Nc3'),
         ('gr-d6-g6', 'Small g-pawn move', 'd4 d6 c4 g6 Nc3 Bg7 e4'),
         ('gr-d6-c5', 'C-pawn two squares', 'd4 d6 c4 c5 d5'),
-        ('gr-d6-bf5', 'Light bishop out', 'd4 d6 c4 Bf5 Qb3 b6 Qf3 c6 Qxf5 e6 Qc2'),
-        ('gr-d6-c6', 'Anglo-Slav Opening', 'd4 d6 c4 c6 Nc3 Nf6 e4 g6 f4 Bg7 Nf3 O-O Be2 Nbd7 e5'),
-        ('gr-d6-nd7', 'Queen\'s knight tucked in', 'd4 d6 c4 Nd7 Nc3 e5 Nf3 exd4 Nxd4 Ngf6 e4 Be7 Be2 O-O Nf5'),
-        ('gr-d6-nc6', 'Queen\'s knight out', 'd4 d6 c4 Nc6 Nc3 e5 d5 Nd4 h3 Nf6 g4 h6 e3 Ne6 dxe6 Bxe6 Nf3')],
+        ('gr-d6-c6', 'Anglo-Slav Opening', 'd4 d6 c4 c6 Nc3 Nf6 e4 g6 Nf3 Bg7 Bd3 O-O O-O Bg4 h3'),
+        ('gr-d6-nc6', 'Queen\'s knight out', 'd4 d6 c4 Nc6 Nc3 e5 d5 Nd4 e3 Nf5 Nf3 Nf6 Bd3 Be7 O-O'),
+        ('gr-d6-nd7', 'Queen\'s knight tucked in', 'd4 d6 c4 Nd7 Nc3 e5 Nf3 exd4 Nxd4 Ngf6 e4 Be7 Be2 O-O O-O'),
+        ('gr-d6-bf5', 'Light bishop out', 'd4 d6 c4 Bf5 Nc3 Nf6 Qb3 b6 Nf3 e6 Bg5 Be7 e3 O-O Be2')],
   why='The small d-pawn move keeps every plan open. Yours stays the same.', outcome='More room')
-L('gr-c5', 'gr-setup', 'Old Benoni Defense', 'Push past, then the c-pawn', 'common',
-  'd4 c5 d5 g6 c4 Bg7 Nc3 Nf6 e4 O-O e5 Ne8 h4 Bxe5 Bh6',
+L('gr-c5', 'gr-setup', 'Old Benoni Defense', 'Push past, back the pawn up, and castle early', 'common',
+  'd4 c5 d5 e5 e4 d6 Bb5+ Bd7 Bxd7+ Nxd7 Nf3 Ngf6 Nc3 Be7 O-O',
   alts=[('gr-c5-e6', 'Small e-pawn move', 'd4 c5 d5 e6 c4'),
         ('gr-c5-nf6', 'Benoni-Indian Defense', 'd4 c5 d5 Nf6 c4'),
         ('gr-c5-d6', 'Small d-pawn move', 'd4 c5 d5 d6 c4 Nf6 Nc3'),
         ('gr-c5-d6e6', 'Small d-pawn move, then small e-pawn move', 'd4 c5 d5 d6 c4 e6 Nc3'),
-        ('gr-c5-d6g6', 'Small d-pawn move, then small g-pawn move', 'd4 c5 d5 d6 c4 g6 e4 Bg7 Nc3 Nf6 Nf3 O-O h3'),
-        ('gr-c5-d6e5', 'Small d-pawn move, then e-pawn two squares', 'd4 c5 d5 d6 c4 e5 Nc3 Nf6 e4 Be7 Nf3 O-O Bd3 Bg4 h3'),
-        ('gr-c5-e5', 'E-pawn two squares', 'd4 c5 d5 e5 e4 d6 a4 Nf6 Nd2 Be7 h3 O-O Qf3 Nbd7 g4'),
-        ('gr-c5-c4', 'Small c-pawn move', 'd4 c5 d5 c4 e4 b5 a4 Qa5+ Qd2 Qxd2+ Nxd2 a6 axb5 Bb7 Nxc4 axb5 Rxa8 Bxa8 Nb6')],
-  why='Black hits the d-pawn on move one. Push past and back the pawn up.', outcome='More room')
+        ('gr-c5-d6g6', 'Small d-pawn move, then small g-pawn move', 'd4 c5 d5 d6 c4 g6 e4 Bg7 Nc3 Nf6 Nf3 O-O Be2 Nbd7 O-O'),
+        ('gr-c5-g6', 'Small g-pawn move', 'd4 c5 d5 g6 c4 Bg7 Nc3 Nf6 e4 O-O Nf3 d6 Be2'),
+        ('gr-c5-d6e5', 'Small d-pawn move, then e-pawn two squares', 'd4 c5 d5 d6 c4 e5 Nc3 Nf6 e4 Be7 Nf3 O-O Bd3 Bg4 O-O'),
+        ('gr-c5-c4', 'Small c-pawn move', 'd4 c5 d5 c4 Nc3 Nf6 e4 e6 Bxc4 exd5 exd5 Bb4 Ne2 O-O O-O')],
+  why='Black hits the d-pawn on move one. Push past and back the pawn up. The middle is closed, so nothing hurries: the pieces come out and the king castles before any pawn goes forward on the wings.', outcome='More room, and a safe king')
 L('gr-b6', 'gr-setup', 'Owen Defense', 'E-pawn two squares, bishop in front of the queen', 'rare',
   'd4 b6 e4 Bb7 Bd3 g6 Nf3 Bg7 O-O e6 c3 Ne7 Bg5 O-O Nbd2',
   alts=[('gr-b6-nf6', 'King\'s knight out', 'd4 b6 e4 Bb7 Bd3 Nf6 Qe2 e6 Nf3'),
         ('gr-b6-e6', 'Small e-pawn move', 'd4 b6 e4 Bb7 Bd3 e6 Nf3 Nf6 Qe2 Bb4+ c3 Be7 e5 Nd5 c4'),
         ('gr-b6-e6bb4', 'Small e-pawn move, then bishop gives check', 'd4 b6 e4 Bb7 Bd3 e6 Nf3 Bb4+ c3 Be7 O-O Nf6 Re1 O-O Nbd2'),
-        ('gr-b6-d5', 'D-pawn two squares', 'd4 b6 e4 Bb7 Bd3 d5 e5 e6 c3 c5 Nf3 c4 Bc2 b5 Ng5'),
-        ('gr-b6-d6', 'Small d-pawn move', 'd4 b6 e4 Bb7 Bd3 d6 c4 Nd7 Nc3 e6 Nf3 Be7 Qe2 Ngf6 Bc2')],
+        ('gr-b6-d5', 'D-pawn two squares', 'd4 b6 e4 Bb7 Bd3 d5 e5 e6 c3 c5 Nf3 c4 Bc2 b5 O-O'),
+        ('gr-b6-d6', 'Small d-pawn move', 'd4 b6 e4 Bb7 Bd3 d6 c4 Nd7 Nc3 e6 Nf3 Be7 O-O Ngf6 Re1')],
   why='Black aims a bishop at your e-pawn\'s square. Take the middle with both pawns and guard the e-pawn with the bishop.', outcome='A big center')
 L('gr-e5', 'gr-gambit', 'Englund Gambit', 'Take the pawn, knight out; the bishop meets the queen', 'common',
   'd4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 Qb4+ Nc3 Qxb2 Bd2 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1',
   alts=[('gr-e5-d6', 'Hartlaub-Charlick Gambit', 'd4 e5 dxe5 d6 Nf3 Nc6 Bg5'),
         ('gr-e5-f6', 'Soller Gambit', 'd4 e5 dxe5 f6 e4 fxe5 Qh5+ g6 Qxe5+ Qe7 Qxh8 Qxe4+ Ne2'),
-        ('gr-e5-qe7', 'Queen comes out', 'd4 e5 dxe5 Qe7 Nc3 Qxe5 Nf3 Qf6 Nd5 Qd6 Bf4'),
-        ('gr-e5-f6gxf6', 'Small f-pawn move, then pawn takes back', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 f6 exf6 gxf6 Bf4 d6 Nc3 Bg4 Nd4'),
         ('gr-e5-d6v2', 'Small d-pawn move', 'd4 e5 dxe5 Nc6 Nf3 d6 Bg5 Be7 Bxe7 Qxe7 exd6 cxd6 Nc3 Nf6 e3'),
-        ('gr-e5-f6v2', 'Soller Gambit Deferred', 'd4 e5 dxe5 Nc6 Nf3 f6 e4 fxe5 Bc4 Nf6 Ng5 d5 exd5 Na5 Bd3'),
+        ('gr-e5-f6gxf6', 'Small f-pawn move, then pawn takes back', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 f6 exf6 gxf6 Bh4 d6 e3 Bg4 Be2'),
         ('gr-e5-f6nxf6', 'Small f-pawn move, then knight takes back', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 f6 exf6 Nxf6 Nc3 h6 Nd5 Qd6 Nxf6+ gxf6 Qxd6 Bxd6 Bxf6'),
+        ('gr-e5-f6v2', 'Soller Gambit Deferred', 'd4 e5 dxe5 Nc6 Nf3 f6 Bf4 fxe5 Nxe5 Nxe5 Bxe5 d6 Bg3 Nf6 e3'),
+        ('gr-e5-d5', 'D-pawn two squares', 'd4 e5 dxe5 d5 e4 d4 Nf3 Nc6 Bb5 Bd7 O-O a6 Bxc6 Bxc6 Re1'),
         ('gr-e5-bc5', 'Felbecker Gambit', 'd4 e5 dxe5 Nc6 Nf3 Bc5 Nc3 d6 Bf4 Bg4 e3 Bxf3 Qxf3 dxe5 Bb5'),
-        ('gr-e5-bc5v2', 'Bishop aims at f2', 'd4 e5 dxe5 Bc5 Nc3 Nc6 Bf4 Nge7 Qd2 O-O Nf3 Ng6 Bg5 Qe8 Nd5'),
-        ('gr-e5-d5', 'D-pawn two squares', 'd4 e5 dxe5 d5 e4 d4 f4 Nc6 Nf3 Bg4 Bb5 Bxf3 Bxc6+ bxc6 Qxf3 Bb4+ Nd2')],
+        ('gr-e5-qe7', 'Queen comes out', 'd4 e5 dxe5 Qe7 Nc3 Qxe5 Nf3 Qf6 Bg5 Qg6 e4 h6 Bh4 Bb4 Bd3'),
+        ('gr-e5-bc5v2', 'Bishop aims at f2', 'd4 e5 dxe5 Bc5 Nc3 Nc6 Bf4 Nge7 e3 Ng6 Bg3 Ngxe5 f4 Ng6 Nf3')],
   why='A pawn for a trap: the queen checks and takes your b-pawn. One bishop move beforehand turns the trap around.', outcome='A pawn up, often much more')
 L('gr-f5', 'gr-gambit', 'Dutch Defense: the bishop comes out', 'The bishop goes at the knight\'s square; two mates wait on the diagonal', 'common',
   'd4 f5 Bg5 h6 Bh4 g5 e3 gxh4 Qh5#',
   alts=[('gr-f5-nf6', 'King\'s knight out', 'd4 f5 Bg5 Nf6 Bxf6 gxf6 e4 fxe4 Qh5#'),
-        ('gr-f5-d5', 'D-pawn two squares', 'd4 f5 Bg5 d5 e3 h6 Qh5+ Kd7 Nf3'),
         ('gr-f5-nf6exf6', 'King\'s knight out, then pawn takes back', 'd4 f5 Bg5 Nf6 Bxf6 exf6 c4 Bb4+ Nc3 O-O e3 d5 Qb3 Bxc3+ bxc3 dxc4 Bxc4+ Kh8 Ne2'),
-        ('gr-f5-nf6exf6d5', 'King\'s knight out, then pawn takes back, then d-pawn two squares', 'd4 f5 Bg5 Nf6 Bxf6 exf6 c4 d5 Nc3 dxc4 e3 Be6 d5 Bf7 Bxc4 Bb4 Qa4+ c6 Qxb4')],
+        ('gr-f5-nf6exf6d5', 'King\'s knight out, then pawn takes back, then d-pawn two squares', 'd4 f5 Bg5 Nf6 Bxf6 exf6 c4 d5 Nc3 dxc4 e3 Be6 d5 Bf7 Bxc4 Bb4 Qa4+ c6 Qxb4'),
+        ('gr-f5-d5', 'D-pawn two squares', 'd4 f5 Bg5 d5 c4 c6 Nc3 h6 Bf4 g5 Be5 Nf6 e3 Bg7 Bd3')],
   why='The f-pawn opens the diagonal to Black\'s king. Your bishop comes out at once, and the two most natural ways to chase it lose to a queen check.', outcome='Often a mate in nine moves')
 L('gr-nc6', 'gr-gambit', 'Mikenas Defense', 'Push the d-pawn at the knight', 'rare',
-  'd4 Nc6 d5 Ne5 e4 Nf6 f4 Ng6 e5 Ne4 Qe2 Nc5 f5 Nh4 Qh5',
-  alts=[('gr-nc6-d6', 'Small d-pawn move', 'd4 Nc6 d5 Ne5 e4 d6 f4 Ng6 Nc3 e6 dxe6 Bxe6 f5'),
+  'd4 Nc6 d5 Ne5 e4 Nf6 f4 Ng6 e5 Ne4 Qe2 Nc5 f5 Nh4 Qg4',
+  alts=[('gr-nc6-d6', 'Small d-pawn move', 'd4 Nc6 d5 Ne5 e4 d6 c4 Nf6 Nc3 g6 f4 Ned7 Bd3 Bg7 Nf3'),
         ('gr-nc6-c6', 'Small c-pawn move', 'd4 Nc6 d5 Ne5 e4 c6 f4 Ng6 Nc3 cxd5 f5 Ne5 Bf4 Nc6 exd5 Nb4 a3'),
         ('gr-nc6-e6', 'Small e-pawn move', 'd4 Nc6 d5 Ne5 e4 e6 Nc3 Bb4 Qd4 Bxc3+ Qxc3 d6 f4 Ng6 dxe6 Bxe6 f5'),
         ('gr-nc6-nb8', 'Montevideo Defense', 'd4 Nc6 d5 Nb8 e4 d6 c4 Nf6 Nc3 g6 Nf3 Bg7 Bd3 O-O O-O'),
-        ('gr-nc6-nb4', 'Knight jumps forward', 'd4 Nc6 d5 Nb4 c4 e6 Nc3 exd5 cxd5 Nf6 e4 d6 Qa4+ Bd7 Qxb4 b6 Bb5')],
+        ('gr-nc6-nb4', 'Knight jumps forward', 'd4 Nc6 d5 Nb4 c4 e6 Nc3 exd5 cxd5 Nf6 e4 d6 Qa4+ Bd7 Qxb4 b6 Nf3')],
   why='The knight comes out in front of the c-pawn. Push at it, and your pawns keep chasing.', outcome='More room')
 
 # ============================================================== notes
@@ -467,15 +474,13 @@ n('d4 d5 c4 dxc4 e3 Nf6 Bxc4', 'Bishop takes the pawn back', 'The pawn is back, 
 n('d4 d5 c4 dxc4 e3 Nf6 Bxc4 e6 Nc3', 'Queen\'s knight out', 'The setup goes on: both knights, then castle.')
 n('d4 d5 c4 dxc4 e3 Nf6 Bxc4 e6 Nc3 Bb4 Nf3', 'King\'s knight out', 'Let the bishop take if it wants to: the b-pawn takes back toward the middle.')
 n('d4 d5 c4 dxc4 e3 Nf6 Bxc4 e6 Nc3 Bb4 Nf3 Bxc3+ bxc3', 'B-pawn takes back', 'Both bishops are yours, and your d-pawn has a pawn behind it now.')
-n('d4 d5 c4 dxc4 e3 Nf6 Bxc4 e6 Nc3 Bb4 Nf3 Bxc3+ bxc3 O-O Bd3', 'Bishop steps back', 'It moves to the diagonal that points at Black\'s castled king, and makes way for the e-pawn.', arrows=['d3h7g'])
-n('d4 d5 c4 dxc4 e3 Nf6 Bxc4 e6 Nc3 Bb4 Nf3 Bxc3+ bxc3 O-O Bd3 Nc6 O-O', 'Castle', 'King safe. The e-pawn is next.')
-n('d4 d5 c4 dxc4 e3 Nf6 Bxc4 e6 Nc3 Bb4 Nf3 Bxc3+ bxc3 O-O Bd3 Nc6 O-O b6 e4', 'E-pawn again', 'The setup\'s last move: two pawns side by side in the middle, and the dark bishop can come out.', ['key'])
-n('d4 d5 c4 dxc4 e3 Nf6 Bxc4 e6 Nc3 Bb4 Nf3 Bxc3+ bxc3 O-O Bd3 Nc6 O-O b6 e4 Bb7 e5', 'E-pawn hits the knight', 'The knight has to leave the king\'s side, and your bishop looks straight at the h-pawn.', ['key'], arrows=['d3h7r'])
+n('d4 d5 c4 dxc4 e3 Nf6 Bxc4 e6 Nc3 Bb4 Nf3 Bxc3+ bxc3 O-O O-O', 'Castle', 'King safe first. You have both bishops, and the dark one has a diagonal waiting for it.', ['key'])
 n('d4 d5 c4 dxc4 e3 e5 Bxc4', 'Bishop takes the pawn back', 'Leave Black\'s e-pawn alone. The bishop is out, and it looks at f7.', ['key'], arrows=['c4f7g'])
 n('d4 d5 c4 dxc4 e3 e5 Bxc4 exd4 Nf3', 'Knight out, not the recapture', 'You leave the pawn for a move. If Black takes a second one, your bishop takes on f7 with check: if the king takes the bishop, your queen takes Black\'s queen.', ['key'], arrows=['c4f7r', 'd1d8r'])
 n('d4 d5 c4 dxc4 e3 e5 Bxc4 exd4 Nf3 dxe3 Bxf7+', 'Bishop takes f7 with check', 'If the king takes, your queen takes Black\'s queen. If it steps aside, it can never castle.', ['key'])
 n('d4 d5 c4 dxc4 e3 e5 Bxc4 exd4 Nf3 dxe3 Bxf7+ Ke7 Qb3', 'Queen guards the bishop', 'Black\'s king is stuck in the middle of the board, and it can\'t castle.')
-n('d4 d5 c4 dxc4 e3 Bf5 Qf3', 'Queen hits bishop and pawn', 'The bishop, and the b-pawn it left behind. Both at once.', ['key'], arrows=['f3f5r', 'f3b7r'])
+n('d4 d5 c4 dxc4 e3 Bf5 Bxc4', 'Bishop takes the pawn back', 'The pawn first. The queen comes out at the b-pawn the bishop left as soon as Black makes another move.', ['key'])
+n('d4 d5 c4 dxc4 e3 Bf5 Bxc4 e6 Qb3', 'Queen at the b-pawn', 'The bishop left it behind, and nothing guards it.', ['key'], arrows=['b3b7r'])
 n('d4 d5 c4 c6 Nc3 Bf5 Qb3', 'Queen at the b-pawn', 'The same idea a move sooner: the bishop left the b-pawn behind.', ['key'], arrows=['b3b7r'])
 n('d4 d5 c4 c6 Nc3 Nf6 e3 Bg4 Qb3', 'Queen at the b-pawn', 'The bishop went the other way, and the b-pawn is just as alone.', ['key'], arrows=['b3b7r'])
 n('d4 d5 c4 e6', 'Queen\'s Gambit Declined', 'Black holds the d-pawn with the e-pawn. The light bishop is shut in behind it.')
@@ -511,17 +516,15 @@ n('d4 d5 c4 Nf6 cxd5 Nxd5 Nf3 Bf5 Nbd2 e6 e4', 'E-pawn forks knight and bishop',
 n('d4 d5 c4 Nf6 cxd5 Qxd5 Nc3', 'Knight hits the queen', 'She has to move again, and you are a move ahead.', ['key'], arrows=['c3d5r'])
 n('d4 d5 c4 e5 dxe5', 'Take the pawn', 'The Albin Countergambit. Take it: the pawn Black pushes next is a nuisance, not worth a pawn.', ['key'])
 n('d4 d5 c4 e5 dxe5 d4 Nf3', 'King\'s knight out', 'The knight first, and it hits the pawn. The e-pawn one square instead walks into a famous trap.', ['key'])
-n('d4 d5 c4 Nc6 Nf3', 'King\'s knight out', 'It guards your d-pawn, which the knight was hitting. Then take in the middle.', ['key'])
+n('d4 d5 c4 Nc6 Nc3', 'Queen\'s knight out', 'The setup carries on. If Black takes the c-pawn now, your d-pawn pushes at the knight.', ['key'])
 n('d4 d5 c4 Bf5 cxd5', 'Take the d-pawn', 'The queen has to take back, and your knight will hit her.', ['key'])
 n('d4 Nf6 c4', 'C-pawn two squares', 'The same second move against the knight.', ['key'])
 n('d4 Nf6 c4 g6 Nc3', 'Queen\'s knight out', 'It gets the e-pawn ready to go two squares.')
 n('d4 Nf6 c4 g6 Nc3 Bg7 e4', 'E-pawn two squares', 'Black let you have the middle, so take all of it: three pawns abreast. Against the fianchetto the e-pawn does not stop at one square.', ['key'], circles=['c4g', 'd4g', 'e4g'])
 n('d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3', 'King\'s knight out', 'Behind the pawns, guarding the d-pawn.')
-n('d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O h3', 'Small h-pawn move', 'It keeps Black\'s bishop and knight off the square beside your knight, so your dark bishop can come out without being chased.', ['key'])
-n('d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O h3 e5 d5', 'Push past', 'Black hit the d-pawn. Push past: the middle is locked with your pawns further forward.', ['key'])
-n('d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O h3 e5 d5 c6 Be2', 'Bishop out', 'One square is enough here, and the king can castle.')
-n('d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O h3 e5 d5 c6 Be2 cxd5 cxd5', 'C-pawn takes back', 'The pawn in the middle stays, and the c-file is open for your rooks.')
-n('d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O h3 e5 d5 c6 Be2 cxd5 cxd5 Nbd7 O-O', 'Castle', 'More room, a safe king, and the queen\'s side to play on.')
+n('d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2', 'Bishop one square', 'It clears the way to castle. Nothing more is asked of it yet.', ['key'])
+n('d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 Nbd7 O-O', 'Castle', 'Your king is safe before the middle is touched.', ['key'])
+n('d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 Nbd7 O-O e5 Be3', 'Bishop out', 'Your last piece comes out, and it backs up the d-pawn Black just hit.')
 n('d4 Nf6 c4 e6 Nc3', 'Queen\'s knight out', 'The setup\'s third move, here too.', ['key'])
 n('d4 Nf6 c4 e6 Nc3 Bb4 e3', 'E-pawn one square', 'The setup goes on around the pin. If the bishop takes your knight, the b-pawn takes back toward the middle.', ['key'])
 n('d4 Nf6 c4 e6 Nc3 Bb4 e3 Bxc3+ bxc3', 'B-pawn takes back', 'Both bishops are yours, and your d-pawn has a pawn behind it now.')
@@ -586,13 +589,12 @@ n('d4 c5 d5 e5 e4 d6', 'Semi-Benoni')
 n('d4 d5 c4 c6 Nc3 e6', 'Accelerated Move Order')
 n('d4 d5 c4 e6 Nc3 c5', 'Tarrasch Defense')
 n('d4 d5 c4 e6 Nc3 c6', 'Accelerated Move Order')
+n('d4 d6 c4 Bf5 Nc3 Nf6', 'Janowski Variation')
 n('d4 e5 dxe5 Nc6 Nf3 Bc5', 'Felbecker Gambit')
 n('d4 e5 dxe5 Nc6 Nf3 f6', 'Soller Gambit Deferred')
 n('d4 e6 c4 Bb4+ Nc3 Nf6', 'Nimzo-Indian Defense')
 n('d4 e6 c4 c6 Nc3 d5', 'Accelerated Move Order')
 n('d4 Nf6 c4 c5 d5 b5 cxb5 a6', 'Benko Gambit Accepted')
-n('d4 Nf6 c4 e5 dxe5 Ng4 e4 Nxe5', 'Abonyi Variation')
-n('d4 d5 c4 Nc6 Nf3 e6 Nc3 Nf6', 'Chigorin Defense')
 n('d4 d5 c4 dxc4 e3 e6 Nf3 Nf6', 'Traditional System')
 n('d4 d5 c4 e5 dxe5 d4 Nf3 c5', 'Tartakower Defense')
 n('d4 d5 c4 e6 Nc3 c5 cxd5 cxd4', 'Schara Gambit')
@@ -602,10 +604,11 @@ n('d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Nf3 d5', 'Ragozin Variation')
 n('d4 d5 c4 e5 dxe5 d4 Nf3 Nc6 g3 Bg4', 'Bg4 Line')
 n('d4 d5 c4 e6 Nc3 Nf6 e3 Bb4 Nf3 O-O', 'Ragozin Variation')
 n('d4 d5 c4 e6 Nc3 Nf6 e3 Be7 Nf3 O-O', 'Three Knights Variation')
-n('d4 d5 c4 Nc6 Nf3 e6 Nc3 Nf6 e3 Bb4 Bd2 O-O', 'Ragozin Variation')
 n('d4 d5 c4 c6 Nc3 Nf6 e3 e6 Nf3 Nbd7 Bd3 Bb4', 'Romih Variation')
 n('d4 d5 c4 c6 Nc3 Nf6 e3 e6 Nf3 Nbd7 Bd3 Bd6', 'Chigorin Defense')
 n('d4 d5 c4 dxc4 e3 Nf6 Bxc4 e6 Nc3 a6 Nf3 b5', '.. a6 Sideline')
+n('d4 d5 c4 dxc4 e3 e6 Nf3 Nf6 Bxc4 Be7 O-O O-O', 'Traditional System')
 n('d4 d5 c4 e6 Nc3 Nf6 e3 Bb4 Nf3 O-O Bd3 c5', 'Gligoric System')
-n('d4 Nf6 c4 g6 Nc3 d5 Nf3 Bg7 Qb3 dxc4 Qxc4 O-O e4 Nc6', 'Byrne Variation')
+n('d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 Nbd7 O-O e5', 'Positional Defense')
+n('d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 Nc6 O-O e5', 'Aronin-Taimanov Defense')
 n('d4 d5 c4 c6 Nc3 Nf6 e3 g6 Nf3 Bg7 Bd3 O-O O-O Bg4', 'Smyslov Defense')

@@ -101,7 +101,8 @@ with sync_playwright() as p:
     pg.evaluate("useSide('b'); S.chapter = 'caro'; go('learn')"); pg.wait_for_timeout(500)
     txt = pg.inner_text('#view'); assert 'against the e-pawn' in txt and 'The Advance Variation' in txt and 'The Classical: take, then the bishop out' in txt
     pg.screenshot(path=out + 'p_chapter.png', full_page=True)
-    pg.evaluate("openLine('bck-main')"); pg.wait_for_timeout(500); pg.keyboard.press('End'); pg.wait_for_timeout(500)
+    # (the plan written for the lesson shows at the move it was written for: the build plays the line on from there, until the king is castled)
+    pg.evaluate("openLine('bck-main', LINES['bck-main'].n.length - 1 - (LINES['bck-main'].dp || 0))"); pg.wait_for_timeout(700)
     assert 'Dark bishop, castle, then the c-pawn' in pg.inner_text('#view'); pg.screenshot(path=out + 'p_lesson.png')
     pg.evaluate("startDrillLine('bck-main-bd3')"); pg.wait_for_timeout(600); assert drill_clean(pg) == 'done'
     assert pg.evaluate("Prog.rec('bck-main-bd3').clean") == 1

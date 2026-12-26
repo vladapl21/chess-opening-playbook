@@ -36,6 +36,7 @@ W = {
   'e4 e5 Nf3 h6 Nxe5 Nf6 Bc4 d5 exd5 Nxd5 Nc3 Be6': ('Nxf7', 'Qf3'),  # 26% of players, not 1%
   'e4 e5 Nf3 Bb4 c3 Ba5 Nxe5 d6 Nxf7 Kxf7 Qh5+ g6 Qxa5 Nc6': ('Qb5', 'Qd5+'),  # 85% of players, not 4%
   # english
+  'c4 e5 Nc3 Nf6 g3 Nc6 Bg2 Bb4 e4 Bxc3 bxc3 O-O d3 d6': ('h3', 'Ne2'),  # 46% of players, not 10%: the knight comes out and the king castles; with the h-pawn first, Black's queen and bishop line up on it and the king is stuck
   'c4 e5 Nc3 c6 Nf3 d6 d4 exd4 Nxd4 Nf6 g3 Be7 Bg2 O-O': ('e4', 'O-O'),  # 91% of players, not 2%
   # engrare
   'c4 e6 Nc3 c6 g3 d5 cxd5 cxd5': ('Nf3', 'Bg2'),  # 60% of players, not 5%

@@ -230,7 +230,7 @@ CH_META = {
            dict(big='4', text='second moves that hand you the middle: the Albin, the Chigorin, the Baltic, the Austrian')],
     notes=[]),
   'qgind': dict(tile='d4 Nf6 c4 g6 Nc3 Bg7 e4', first='gi-kid', roots=['d4 Nf6'],
-    hero='d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O h3', arrows=[], circles=['c4g', 'd4g', 'e4g'], cap='Three pawns abreast. The small h-pawn move keeps Black\'s pieces away from your knight.',
+    hero='d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2', arrows=['e1g1g'], circles=['c4g', 'd4g', 'e4g'], cap='Three pawns abreast, both knights behind them, and the bishop one square: castling is next.',
     kicker='King\'s Indian, Nimzo-Indian, Benoni',
     headline='Black waits? <em>Take the middle</em>.',
     lede='One in six starts with the knight and shows the pawns later. Against the fianchetto your e-pawn goes two squares at once. Against the e-pawn one square the queen\'s knight comes out as usual, and the setup goes on around the pin.',

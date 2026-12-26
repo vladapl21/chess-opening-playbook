@@ -185,6 +185,14 @@ def main():
     if lint_repeats:
         problems = [x for side in ('white', 'black') for x in lint_repeats(side) + lint_pins(side) + lint_labels(side)]
         assert not problems, '\n' + '\n'.join(problems)
+        # every line is one a player can play: the king gets castled, and nothing odd is played in front of it before
+        # that (pipeline/playable.py; content/playable_ok.py lists the lines that keep a finding on purpose)
+        import lint_playable
+        for side in ('white', 'black'):
+            bad, allowed, stale = lint_playable.check(side)
+            assert not bad and not stale, '\n' + '\n'.join(
+                [f'{side} {lid}: ' + ', '.join(f'{k} at move {mv} ({s})' for k, mv, s in f) for lid, f, _ in bad] +
+                [f'{side} {lid}: listed in content/playable_ok.py, and nothing is wrong with it any more' for lid in stale])
         if not ok.exists() or ok.read_text().strip() != books: ok.write_text(books + '\n')
     else:
         assert ok.exists() and ok.read_text().strip() == books, \
