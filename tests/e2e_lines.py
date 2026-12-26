@@ -75,6 +75,13 @@ try:
     lane = pg.evaluate("(() => { const c = document.querySelector('.coach').getBoundingClientRect(); return Math.max(...[...document.querySelectorAll('.bksw')].map(s => s.getBoundingClientRect().right)) <= c.left; })()")
     assert lane, 'no switch under the coach'
     assert pg.evaluate("JSON.parse(localStorage.getItem('playbook-coach') || '{}')['tab-book']"), 'the place has its first-visit tip'
+    # after that first word the coach is quiet here: news that would cover the switches waits for the next page
+    said = pg.evaluate("""(() => { const ra = Review.announce, rc = Recap.announce, hn = Coach.holdNote; let n = 0, m = 0;
+      Review.announce = function(){ n++; Coach.say('A game left your book'); return true; }; Recap.announce = function(){ n++; return false; }; Coach.holdNote = function(){ n++; return false; };
+      go('course'); n = 0; go('book'); const book = [n, !!document.querySelector('.coach .cbub')]; n = 0;
+      go('sandbox'); const other = [n, !!document.querySelector('.coach .cbub')];
+      Review.announce = ra; Recap.announce = rc; Coach.holdNote = hn; Coach.hush(); go('book'); return {book, other}; })()""")
+    assert said['book'] == [0, False] and said['other'][0] >= 1 and said['other'][1], said
     pg.screenshot(path=str(out / 'lines_page.png'))
 
     # ---- an opening off: one tap; its lines leave Train and the practice games; nothing is lost
