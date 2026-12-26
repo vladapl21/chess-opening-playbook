@@ -118,7 +118,7 @@ n(J(ADV, 'Nf3 e6'), 'E-pawn one square', 'The door closes behind the bishop. You
 n(J(ADV, 'Nf3 e6 Be2 c5'), 'C-pawn two squares', 'It hits the pawn that holds White\'s chain together. Queen\'s knight behind it next.', ['key'], arrows=['c5d4g'])
 n(J(ADV, 'Nf3 e6 Be2 c5 c3 Nc6'), 'Knight behind the pawn', 'A second attacker on the d-pawn.')
 n(J(ADV, 'Nf3 e6 Be2 c5 c3 Nc6 O-O cxd4'), 'Trade the c-pawns', 'It opens the c-file for your rook and fixes the d-pawn as a target.')
-n(J(ADV, 'Nf3 e6 Be2 c5 c3 Nc6 O-O cxd4 cxd4 Nge7'), 'King\'s knight the short way', 'It is heading for the square beside your bishop, where it hits the d-pawn again.')
+n(J(ADV, 'Nf3 e6 Be2 c5 c3 Nc6 O-O cxd4 cxd4 Nge7'), 'King\'s knight the short way', 'It is heading for the square beside your bishop, where it hits the e-pawn and lets your dark bishop out.')
 n(J(ADV, 'Bd3'), 'Bishop offers a trade', 'One in five does this. Trading suits you: White\'s good bishop goes.')
 n(J(ADV, 'Bd3 Bxd3'), 'Trade the bishops', 'Always take. Your bishop has done its job by getting out, and White is left with the worse one.', ['key'])
 n(J(ADV, 'Bd3 Bxd3 Qxd3 e6'), 'E-pawn one square', 'Nothing left to shut in. Then the c-pawn, as always.')

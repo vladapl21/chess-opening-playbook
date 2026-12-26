@@ -29,6 +29,18 @@ FIXED = {
     # the King's Indian with the queens off and the e-pawn gone: the king's knight takes back, and the long bishop sees the
     # knight on c3 again
     'd4 Nf6 c4 g6 Nc3 Bg7 Nf3 d6 e3 O-O Be2 e5 dxe5 dxe5 Qxd8 Rxd8 Nxe5 Nbd7 Nxd7': 'Nxd7',
+    # the Queen's Gambit Accepted held with the b-pawn, the pawn won back with check: castle (six players in ten do). The
+    # bishop move that stops Black castling scores higher and leaves both kings in the middle
+    'd4 d5 c4 dxc4 e3 e6 Nf3 b5 a4 c6 Nc3 Bb4 Bd2 Bxc3 Bxc3 Nf6 axb5 cxb5 b3 cxb3 Qxb3 a6 Bxb5+ Bd7 Bxd7+ Nbxd7': 'O-O',
+    # the Slav's knight jump with the bishop back on f4, the c-pawn taken and held: the queen's knight comes out first.
+    # With the e-pawn first (what most players do) the queen checks from f3 and the game is a scramble with both kings out
+    'd4 d5 c4 c6 Nc3 Nf6 Bg5 Ne4 Bf4 Nxc3 bxc3 dxc4 e3 b5 a4': 'Nd7',
+    # the Caro-Kann Advance with the knight behind the bishop: it steps out to the side so the bishop can come out and the
+    # king can castle. The small a-pawn move most players make leaves the king in the middle for six more moves
+    'e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 c3 Nc6 O-O cxd4 cxd4 Nge7 Nc3': 'Ng6',
+    # the King's Indian with the middle opened and a knight in it: the f-pawn one square guards the e-pawn and the square
+    # beside the bishop. Two squares (what most players do) lets the knight jump there and sends the bishop home
+    'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 Nbd7 O-O e5 Be3 exd4 Nxd4 Ne5': 'f3',
 }
 REPLY = {}
 # rr-nimzo reaches the position after both knights by another move order and is held with every variation of White's

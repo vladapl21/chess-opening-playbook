@@ -2,14 +2,24 @@
 lessons and the notes. Run it to redraft the pack (python3 pipeline/drafts/queens_gambit.py); it overwrites the module,
 so notes are edited here.
 
-Your moves: the lines a coach gave are fixed move for move (COACH). Everywhere else the move is the one that does best
-against what club players answer (pipeline/tricky.py), among the moves within half a pawn of the engine's best, with
-the setup's next move preferred: d-pawn, c-pawn, queen's knight, e-pawn one square, king's knight, bishop in front of
-the queen, castle, e-pawn again."""
-import sys, re, json, pathlib
+Your moves: the lines a coach gave are fixed move for move (COACH). Everywhere else the move is one a player can play
+(pipeline/playable.py): the setup's next move where it costs next to nothing (d-pawn, c-pawn, queen's knight, e-pawn one
+square, king's knight, bishop in front of the queen, castle, e-pawn again), castling as soon as it is a good move, a
+piece coming out or a centre pawn before anything else while the king is in the middle, and otherwise the move players
+make most among the good ones. Where several moves are as natural, the one whose usual answers go wrong most
+(pipeline/tricky.py): a trap is only worth setting with a move a player would make anyway.
+
+The first draft picked by the traps alone, and was sent back: its lines kept the king in the middle of closed positions
+behind a pawn storm, which an engine scores at +2 and a club player loses. Its picks are kept where a player would make
+them too (`FIRST`)."""
+import sys, re, json, os, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import paths, chess, draft, tricky
+import natural as NAT, playable as PL
 ORDER = ['c4', 'Nc3', 'e3', 'Nf3', 'Bd3', 'O-O', 'e4']
+OUT = os.environ.get('DRAFT_OUT')      # a folder for the walk's own account of itself (every pick and why), when given
+def dump(name, obj):
+    if OUT: json.dump(obj, open(pathlib.Path(OUT) / name, 'w'))
 SL = 'd4 d5 c4 c6 Nc3 Nf6 e3'
 BF = SL + ' Bf5 cxd5 cxd5 Qb3'
 COACH = [
@@ -26,7 +36,22 @@ for ln in COACH:
     for k in range(0, len(t), 2): fixed[' '.join(t[:k])] = t[k]
 # a check that repeats the position where another one mates (the engine sees the mate a few plies deeper than the draft looks)
 fixed['d4 d5 c4 dxc4 e3 b5 a4 bxa4 Bxc4 Bd7 Qf3 Bc6 Qxf7+ Kd7'] = 'Qf5+'
+# castling here leaves the e-pawn to the knight: the bishop guards it first, and castling is the next move
+fixed['d4 d5 c4 e6 Nc3 dxc4 e4 Nc6 Nf3 Bb4 Bxc4 Bxc3+ bxc3 Nf6'] = 'Bd3'
+# the Albin: the fianchetto is how the king gets castled here (the bishop has no other way out past Black's d-pawn)
+fixed['d4 d5 c4 e5 dxe5 d4 Nf3 Nc6'] = 'g3'
+# the Englund: the knight jump that turns the trap around by force (the rook, or the queen, is won); the quiet rook
+# move most players make keeps an edge and wins nothing
+fixed['d4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 Qb4+ Nc3 Qxb2 Bd2 Bb4 Rb1 Qa3'] = 'Nd5'
+# the Marshall with Black castled behind the pinning bishop: the e-pawn drives the knight off and the bishop goes in
+# on h7, the oldest attack there is. Castling first is nearly as good by the numbers and teaches nothing
+fixed['d4 d5 c4 Nf6 cxd5 Nxd5 Nf3 e6 e4 Nf6 Nc3 Bb4 Bd3 O-O'] = 'e5'
 PICKS = {}
+TRICK = 3.0          # points of practical win chance by which another natural move has to beat the pick
+OFTEN = 0.15         # a move this share of players make is a natural one
+FIRST = {}           # what the first draft played from each position (pipeline/drafts/queens_gambit_first.json)
+_first = pathlib.Path(__file__).with_name('queens_gambit_first.json')
+if _first.exists(): FIRST = json.load(open(_first))
 def system(b, path):
     legal = {b.san(m) for m in b.legal_moves}
     nxt = [s for s in ORDER if s in legal][:1]
@@ -34,13 +59,77 @@ def system(b, path):
     val = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9, chess.KING: 0}
     bal = sum(val[x.piece_type] * (1 if x.color == chess.WHITE else -1) for x in b.piece_map().values())
     if bal < 0 and any(b.is_capture(m) for m in b.legal_moves): nxt = []
-    n = len(path.split()); r = W.reach_of(path) if path else 1.0
-    s, why, rows = tricky.pick(b, path, nxt, tol=50, deep=(n <= 10 and r >= 0.03))
-    PICKS[path] = (s, why, nxt, [(x[0], x[1], None if x[2] is None else round(x[2], 1), None if x[3] is None else round(x[3], 1)) for x in rows])
-    if len(PICKS) % 60 == 0: print(len(PICKS), path, '->', s, why, flush=True); draft.save()
+    s, why = PL.pick(b, path, setup=nxt)
+    mid = PL.in_middle(b, b.turn); hs = NAT.human(b, path); top = dict(NAT.candidates(b, path)); w0 = max(NAT.wp(v) for v in top.values())
+    def natural(x, often=OFTEN):
+        """A good move that players make, and nothing odd for a king in the middle (there only a piece coming out or a centre pawn)."""
+        if x not in legal: return False
+        if x not in top: top[x] = draft.value(b, x, NAT.DEPTH)
+        m = b.parse_san(x)
+        return NAT.wp(top[x]) >= w0 - NAT.DELTA and hs.get(x, 0) >= often and not PL.odd(b, m, hs) and (not mid or PL.plain(b, m))
+    def val(x):
+        if x not in top: top[x] = draft.value(b, x, NAT.DEPTH)
+        return NAT.wp(top[x])
+    def threat(x, at=None):
+        """A queen move that hits a pawn or a piece nobody guards (at: that square, when given), from a square where
+        nothing can take her: a threat to answer, and a plan a player can name."""
+        m = b.parse_san(x)
+        if b.piece_type_at(m.from_square) != chess.QUEEN or b.is_capture(m): return False
+        a = b.copy(stack=False); a.push(m)
+        if a.attackers(not b.turn, m.to_square): return False
+        for sq in a.attacks(m.to_square):
+            t = a.piece_at(sq)
+            if t and t.color != b.turn and t.piece_type != chess.KING and not a.attackers(not b.turn, sq) and (at is None or sq == at): return True
+        return False
+    free = why not in ('only', 'mate', 'take', 'back', 'castle')
+    # The pack's own plan, and the coach's: Black's light bishop has left home, so the queen comes out at the b-pawn it
+    # left behind. It is the setup's move there, on the setup's terms (next to nothing given up).
+    home = b.piece_at(chess.C8)
+    def wrecks():
+        """The queen is what guards a knight a bishop is leaning on: with her gone, only the g-pawn could take back, and
+        the pawns in front of the king's side would be doubled. Then the queen stays."""
+        for sq in b.pieces(chess.KNIGHT, b.turn):
+            hit = [a_ for a_ in b.attackers(not b.turn, sq) if b.piece_type_at(a_) == chess.BISHOP]
+            if not hit or b.piece_at(chess.D1) != chess.Piece(chess.QUEEN, b.turn) or chess.D1 not in b.attackers(b.turn, sq): continue
+            rest = [a_ for a_ in b.attackers(b.turn, sq) if a_ != chess.D1]
+            if all(b.piece_type_at(a_) == chess.PAWN and chess.square_file(a_) == 6 for a_ in rest): return True
+        return False
+    if free and s != 'Qb3' and 'Qb3' in legal and not (home and home.piece_type == chess.BISHOP) and threat('Qb3', chess.B7) and val('Qb3') >= w0 - PL.SETUP and not wrecks():
+        s, why = 'Qb3', 'plan'
+    # The first draft's move is a sound one by the engine, and often the one that sets a trap. It stays where a player
+    # can play it: a knight or a bishop coming out whatever its share (a trap is set with a move nobody expects), any
+    # other plain move from one player in ten, a centre pawn fewer players push where the trap works (the usual
+    # answers go wrong), and a queen move that makes a threat and is the better move. Not in place of castling, the
+    # setup's move, a shot or an only move.
+    old = FIRST.get(b.epd())
+    if old and old != s and old in legal and why in ('human', 'back', 'toward', 'plain', 'calm'):
+        m = b.parse_san(old); pt = b.piece_type_at(m.from_square); out = pt in (chess.KNIGHT, chess.BISHOP) and m.from_square in PL.HOME[b.turn]
+        keep = natural(old, 0.0 if out else 0.10)
+        if not keep and pt == chess.PAWN and natural(old, 0.0):
+            keep = tricky.practical(b, path, old, 13) - tricky.practical(b, path, s, 13) >= TRICK
+        if not keep and pt == chess.QUEEN and threat(old):
+            keep = val(old) >= w0 - NAT.DELTA and val(old) >= val(s) + 1.0
+        if keep: s, why = old, 'first'
+    elif old and old != s and old in legal and why == 'castle':
+        # ... and in place of castling only as a shot: a piece coming out or a centre pawn that the engine puts clearly
+        # ahead of castling and that the usual answers lose to (the e-pawn that sets up the bishop's sacrifice on h7).
+        # Castling is the next move either way
+        m = b.parse_san(old)
+        if PL.plain(b, m) and not PL.odd(b, m, hs) and val(old) >= val(s) + 3.0 and \
+           tricky.practical(b, path, old, 13) - tricky.practical(b, path, s, 13) >= 2 * TRICK: s, why = old, 'first'
+    if why == 'human' and not mid:
+        # nothing says which move to play but the players' habit: of the moves they often make here that are good
+        # moves, the one whose usual answers go wrong most
+        cand = [x for x in list(top) if natural(x)]
+        if s in cand and len(cand) > 1:
+            pr = {x: tricky.practical(b, path, x, 13) for x in cand}; t = max(cand, key=lambda x: pr[x])
+            if pr[t] - pr[s] >= TRICK: s, why = t, 'trick'
+    PICKS[path] = (s, why, nxt)
+    if len(PICKS) % 60 == 0: print(len(PICKS), path, '->', s, why, flush=True); draft.save(); NAT.save()
     return [s]
 SKIP = ['london', 'lindian', 'lrare', 'english', 'engsym', 'engrare'] + ['qgslav', 'qgacc', 'qgdecl', 'qgside', 'qgind', 'qgrare']
-W = draft.Walk('w', system, fixed, known=draft.known_from('white', skip_chapters=SKIP), tol=50,
+W = draft.Walk('w', system, fixed, known=draft.known_from('white', skip_chapters=SKIP), tol=140,     # playable.py keeps its own limits
+              
                thr=lambda n, r: 0.012 if n <= 2 else 0.03 if n <= 4 else 0.05 if n <= 8 else 0.075, min_reach=0.0008,
                depth=lambda r: 18 if r >= 0.02 else 16 if r >= 0.0015 else 14, follow=True)
 # the coach's lines first, then the lines club players seldom play but a book has to hold (a gambit, a named defense),
@@ -49,7 +138,7 @@ RARE = ['d4 d5 c4 e5', 'd4 d5 c4 Nc6', 'd4 d5 c4 Bf5', 'd4 d5 c4 c5', 'd4 Nf6 c4
 leaves = W.run([(' '.join(ln.split()[:-1]), None) for ln in COACH] + [(r, max(W.reach_of(r), 0.012)) for r in RARE] + [('d4', 1.0)])
 _ps = [x['path'] for x in leaves]                      # a line that only leads to another's start is no line of its own
 leaves = [x for x in leaves if not any(q != x['path'] and (q + ' ').startswith(x['path'] + ' ') for q in _ps)]
-json.dump(dict(leaves=leaves, picks=PICKS, why=W.why, flags=W.flags), open('/home/claude/work/qg/walk.json', 'w'))
+NAT.save(); dump('walk.json', dict(leaves=leaves, picks=PICKS, why=W.why, flags=W.flags))
 print(len(leaves), 'leaves;', len(PICKS), 'positions weighed')
 if '--walk' in sys.argv: draft.done(); sys.exit(0)
 
@@ -67,7 +156,7 @@ LESSONS = [
   dict(id='gs-nxd5', part='gs-bf5', root=SL + ' Bf5 cxd5 Nxd5', title='Slav Defense: the knight takes back', sub='King\'s knight out, then the queen at the b-pawn', pri='common',
        why='One in four takes back with the knight to keep the pawns tidy. The queen still comes out at the b-pawn the bishop left.', outcome='Better for you'),
   dict(id='gs-bg4', part='gs-bf5', root=SL + ' Bg4', title='Slav Defense: the bishop goes the other way', sub='The queen comes out at once', pri='common',
-       why='The bishop comes at your queen\'s diagonal instead. It left the b-pawn all the same, and the queen goes straight at it.', outcome='A pawn up or the bishop pair'),
+       why='The bishop comes at your queen\'s diagonal instead. It left the b-pawn all the same, and the queen goes straight at it.', outcome='A pawn up, often two'),
   dict(id='gs-bf53', part='gs-bf5', root='d4 d5 c4 c6 Nc3 Bf5', title='Slav Defense: the bishop a move early', sub='The queen comes out before the e-pawn moves', pri='common',
        why='The bishop comes out before the knight. The same queen move works a move sooner.', outcome='A pawn up'),
   dict(id='gs-semi', part='gs-semi', root=SL + ' e6', main=COACH[4], title='Semi-Slav Defense: the setup, then the e-pawn', sub='Knight, bishop, castle, then the e-pawn again: the attack plays itself', pri='core',
@@ -83,9 +172,9 @@ LESSONS = [
        why='One in three who take the pawn try to keep it with the b-pawn. Two pawn moves open the long diagonal, and your queen lands on it with the rook in her sights.', outcome='A piece up'),
   dict(id='ga-b5x', part='ga-hold', root=QA + ' b5', title='Queen\'s Gambit Accepted: other ways to hold the pawn', sub='The a-pawn first, every time', pri='common',
        why='The bishop or the a-pawn backs the b-pawn up instead. The a-pawn still breaks the chain, and the pawn comes back with interest.', outcome='The pawn back, and more'),
-  dict(id='ga-be6', part='ga-hold', root=QA + ' Be6', title='Queen\'s Gambit Accepted: the bishop guards the pawn', sub='Knight out, then the e-pawn takes the middle', pri='common',
-       why='The bishop guards the pawn from in front of its own e-pawn. It is in the way there, and your pawns roll at it.', outcome='A big center'),
-  dict(id='ga-nf6', part='ga-back', root=QA + ' Nf6', title='Queen\'s Gambit Accepted: the knight comes out', sub='Bishop takes the pawn back; then the setup', pri='core',
+  dict(id='ga-be6', part='ga-hold', root=QA + ' Be6', title='Queen\'s Gambit Accepted: the bishop guards the pawn', sub='Knight out, then a center pawn goes at the bishop', pri='common',
+       why='The bishop guards the pawn from in front of its own e-pawn. It is in the way there, and your center pawns go at it: the d-pawn forks it with a knight that comes out to the usual square.', outcome='A big center, or a piece'),
+  dict(id='ga-nf6', part='ga-back', root=QA + ' Nf6', main=QA + ' Nf6 Bxc4 e6 Nc3 Bb4 Nf3 Bxc3+ bxc3 O-O O-O', title='Queen\'s Gambit Accepted: the knight comes out', sub='Bishop takes the pawn back; then the setup', pri='core',
        why='Four in ten give the pawn back and develop. The bishop takes it, and your setup comes out a move ahead of Black\'s.', outcome='A free game for your pieces'),
   dict(id='ga-e6', part='ga-back', root=QA + ' e6', title='Queen\'s Gambit Accepted: the e-pawn one square', sub='Knight out, bishop takes back', pri='common',
        why='Black lets the bishop out before anything else. The king\'s knight comes out first here, so a bishop check can be blocked.', outcome='Equal, with more room'),
@@ -93,13 +182,13 @@ LESSONS = [
        why='Black hits your d-pawn at once. Take the c-pawn back and let Black take: one pawn too many, and the bishop takes on f7 with the queen behind it.', outcome='Winning if Black grabs'),
   dict(id='ga-nc6', part='ga-back', root=QA + ' Nc6', title='Queen\'s Gambit Accepted: the queen\'s knight', sub='Knight out; the d-pawn pushes when a piece stands in front of it', pri='common',
        why='The knight eyes your d-pawn. Whenever a piece lands in front of that pawn, it goes forward and hits it.', outcome='Better for you'),
-  dict(id='ga-bf5', part='ga-back', root=QA + ' Bf5', title='Queen\'s Gambit Accepted: the bishop comes out', sub='The queen hits the bishop and the b-pawn at once', pri='rare',
-       why='The bishop comes out and leaves the b-pawn behind, as in the Slav. Here the queen goes to the long diagonal and hits both.', outcome='A pawn up'),
+  dict(id='ga-bf5', part='ga-back', root=QA + ' Bf5', title='Queen\'s Gambit Accepted: the bishop comes out', sub='Bishop takes the pawn back, then the queen at the b-pawn', pri='rare',
+       why='The bishop comes out and leaves the b-pawn behind, as in the Slav. Take the c-pawn back first, and then the queen comes out at the pawn the bishop left.', outcome='A lead in development'),
   # ---- the Queen's Gambit Declined
   dict(id='gd-main', part='gd-main', root=QD + ' Nf6', main=QD + ' Nf6 e3 Be7 Nf3 O-O Bd3 c5', title='Queen\'s Gambit Declined: the setup', sub='E-pawn, knight, bishop, castle: the same order as against the Slav', pri='core',
        why='The most common answer of all: Black holds the d-pawn with the e-pawn. Your setup comes out in its usual order.', outcome='A small edge and an easy game'),
-  dict(id='gd-pin', part='gd-main', root=QD + ' Nf6 e3 Bb4', title='Queen\'s Gambit Declined: the bishop pins your knight', sub='King\'s knight out; if the knight jumps in, the queen guards', pri='core',
-       why='One in three brings the bishop out to your knight. Carry on, and when Black\'s knight jumps into the middle your queen backs the pinned knight up.', outcome='The bishop pair'),
+  dict(id='gd-pin', part='gd-main', root=QD + ' Nf6 e3 Bb4', main=QD + ' Nf6 e3 Bb4 Nf3 O-O Bd3', title='Queen\'s Gambit Declined: the bishop pins your knight', sub='The setup goes on around the pin, and you castle', pri='core',
+       why='One in three brings the bishop out to your knight. Carry on: king\'s knight, bishop, castle. If Black\'s knight jumps into the middle first, your bishop steps up beside the pinned knight.', outcome='Your setup in full, and the bishop pair if Black trades'),
   dict(id='gd-bb4', part='gd-main', root=QD + ' Bb4', title='Queen\'s Gambit Declined: the bishop first', sub='E-pawn one square; if it takes, the bishop gets a long diagonal', pri='common',
        why='The bishop comes out before the knight. If it takes your knight, your dark bishop gets the diagonal Black\'s king wants to castle across.', outcome='The bishop pair'),
   dict(id='gd-c5', part='gd-side', root=QD + ' c5', title='Tarrasch Defense: take the d-pawn', sub='Trade in the middle, then play at the pawn left alone', pri='common',
@@ -119,27 +208,27 @@ LESSONS = [
        why='Black brings the bishop out before your e-pawn moves. One quiet knight move, and the e-pawn hits knight and bishop together.', outcome='A piece up'),
   dict(id='gx-qxd5', part='gx-marshall', root=MD + ' Qxd5', title='Marshall Defense: the queen takes back', sub='Knight out at the queen, then the e-pawn', pri='common',
        why='The queen takes back and your knight hits her at once. Wherever she goes, you gain another move on her.', outcome='A lead in development'),
-  dict(id='gx-e5', part='gx-gambit', root='d4 d5 c4 e5', main='d4 d5 c4 e5 dxe5 d4 Nf3 Nc6 g3 Bg4', title='Albin Countergambit', sub='Take the pawn; the king\'s knight out before the e-pawn moves', pri='common',
-       why='Black gives a pawn to plant one in your half. Take it and bring the king\'s knight out first: the e-pawn one square on move four walks into a famous trap.', outcome='A sound extra pawn'),
-  dict(id='gx-nc6', part='gx-gambit', root='d4 d5 c4 Nc6', title='Chigorin Defense', sub='King\'s knight first, then take the d-pawn', pri='common',
-       why='Black develops a knight in front of the c-pawn. King\'s knight out, take the d-pawn, and your center pawns chase the knights.', outcome='A big center'),
+  dict(id='gx-e5', part='gx-gambit', root='d4 d5 c4 e5', main='d4 d5 c4 e5 dxe5 d4 Nf3 Nc6 g3 Bg4', title='Albin Countergambit', sub='Take the pawn, king\'s knight out, then the fianchetto and castle', pri='common',
+       why='Black gives a pawn to plant one in your half. Take it and bring the king\'s knight out first: the e-pawn one square on move four walks into a famous trap. The bishop then comes out on the long diagonal, and the king castles behind it.', outcome='A sound extra pawn'),
+  dict(id='gx-nc6', part='gx-gambit', root='d4 d5 c4 Nc6', title='Chigorin Defense', sub='Queen\'s knight out; if Black takes, the d-pawn goes at the knight', pri='common',
+       why='Black develops a knight in front of the c-pawn. Your setup carries on, and if the c-pawn is taken your center pawns chase the knight across the board.', outcome='A big center'),
   dict(id='gx-bf5', part='gx-gambit', root='d4 d5 c4 Bf5', title='Baltic Defense', sub='Take the d-pawn; the knight hits the queen', pri='rare',
        why='The bishop comes out on move two. Take the d-pawn: the queen has to take back, and your knight gains a move on her.', outcome='A lead in development'),
   dict(id='gx-c5', part='gx-gambit', root='d4 d5 c4 c5', title='Austrian Defense', sub='Take the d-pawn, knight out at the queen', pri='rare',
        why='Black copies you. Take first: the queen comes out and gets chased.', outcome='A lead in development'),
   # ---- the Indian defenses
-  dict(id='gi-kid', part='gi-fian', root='d4 Nf6 c4 g6', main=KI + ' Bg7 e4 d6 Nf3 O-O h3 e5 d5', title='King\'s Indian Defense', sub='E-pawn two squares, knight, then the small h-pawn move', pri='core',
-       why='Black lets you have the middle and fianchettoes. Take it all: three pawns abreast, the knights behind them, and a small h-pawn move that keeps Black\'s pieces off your bishop.', outcome='More room'),
-  dict(id='gi-gru', part='gi-fian', root=KI + ' d5', title='Grünfeld Defense', sub='King\'s knight, then the queen at the d-pawn', pri='common',
-       why='Black fianchettoes and hits the middle at once. Knight out, and the queen leans on the d-pawn.', outcome='Pressure on the d-pawn'),
+  dict(id='gi-kid', part='gi-fian', root='d4 Nf6 c4 g6', main=KI + ' Bg7 e4 d6 Nf3 O-O Be2 Nbd7 O-O e5', title='King\'s Indian Defense', sub='E-pawn two squares, knight, bishop, castle', pri='core',
+       why='Black lets you have the middle and fianchettoes. Take it all: three pawns abreast, the knights behind them, the bishop one square, and castle before anything else.', outcome='More room, and a safe king'),
+  dict(id='gi-gru', part='gi-fian', root=KI + ' d5', main=KI + ' d5 Nf3 Bg7 Bg5', title='Grünfeld Defense', sub='King\'s knight, then the bishop at the knight that holds the d-pawn', pri='common',
+       why='Black fianchettoes and hits the middle at once. Knight out, and your bishop comes out at the knight that holds the d-pawn.', outcome='Pressure on the d-pawn'),
   dict(id='gi-nimzo', part='gi-e6', root='d4 Nf6 c4 e6 Nc3 Bb4', title='Nimzo-Indian Defense', sub='E-pawn one square; the setup goes on around the pin', pri='core',
        why='The bishop pins your knight before the d-pawn shows itself. The e-pawn goes one square as always, and the setup carries on.', outcome='The bishop pair'),
   dict(id='gi-e6', part='gi-e6', root='d4 Nf6 c4 e6', main='d4 Nf6 c4 e6 Nc3 d5 e3', title='Indian Defense: back to the Queen\'s Gambit', sub='Knight out; most games join the lines you know', pri='core',
        why='Knight, then the e-pawn: Black can still go three ways. Your knight comes out, and the d-pawn usually follows.', outcome='Back in the lines you know'),
   dict(id='gi-c5', part='gi-c5', root='d4 Nf6 c4 c5', main='d4 Nf6 c4 c5 d5 b5 cxb5 a6', title='Benoni Defense and the Benko Gambit', sub='Push past; take the b-pawn when it is offered', pri='common',
        why='Black hits the d-pawn from the side. Push past it. If the b-pawn is then offered, take it.', outcome='More room, or an extra pawn'),
-  dict(id='gi-e5', part='gi-c5', root='d4 Nf6 c4 e5', title='Budapest Gambit', sub='Take the pawn; the e-pawn two squares hits the knight', pri='common',
-       why='Black gives the e-pawn to get the knight to your side of the board. Take it, and the e-pawn goes two squares at the knight.', outcome='A big center'),
+  dict(id='gi-e5', part='gi-c5', root='d4 Nf6 c4 e5', title='Budapest Gambit', sub='Take the pawn, then both knights out', pri='common',
+       why='Black gives the e-pawn to get the knight to your side of the board. Take it and bring your knights out: Black spends three moves winning the pawn back, and your pieces are out first.', outcome='An easy game with more room'),
   dict(id='gi-rest', part='gi-c5', root='d4 Nf6', main='d4 Nf6 c4 d5 cxd5', title='Indian Defense: other second moves', sub='The d-pawn two squares, or one', pri='common',
        why='The d-pawn two squares is the Marshall Defense by another road; one square leads to the King\'s Indian setups.', outcome='Back in the lines you know'),
   # ---- other first moves
@@ -147,8 +236,8 @@ LESSONS = [
        why='Black fianchettoes first. Take the middle with three pawns.', outcome='More room'),
   dict(id='gr-d6', part='gr-setup', root='d4 d6', title='Old Indian setups', sub='C-pawn and knight; the e-pawn two squares when you can', pri='common',
        why='The small d-pawn move keeps every plan open. Yours stays the same.', outcome='More room'),
-  dict(id='gr-c5', part='gr-setup', root='d4 c5', title='Old Benoni Defense', sub='Push past, then the c-pawn', pri='common',
-       why='Black hits the d-pawn on move one. Push past and back the pawn up.', outcome='More room'),
+  dict(id='gr-c5', part='gr-setup', root='d4 c5', title='Old Benoni Defense', sub='Push past, back the pawn up, and castle early', pri='common',
+       why='Black hits the d-pawn on move one. Push past and back the pawn up. The middle is closed, so nothing hurries: the pieces come out and the king castles before any pawn goes forward on the wings.', outcome='More room, and a safe king'),
   dict(id='gr-b6', part='gr-setup', root='d4 b6', title='Owen Defense', sub='E-pawn two squares, bishop in front of the queen', pri='rare',
        why='Black aims a bishop at your e-pawn\'s square. Take the middle with both pawns and guard the e-pawn with the bishop.', outcome='A big center'),
   dict(id='gr-e5', part='gr-gambit', root='d4 e5', title='Englund Gambit', sub='Take the pawn, knight out; the bishop meets the queen', pri='common',
@@ -161,7 +250,7 @@ LESSONS = [
 text, table = draft.emit(leaves, LESSONS, 'w')
 for lid, title, path, reach in table: print(f"{reach*100:5.2f} {lid:28s} {title:60s} {' '.join(path.split()[:14])}")
 print(len(leaves), 'leaves')
-json.dump(table, open('/home/claude/work/qg/table.json', 'w'))
+dump('table.json', table)
 if '--table' in sys.argv: draft.done(); sys.exit(0)
 
 PARTS = [
@@ -268,15 +357,13 @@ NOTES = {
   QA + ' Nf6 Bxc4 e6 Nc3': ('Queen\'s knight out', 'The setup goes on: both knights, then castle.'),
   QA + ' Nf6 Bxc4 e6 Nc3 Bb4 Nf3': ('King\'s knight out', 'Let the bishop take if it wants to: the b-pawn takes back toward the middle.'),
   QA + ' Nf6 Bxc4 e6 Nc3 Bb4 Nf3 Bxc3+ bxc3': ('B-pawn takes back', 'Both bishops are yours, and your d-pawn has a pawn behind it now.'),
-  QA + ' Nf6 Bxc4 e6 Nc3 Bb4 Nf3 Bxc3+ bxc3 O-O Bd3': ('Bishop steps back', 'It moves to the diagonal that points at Black\'s castled king, and makes way for the e-pawn.', None, dict(arrows=['d3h7g'])),
-  QA + ' Nf6 Bxc4 e6 Nc3 Bb4 Nf3 Bxc3+ bxc3 O-O Bd3 Nc6 O-O': ('Castle', 'King safe. The e-pawn is next.'),
-  QA + ' Nf6 Bxc4 e6 Nc3 Bb4 Nf3 Bxc3+ bxc3 O-O Bd3 Nc6 O-O b6 e4': ('E-pawn again', 'The setup\'s last move: two pawns side by side in the middle, and the dark bishop can come out.', ['key']),
-  QA + ' Nf6 Bxc4 e6 Nc3 Bb4 Nf3 Bxc3+ bxc3 O-O Bd3 Nc6 O-O b6 e4 Bb7 e5': ('E-pawn hits the knight', 'The knight has to leave the king\'s side, and your bishop looks straight at the h-pawn.', ['key'], dict(arrows=['d3h7r'])),
+  QA + ' Nf6 Bxc4 e6 Nc3 Bb4 Nf3 Bxc3+ bxc3 O-O O-O': ('Castle', 'King safe first. You have both bishops, and the dark one has a diagonal waiting for it.', ['key']),
   QA + ' e5 Bxc4': ('Bishop takes the pawn back', 'Leave Black\'s e-pawn alone. The bishop is out, and it looks at f7.', ['key'], dict(arrows=['c4f7g'])),
   QA + ' e5 Bxc4 exd4 Nf3': ('Knight out, not the recapture', 'You leave the pawn for a move. If Black takes a second one, your bishop takes on f7 with check: if the king takes the bishop, your queen takes Black\'s queen.', ['key'], dict(arrows=['c4f7r', 'd1d8r'])),
   QA + ' e5 Bxc4 exd4 Nf3 dxe3 Bxf7+': ('Bishop takes f7 with check', 'If the king takes, your queen takes Black\'s queen. If it steps aside, it can never castle.', ['key']),
   QA + ' e5 Bxc4 exd4 Nf3 dxe3 Bxf7+ Ke7 Qb3': ('Queen guards the bishop', 'Black\'s king is stuck in the middle of the board, and it can\'t castle.'),
-  QA + ' Bf5 Qf3': ('Queen hits bishop and pawn', 'The bishop, and the b-pawn it left behind. Both at once.', ['key'], dict(arrows=['f3f5r', 'f3b7r'])),
+  QA + ' Bf5 Bxc4': ('Bishop takes the pawn back', 'The pawn first. The queen comes out at the b-pawn the bishop left as soon as Black makes another move.', ['key']),
+  QA + ' Bf5 Bxc4 e6 Qb3': ('Queen at the b-pawn', 'The bishop left it behind, and nothing guards it.', ['key'], dict(arrows=['b3b7r'])),
   # ---- the Slav, other tries
   'd4 d5 c4 c6 Nc3 Bf5 Qb3': ('Queen at the b-pawn', 'The same idea a move sooner: the bishop left the b-pawn behind.', ['key'], dict(arrows=['b3b7r'])),
   SL + ' Bg4 Qb3': ('Queen at the b-pawn', 'The bishop went the other way, and the b-pawn is just as alone.', ['key'], dict(arrows=['b3b7r'])),
@@ -315,18 +402,16 @@ NOTES = {
   MD + ' Qxd5 Nc3': ('Knight hits the queen', 'She has to move again, and you are a move ahead.', ['key'], dict(arrows=['c3d5r'])),
   'd4 d5 c4 e5 dxe5': ('Take the pawn', 'The Albin Countergambit. Take it: the pawn Black pushes next is a nuisance, not worth a pawn.', ['key']),
   'd4 d5 c4 e5 dxe5 d4 Nf3': ('King\'s knight out', 'The knight first, and it hits the pawn. The e-pawn one square instead walks into a famous trap.', ['key']),
-  'd4 d5 c4 Nc6 Nf3': ('King\'s knight out', 'It guards your d-pawn, which the knight was hitting. Then take in the middle.', ['key']),
+  'd4 d5 c4 Nc6 Nc3': ('Queen\'s knight out', 'The setup carries on. If Black takes the c-pawn now, your d-pawn pushes at the knight.', ['key']),
   'd4 d5 c4 Bf5 cxd5': ('Take the d-pawn', 'The queen has to take back, and your knight will hit her.', ['key']),
   # ---- the Indian defenses
   'd4 Nf6 c4': ('C-pawn two squares', 'The same second move against the knight.', ['key']),
   KI: ('Queen\'s knight out', 'It gets the e-pawn ready to go two squares.'),
   KI + ' Bg7 e4': ('E-pawn two squares', 'Black let you have the middle, so take all of it: three pawns abreast. Against the fianchetto the e-pawn does not stop at one square.', ['key'], dict(circles=['c4g', 'd4g', 'e4g'])),
   KI + ' Bg7 e4 d6 Nf3': ('King\'s knight out', 'Behind the pawns, guarding the d-pawn.'),
-  KI + ' Bg7 e4 d6 Nf3 O-O h3': ('Small h-pawn move', 'It keeps Black\'s bishop and knight off the square beside your knight, so your dark bishop can come out without being chased.', ['key']),
-  KI + ' Bg7 e4 d6 Nf3 O-O h3 e5 d5': ('Push past', 'Black hit the d-pawn. Push past: the middle is locked with your pawns further forward.', ['key']),
-  KI + ' Bg7 e4 d6 Nf3 O-O h3 e5 d5 c6 Be2': ('Bishop out', 'One square is enough here, and the king can castle.'),
-  KI + ' Bg7 e4 d6 Nf3 O-O h3 e5 d5 c6 Be2 cxd5 cxd5': ('C-pawn takes back', 'The pawn in the middle stays, and the c-file is open for your rooks.'),
-  KI + ' Bg7 e4 d6 Nf3 O-O h3 e5 d5 c6 Be2 cxd5 cxd5 Nbd7 O-O': ('Castle', 'More room, a safe king, and the queen\'s side to play on.'),
+  KI + ' Bg7 e4 d6 Nf3 O-O Be2': ('Bishop one square', 'It clears the way to castle. Nothing more is asked of it yet.', ['key']),
+  KI + ' Bg7 e4 d6 Nf3 O-O Be2 Nbd7 O-O': ('Castle', 'Your king is safe before the middle is touched.', ['key']),
+  KI + ' Bg7 e4 d6 Nf3 O-O Be2 Nbd7 O-O e5 Be3': ('Bishop out', 'Your last piece comes out, and it backs up the d-pawn Black just hit.'),
   'd4 Nf6 c4 e6 Nc3': ('Queen\'s knight out', 'The setup\'s third move, here too.', ['key']),
   'd4 Nf6 c4 e6 Nc3 Bb4 e3': ('E-pawn one square', 'The setup goes on around the pin. If the bishop takes your knight, the b-pawn takes back toward the middle.', ['key']),
   'd4 Nf6 c4 e6 Nc3 Bb4 e3 Bxc3+ bxc3': ('B-pawn takes back', 'Both bishops are yours, and your d-pawn has a pawn behind it now.'),
@@ -382,11 +467,12 @@ in PACKS, content2_meta.py: a player holds it with the e-pawn repertoire, and sw
 One setup in one order: d-pawn, c-pawn, queen's knight, e-pawn one square, king's knight, bishop in front of the queen,
 castle, then the e-pawn again. Against an early light bishop: trade the c-pawn for the d-pawn and bring the queen out at
 the b-pawn. Five lines were given move for move by a coach and are kept as given. Everywhere else the lines were drafted
-with pipeline/draft.py and pipeline/tricky.py: Black's moves by the Maia 1300/1500 odds, yours the move that does best
-against what club players answer, among the moves within half a pawn of Stockfish 17.1's best, with the setup's next
-move preferred. SAN is internal; notes are plain English.""",
+with pipeline/draft.py: Black's moves by the Maia 1300/1500 odds, yours a move a player can play (pipeline/playable.py):
+the setup's next move, castling as soon as it is a good move, a piece coming out or a centre pawn while the king is in
+the middle, and otherwise the move players make most among the good ones (Stockfish 17.1 says which are good), with a
+trap set where a natural move sets one. SAN is internal; notes are plain English.""",
   'from content import n, J, L, PARTS', [PARTS], text, NOTES, auto, lambda ps: 'PARTS.extend([\n' + ''.join(f"  dict(id={p['id']!r}, ch={p['ch']!r}, title={p['title']!r}, kicker={p['kicker']!r},\n       blurb={p['blurb']!r}),\n" for p in ps) + '])')
 open(paths.ROOT / 'content/white/queensgambit.py', 'w').write(mod)
 print(len(leaves), 'leaves;', len(NOTES), 'notes;', len(auto), 'named moves')
-json.dump(dict(why=W.why, flags=W.flags, picks=PICKS), open('/home/claude/work/qg/why.json', 'w'))
+dump('why.json', dict(why=W.why, flags=W.flags, picks=PICKS))
 draft.done()
