@@ -11157,6 +11157,9 @@ const Coach = {
       if (!OPEN_NEW.includes(v)) return this.say(nx === 'setup' ? 'This opens with your playbook.' : 'This opens once your lines are picked.', {cta});
       return this.hush();
     }
+    // Your book is a page of switches down its right edge: the coach says its first word there and nothing after it
+    // (a streak on hold, a recap, a game that left the book and the shop's news wait for the next page)
+    if (v === 'book') return this.once('tab-book', this.tip()) || this.hush();
     if (this.holdNote()) return;                                                       // a streak on hold: today's five win it back
     // (not on Your games: the dots on its Recap and Games parts say both, and a bubble there would cover the numbers)
     if (v !== 'games' && Recap.announce()) return;                                     // a finished month's recap that hasn't been opened yet
