@@ -92,6 +92,8 @@ const Lines = {
   // what a tap on a row's switch does: something on (all of it or a part) goes off, something off comes on
   flip(key, kind, s){
     const T = this.tree(s).T; let lines = null, name = '';
+    if (kind === 'g'){ const g = (this.groups(s) || []).find(g => g.key === key); if (!g) return; const off = this.stateOf(this.tally(s, this.groupLines(g))) === 'off';
+      return this.set(g.xs.map(x => [x.key, off]), {always: true, words: `${g.name}: all ${off ? 'on' : 'off'}`}); }
     if (kind === 'c'){ const x = T.find(x => x.key === key); lines = x && this.linesOf(x); name = x && x.C.name; }
     else if (kind === 'l'){ for (const x of T){ const y = x.les.find(y => y.L.id === key); if (y){ lines = y.lines; name = y.L.title; break; } } }
     else lines = [{id: key}];
@@ -130,11 +132,31 @@ const Lines = {
     const meter = withBook(s, () => Train.meterHTML(Train.tally(lines.map(l => l.id))));
     return `<div class="bkop ${st} ${open ? 'open' : ''}"><div class="bkrow"><button type="button" class="bkname" data-bkopen="${esc(x.key)}" aria-expanded="${open}">${chTileBoard(s, x.C)}<span class="bkt"><b>${esc(x.C.name)}</b><small>${this.countWords(t)}</small>${meter}</span><i class="bkchev" aria-hidden="true"></i></button>${this.swHTML(x.key, 'c', s, st, x.C.name)}</div>${body}</div>`;
   },
+  // A colour that holds an opening added beside the others (the Queen's Gambit beside the e-pawn) is listed in groups,
+  // each with one switch over its openings: the opening being learnt is one tap from being all the app asks for.
+  // A group is only a way to set its openings' switches at once: nothing is kept for it.
+  groups(s){
+    if (typeof packSlots !== 'function') return null; const T = this.tree(s).T, G = [], used = new Set(); let base = null;
+    for (const {slot, D, v} of packSlots()){
+      if (D.side !== s || !slotOn(D, slot) || (v.packs[v.default] || []).length) continue;
+      const id = packOf(D, slot), chs = new Set(v.packs[id] || []), xs = T.filter(x => chs.has(x.C.id)); if (!xs.length) continue;
+      const of = (sl, pk) => { const C = CATALOG.find(x => x.slot === sl); return (C && C.opts.find(o => o.id === pk)) || {}; }, o = of(slot, id);
+      xs.forEach(x => used.add(x)); G.push({key: slot, name: o.title || o.name || id, xs});
+      if (!base && v.within) base = of(v.within[0], v.within[1]).group || null;
+    }
+    const rest = T.filter(x => !used.has(x)); if (!G.length || !rest.length) return null;
+    return [{key: 'base', name: base || 'The others', xs: rest}].concat(G);
+  },
+  groupLines(g){ return g.xs.flatMap(x => this.linesOf(x)); },
+  groupHTML(s, g){
+    const st = this.stateOf(this.tally(s, this.groupLines(g))), on = g.xs.filter(x => this.tally(s, this.linesOf(x))[0]).length, n = g.xs.length;
+    return `<div class="bkgrp ${st}"><span class="bkgn"><b>${esc(g.name)}</b><small>${on === n ? plural(n, 'opening') : !on ? `${plural(n, 'opening')} · off` : `${on} of ${plural(n, 'opening')} on`}</small></span>${this.swHTML(g.key, 'g', s, st, g.name)}</div>`;
+  },
   colHTML(s){
-    const T = this.tree(s).T, c = this.count(s);
+    const T = this.tree(s).T, c = this.count(s), G = this.groups(s);
     return `<section class="bkcol" aria-label="${sideName(s)}"><div class="bkcolhd"><span class="bkch">${colHead(s)}<span class="bkcn">${c[0] === c[1] ? plural(c[1], 'line') : `${c[0]} of ${plural(c[1], 'line')} on`}</span></span><span class="spacer"></span>
       <button type="button" class="btn small" data-bkside="${s}:1" ${c[0] === c[1] ? 'disabled' : ''}>All on</button><button type="button" class="btn small" data-bkside="${s}:0" ${c[0] ? '' : 'disabled'}>All off</button></div>
-      ${T.map(x => this.opHTML(s, x)).join('')}${typeof bookAddHTML === 'function' ? bookAddHTML(s) : ''}</section>`;
+      ${G ? G.map(g => this.groupHTML(s, g) + g.xs.map(x => this.opHTML(s, x)).join('')).join('') : T.map(x => this.opHTML(s, x)).join('')}${typeof bookAddHTML === 'function' ? bookAddHTML(s) : ''}</section>`;
   },
   render(){
     S.bkOpen = S.bkOpen || {};

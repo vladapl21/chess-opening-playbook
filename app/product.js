@@ -194,7 +194,7 @@ document.addEventListener('click', e => {
    offers the other one to a player who scores better in that kind (app/dash.js). */
 const CATALOG = [
   {slot: 'white', ask: 'With White, would you rather…', flip: false, opts: [
-    {id: 'e4', keys: ['e4'], ready: true, name: 'Open with the e-pawn', line: 'e4 e5 Nf3 Nc6 Bc4', pitch: 'Fast development and open lines. Your bishop aims at f7 from move three, and every reply has a ready answer.'},
+    {id: 'e4', keys: ['e4'], ready: true, name: 'Open with the e-pawn', group: 'The e-pawn', line: 'e4 e5 Nf3 Nc6 Bc4', pitch: 'Fast development and open lines. Your bishop aims at f7 from move three, and every reply has a ready answer.'},
     {id: 'd4', keys: ['d4'], ready: false, name: 'Open with the d-pawn (London)', line: 'd4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3', pitch: 'One setup in one order against almost anything, with a trick ready for each of Black\'s usual tries.'},
     {id: 'flank', keys: ['c4', 'nf3'], ready: false, name: 'Start from the side (English)', line: 'c4 e5 Nc3 Nf6 g3', pitch: 'C-pawn, knight, fianchetto: one setup against nearly everything, and Black never gets the game they prepared for.'}]},
   // second steps inside the e-pawn repertoire, the house line first: each is asked only when the player's games go the other way

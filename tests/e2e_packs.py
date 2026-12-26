@@ -327,6 +327,29 @@ with sync_playwright() as p:
     g1 = wshape(pg); print('with the Queen\'s Gambit:', {k: (v if k != 'units' else len(v)) for k, v in g1.items()})
     assert g1['chapters'] == WE4 + QG and g1['first'] == 'e2e4' and g1['roots'] == ['e2e4', 'd2d4'], (g1['chapters'], g1['roots'])
     assert pg.evaluate("[PICKS.whiteQG, Prog.d.packs.whiteQG, S.view]") == ['qg', 'qg', 'book'] and pg.locator('.bkadd').count() == 0, 'added without a username, and the page is still Your book'
+    # with it White's column is in two groups, each with one switch over its openings (the opening being learnt is one tap
+    # from being all that is asked for); Black's column has none
+    GRP = "[...document.querySelectorAll('.bkcol')].map(c => [...c.querySelectorAll('.bkgrp')].map(g => g.innerText.replace(/\\s+/g, ' ').trim()))"
+    WST = "Lines.tree('w').T.map(x => Lines.stateOf(Lines.tally('w', Lines.linesOf(x))))"
+    assert pg.evaluate(GRP) == [[f'The e-pawn {len(WE4)} openings', f"The Queen's Gambit {len(QG)} openings"], []], pg.evaluate(GRP)
+    assert pg.evaluate("[...document.querySelector('.bkcol').children].map(e => e.classList.contains('bkgrp') ? 'g' : e.classList.contains('bkop') ? 'o' : '').join('')") == 'g' + 'o' * len(WE4) + 'g' + 'o' * len(QG)
+    base = pg.locator('[data-bksw="g:w:base"]'); assert base.get_attribute('role') == 'checkbox' and base.get_attribute('aria-checked') == 'true' and base.get_attribute('aria-label') == 'The e-pawn'
+    base.click(); pg.wait_for_timeout(300)
+    assert pg.evaluate(WST) == ['off'] * len(WE4) + ['on'] * len(QG) and pg.evaluate(GRP)[0][0] == f'The e-pawn {len(WE4)} openings · off'
+    assert base.get_attribute('aria-checked') == 'false' and pg.evaluate("document.activeElement.dataset.bksw") == 'g:w:base', 'the switch keeps the focus'
+    assert pg.evaluate("Lines.ops().slice(0, 2)") == [len(QG) + pg.evaluate("Lines.tree('b').T.length"), len(WE4) + len(QG) + pg.evaluate("Lines.tree('b').T.length")]
+    toast = pg.locator('#toast'); assert 'The e-pawn: all off' in toast.inner_text() and toast.locator('button').inner_text() == 'Undo'
+    toast.locator('button').click(); pg.wait_for_timeout(300); assert pg.evaluate(WST) == ['on'] * (len(WE4) + len(QG)), 'Undo puts the group back'
+    base.click(); pg.wait_for_timeout(250); pg.locator('.bkcol').first.locator('.bkop > .bkrow > .bksw').first.click(); pg.wait_for_timeout(250)
+    assert base.get_attribute('aria-checked') == 'mixed' and pg.evaluate(GRP)[0][0] == f'The e-pawn 1 of {len(WE4)} openings on'
+    base.click(); pg.wait_for_timeout(250); assert pg.evaluate(WST) == ['off'] * len(WE4) + ['on'] * len(QG), 'a group with something on goes off'
+    qgsw = pg.locator('[data-bksw="g:w:whiteQG"]'); qgsw.click(); pg.wait_for_timeout(250); assert pg.evaluate(WST) == ['off'] * (len(WE4) + len(QG)) and qgsw.get_attribute('aria-checked') == 'false'
+    qgsw.click(); pg.wait_for_timeout(250); base.click(); pg.wait_for_timeout(250); assert pg.evaluate(WST) == ['on'] * (len(WE4) + len(QG))
+    vp = pg.viewport_size; pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_timeout(400)      # a phone: the switch is a target, the row fits
+    gb = pg.evaluate("[...document.querySelectorAll('.bkgrp')].map(g => { const r = g.querySelector('.bksw').getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), g.scrollWidth <= g.clientWidth, document.documentElement.scrollWidth <= innerWidth]; })")
+    assert len(gb) == 2 and all(w >= 40 and h >= 40 and fits and page for w, h, fits, page in gb), gb
+    pg.screenshot(path=out + 'p_qg_groups_phone.png'); pg.set_viewport_size(vp); pg.wait_for_timeout(300); pg.evaluate("pageTo(0, 'auto'); Coach.hush()"); pg.screenshot(path=out + 'p_qg_groups.png')
+    pg.evaluate("document.querySelector('#toast').hidden = true")
     assert pg.evaluate("Lines.count('w')") == [n0 + pg.evaluate("BOOKS.w.lines.filter(l => /^g[sadxir]-/.test(l.id) && BOOKS.w.drillAllSet.has(l.id)).length")] * 2 and pg.evaluate("Lines.count('w')[1]") > n0 + 200
     # its units lead the course as a course of their own: the first is open, the rest follow it, and the course there was is as open as it was
     cu = pg.evaluate("COURSE.filter(U => !U.soon).map(U => [U.id, unitOpen(U), U.track || ''])")
