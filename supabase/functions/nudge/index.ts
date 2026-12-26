@@ -9,6 +9,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { pickNudge, writeNudge } from './pick.js';
 import titles from './titles.json' with { type: 'json' };
+import keys from './keys.json' with { type: 'json' };
 
 const env = (k: string) => Deno.env.get(k) ?? '';
 const sb = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false } });
@@ -59,7 +60,7 @@ Deno.serve(async (req: Request) => {
     const last: Record<string, number> = {};
     for (const p of past ?? []) if (!last[p.user_id]) last[p.user_id] = Date.parse(p.sent_at);
     for (const r of rows as any[]) {
-      const pick = pickNudge(r.data, now, last[r.user_id], titles as Record<string, string>);
+      const pick = pickNudge(r.data, now, last[r.user_id], titles as Record<string, string>, keys as Record<string, string[]>);
       if (!pick) continue;
       const unsub = `${self}?unsub=${encodeURIComponent(r.user_id)}&sig=${await sign(r.user_id)}`;
       const mail = writeNudge(pick, env('SITE_URL'), unsub);

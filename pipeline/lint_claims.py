@@ -120,7 +120,9 @@ def lint_repeats(side):
             if l['lesson'] in les_ch and les_ch[l['lesson']] not in off: on.update(l['n'])
         pos = collections.defaultdict(dict)
         for i in on:
-            if board(i).turn != me: continue
+            # (the first move of the game is a choice: a player can hold two openings with White side by side, the
+            # Queen's Gambit beside the e-pawn. One position, one move holds from the second move on)
+            if board(i).turn != me or N[i]['p'] is None: continue
             for k in N[i]['k']:
                 if k in on and 'warn' not in (N[k].get('g') or []): pos[board(i).epd()].setdefault(N[k]['u'], k)
         for key, mv in pos.items():

@@ -57,12 +57,12 @@ const Rating = {
   // line is about 850, a long side line about 1,450; the book's lines are about 1,150 on average.
   diff(s, id){
     const B = BOOKS[s]; if (!B) return 1100;
-    if (B._difOf !== B.drillable){
-      const me = s === 'w' ? 1 : 0, ids = B.drillable || [], lm = new Map(B.lines.map(l => [l.id, l])), by = ids.map(x => [x, this.reach(s, x)]).sort((a, b) => b[1] - a[1]);
+    if (B._difOf !== B.drillAll){      // (every line of the book, on or off: a line's rating doesn't move when another is switched off)
+      const me = s === 'w' ? 1 : 0, ids = B.drillAll || [], lm = new Map(B.lines.map(l => [l.id, l])), by = ids.map(x => [x, this.reach(s, x)]).sort((a, b) => b[1] - a[1]);
       const pct = new Map(by.map(([x], i) => [x, by.length > 1 ? i / (by.length - 1) : 0]));
       B._dif = new Map(ids.map(x => { const l = lm.get(x); let mine = 0; if (l) for (const i of l.n){ const nd = B.nodes[i]; if (nd && nd.w === me && nd.u) mine++; }
         return [x, Math.round(750 + 30 * Math.min(mine, 16) + 250 * (pct.get(x) || 0))]; }));
-      B._difOf = B.drillable;
+      B._difOf = B.drillAll;
     }
     return B._dif.get(id) || 1100;
   },
@@ -135,7 +135,7 @@ const Rating = {
     return [n, this.blend(gs) * this.fade(r, now), gm];
   },
   // the lines of the books in play played from memory so far
-  played(){ let n = 0; for (const s of ['w', 'b']){ const B = BOOKS[s]; if (!B || !B.drillable) continue; for (const id of B.drillable){ const r = Prog.rec(id); if (r && r.seen) n++; } } return n; },
+  played(){ let n = 0; for (const s of ['w', 'b']){ const B = BOOKS[s]; if (!B || !B.drillAll) continue; for (const id of B.drillAll){ const r = Prog.rec(id); if (r && r.seen) n++; } } return n; },
   rated(k){ return k === 'e' || this.now().n >= this.NEED; },
   // the rating at which these games' expected score is the score they had
   perf(xs){
@@ -145,8 +145,10 @@ const Rating = {
   },
   opening(now = Date.now()){
     const xs = [[1000, 5, .5]];
-    for (const s of ['w', 'b']){ const B = BOOKS[s]; if (!B || !B.drillable) continue;
-      for (const id of B.drillable){ const r = Prog.rec(id), g = r && this.games(r, now, s, id); if (g) xs.push([this.diff(s, id) + this.GAME * g[2] / g[0], g[0], g[1]]); } }
+    // every line of the books in play, switched on or not (Lines): what was learnt still counts. A line that is off was
+    // set aside on purpose, so it does not fade while it is: it is read as it stood when its review came due
+    for (const s of ['w', 'b']){ const B = BOOKS[s]; if (!B || !B.drillAll) continue;
+      for (const id of B.drillAll){ const r = Prog.rec(id), off = r && B.drillSet && !B.drillSet.has(id), g = r && this.games(r, off && r.due < now ? r.due : now, s, id); if (g) xs.push([this.diff(s, id) + this.GAME * g[2] / g[0], g[0], g[1]]); } }
     return this.perf(xs);
   },
   // an ending just played: what it was worth. won: won or held; slips: what each threw away (EG.slip: a slower win .5,
@@ -171,7 +173,7 @@ const Rating = {
   // both, worked out again when the record or the hour changes (a line fades by the hour, not by the second); _v counts
   // the saves, so two saves in one millisecond still count as two changes
   now(){
-    const c = this._c, k = `${Prog.d.updated || 0}:${this._v || 0}:${Math.floor(Date.now() / 36e5)}:${(BOOKS.w || {}).drillable ? BOOKS.w.drillable.length : 0}:${(BOOKS.b || {}).drillable ? BOOKS.b.drillable.length : 0}`;
+    const c = this._c, k = `${Prog.d.updated || 0}:${this._v || 0}:${Math.floor(Date.now() / 36e5)}:${(BOOKS.w || {}).drillAll ? BOOKS.w.drillAll.length : 0}:${(BOOKS.b || {}).drillAll ? BOOKS.b.drillAll.length : 0}:${typeof Lines !== 'undefined' ? Lines.v : 0}`;
     if (c.k !== k){ try { const o = this.opening(), e = this.ending(), n = this.played(); c.k = k; c.o = o; c.e = e; c.n = n; } catch(err){ console.error('rating', err); if (c.o === undefined){ c.o = 1000; c.e = 1000; c.n = 0; } } }
     return {o: c.o, e: c.e, n: c.n};
   },

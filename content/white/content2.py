@@ -401,6 +401,13 @@ CHAPTERS = [
   dict(id='english', name='The English', move="King's English, Reversed Dragon, Smyslov, Keres", parts=['en-rev', 'en-revside']),
   dict(id='engsym', name='Symmetrical & Anglo-Indian', move='Symmetrical, Anglo-Indian, Great Snake', parts=['en-sym', 'en-ind']),
   dict(id='engrare', name='The d-pawn & rare moves', move='Anglo-Scandinavian, Agincourt, Caro-Kann setup', parts=['en-dp', 'en-rare']),
+  # the Queen's Gambit: an opening beside the e-pawn (slot whiteQG in content2_meta.py), lessons and notes in queensgambit.py
+  dict(id='qgslav', name="Queen's Gambit: the Slav", move='Slav Defense, Semi-Slav Defense', parts=['gs-bf5', 'gs-semi', 'gs-side']),
+  dict(id='qgacc', name="Queen's Gambit Accepted", move='Black takes the c-pawn', parts=['ga-hold', 'ga-back']),
+  dict(id='qgdecl', name="Queen's Gambit Declined", move='Queen\'s Gambit Declined, Tarrasch Defense, Horwitz Defense', parts=['gd-main', 'gd-side', 'gd-e6']),
+  dict(id='qgside', name='Marshall Defense & gambits', move='Marshall, Albin, Chigorin, Baltic, Austrian', parts=['gx-marshall', 'gx-gambit']),
+  dict(id='qgind', name='Indian Defenses', move="King's Indian, Grünfeld, Nimzo-Indian, Benoni, Budapest", parts=['gi-fian', 'gi-e6', 'gi-c5']),
+  dict(id='qgrare', name='Other replies to the d-pawn', move='Englund, Dutch, Modern, Old Benoni, Owen', parts=['gr-setup', 'gr-gambit']),
 ]
 
 for _p in PARTS:
@@ -414,5 +421,6 @@ import caroadv  # noqa: E402,F401  the Advance against the Caro-Kann (its own pa
 import italslow  # noqa: E402,F401  the slow Italian (its own pack, beside the center attack)
 import ruylopez  # noqa: E402,F401  the Ruy Lopez (its own pack, a third way after both knights come out)
 import frenchx  # noqa: E402,F401  the Exchange against the French (its own pack, beside the Advance)
+import queensgambit  # noqa: E402,F401  the Queen's Gambit (its own pack, beside the e-pawn repertoire)
 import odd  # noqa: E402,F401  odd first, second and third moves, in the house chapters
 import wfill  # noqa: E402,F401  replies that came up often and had no line, and named gambits (side lines of the lessons above)
