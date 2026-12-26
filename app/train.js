@@ -99,8 +99,9 @@ const Train = {
       title: e.title || withBook(e.s, () => this.branchName(e.ids[e.k])), why: `Branch ${e.k + 1} of ${e.ids.length} · left ${this.ago(e.t)}`, arrows: []})), seen = new Set(out.map(c => c.s + ':' + c.spot)), kinds = {};
     for (const c of C){ const k = c.s + ':' + c.spot; if (seen.has(k) || (kinds[c.kind] || 0) >= 2) continue; seen.add(k); kinds[c.kind] = (kinds[c.kind] || 0) + 1; out.push(c); if (out.length === 3) break; }
     // nothing to go on yet: the first opening of your book, from its start
-    if (!out.length) withBook('w', () => { const Ch = DATA.chapters[0], r = Ch && (Ch.roots || [])[0]; if (r === undefined) return;
-      out.push({kind: 'start', s: 'w', spot: r, at: r, ids: this.pick(r, TR_PICK), kick: 'Start here', title: Ch.name, why: 'The first opening of your book', arrows: []}); });
+    if (!out.length) for (const s of ['w', 'b']){ if (out.length) break; withBook(s, () => {
+      for (const Ch of DATA.chapters){ const r = (Ch.roots || [])[0]; if (r === undefined) continue;
+        const ids = this.pick(r, TR_PICK); if (ids.length){ out.push({kind: 'start', s, spot: r, at: r, ids, kick: 'Start here', title: Ch.name, why: Ch === DATA.chapters[0] && s === 'w' ? 'The first opening of your book' : 'The first opening you have on', arrows: []}); break; } } }); }
     return out;
   },
   // ---- how long a session takes. Each branch is your moves from the spot at your pace from memory, slower for a line
@@ -153,14 +154,16 @@ const Train = {
     let T = null; try { T = typeof Dash !== 'undefined' ? Dash.fold('all') : null; } catch(e){}
     const sc = t => t && t[0] ? (t[1] + t[3] / 2) / t[0] : null;
     for (const s of ['w', 'b']) withBook(s, () => {
-      const by = {}; let W = 0;
-      for (const x of bookLines(s)){ const w = Math.max(lineReach(x.id), .0005); W += w; (by[x.ch] = by[x.ch] || []).push([x.id, w]); }
+      // (an opening's share of your games is read over the whole book, whatever is switched off: Lines)
+      const by = {}, all = {}; let W = 0;
+      for (const x of bookLines(s)) (by[x.ch] = by[x.ch] || []).push([x.id, Math.max(lineReach(x.id), .0005)]);
+      for (const x of Lines.tree(s).T) for (const l of Lines.linesOf(x)){ const w = Math.max(lineReach(l.id), .0005); W += w; all[x.C.id] = (all[x.C.id] || 0) + w; }
       const avg = T && T.col ? sc(T.col[s]) : null;
       for (const ch in by){
         if (!CHAPTERS[ch] || !(CHAPTERS[ch].roots || []).length) continue;
         let w = 0, gap = 0; const st = {new: 0, slip: 0, due: 0, n: by[ch].length};
         for (const [id, lw] of by[ch]){ w += lw; gap += lw * (1 - Rating.know(Prog.rec(id), now)); const k = this.state(id); if (k === 'new') st.new++; else if (k === 'slip') st.slip++; if (this.due(id)) st.due++; }
-        const miss = W ? gap / W : 0, share = W ? w / W : 0, rec = T && T.ch ? T.ch[s + ':' + ch] : null, n = rec ? rec[0] : 0;
+        const miss = W ? gap / W : 0, share = W ? (all[ch] || w) / W : 0, rec = T && T.ch ? T.ch[s + ':' + ch] : null, n = rec ? rec[0] : 0;
         const adj = avg !== null && n >= 10 ? (rec[1] + rec[3] / 2 + 10 * avg) / (n + 10) : null, low = adj !== null ? Math.max(0, avg - adj) : 0;
         const leak = ((T && T.leaks) || []).filter(L => L.side === s && L.n >= 2 && this.chapterAt(L.node) === CHAPTERS[ch]).reduce((a, L) => a + L.n, 0);
         const pts = miss * 100 + low * 60 + Math.min(4, leak) * 1.5;
@@ -181,7 +184,8 @@ const Train = {
       const lines = bookLines(s), rows = DATA.chapters.map(Ch => { const ids = lines.filter(x => x.ch === Ch.id).map(x => x.id); if (!ids.length || !(Ch.roots || []).length) return '';
         const t = this.tally(ids), h = W && W.hot.get(s + ':' + Ch.id);
         return `<button type="button" class="trnrow ${h ? 'hot' : ''}" data-trch="${s}:${Ch.id}">${h ? `<span class="trnhot"><b>Train this</b>${esc(h.why)}</span>` : ''}<span class="trnn"><b>${esc(Ch.name)}</b>${t.due ? `<i class="due now">${t.due} due</i>` : ''}<i class="trnchev" aria-hidden="true">›</i></span>${this.meterHTML(t, true)}</button>`; }).join('');
-      return rows ? `<div class="trnbook" data-bk="${s}">${colHead(s)}${rows}</div>` : '';
+      const off = Lines.dark(s).length;
+      return rows || off ? `<div class="trnbook" data-bk="${s}">${colHead(s)}${rows}${off ? `<button type="button" class="trnoff" data-book="drill">${plural(off, 'opening')} off</button>` : ''}</div>` : '';
     });
   },
   renderHome(){
@@ -194,9 +198,10 @@ const Train = {
     view.innerHTML = `<div class="trnpage">
       ${Rating.cardHTML('o')}
       ${todayHTML()}
+      <div class="trnbk">${Lines.chipHTML('drill')}</div>
       ${this.cards.length || rvn ? `<section class="trnsec" aria-label="For you"><p class="kicker">For you</p>${this.cards.length ? `<div class="trncards">${this.cards.map((c, k) => `<div class="trncell">${this.cardHTML(c, k)}</div>`).join('')}</div>` : ''}
         ${rvn ? `<button type="button" class="trnrv" id="trRv"><span><b>Your last games</b> · ${plural(rvn, 'spot')} to drill</span><i class="trnchev" aria-hidden="true">›</i></button>` : ''}</section>` : ''}
-      <section class="trnsec" aria-label="Your openings"><p class="kicker">Your openings</p><div class="trnbooks">${this.bookHTML('w', W)}${this.bookHTML('b', W)}</div></section></div>`;
+      ${Lines.total()[0] ? `<section class="trnsec" aria-label="Your openings"><p class="kicker">Your openings</p><div class="trnbooks">${this.bookHTML('w', W)}${this.bookHTML('b', W)}</div></section>` : ''}</div>`;
     const dg = document.getElementById('dailyGo'); if (dg) dg.onclick = dailyGo;
     view.querySelectorAll('[data-trsug]').forEach(b => b.onclick = () => { const c = this.cards[+b.dataset.trsug]; if (!c) return; if (c.kind === 'cont') return this.resume(c.key); this.start(Object.assign({from: 'home', title: c.title}, c)); });
     view.querySelectorAll('[data-trdrop]').forEach(b => b.onclick = () => { this.drop(b.dataset.trdrop); this.renderHome(); });
@@ -223,7 +228,7 @@ const Train = {
     const say = mv !== undefined ? sayAfter(walkNote(moveWhy(mv, 1)[0], 2), N[mv].l) : '';
     const rep = c => { const tt = this.tally(this.through(c)), nm = (x => x && sayNorm(x) !== sayNorm(N[c].l) ? x : '')(nameStart(c));      // (no chip that only says the label again)
       return `<button type="button" class="trnrep" data-trgo="${c}"><span class="trnpc">${pieceIcon(N[c].pc, N[c].w === 1)}</span>
-        <span class="trnl"><b>${esc(N[c].l)}</b>${nm ? `<span class="chip named">${esc(nm)}</span>` : ''}<span class="trnsub">${plural(tt.n, 'line')}</span></span>
+        <span class="trnl"><b>${esc(N[c].l)}</b>${nm ? `<span class="chip named">${esc(nm)}</span>` : ''}<span class="trnsub">${tt.n ? plural(tt.n, 'line') : 'off'}</span></span>
         <span class="trnpct tnum">${N[c].q ? pctTxt(N[c].q) : ''}</span>${this.meterHTML(tt)}<i class="trnchev" aria-hidden="true">›</i></button>`; };
     const end = !reps.length && mv === undefined;
     const pl = end ? (id => id ? planOf(id) : null)(ids.find(id => LINES[id].n[LINES[id].n.length - 1] === at)) : null;
@@ -238,7 +243,8 @@ const Train = {
         <div class="dpanel trnhere">${opnHTML(name) || `<h3>${esc(Ch ? Ch.name : '')}</h3>`}
           ${ids.length ? `<div class="trnfrom"><p class="trnfh"><b>${plural(ids.length, 'line')} from here</b>${t.due ? `<i class="due now">${t.due} due</i>` : ''}</p>${this.meterHTML(t, true)}
             <div class="lesson-actions">${wait ? `<button class="btn primary" id="trCont" data-key="${wait.key}">Carry on · branch ${wait.k + 1} of ${wait.ids.length}</button><button class="btn" id="trTest">Start again</button>` : '<button class="btn primary" id="trTest">Train from here</button>'}</div>
-            ${many ? `<p class="trnnote">The ${TR_MAX} that need it most, in the tree's order.</p>` : ''}</div>` : ''}</div>
+            ${many ? `<p class="trnnote">The ${TR_MAX} that need it most, in the tree's order.</p>` : ''}</div>`
+            : (linesByNode.get(at) || []).some(id => DATA.drillAllSet.has(id)) ? `<div class="trnfrom"><p class="trnfh"><b>Switched off</b></p><div class="lesson-actions"><button class="btn" data-book="drill">Your book</button></div></div>` : ''}</div>
         ${mv !== undefined ? `<div class="trnmine"><p class="kicker">Your book here</p><p class="trnmv">${pieceIcon(N[mv].pc, N[mv].w === 1)}<b>${esc(N[mv].l)}</b></p>${say ? `<p class="trnsay2">${esc(say)}</p>` : ''}</div>` : ''}
         ${reps.length ? `<div class="trnreps"><p class="kicker">${mv !== undefined ? `Then ${OPP} plays` : `${OPP} plays`}</p>${reps.map(rep).join('')}</div>` : ''}
         ${end ? `<div class="dpanel"><p class="trnend">Your book ends here.</p></div>${planCardHTML(pl)}` : ''}

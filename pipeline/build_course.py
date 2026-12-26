@@ -127,7 +127,7 @@ def threat_item(t):
 
 units, seen_lessons = [], {}
 for U in UNITS:
-    u = {k: U[k] for k in ('id', 'title', 'kicker', 'why') if k in U}
+    u = {k: U[k] for k in ('id', 'title', 'kicker', 'why', 'track') if k in U}      # (track: an opening beside the others, its units a course of their own)
     u['kind'] = U.get('kind', 'lessons')
     if U.get('soon'):
         u['soon'] = True

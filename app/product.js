@@ -211,6 +211,11 @@ const CATALOG = [
   {slot: 'whiteFrench', within: ['white', 'e4'], label: 'Against the French', ask: 'Against the French, would you rather…', flip: false, opts: [
     {id: 'advance', keys: ['advance'], ready: false, feel: 'closed', name: 'Push past (Advance)', line: 'e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3', pitch: 'Lock the middle and keep the space. Your c-pawn holds the chain when Black hits it.'},
     {id: 'exchange', keys: ['exchange'], ready: false, feel: 'open', name: 'Trade and open the game (Exchange)', line: 'e4 e6 d4 d5 exd5 exd5 c4 Nf6 Nc3', pitch: 'Take the pawn, then the c-pawn two squares. The middle never locks, and every piece has an open line.'}]},
+  // an opening beside the e-pawn repertoire, not in place of anything (its first pack is empty: PACKS in content2_meta.py).
+  // It is added from Your book with one tap (bookAddHTML) and never asked on a card: no entry in SUBS (app/analyze.js)
+  {slot: 'whiteQG', within: ['white', 'e4'], label: 'The Queen\'s Gambit', ask: 'A second opening with White?', flip: false, opts: [
+    {id: 'none', keys: ['none'], ready: true, name: 'Not in your book'},
+    {id: 'qg', keys: ['qg'], ready: false, name: 'In your book', title: 'The Queen\'s Gambit', line: 'd4 d5 c4 c6 Nc3 Nf6 e3', pitch: 'A second opening with White: one setup against everything, and a trap wherever club players go wrong.'}]},
   {slot: 'blackE4', ask: 'Against the e-pawn, would you rather…', flip: true, chapters: ['italian', 'ruy', 'scotch', 'vienna', 'attacks'], opts: [
     {id: 'e5', keys: ['e5'], ready: true, name: 'Meet it head-on', line: 'e4 e5 Nf3 Nc6 Bc4 Bc5', pitch: 'Your own e-pawn, your bishop on the same diagonal as theirs, and an early castle. Classical and direct.'},
     {id: 'sicilian', keys: ['sicilian'], ready: false, name: 'Fight from the side (Sicilian)', line: 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6', pitch: 'Unbalanced from move one. More to learn and more winning chances.'},
@@ -302,6 +307,23 @@ async function resetAgain(){
   if (was.house){ Prog.d.me = {state: 'house', since: Date.now(), updated: Date.now()}; Prog.d.updated = Date.now(); Prog.saveLocal(); try { if (Cloud.user) await Cloud.write(); } catch(e){} location.reload(); return; }
   Product.site = was.site === 'lichess' ? 'lichess' : 'chess.com'; Product.user = was.user; Product.msg = null; go('setup'); if (!Product.busy) Product.fetchUser();
 }
+// Your book's page (app/lines.js): what the library has that the book in play doesn't. An opening that sits beside the
+// others (a slot whose default pack is empty: the Queen's Gambit beside the e-pawn) is added with one tap, at the foot
+// of its colour's column: nothing is put away. A system that takes another's place is a switch, asked for in Advanced
+// settings with the username as ever, and not on this page.
+const addOns = s => packSlots().filter(({slot, D, v}) => D.side === s && slotOn(D, slot) && !(v.packs[v.default] || []).length).flatMap(({slot, D, v}) => {
+  const C = CATALOG.find(x => x.slot === slot), cur = packOf(D, slot);
+  return Object.keys(v.packs).filter(id => v.packs[id].length && id !== cur).map(id => { const o = (C && C.opts.find(o => o.id === id)) || {name: id}, chs = new Set(v.packs[id]);
+    const parts = new Set((D.full || D).chapters.filter(c => chs.has(c.id)).flatMap(c => c.parts)), les = new Set((D.full || D).lessons.filter(l => parts.has(l.part)).map(l => l.id));
+    return {slot, id, name: o.title || o.name, pitch: o.pitch || '', n: (D.full || D).lines.filter(l => les.has(l.lesson)).length}; }); });
+function bookAddHTML(s){
+  if (PERSONA === 'new') return '';
+  return addOns(s).map(a => `<div class="bkadd"><span class="bkt"><b>${esc(a.name)}</b><small>${esc(a.pitch)}</small></span><button type="button" class="btn small primary" data-bkadd="${a.slot}:${a.id}">Add · ${plural(a.n, 'line')}</button></div>`).join('');
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-bkadd]');
+  if (a){ const [slot, id] = a.dataset.bkadd.split(':'); a.disabled = true; setPack(slot, id); }
+});
 function setPack(slot, id){
   if (PERSONA === 'ready'){ const me = meOf(Prog.d); me.picks = Object.assign({}, me.picks, {[slot]: id}); me.updated = Date.now(); }
   else Prog.d.packs = Object.assign({}, Prog.d.packs, {[slot]: id, updated: Date.now()});
@@ -1109,8 +1131,11 @@ function renderLibrary(){
       <li><button type="button" class="lmed" data-grad aria-label="Your first course is complete">${medalSVG('gold', 'star')}</button><div><b>Your first course</b><span>${open.length} units · finished ${dayFmt(gradAt())}</span></div><button class="btn small" type="button" data-cpath>Review the path</button></li>
       ${done.map(o => `<li><span class="lmed">${medalSVG('silver', 'flag')}</span><div><b>${esc(o.X.title)}</b><span>Deep dive · ${o.X.units.length} parts</span></div><button class="btn small" type="button" data-deep="${o.X.id}">Open</button></li>`).join('')}</ul></section>`;
   const more = rest.length ? `<details class="libmore"><summary>Every other deep dive (${rest.length})</summary><ul>${rest.map(o => `<li><button type="button" data-deep="${o.X.id}">${sideChip(o.X.units[0])}<b>${esc(o.X.title)}</b><span class="lm">${o.touched && o.cur ? `${unitNo(o.cur)} of ${o.X.units.length}` : `${o.X.units.length} parts`}</span></button></li>`).join('')}</ul></details>` : '';
+  // units that came into the book after the first course was finished (an opening added: Your book): they lead
+  const fresh = COURSE.filter(U => !U.soon && !unitPassed(U)), cur = fresh[0];
+  const added = cur ? `<section class="libnew"><p class="kicker">New in your book</p><ol class="path" aria-label="New units">${fresh.map(U => unitRow(U, cur)).join('')}</ol></section>` : '';
   view.innerHTML = `<div class="nudge" id="nudge" hidden></div>${changedNote()}<div class="chead"><div><h2 style="font-size:clamp(30px,4vw,46px)">What's next</h2></div></div>
-    ${say}
+    ${added}${say}
     ${((xs, es) => xs.length || es.length ? `<section class="libpicks"><p class="kicker">Also for you</p><ul class="dcards">${xs.map(o => deepCard(o, false)).join('')}${es.map(o => EG.cardHTML(o)).join('')}</ul></section>` : '')(cards.filter(o => o !== pick), typeof EG !== 'undefined' && egOn() ? EG.picks(2) : [])}
     ${shelf}${more}`;
   courseNotes();
@@ -1208,6 +1233,7 @@ const Coach = {
       study: ['Step through with the arrows', 'Move a piece to try something else'],
       explore: ['Move for either side', 'The engine answers'],
       social: ['Your ratings beside everyone else\'s', 'Clean lines move you up'],
+      book: ['Switch off what you\'re not working on', 'Train and the practice games follow'],
       shop: Shop.isOpen() ? 'New pieces every midnight.' : 'Every line you play brings it closer.'};
     if (S.view === 'drill' && S.drill && S.drill.guided) return 'Play the green arrow\'s move.';
     if (S.view === 'games' && S.gseg === 'games') return 'Your newest games, and where each left your book.';
@@ -1247,7 +1273,7 @@ const Coach = {
     // (not on Your games: the dots on its Recap and Games parts say both, and a bubble there would cover the numbers)
     if (v !== 'games' && Recap.announce()) return;                                     // a finished month's recap that hasn't been opened yet
     if (v !== 'games' && !(v === 'drill' && !S.drill) && Review.announce()) return;     // a game that left the book: the line to drill (Train's page has it as a card)
-    const tab = ['course', 'learn', 'drill', 'games', 'sandbox', 'endings', 'shop', 'study', 'explore'].includes(v) ? v : null;
+    const tab = ['course', 'learn', 'drill', 'games', 'sandbox', 'endings', 'shop', 'study', 'explore', 'book'].includes(v) ? v : null;
     // a part of Your games has its own first word
     const part = v === 'games' && S.gseg === 'games' ? 'games-last' : v === 'games' && (S.gseg === 'recap' || S.gseg === 'open') ? 'games-' + S.gseg : v === 'drill' && !S.drill ? (S.tr ? 'train-tree' : 'train') : tab;      // (Train's page and an opening's tree are places of their own)
     if (part && this.once('tab-' + part, this.tip())) return;
@@ -1684,7 +1710,7 @@ const Review = {
   // else the line through it that comes up most. Read from the book of the game's colour, whichever side is open.
   bookLine(R){
     const B = BOOKS[R.me], bk = this.bookMove(R.me, this.walk(R.me, R.u.slice(0, R.at + 1)).node); if (bk === undefined) return null;
-    const can = new Set(B.drillable), ls = B.lines.filter(l => can.has(l.id) && l.n.includes(bk)); if (!ls.length) return null;
+    const can = B.drillAllSet, ls = B.lines.filter(l => can.has(l.id) && l.n.includes(bk)); if (!ls.length) return null;      // (a line switched off is still the book's line for a game that left it there)
     const mine = R.me === 'w', reach = l => l.n.reduce((a, i) => a * (!!B.nodes[i].w !== mine && B.nodes[i].q || 1), 1);
     return {bk, id: (ls.find(l => l.main) || ls.sort((a, b) => reach(b) - reach(a))[0]).id};
   },
@@ -2165,7 +2191,7 @@ const Tour = {
     const playRight = () => { const D = S.drill; if (!D || D.busy || D.state !== 'play') return false; const u = N[LINES[D.id].n[D.i + 1]].u; tryMove(u.slice(0, 2), u.slice(2, 4)); return true; };
     // the unit a new player starts with, and its first lesson's main line
     const unit = () => COURSE.find(U => !U.soon && U.lessons && U.lessons.length && U.side === SIDE && !unitPassed(U)) || COURSE.find(U => !U.soon && U.lessons && U.lessons.length && U.side === SIDE);
-    const lineOf = U => { const L = U && LIDX[U.side] && LIDX[U.side][U.lessons[0]]; return L ? L.lines[0] : DRILLABLE[0]; };
+    const lineOf = U => { const L = U && LIDX[U.side] && LIDX[U.side][U.lessons[0]]; return L ? L.lines[0] : DATA.drillAll[0]; };
     const U = unit(), lid = lineOf(U);
     return [
       {h: 'Pick your coach', pick: true, skip: () => this.replay || !!(SET.ts && SET.ts.who)},   // not asked twice: the welcome screens ask it too

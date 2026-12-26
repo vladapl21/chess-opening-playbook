@@ -306,6 +306,22 @@ with sync_playwright() as p:
     bp.evaluate("Prog.d.trs['w:twodev'].done = Date.now(); Prog.d.trs['w:twodev'].t = Date.now(); Prog.save()"); bp.wait_for_timeout(1800)
     a.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); a.wait_for_timeout(900)
     assert a.evaluate("!!(Prog.d.trs['w:twodev'] || {}).done"), 'finished on one device: finished on the other'
+    # ---- what is switched on (Your book: app/lines.js) follows the account: an opening switched off on one device is
+    # off on the other, a line switched back on there afterwards stays on here, and an older word never undoes a newer one
+    key = a.evaluate("Lines.tree('w').T[0].key"); ln = a.evaluate("Lines.linesOf(Lines.tree('w').T[0])[1].id"); n0 = a.evaluate("Lines.count('w')[1]"); nk = a.evaluate("Lines.linesOf(Lines.tree('w').T[0]).length")
+    a.evaluate(f"Lines.set([[{key!r}, false]])"); a.wait_for_timeout(1800)
+    bp.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); bp.wait_for_timeout(900)
+    got = bp.evaluate("(() => { render(); return [Lines.count('w')[0], BOOKS.w.drillable.length, DRILLABLE.length]; })()"); print('an opening switched off, on the other device:', got, n0, nk)
+    assert got[0] == n0 - nk and got[1] == n0 - nk, got
+    bp.evaluate(f"Lines.set([[{ln!r}, true]])"); bp.wait_for_timeout(1800)
+    a.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); a.wait_for_timeout(900)
+    assert a.evaluate(f"(() => {{ render(); return [Lines.count('w')[0], BOOKS.w.drillable.includes({ln!r})]; }})()") == [n0 - nk + 1, True], 'a line switched back on there is on here'
+    a.evaluate(f"Prog.d.on[{key!r}] = [1, 5]; Prog.save()"); a.wait_for_timeout(1800)      # an old word for the opening: the newer one stands
+    bp.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); bp.wait_for_timeout(900)
+    assert bp.evaluate("(() => { render(); return Lines.count('w')[0]; })()") == n0 - nk + 1 and S.rows[uid]['data']['on'][key][0] == 0, 'the newest word for a switch wins'
+    a.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); a.wait_for_timeout(900)
+    a.evaluate("Lines.side('w', true)"); a.wait_for_timeout(1800); bp.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); bp.wait_for_timeout(900)
+    assert bp.evaluate("(() => { render(); return Lines.count('w')[0]; })()") == n0, 'all on again, on both'
     # ---- the leaderboard (supabase/leaderboard.sql): this player's row written as them, the other players read and shown
     # unmarked beside the bots, and the row taken off when the switch in Settings goes off (a setting: it follows the account)
     S.board['u-other'] = {'user_id': 'u-other', 'name': 'someone_else', 'opening': 1234, 'ending': 1111}

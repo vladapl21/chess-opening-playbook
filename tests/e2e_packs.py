@@ -19,6 +19,8 @@ WE4 = ['italian', 'e5x', 'caro', 'sic', 'scandi', 'pirc', 'french', 'rare']
 WE4_UNITS = {'w-italian', 'w-sicilian', 'w-caro', 'w-2knights', 'w-philidor', 'w-defences', 'w-rare'}
 LONDON_UNITS = {'w-london', 'w-lindian', 'w-lrare'}
 # second steps inside the e-pawn repertoire: slot, variation, the house chapter it replaces, its chapter, its unit, the unit it replaces, a main line
+QG = ['qgslav', 'qgacc', 'qgdecl', 'qgside', 'qgind', 'qgrare']      # the Queen's Gambit: an opening beside the e-pawn (slot whiteQG)
+QG_UNITS = ['w-qgslav', 'w-qgacc', 'w-qgdecl', 'w-qgside', 'w-qgind', 'w-qgrare']
 WVARS = [('whiteSic', 'open', 'sic', 'sico', 'w-sicopen', ('w-sicilian',), 'so-najdorf', 'Against the Sicilian'),
          ('whiteCaro', 'advance', 'caro', 'caroadv', 'w-caroadv', ('w-caro',), 'ca-main', 'Against the Caro-Kann'),
          ('whiteItalian', 'slow', 'italian', 'italians', 'w-italslow', ('w-italian', 'w-2knights'), 'sl-main', 'Your bishop on move three'),
@@ -78,7 +80,7 @@ with sync_playwright() as p:
     pg.click('#setBtn'); pg.wait_for_timeout(300)
     assert not pg.locator('#setPanel [data-packask="blackE4:caro"]').is_visible(), 'the repertoire is folded away'
     pg.click('#setPanel .repdet > summary'); pg.wait_for_timeout(200)
-    rows = pg.locator('#setPanel [data-packask]').all_inner_texts(); print('settings:', rows); assert len(rows) == 11 + 2 * len(set(w[0] for w in WVARS)) + 1   # White 3, the e-pawn 5, the d-pawn 3, the steps two each, and a third for the bishop on move three
+    rows = pg.locator('#setPanel [data-packask]').all_inner_texts(); print('settings:', rows); assert len(rows) == 11 + 2 * len(set(w[0] for w in WVARS)) + 1 + 2   # White 3, the e-pawn 5, the d-pawn 3, the steps two each, and a third for the bishop on move three
     pg.click('#setPanel [data-packask="blackE4:caro"]'); pg.wait_for_timeout(200)
     assert pg.evaluate("PICKS.blackE4 || null") is None and pg.locator('#repName').count() == 1, 'a tap alone switches nothing'
     pg.fill('#repName', 'somebody'); assert pg.is_disabled('.repask [type=submit]')
@@ -187,7 +189,7 @@ with sync_playwright() as p:
 
     # the London is a pack for White, beside the e-pawn
     w0 = wshape(pg); print('white default:', {k: (v if k != 'units' else len(v)) for k, v in w0.items()})
-    assert w0['chapters'] == WE4 and w0['all'] == len(WE4) + 6 + len(WVARS) and w0['first'] == 'e2e4' and w0['roots'] == ['e2e4']
+    assert w0['chapters'] == WE4 and w0['all'] == len(WE4) + 6 + len(WVARS) + len(QG) and w0['first'] == 'e2e4' and w0['roots'] == ['e2e4']
     assert not LONDON_UNITS & set(w0['units']) and WE4_UNITS <= set(w0['units'])
     assert pg.evaluate("Object.keys(LIDX.w).some(l => l.startsWith('ld-'))") is False
     pg.evaluate("useSide('w'); startDrillLine('setup')"); pg.wait_for_timeout(600); assert drill_clean(pg) == 'done'
@@ -312,6 +314,53 @@ with sync_playwright() as p:
     assert 'whiteSic' not in cs[0] and cs[1] == [[['white', 'e4'], ['open', 'alapin']]], cs
     assert 'whiteSic' not in pg.evaluate("makeChoices({slots: {white: {n: 40, opts: {e4: {n: 40, w: 20, l: 18, d: 2}}}, whiteSic: {n: 12, opts: {alapin: {n: 10, w: 5, l: 5, d: 0}, open: {n: 2, w: 1, l: 1, d: 0}}}}}).map(c => c.id)"), 'a player who already plays the first variation is not asked'
     print('variations inside the e-pawn repertoire switch in and out:', [w[1] for w in WVARS])
+
+    # ---- the Queen's Gambit sits beside the e-pawn: added from Your book with one tap, nothing put away
+    if pg.evaluate("Object.keys(PICKS).length"):
+        pg.evaluate("Prog.d.packs = {updated: Date.now()}; Prog.save(); window.__before = 1; syncPacks()"); pg.wait_for_function("typeof __before === 'undefined' && typeof COURSE !== 'undefined'"); pg.wait_for_timeout(900)
+    g0 = wshape(pg); assert g0['chapters'] == WE4 and not set(QG_UNITS) & set(g0['units']), g0['chapters']
+    n0 = pg.evaluate("Lines.count('w')[1]"); u0 = pg.evaluate("COURSE.filter(U => !U.soon).map(U => [U.id, unitOpen(U)])")
+    pg.evaluate("go('book')"); pg.wait_for_timeout(500)
+    add = pg.locator('.bkadd'); assert add.count() == 1 and 'Queen\'s Gambit' in add.inner_text() and pg.locator('.bkcol').nth(1).locator('.bkadd').count() == 0, 'the add row is at the foot of White\'s column'
+    pg.evaluate("window.__before = 1"); add.locator('button').click()
+    pg.wait_for_function("typeof __before === 'undefined' && typeof COURSE !== 'undefined' && typeof PERSONA !== 'undefined'"); pg.wait_for_timeout(900)
+    g1 = wshape(pg); print('with the Queen\'s Gambit:', {k: (v if k != 'units' else len(v)) for k, v in g1.items()})
+    assert g1['chapters'] == WE4 + QG and g1['first'] == 'e2e4' and g1['roots'] == ['e2e4', 'd2d4'], (g1['chapters'], g1['roots'])
+    assert pg.evaluate("[PICKS.whiteQG, Prog.d.packs.whiteQG, S.view]") == ['qg', 'qg', 'book'] and pg.locator('.bkadd').count() == 0, 'added without a username, and the page is still Your book'
+    assert pg.evaluate("Lines.count('w')") == [n0 + pg.evaluate("BOOKS.w.lines.filter(l => /^g[sadxir]-/.test(l.id) && BOOKS.w.drillAllSet.has(l.id)).length")] * 2 and pg.evaluate("Lines.count('w')[1]") > n0 + 200
+    # its units lead the course as a course of their own: the first is open, the rest follow it, and the course there was is as open as it was
+    cu = pg.evaluate("COURSE.filter(U => !U.soon).map(U => [U.id, unitOpen(U), U.track || ''])")
+    assert [u[0] for u in cu[:6]] == QG_UNITS and [u[1] for u in cu[:6]] == [True] + [False] * 5 and [[u[0], u[1]] for u in cu[6:]] == u0, cu[:8]
+    assert pg.evaluate("currentUnit().id") == 'w-qgslav' and pg.evaluate("UNIT['w-qgslav'].walk.length") >= 10
+    pg.evaluate("COURSE.filter(U => !U.track && !U.soon).forEach(U => { upW(U.id).pass = Date.now(); })"); assert pg.evaluate("baseDone()"), 'the first course is finished without the added opening'
+    pg.evaluate("COURSE.forEach(U => { delete upW(U.id).pass; }); Prog.save()")
+    # the lines a coach gave are in the book move for move
+    for path in ('d2d4 d7d5 c2c4 d5c4 e2e3 b7b5 a2a4 c7c6 a4b5 c6b5 d1f3 b8c6 f3c6 c8d7 c6a6',
+                 'd2d4 d7d5 c2c4 c7c6 b1c3 g8f6 e2e3 c8f5 c4d5 c6d5 d1b3 d8d7 g1f3 b8c6 f3e5 c6e5 d4e5 f6e4 f1b5'):
+        assert pg.evaluate(f"(() => {{ let i = 0; for (const u of {path.split()!r}){{ i = (N[i].k || []).find(c => N[c].u === u); if (i === undefined) return false; }} return true; }})()"), path
+    # practice games as White open with either first move, never the same one three games running
+    firsts = pg.evaluate("""(async () => { const out = []; go('sandbox'); SB_STATE.w.scope = 'all'; SB_STATE.b.scope = 'none';
+      for (let k = 0; k < 14; k++){ S.sbState = null; S.drill = null; sbStart(); await new Promise(r => setTimeout(r, 1300)); const D = S.drill; out.push(D && D.hist.length > 1 ? N[D.hist[1]].u : null); }
+      S.drill = S.sbState = null; SB_STATE.b.scope = 'all'; return out; })()""")
+    print('first moves as White:', firsts); assert set(firsts) == {'e2e4', 'd2d4'} and all(len(set(firsts[k:k + 3])) > 1 for k in range(len(firsts) - 2)), firsts
+    # with the e-pawn's openings switched off, every game opens with the d-pawn (Your book decides what is drilled)
+    pg.evaluate("Lines.set(Lines.tree('w').T.filter(x => !/^qg/.test(x.C.id)).map(x => [x.key, false]))")
+    only = pg.evaluate("""(async () => { const out = []; go('sandbox'); SB_STATE.w.scope = 'all'; SB_STATE.b.scope = 'none';
+      for (let k = 0; k < 4; k++){ S.sbState = null; S.drill = null; sbStart(); await new Promise(r => setTimeout(r, 1300)); out.push(N[S.drill.hist[1]].u); }
+      S.drill = S.sbState = null; SB_STATE.b.scope = 'all'; return out; })()""")
+    assert only == ['d2d4'] * 4, only
+    pg.evaluate("Lines.side('w', true)")
+    # a Queen's Gambit line drills, its lesson opens, and its unit's first step can be watched
+    pg.evaluate("useSide('w'); startDrillLine('ga-b5')"); pg.wait_for_timeout(600); assert drill_clean(pg) == 'done'
+    pg.evaluate("S.drill = S.drillState = null; openLine('gs-semi')"); pg.wait_for_timeout(500); assert 'Semi-Slav' in pg.inner_text('#view') and not errors, errors
+    pg.screenshot(path=out + 'p_qg_lesson.png')
+    # its row in Advanced settings takes it out again, with the username as for every switch; the London has no place for it
+    pg.evaluate("go('course')"); switch(pg, 'whiteQG:none')
+    g2 = wshape(pg); assert g2['chapters'] == WE4 and g2['roots'] == ['e2e4'] and pg.evaluate("Prog.rec('ga-b5').clean") == 1, 'taken out, its record kept'
+    switch(pg, 'white:d4'); pg.evaluate("go('book')"); pg.wait_for_timeout(500)
+    assert pg.locator('.bkadd').count() == 0 and not pg.locator('#setPanel [data-packask^="whiteQG"]').count(), 'only beside the e-pawn'
+    pg.evaluate("Prog.d.packs = {updated: Date.now()}; Prog.save(); window.__before = 1; syncPacks()"); pg.wait_for_function("typeof __before === 'undefined' && typeof COURSE !== 'undefined'"); pg.wait_for_timeout(900)
+    print('the Queen\'s Gambit beside the e-pawn: added, drilled, taken out')
 
     # phone width with the Caro-Kann on
     ph = b.new_context(viewport={'width': 390, 'height': 844}); ph.add_init_script("localStorage.setItem('playbook-packs', JSON.stringify({blackE4: 'caro'}))")

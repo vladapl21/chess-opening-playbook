@@ -125,7 +125,7 @@ A **coach**, one of three characters to pick from (Pip the knight, Rocco the roo
 
 The course on top of both books has **17 units**. Fourteen are opening units: 55 core lessons and 92 optional ones, and 55 games to win at the ends of the units. Three are skill units made of positions from my own games: 20 threats I walked into, 12 winning positions I let slip and 10 endings. Finishing the course opens a library of **11 deep dives**: the optional lessons in 27 parts, with 87 more games to win.
 
-Those are the numbers for my own playbook. The library behind it also holds the systems other players can pick ([Systems](#systems)): with the London, the English and the Ruy Lopez for White and the Caro-Kann, the Sicilian, the Scandinavian, the French, the King's Indian and the Queen's Gambit Declined for Black, the books have 19 chapters, 161 lessons and 1082 lines for White, 18 chapters, 138 lessons and 1314 lines for Black, and the course has 37 units and 29 deep dives.
+Those are the numbers for my own playbook. The library behind it also holds the systems other players can pick ([Systems](#systems)): with the London, the English and the Ruy Lopez for White and the Caro-Kann, the Sicilian, the Scandinavian, the French, the King's Indian and the Queen's Gambit Declined for Black, the books have 25 chapters, 209 lessons and 1345 lines for White, 18 chapters, 138 lessons and 1314 lines for Black, and the course has 43 units and 35 deep dives.
 
 ## Using it: where everything is
 
@@ -785,6 +785,8 @@ The library can hold more than one answer to the same question. A **slot** is on
 | | **The Open Sicilian** (2.Nf3 and 3.d4): the Najdorf, the Dragon, the Classical and the Scheveningen; the Accelerated Dragon, the Sveshnikov and the e-pawn at your knight; the Kan and the Taimanov; the rare second moves | 14 lessons, 83 lines |
 | With the e-pawn, against the French | **The push past** (3.e5): the queen at your chain, Black's other development, the knight skipped, the c-pawn first | the first variation; in the eight chapters above |
 | | **The Exchange** (3.exd5 and 4.c4, the Monte Carlo): both knights, the bishop and castle on open lines; the pin on your knight; Black takes the c-pawn or holds the middle with the c-pawn or the bishop; the queen that takes back; the Franco-Sicilian, the Small Center and the other second moves | 9 lessons, 66 lines |
+| With the e-pawn, a second opening | **Not in your book** | the first variation; nothing is held |
+| | **The Queen's Gambit** (1.d4 and 2.c4), beside the e-pawn and not in its place: the Slav with the queen at the b-pawn and the Semi-Slav with the e-pawn's second step; the gambit accepted, with the queen trick when Black keeps the pawn; the gambit declined in the same setup; the Marshall Defense and the Albin, Chigorin, Baltic and Austrian; the King's Indian, the Grünfeld, the Nimzo-Indian, the Benoni, the Benko and the Budapest; the Englund, the Dutch and the other first moves | 6 chapters, 48 lessons, 263 lines |
 | Against the e-pawn | **Meet it head-on** (1…e5): Italian, Ruy Lopez, Scotch, Four Knights and Vienna, early attacks | the first system; 5 chapters |
 | | **Caro-Kann** (1…c6): the push past, the pawn trade and the c-pawn attack, the main line, both knights, sidelines | 7 lessons, 73 lines |
 | | **Sicilian: the Kan** (1…c5 with the small e-pawn and a-pawn moves): the open game, the early bishop, the small c-pawn and the pawn offer, sidelines | the first system; 1 chapters |

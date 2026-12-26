@@ -200,6 +200,11 @@ def main():
     tj = paths.ROOT / 'supabase' / 'functions' / 'nudge' / 'titles.json'
     text = json.dumps(titles, sort_keys=True, separators=(',', ':'), ensure_ascii=False) + '\n'
     if not tj.exists() or tj.read_text() != text: tj.write_text(text)
+    # what a line's switches are (Your book, app/lines.js): line id -> [its lesson's key, its opening's key], so a
+    # reminder never counts a line the player has switched off
+    keys = {l['id']: ['l:' + l['lesson'], 'c:' + s_ + ':' + C['id']] for s_, D in (('w', W), ('b', B)) for C in D['chapters'] for L in D['lessons'] if L['part'] in C['parts'] for l in D['lines'] if l['lesson'] == L['id']}
+    kj = tj.with_name('keys.json'); text = json.dumps(keys, sort_keys=True, separators=(',', ':'), ensure_ascii=False) + '\n'
+    if not kj.exists() or kj.read_text() != text: kj.write_text(text)
 
     dump = lambda d: json.dumps(d, separators=(',', ':')).replace('</', '<\\/')
     tpl = (paths.APP / 'template.html').read_text()
@@ -216,7 +221,7 @@ def main():
     assert body.count("/*__OPENINGS__*/''") == 1
     body = body.replace("/*__OPENINGS__*/''", dump(NAMES.page_table()))
     # the game analysis, the move explainer and the product shell (welcome, games in, choices, the coach, the tour) live in their own files
-    for mark, name in (('/*__INSIGHT__*/', 'insight.js'), ('/*__ANALYZE__*/', 'analyze.js'), ('/*__IDEAS__*/', 'ideas.js'), ('/*__WHY_JS__*/', 'why.js'), ('/*__PRODUCT_JS__*/', 'product.js'), ('/*__PRODUCT_CSS__*/', 'product.css'), ('/*__DASH_JS__*/', 'dash.js'), ('/*__DASH_CSS__*/', 'dash.css'), ('/*__HELP_JS__*/', 'help.js'), ('/*__HELP_CSS__*/', 'help.css'), ('/*__TRAIN_JS__*/', 'train.js'), ('/*__TRAIN_CSS__*/', 'train.css'), ('/*__RATING_JS__*/', 'rating.js'), ('/*__SOCIAL_CSS__*/', 'social.css'),
+    for mark, name in (('/*__INSIGHT__*/', 'insight.js'), ('/*__ANALYZE__*/', 'analyze.js'), ('/*__IDEAS__*/', 'ideas.js'), ('/*__WHY_JS__*/', 'why.js'), ('/*__PRODUCT_JS__*/', 'product.js'), ('/*__PRODUCT_CSS__*/', 'product.css'), ('/*__DASH_JS__*/', 'dash.js'), ('/*__DASH_CSS__*/', 'dash.css'), ('/*__HELP_JS__*/', 'help.js'), ('/*__HELP_CSS__*/', 'help.css'), ('/*__TRAIN_JS__*/', 'train.js'), ('/*__TRAIN_CSS__*/', 'train.css'), ('/*__LINES_JS__*/', 'lines.js'), ('/*__LINES_CSS__*/', 'lines.css'), ('/*__RATING_JS__*/', 'rating.js'), ('/*__SOCIAL_CSS__*/', 'social.css'),
                        ('/*__ENDINGS_JS__*/', 'endings.js'), ('/*__ENDINGS_CSS__*/', 'endings.css'), ('/*__DESK_CSS__*/', 'desk.css'), ('/*__PHONE_CSS__*/', 'phone.css')):
         assert body.count(mark) == 1, mark
         src = (paths.APP / name).read_text()

@@ -26,7 +26,15 @@ export function shiftKey(key, d){ const [y, m, dd] = key.split('-').map(Number);
 
 const count = v => Array.isArray(v) ? v.length : (v || 0);
 
-export function pickNudge(data, now, lastSent, titles = {}){
+// is a line switched on (the page's rule, Lines.on in app/lines.js): the last word of its own switch, its lesson's and
+// its opening's; nothing set: on. keys: line id -> [its lesson's key, its opening's key] (keys.json, from the build)
+export function lineOn(on, id, keys = {}){
+  if (!on) return true;
+  let b = on[id] || null; for (const k of keys[id] || []){ const e = on[k]; if (e && (!b || e[1] > b[1])) b = e; }
+  return b ? !!b[0] : true;
+}
+
+export function pickNudge(data, now, lastSent, titles = {}, keys = {}){
   if (!data || !data.mail || !data.mail.on) return null;
   if (lastSent && now - lastSent < WEEK) return null;
   const L = localParts(now, data.tz);
@@ -44,7 +52,8 @@ export function pickNudge(data, now, lastSent, titles = {}){
   if (streak >= 3 && ago === GRACE + 1) return {kind: 'last', coach, streak, count: 0, lessons: []};
   if (streak >= 3 && ago === 1) return {kind: 'streak', coach, streak, count: 0, lessons: []};
   const lastActive = Math.max(0, ...recs.map(([, r]) => (r && r.last) || 0));
-  const slips = recs.filter(([, r]) => r && r.seen && !r.box && (r.last || 0) < now - 3 * DAY).sort((a, b) => (a[1].last || 0) - (b[1].last || 0));
+  // (a line the player has switched off is not waiting for anything)
+  const slips = recs.filter(([id, r]) => r && r.seen && !r.box && (r.last || 0) < now - 3 * DAY && lineOn(data.on, id, keys)).sort((a, b) => (a[1].last || 0) - (b[1].last || 0));
   if (slips.length >= 3 && now - lastActive > 2 * DAY){
     const lessons = [...new Set(slips.map(([id]) => titles[id]).filter(Boolean))].slice(0, 2);
     return {kind: 'slips', coach, streak: 0, count: slips.length, lessons};

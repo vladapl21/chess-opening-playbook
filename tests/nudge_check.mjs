@@ -1,7 +1,7 @@
 // The reminder-email rules (supabase/functions/nudge/pick.js) on made-up progress records: node tests/nudge_check.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { pickNudge, writeNudge, localParts, shiftKey } from '../supabase/functions/nudge/pick.js';
+import { pickNudge, writeNudge, localParts, shiftKey, lineOn } from '../supabase/functions/nudge/pick.js';
 
 const titles = JSON.parse(readFileSync(new URL('../supabase/functions/nudge/titles.json', import.meta.url)));
 const DAY = 864e5;
@@ -62,3 +62,16 @@ assert.equal(pickNudge({...base, lines: Object.assign(slipped(4, 4 * DAY), {othe
 // nothing ever drilled: nothing to remind about
 assert.equal(pickNudge({...base, days: days(5)}, now, 0, titles), null);
 console.log('nudge rules: ok');
+
+// lines that are switched off (Your book) are not counted: the page's rule, the last word of the line, its lesson and
+// its opening. Four slipped lines, three of them under an opening that is off: no email; one switched back on: still two
+{
+  const keys = {a1: ['l:a', 'c:w:x'], a2: ['l:a', 'c:w:x'], a3: ['l:a', 'c:w:x'], b1: ['l:b', 'c:w:y']};
+  const sl = Object.fromEntries(Object.keys(keys).map(id => [id, {box: 0, seen: 2, clean: 1, last: now - 5 * DAY, due: now - 5 * DAY}]));
+  assert.equal(pickNudge({...base, lines: sl}, now, 0, {}, keys).count, 4);
+  assert.equal(pickNudge({...base, lines: sl, on: {'c:w:x': [0, 10]}}, now, 0, {}, keys), null);
+  assert.equal(pickNudge({...base, lines: sl, on: {'c:w:x': [0, 10], a1: [1, 20], 'l:a': [1, 5]}}, now, 0, {}, keys), null);
+  assert.equal(pickNudge({...base, lines: sl, on: {'c:w:x': [0, 10], 'l:a': [1, 20]}}, now, 0, {}, keys).count, 4);
+  assert.ok(lineOn(undefined, 'a1', keys) && !lineOn({'l:a': [0, 3]}, 'a1', keys) && lineOn({'l:a': [0, 3], a1: [1, 3]}, 'a1', keys));
+}
+console.log('nudge rules: switches OK');

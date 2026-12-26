@@ -175,8 +175,20 @@ def apply(lessons, me, parts, packs, quiet=False):
     for les, lid, path, k in lines: register(path, ctx[les])                 # the book as written comes first
     # a stem: other lines go on from its end. The side lines pipeline/fill.py drafts (ids with -f-) don't count: they branch
     # off inside what the build adds, and the line they leave is still played on
-    paths_ = sorted({p for _, lid, p, _ in lines if '-f-' not in lid})
-    stems = {p for i, p in enumerate(paths_) if i + 1 < len(paths_) and paths_[i + 1].startswith(p + ' ')}
+    # Nor does a line of an opening that sits beside the others (a slot whose first pack holds nothing: the Queen's Gambit)
+    # when a player can't hold the two together: the London's line against the e-pawn's push is still played on, though
+    # the Queen's Gambit has a line from the same moves. (Between the older packs the rule stays as it was: their lines
+    # were played on under it.)
+    addon = lambda c: any(not (packs[s_]['packs'].get(packs[s_]['default']) or []) for s_ in (c or {}))
+    cx = sorted({(p, les) for les, lid, p, _ in lines if '-f-' not in lid}); paths_ = [p for p, _ in cx]
+    def goes_on(i):
+        p, c = paths_[i], ctx[cx[i][1]]; j = i + 1
+        while j < len(paths_) and paths_[j].startswith(p):
+            o = ctx[cx[j][1]]
+            if paths_[j].startswith(p + ' ') and (PK.together(o, c) or not (addon(o) or addon(c))): return True
+            j += 1
+        return False
+    stems = {paths_[i] for i in range(len(paths_)) if goes_on(i)}
     key_of = lambda path: f'{me}|{RULES}|{path}'
     old = {path for _, _, path, _ in lines if key_of(path) in _c and stale(path, _c[key_of(path)])}
     for path in old: del _c[key_of(path)]                                    # overtaken by a hand fix: worked out again below

@@ -1,0 +1,70 @@
+/* Your book: the switches (app/lines.js). A row is a name that folds open and a switch; an opening holds its lessons,
+   a lesson its lines. */
+.bkpage{display:grid;gap:22px;align-content:start;padding-bottom:28px}
+.bkhd{display:flex;align-items:flex-end;justify-content:space-between;gap:14px 28px;flex-wrap:wrap}
+.bkhx{min-width:0} .bkhx h2{margin:0;font:700 30px/1.1 var(--f-display)} .bkhx p{margin:6px 0 0;color:var(--muted);font-size:15px;line-height:1.4}
+.bksum{display:grid;grid-template-columns:auto auto 1fr;align-items:baseline;gap:2px 8px;min-width:min(100%,280px)}
+.bksum b{font:700 26px/1 var(--f-body);font-variant-numeric:tabular-nums} .bksum span{font-size:15px;font-weight:600} .bksum small{justify-self:end;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.bkbar{grid-column:1 / -1;display:block;height:8px;border-radius:var(--r-1);background:var(--surface-2);overflow:hidden;margin-top:6px}
+.bkbar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-1);transition:width .2s ease}
+.bkcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:22px;align-items:start}
+.bkcol{display:grid;gap:8px;min-width:0}
+.bkcolhd{display:flex;align-items:center;gap:8px;min-height:40px} .bkcolhd .mcol{margin:0} .bkch{display:flex;align-items:baseline;gap:2px 8px;min-width:0} .bkcn{color:var(--muted);font-size:13px;white-space:nowrap} .bkcolhd .spacer{flex:1} .bkcolhd .btn{flex:none}
+.bkop{border:1px solid var(--line);border-radius:var(--r-3);background:var(--surface);overflow:hidden;transition:border-color .12s ease}
+.bkop.open{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.bkrow{display:flex;align-items:center;min-width:0}
+.bkname{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 4px 8px 10px;border:0;background:none;color:var(--ink);font:inherit;text-align:left}
+button.bkname{cursor:pointer}
+.bkname .thumb{width:44px;flex:none}
+.bkt{display:grid;gap:2px;min-width:0;flex:1} .bkt b{font-size:15px;line-height:1.25;overflow-wrap:anywhere} .bkt small{font-size:13px;color:var(--muted)}
+.bkt .trnmeter{margin-top:4px;max-width:220px}
+.bkchev{flex:none;width:9px;height:9px;margin:0 6px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s ease}
+.bkname[aria-expanded="true"] .bkchev{transform:rotate(45deg)}
+button.bkname:active .bkt{transform:scale(.99)}
+/* the switch: its own target beside the name, on, off or a part of what is under it */
+.bksw{flex:none;display:grid;place-items:center;width:62px;min-height:48px;align-self:stretch;border:0;background:none;padding:0;cursor:pointer}
+.bksw .knob{display:block;width:42px;height:24px;border-radius:999px;background:var(--sw-off);position:relative;transition:background .15s}
+.bksw .knob::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--sw-knob);box-shadow:var(--shadow);transition:transform .15s}
+.bksw.on .knob{background:var(--accent)} .bksw.on .knob::after{transform:translateX(18px);background:var(--surface)}
+.bksw.mix .knob{background:color-mix(in srgb,var(--accent) 60%,var(--sw-off))} .bksw.mix .knob::after{transform:translateX(9px);background:var(--surface)}
+.bksw:active .knob{transform:scale(.94)}
+.bkop.off > .bkrow .bkt b,.bkle.off > .bkrow .bkt b,.bkline.off .bkt b{color:var(--muted)}
+.bkop.off > .bkrow .thumb{opacity:.45;filter:grayscale(.7)} .bkop.off > .bkrow .trnmeter{opacity:.45}
+/* an opening's lessons, a lesson's lines */
+.bkles{border-top:1px solid var(--line);padding:4px 0 8px;background:color-mix(in srgb,var(--surface-2) 38%,var(--surface))}
+.bkonly{margin:8px 12px 6px;min-height:40px;display:flex;align-items:center} .bkonly span{color:var(--muted);font-size:13px;font-weight:600}
+.bkle > .bkrow .bkname{min-height:50px;padding-left:14px}
+.bklines{list-style:none;margin:0 0 6px;padding:0 0 0 26px}
+.bkline{display:flex;align-items:center;min-height:48px;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.bklname{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:6px 0}
+.bklname .bkt b{font-size:14px;font-weight:600}
+.bkdot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--sw-off)}
+.bkdot.k-solid{background:var(--accent);box-shadow:none} .bkdot.k-learn{background:color-mix(in srgb,var(--accent) 42%,var(--surface));box-shadow:none} .bkdot.k-slip{background:var(--flame);box-shadow:none}
+/* Open: a line's lesson (the names fold their rows open, this leaves the page) */
+.bkgo{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 8px;border:0;background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.bkgo i{font-style:normal;font-size:16px;line-height:1}
+/* what the library has besides: an opening to add at the foot of its colour */
+.bkadd{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border:1.5px dashed color-mix(in srgb,var(--accent) 50%,var(--line));border-radius:var(--r-3);background:color-mix(in srgb,var(--accent-soft) 40%,transparent)}
+.bkadd .bkt small{line-height:1.35} .bkadd .btn{flex:none}
+/* the way in: the place's name, how much is on, and Change */
+.trnbk{display:flex} .trnhd{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap} .trnhd > .kicker{margin:0}
+.bkchip{display:inline-flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;max-width:100%;padding:0 6px 0 12px;border:1px solid var(--line);border-radius:var(--r-2);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer;transition:border-color .12s ease}
+.bkchn{display:inline-flex;align-items:center;gap:4px 8px;min-width:0;flex-wrap:wrap} .bkchn svg{flex:none;width:18px;height:18px;color:var(--accent)} .bkchn > span{color:var(--muted);font-variant-numeric:tabular-nums}
+.bkchip > i{flex:none;font-style:normal;font-weight:700;font-size:13px;color:var(--accent);background:var(--accent-soft);border-radius:var(--r-1);padding:7px 12px}
+.bkchip.some{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))} .bkchip.none > i{background:var(--accent);color:var(--accent-ink)}
+.bkchip:active{transform:scale(.98)}
+.trnoff{align-self:start;justify-self:start;min-height:40px;padding:0 2px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.sbbook{margin:0 0 10px;display:flex}
+.offtag{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 4px 0 10px;border-radius:var(--r-1);background:var(--surface-2);color:var(--muted);font-size:13px;font-weight:600}
+.offtag button{min-height:32px;padding:0 8px;border:0;background:none;color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+@media (hover:hover){ button.bkname:hover .bkt b,.bkgo:hover{color:var(--accent)} .bkgo:hover{text-decoration:underline} .bkchip:hover{border-color:var(--accent)} .bksw:hover .knob{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)} .trnoff:hover{color:var(--accent)} }
+/* the coach stands in the page's bottom right corner wherever it is shown: the switches keep out of its lane */
+@media (min-width:641px){ .bkpage{padding-right:84px} }
+@media (max-width:640px){
+  .bkhx h2{font-size:26px} .bksum{width:100%}
+  .bkcolhd .btn.small{min-height:40px} .bkch{display:grid}      /* the count under the colour's name: the row is as tall whatever it says */
+  .bklines{padding-left:14px}
+  .bkchip{width:100%}
+  .offtag,.offtag button{min-height:40px}
+  .bkadd{flex-wrap:wrap} .bkadd .btn{min-height:40px}
+}

@@ -101,6 +101,14 @@ with sync_playwright() as p:
     assert stored()['badges'].get('l1'), 'badges are stored'
     a.evaluate("Prog.d.shop = {own: {}, wear: {head: ['crown', Date.now()]}}; Prog.save()"); a.wait_for_timeout(1200)
     assert bp.evaluate("Prog.d.shop && Prog.d.shop.wear.head[0]") == 'crown'
+    # ---- what is switched on (Your book) travels: an opening off on one device is off on the other; the newest word wins
+    key = a.evaluate("Lines.tree('w').T[0].key"); n0 = a.evaluate("Lines.count('w')[1]"); nk = a.evaluate("Lines.linesOf(Lines.tree('w').T[0]).length")
+    a.evaluate(f"Lines.set([[{key!r}, false]])"); a.wait_for_timeout(1200)
+    assert stored()['on'][key][0] == 0 and bp.evaluate("(() => { render(); return Lines.count('w')[0]; })()") == n0 - nk, 'the opening is off on the other device'
+    bp.evaluate(f"Prog.d.on[{key!r}] = [1, 5]; Prog.save()"); bp.wait_for_timeout(1200)
+    assert stored()['on'][key][0] == 0, 'an older word does not undo a newer one'
+    bp.evaluate(f"Lines.set([[{key!r}, true]])"); bp.wait_for_timeout(1200)
+    assert a.evaluate("(() => { render(); return Lines.count('w')[0]; })()") == n0 and stored()['on'][key][0] == 1
     # ---- finishing the course is stamped once (the earliest stamp wins); deep dive parts travel like any unit
     bp.evaluate("const c = Prog.d.course || (Prog.d.course = {u: {}, seen: {}}); c.u = c.u || {}; c.grad = 1700000000000; c.u['x-w-italian-1'] = {o: Date.now(), cp: 4}; Prog.save()"); bp.wait_for_timeout(1200)
     assert a.evaluate("[Prog.d.course.grad, Prog.d.course.u['x-w-italian-1'].cp]") == [1700000000000, 4]
