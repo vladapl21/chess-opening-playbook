@@ -10,6 +10,10 @@
 .bkcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:22px;align-items:start}
 .bkcol{display:grid;gap:8px;min-width:0}
 .bkcolhd{display:flex;align-items:center;gap:8px;min-height:40px} .bkcolhd .mcol{margin:0} .bkch{display:flex;align-items:baseline;gap:2px 8px;min-width:0} .bkcn{color:var(--muted);font-size:13px;white-space:nowrap} .bkcolhd .spacer{flex:1} .bkcolhd .btn{flex:none}
+/* a group of a colour's openings (an opening added beside the others): its name, how many are on, one switch over them */
+.bkgrp{display:flex;align-items:center;min-height:44px;padding:0 1px 0 4px;margin-top:6px} .bkcolhd + .bkgrp{margin-top:0}
+.bkgn{flex:1;min-width:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px} .bkgn b{font:600 15px/1.2 var(--f-body);color:var(--ink)} .bkgn small{color:var(--muted);font-size:13px}
+.bkgrp.off .bkgn b{color:var(--muted)}
 .bkop{border:1px solid var(--line);border-radius:var(--r-3);background:var(--surface);overflow:hidden;transition:border-color .12s ease}
 .bkop.open{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
 .bkrow{display:flex;align-items:center;min-width:0}

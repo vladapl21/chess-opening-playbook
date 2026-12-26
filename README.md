@@ -395,14 +395,15 @@ Lines are scheduled in Leitner boxes: a clean run sends a line further out (1, 2
 
 ### Your book: switch on what you are working on
 
-<img src="docs/img/book.png" alt="Your book: in White's column two e-pawn openings switched off and the Queen's Gambit's Slav switched on and unfolded to its lessons, one lesson unfolded to its two lines, a switch on each row; Black's column beside it" width="100%">
+<img src="docs/img/book.png" alt="Your book: in White's column two e-pawn openings switched off, the Queen's Gambit's group with its one switch, and its Slav switched on and unfolded to its lessons, one lesson unfolded to its two lines, a switch on each row; Black's column beside it" width="100%">
 
 A book grows, and nobody works on all of it at once. **Your book** is one page with every opening of both books, White's column and Black's, and a switch on each. An opening unfolds to its lessons and a lesson to its lines, each with a switch of its own, so the choice can be as coarse as *everything with Black* or as fine as one line.
 
 - **Off means the app stops asking for it.** Train's cards, rows and sessions, today's five, **Next line** and the practice games leave it out. Nothing is lost: the line's progress waits, it does not fade in the opening rating while it is off, and whatever you open yourself still works (a lesson's **Drill this line**, a unit's games, a position you set up).
 - **The last word wins.** Switch an opening off and every line under it is off; switch one of its lines back on and that line stays on. A switch that covers both shows as half on.
 - **Drill only this.** The first thing inside an opened opening: the colour's other openings go off in one tap, and the choices inside this one stay as they were.
-- **Undo.** A change that carries other choices away (a whole colour, Drill only this, an opening with choices inside it) can be taken back from the notice at the foot of the screen.
+- **Groups.** A colour that holds an opening added beside the others is listed in groups, *The e-pawn* and *The Queen's Gambit*, each with one switch over its openings: while a new opening is learnt, one tap switches the old ones off, and one tap brings them back.
+- **Undo.** A change that carries other choices away (a whole colour, a group, Drill only this, an opening with choices inside it) can be taken back from the notice at the foot of the screen.
 - **It says how much is on, openings first.** *All 17 openings on*, *12 of 17 openings on · 3 lines off*. The same button is under Today on Train, first in the Sandbox's menu and in Settings, and Help finds it under the words people type (turn off, hide, pause, filter).
 - **No dead ends.** With everything off, Today's button and the Sandbox's Play both read **Choose what to drill**. With fewer lines on than a day asks for, a line played again counts toward today's five once every line that is on has been played.
 - **It follows the account.** The switches are kept with the progress: off on the phone is off on the laptop, and when two devices disagree the newer word for each switch stands.

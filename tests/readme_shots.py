@@ -671,7 +671,7 @@ with sync_playwright() as p:
           Prog.d.lines[ids[9]] = {box: 0, seen: 2, clean: 0, last: now - D, due: now - 1, sl: {9: 1}, v: VER[ids[9]] || 1};
           Lines.set(T.filter(x => !/^qg/.test(x.C.id)).map(x => [x.key, false]));
           S.bkOpen = {[slav.key]: true, [slav.les.find(y => y.lines.length > 1).L.id]: true}; Prog.d.lvl = Level.n(); Prog.save(); Badges.queue = []; go('course'); go('book'); Coach.hush(); })()"""); q.wait_for_timeout(500)
-        q.evaluate("Coach.hush(); document.querySelectorAll('#lvup, .xpf').forEach(e => e.remove()); document.querySelector('#toast').hidden = true; document.querySelector('[data-bkopen=\"c:w:qgslav\"]').scrollIntoView({block: 'start'}); pageBy(-222)"); q.wait_for_timeout(300); q.mouse.move(1279, 999)
+        q.evaluate("Coach.hush(); document.querySelectorAll('#lvup, .xpf').forEach(e => e.remove()); document.querySelector('#toast').hidden = true; document.querySelector('[data-bkopen=\"c:w:qgslav\"]').scrollIntoView({block: 'start'}); pageBy(-284)"); q.wait_for_timeout(300); q.mouse.move(1279, 999)
         save(q.screenshot(), 'book.png')
         c.close()
     finally:
