@@ -104,6 +104,14 @@ Facts that shape the design:
 - **Next.** The house player's own question after the rook mate could be a short step of its own; a Train session could end with a position from its spot.
 
 
+## Phase 1.54: a mini game's settings, Colour flash and Restart (done, December 28)
+
+- **What was asked.** Settings at the bottom of the mini games, with a version of their own for a phone; squares that flash green or red for the players who learn by them, off unless asked for; and a way to restart a run at once, for a start that went wrong when a record is the aim.
+- **The settings** are a dock at the foot of the panel beside the board, which stays there while the panel scrolls, and on a phone a sheet from the foot of the screen, opened by the gear in the game's bar: Play as, Colour flash, Miss effects, Sound. They follow the account, and none changes while a run is on.
+- **Colour flash**, off to start with: the square answered fills green or red with its name and fades, where a ring would have been. A miss in Find the square is the one tapped in red and the one asked in green; in the dark Follow the piece still shows nothing for a right answer.
+- **Restart** is beside the game's name on every width, and R on a keyboard: the run is dropped, nothing of it kept, and a new one waits. R counts only by itself, since it sits beside an answer key.
+- **Next.** A practice run with no clock, which would not count for a best; the squares named aloud for playing with the eyes shut.
+
 ## Phase 1.53: a miss you can see, and one press for one answer (done, December 28)
 
 - **What was wrong.** A miss in a mini game said *−3s* in small type beside the score and flashed the rail: better than before, not good enough. A key held a moment too long answered the next square as well, so a right answer was followed by a miss nobody made. And the easiest game was second on the page.

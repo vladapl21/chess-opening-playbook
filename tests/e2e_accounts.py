@@ -317,15 +317,15 @@ with sync_playwright() as p:
     got = a.evaluate("(() => { const R = Mini.rd('colours'); return [R.n, R.best, R.w[9], R.w[10]]; })()")
     assert got == [4, 21, 2, 3] and S.rows[uid]['data']['mg']['colours']['best'] == 21, ('the higher count of each stands', got)
     # the other two games keep theirs the same way (Follow the piece counts its four pieces, not squares), and the side
-    # the boards are seen from (Play as) is a setting like any other
-    a.evaluate("(() => { const F = Mini.st('find'); F.n = 2; F.ok = 1; F.best = 13; F.row = 7; F.at = 1700000006000; F.r = Array(64).fill(0); F.w = Array(64).fill(0); F.w[63] = 2; const P = Mini.st('follow'); P.n = 5; P.ok = 3; P.best = 17; P.row = 9; P.at = 1700000007000; P.r = [6, 4, 2, 5]; P.w = [1, 0, 3, 0]; Prog.save(); setSetting('mv', 'b'); })()"); a.wait_for_timeout(1800)
+    # the boards are seen from (Play as) is a setting like any other, and so are a game's other two (Colour flash, Miss effects)
+    a.evaluate("(() => { const F = Mini.st('find'); F.n = 2; F.ok = 1; F.best = 13; F.row = 7; F.at = 1700000006000; F.r = Array(64).fill(0); F.w = Array(64).fill(0); F.w[63] = 2; const P = Mini.st('follow'); P.n = 5; P.ok = 3; P.best = 17; P.row = 9; P.at = 1700000007000; P.r = [6, 4, 2, 5]; P.w = [1, 0, 3, 0]; Prog.save(); setSetting('mv', 'b'); setSetting('mf', true); setSetting('mx', false); })()"); a.wait_for_timeout(1800)
     bp.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); bp.wait_for_timeout(900)
-    got = bp.evaluate("(() => { const F = Mini.rd('find'), P = Mini.rd('follow'); return [F.best, F.w[63], P.best, P.r, P.w, SET.mv, Mini.view(), mgXP(Prog.d)]; })()"); print('the other mini games and Play as on the other device:', got)
-    assert got == [13, 2, 17, [6, 4, 2, 5], [1, 0, 3, 0], 'b', 'b', 6 * bp.evaluate('XP.mini')], got
-    bp.evaluate("(() => { const P = Mini.st('follow'); P.best = 12; P.w[2] = 1; P.w[3] = 2; Prog.save(); setSetting('mv', 'x'); })()"); bp.wait_for_timeout(1800)
+    got = bp.evaluate("(() => { const F = Mini.rd('find'), P = Mini.rd('follow'); return [F.best, F.w[63], P.best, P.r, P.w, SET.mv, Mini.view(), mgXP(Prog.d), SET.mf, SET.mx, Mini.calm()]; })()"); print('the other mini games and their settings on the other device:', got)
+    assert got == [13, 2, 17, [6, 4, 2, 5], [1, 0, 3, 0], 'b', 'b', 6 * bp.evaluate('XP.mini'), True, False, True], ('the records, Play as, Colour flash on and Miss effects off', got)
+    bp.evaluate("(() => { const P = Mini.st('follow'); P.best = 12; P.w[2] = 1; P.w[3] = 2; Prog.save(); setSetting('mv', 'x'); setSetting('mf', false); })()"); bp.wait_for_timeout(1800)
     a.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); a.wait_for_timeout(900)
-    got = a.evaluate("(() => { const P = Mini.rd('follow'); return [P.best, P.w, SET.mv]; })()")
-    assert got == [17, [1, 0, 3, 2], 'x'] and S.rows[uid]['data']['mg']['follow']['best'] == 17 and S.rows[uid]['data']['prefs']['mv'][0] == 'x', ('the higher count of each piece, the newer setting', got, S.rows[uid]['data'].get('prefs', {}).get('mv'))
+    got = a.evaluate("(() => { const P = Mini.rd('follow'); return [P.best, P.w, SET.mv, SET.mf, SET.mx]; })()")
+    assert got == [17, [1, 0, 3, 2], 'x', False, False] and S.rows[uid]['data']['mg']['follow']['best'] == 17 and S.rows[uid]['data']['prefs']['mv'][0] == 'x', ('the higher count of each piece, the newer setting', got, S.rows[uid]['data'].get('prefs', {}).get('mv'))
     # ---- what is switched on (Your book: app/lines.js) follows the account: an opening switched off on one device is
     # off on the other, a line switched back on there afterwards stays on here, and an older word never undoes a newer one
     key = a.evaluate("Lines.tree('w').T[0].key"); ln = a.evaluate("Lines.linesOf(Lines.tree('w').T[0])[1].id"); n0 = a.evaluate("Lines.count('w')[1]"); nk = a.evaluate("Lines.linesOf(Lines.tree('w').T[0]).length")

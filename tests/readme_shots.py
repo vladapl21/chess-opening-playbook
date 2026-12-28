@@ -676,8 +676,10 @@ with sync_playwright() as p:
         c.close()
         # Mini games: the three games (mini.png), Light or dark? in play on its blank board (mini-colours.png) and a miss
         # in it as it lands on the clock (mini-miss.png), Find the square from Black's side after a miss (mini-find.png),
-        # Follow the piece in the dark (mini-follow.png), and the end of a run (mini-end.png). What is dealt comes from
-        # a seeded generator, and a miss is held still at one moment of it, so the pictures stay the same.
+        # Follow the piece in the dark (mini-follow.png), the end of a run (mini-end.png), a miss with Colour flash on and
+        # the dock of settings at the foot of the panel (mini-settings.png), and the settings as a phone's sheet
+        # (mini-phone-settings.png). What is dealt comes from a seeded generator, and a miss is held still at one moment
+        # of it, so the pictures stay the same.
         c = b.new_context(viewport={'width': 1280, 'height': 800}, device_scale_factor=2); local_fonts(c)
         q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(app + '#mini'); q.wait_for_function("typeof Mini !== 'undefined' && typeof COURSE !== 'undefined'"); q.wait_for_timeout(900)
         q.evaluate("""(() => { const now = Date.now() - 864e5;
@@ -696,7 +698,7 @@ with sync_playwright() as p:
             return q.evaluate("(i) => { const r = document.getElementById('mnb').getBoundingClientRect(), [x, y] = Mini.sq(i, S.mg.flip); return [r.left + (x + 50) / 800 * r.width, r.top + (y + 50) / 800 * r.height]; }", i)
 
         def ans(ok=True):
-            q.wait_for_function("performance.now() >= S.mg.lock && performance.now() - S.mg.asked >= Mini.GAP", timeout=6000)      # a question takes no answer in its first moments
+            q.wait_for_function("!S.mg.hold && performance.now() >= S.mg.lock && performance.now() - S.mg.asked >= Mini.GAP", timeout=6000)      # a question takes no answer in its first moments
             g = q.evaluate("S.mg.id")
             if g == 'colours': q.click('.mnans.' + q.evaluate("(ok) => (Mini.dark(S.mg.sq) === ok ? 'd' : 'l')", ok))
             elif g == 'follow': q.click('.mnans.' + q.evaluate("(ok) => (Mini.reach(S.mg.pc, S.mg.at).includes(S.mg.tg) === ok ? 'y' : 'n')", ok))
@@ -712,7 +714,7 @@ with sync_playwright() as p:
             q.evaluate("(() => { const st = window.setTimeout; window.__st = st; window.setTimeout = (f, ms, ...a) => st(f, ms > 300 ? 6e5 : ms, ...a); })()")
             ans(False); q.wait_for_selector('#mnfx .mntag', state='attached', timeout=3000)
             q.evaluate("""(t) => { for (const a of document.getAnimations()){ const el = a.effect && a.effect.target; if (!el) continue;
-              if (el.closest('#mnfx') || el.closest('#mnb') || el.id === 'mnClock' || el.id === 'mnRow' || el.closest('.mnact')){ a.pause(); a.currentTime = (a.effect.getTiming().delay || 0) + t; } }
+              if (el.closest('#mnfx') || el.closest('#mnb') || el.id === 'mnClock' || el.id === 'mnRow' || el.closest('.mnact')){ a.pause(); a.currentTime = el.closest('.mnfl') ? t : (a.effect.getTiming().delay || 0) + t; } }      // (a flash's delay is how long it stays whole: it is held there, not past it)
               window.setTimeout = window.__st; clearInterval(Mini.T); Mini.T = 0; }""", at)
 
         def play(g):
@@ -734,6 +736,19 @@ with sync_playwright() as p:
             ans(k != 3); free()
         q.evaluate("S.mg.end = performance.now() + 50"); q.wait_for_function("S.mg && S.mg.state === 'done'", timeout=4000); q.wait_for_timeout(1900)
         clean(); settle(q, 400); save(q.screenshot(), 'mini-end.png')
+        q.evaluate("Mini.leave(); setSetting('mv', 'w'); setSetting('mf', true)"); q.wait_for_timeout(300)
+        play('find'); q.wait_for_timeout(900)              # (Colour flash is on: the board is ready, with nothing flashing)
+        for _ in range(6): ans()
+        q.wait_for_timeout(800)                            # (the right answers' flashes have gone: the miss's two squares stand alone)
+        q.evaluate("S.mg.end = performance.now() + 19600"); miss(170); clean(); save(q.screenshot(), 'mini-settings.png')
+        c.close()
+        c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=3, is_mobile=True, has_touch=True); local_fonts(c)
+        q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(app + '#mini'); q.wait_for_function("typeof Mini !== 'undefined' && typeof COURSE !== 'undefined'"); q.wait_for_timeout(900)
+        q.evaluate("""(() => { ['', '-colours', '-find', '-follow'].forEach(k => Coach.mark('tab-mini' + k)); let a = 20261228; Mini.rand = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+          setSetting('mv', 'x'); setSetting('mf', true); Mini.flipNext = false; Mini.open('colours'); Coach.hush(); })()"""); q.wait_for_function("S.mg && S.mg.state === 'armed'"); q.wait_for_timeout(400)
+        q.tap('#mnSet'); q.wait_for_timeout(400)
+        q.evaluate("Coach.hush(); document.querySelector('#toast').hidden = true; for (const a of document.getAnimations()){ const el = a.effect && a.effect.target; if (el && el.closest('.mnric')){ a.pause(); a.currentTime = 560; } }")
+        q.evaluate('document.fonts.ready'); q.wait_for_timeout(300); save(q.screenshot(), 'mini-phone-settings.png', width=780)
         c.close()
     finally:
         site.stop()

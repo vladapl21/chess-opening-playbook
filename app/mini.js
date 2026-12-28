@@ -27,6 +27,15 @@
 
    These games name squares: that is what they train, so the house rule against notation does not reach them.
 
+   The settings, at the bottom of a game (they follow the account like every setting): Play as; Colour flash (`mf`, off
+   to start with: a square answered fills green or red for a moment where a ring would have marked it); Miss effects
+   (`mx`: the shot at the clock, or its still form); Sound (the app's own `snd`). Beside the board they are a dock at
+   the foot of the panel (dockHTML); in one column and on a phone they are a sheet that the gear in the game's bar
+   opens (#mnSheet). None of them changes while a run is on.
+
+   Restart (the game's bar, or R): the run on the board is dropped, nothing of it kept, and a new one stands ready at
+   once. For a start that went wrong when a record is what is wanted.
+
    What is kept, with the progress so it follows the player (Prog.d.mg[id], merged by mgMerge): n the runs finished,
    ok those that scored Mini.OK or more (the points: XP.mini each), best the highest score, row the longest run of
    right answers, at when it was last played, and how often each thing asked was answered right and wrong (r, w: the
@@ -58,6 +67,7 @@ function mgMerge(o, r){
 const Mini = {
   MISS: 3, OK: 10, TURN: 6, TURNMS: 520, LIFE: 6, DARK: 3, PCS: 'rbnq', T: 0,
   GAP: 150,               // a new question takes no answer for this long: less than anyone needs to read it, more than a finger's second tap
+  CHORD: 45,              // R restarts when no other key went down this close to it, before or after: a slip of the finger is two keys at once
   HOLD: {colours: 650, find: 900, follow: 1300},      // how long a miss stays up
   rand: Math.random,      // (a test deals its own)
   flipNext: false,        // Both: the side the next run starts from
@@ -83,12 +93,60 @@ const Mini = {
   // ---- whose side the board is seen from
   view(){ return SET.mv === 'w' || SET.mv === 'b' ? SET.mv : 'x'; },
   startFlip(){ const v = this.view(); if (v !== 'x') return v === 'b'; const f = this.flipNext; this.flipNext = !f; return f; },
-  setView(k){ if (this.playing() || !['w', 'b', 'x'].includes(k) || k === this.view()) return; setSetting('mv', k); this.flipNext = false; if (S.mini && S.mg && S.mg.state === 'armed') this.arm(); render(); },
+  setView(k){ if (this.playing() || !['w', 'b', 'x'].includes(k) || k === this.view()) return; setSetting('mv', k); this.flipNext = false; if (S.mini && S.mg && S.mg.state === 'armed') this.arm(); render(); if (this.sheetIsOpen()) this.sheetRender(); },
   viewHTML(note){
     const v = this.view(), b = (k, lab, ic) => `<button type="button" data-mnview="${k}" aria-pressed="${v === k}">${ic}${lab}</button>`;
-    return `<div class="mnview"><span class="mnvl" id="mnViewL">Play as</span><div class="mnseg" role="group" aria-labelledby="mnViewL">${b('w', 'White', pieceIcon('k', true))}${b('b', 'Black', pieceIcon('k', false))}${b('x', 'Both', '')}</div>${note ? `<small class="mnnote">${note}</small>` : ''}</div>`;
+    return `<div class="mnview"><span class="mnvl">Play as</span><div class="mnseg" role="group" aria-label="Play as">${b('w', 'White', pieceIcon('k', true))}${b('b', 'Black', pieceIcon('k', false))}${b('x', 'Both', '')}</div>${note ? `<small class="mnnote">${note}</small>` : ''}</div>`;
   },
   wireView(){ view.querySelectorAll('[data-mnview]').forEach(b => b.onclick = () => this.setView(b.dataset.mnview)); },
+  turnNote(id){ return this.view() !== 'x' ? '' : id === 'follow' ? 'The board turns with each new piece' : `The board turns every ${this.TURN} squares`; },
+
+  // ---- the settings a game has at its foot. Three switches beside Play as: each a setting like any other (it follows
+  // the account), flipped here and nowhere while a run is on
+  OPTS: [['mf', 'Colour flash', 'Squares flash green or red'], ['mx', 'Miss effects', 'The shot at the clock on a miss'], ['snd', 'Sound', 'Everywhere in the app']],
+  PICS: {
+    re: '<svg class="mnico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4"/><path d="M4.2 4.2v4.6h4.6"/></svg>',
+    gear: '<svg class="mnico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.5 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5z"/></svg>',
+    mf: '<i class="mnric fl" aria-hidden="true"><i></i><i></i><i></i><i></i></i>',
+    mx: '<i class="mnric" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M10 3.2l1.9 5.1 5.1 1.9-5.1 1.9L10 17.2l-1.9-5.1L3 10.2l5.1-1.9z"/><path d="M18.2 14.2l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"/></svg></i>',
+    snd: '<i class="mnric" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4zM16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg></i>'
+  },
+  calm(){ return reduced || !SET.anim || SET.mx === false; },      // no shot, no shards, no jolt: a miss is a red piece of the rail and its tag
+  opt(k){
+    if (this.playing() || !this.OPTS.some(o => o[0] === k)) return;
+    setSetting(k, !SET[k]);
+    if (k === 'snd' && SET.snd) Sound.play('move');
+    document.querySelectorAll(`[data-mnopt="${k}"]`).forEach(b => b.setAttribute(b.getAttribute('role') === 'switch' ? 'aria-checked' : 'aria-pressed', !!SET[k]));
+    if (k === 'mf'){ const b = document.getElementById('mnb'), G = S.mg; if (b && G && G.state !== 'done'){ b.classList.toggle('fl', !!SET.mf); if (SET.mf) this.demo(G); } }
+  },
+  // the dock at the foot of the panel, beside the board
+  dockHTML(){
+    return `<div class="mndock" role="group" aria-label="Game settings">${this.viewHTML()}<div class="mnsws">${this.OPTS.map(([k, name, tip]) =>
+      `<button type="button" class="eswitch mnopt" data-mnopt="${k}" aria-pressed="${!!SET[k]}" data-tip="${tip}"><i aria-hidden="true"></i>${name}</button>`).join('')}</div></div>`;
+  },
+  // the game's bar: Restart, and (where there is no dock: one column, a phone) the gear that opens the settings
+  toolsHTML(G){
+    return `<div class="mntools"><button class="btn mnre" type="button" id="mnRe" data-key="R" aria-disabled="${G.state === 'armed'}">${this.PICS.re}<span>Restart</span><kbd aria-hidden="true">R</kbd></button>` +
+      `<button class="btn mngear" type="button" id="mnSet" aria-haspopup="dialog" aria-label="Game settings" data-tip="Game settings">${this.PICS.gear}</button></div>`;
+  },
+  // the sheet: the same settings, a row each (a phone's, and a narrow window's)
+  sheetEl(){ return document.getElementById('mnSheet'); },
+  sheetIsOpen(){ const s = this.sheetEl(); return !!s && !s.hidden; },
+  sheetOpen(){
+    if (this.playing() || !S.mini) return;
+    if (typeof Help !== 'undefined') Help.close();
+    this.sheetEl().hidden = false; this.sheetRender();
+    document.querySelector('#mnSetPanel .x').focus({preventScroll: true});
+  },
+  sheetClose(){ const s = this.sheetEl(); if (!s || s.hidden) return; s.hidden = true; const b = document.getElementById('mnSet'); if (b && b.offsetParent) b.focus({preventScroll: true}); },
+  sheetRender(){
+    const P = document.getElementById('mnSetPanel'), v = this.view(), g = this.game(S.mini); if (!P || !g) return;
+    const b = (k, lab, ic) => `<button type="button" data-mnview="${k}" aria-pressed="${v === k}">${ic}${lab}</button>`, note = this.turnNote(g.id);
+    P.innerHTML = `<button class="x" type="button" aria-label="Close" data-key="Esc" data-mnx>×</button>
+      <div><h2 id="mnSetTitle">Game settings</h2></div>
+      <div class="setrow"><b>Play as</b><div class="setseg" role="group" aria-label="Play as">${b('w', 'White', pieceIcon('k', true))}${b('b', 'Black', pieceIcon('k', false))}${b('x', 'Both', '')}</div>${note ? `<span>${note}</span>` : ''}</div>
+      ${this.OPTS.map(([k, name, sub]) => `<button type="button" class="switch mnrow" role="switch" aria-checked="${!!SET[k]}" data-mnopt="${k}">${this.PICS[k]}<span><b>${name}</b><span>${sub}</span></span><i class="knob" aria-hidden="true"></i></button>`).join('')}`;
+  },
   sideHTML(G){ return `<span class="mnside" id="mnSide" data-tip="The board is seen from ${G.flip ? 'Black' : 'White'}'s side"><span class="mnkg">${pieceIcon('k', !G.flip)}</span><b>${G.flip ? 'Black' : 'White'}</b></span>`; },
 
   // ---- the board. o.flip: from Black's side; o.blank: the colours hidden; o.on: squares shown in their colour all the
@@ -103,7 +161,7 @@ const Mini = {
       s += `<rect class="q ${this.dark(i) ? 'd' : 'l'}${on.has(i) ? ' on' : ''}" data-q="${i}" x="${x}" y="${y}" width="100" height="100"${o.wave ? ` style="--k:${(x + y) / 100}"` : ''}/>`; }
     if (o.blank) s += `<path class="grid2" d="${[1, 2, 3, 4, 5, 6, 7].map(k => `M${k * 100 + 2} 0V800M0 ${k * 100 + 2}H800`).join('')}"/><path class="grid" d="${[1, 2, 3, 4, 5, 6, 7].map(k => `M${k * 100} 0V800M0 ${k * 100}H800`).join('')}"/>`;
     if (o.coords) for (let k = 0; k < 8; k++) s += `<text class="mnco" x="8" y="${k * 100 + 25}">${flip ? k + 1 : 8 - k}</text><text class="mnco" x="${k * 100 + 92}" y="790" text-anchor="end">${'abcdefgh'[flip ? 7 - k : k]}</text>`;
-    s += `<rect class="night" width="800" height="800"/>${o.shade ? '<path class="mnshade" d="M470 0H800V800H250z"/>' : ''}<g class="mndots">${this.dotsSVG(o.dots, flip)}</g><g class="mnmk">${(o.marks || []).map(m => this.mark(m[0], m[1], flip, m[2])).join('')}</g>`;
+    s += `<rect class="night" width="800" height="800"/>${o.shade ? '<path class="mnshade" d="M470 0H800V800H250z"/>' : ''}<g class="mndots">${this.dotsSVG(o.dots, flip)}</g><g class="mnmk">${(o.marks || []).map(m => this.mark(m[0], m[1], flip, m[2])).join('')}</g><g class="mnfl"></g>`;
     if (o.piece){ const p = o.piece, [x, y] = this.sq(p.at, flip); s += `<g class="mnpc${p.off ? ' off' : ''}" style="transform:translate(${x}px,${y}px)"><use href="#p-${p.white ? 'w' : 'b'}${p.pc}" width="100" height="100"/></g>`; }
     return s + '</svg>';
   },
@@ -134,8 +192,28 @@ const Mini = {
   // ---- getting in and out
   open(id){ if (!this.game(id)) return; S.mini = id; this.arm(); go('mini', {top: true}); },
   again(){ if (!S.mini) return; this.arm(); render(); },
+  // Restart: the run on the board is dropped (nothing of it is kept) and a new one stands ready, its clock waiting
+  // for the first answer. Before a first answer there is nothing to restart (the button waits); once a run is over it
+  // is Play again
+  restart(keep){
+    const G = S.mg; if (!G || !S.mini || G.state === 'armed') return false;
+    if (G.state === 'done'){ this.again(); return true; }
+    // (the button keeps the focus only when the keyboard pressed it: left on it after a click, a stray Enter would restart again)
+    const was = Math.min(1, this.left() / (this.game(G.id).secs * 1000)), held = !!keep && document.activeElement && document.activeElement.id === 'mnRe';
+    this.fxClear(); [this.ft, this.rt, this.TT].forEach(clearTimeout); this.arm(); render();
+    if (typeof Coach !== 'undefined') Coach.hush();          // (a restart is still the middle of playing: the coach keeps out of it)
+    const re = document.getElementById('mnRe'), c = document.querySelector('#mnClock i'), say = document.getElementById('mnSay');
+    if (say) say.textContent = 'A new run.';
+    if (re && held) re.focus({preventScroll: true});
+    if (reduced || !SET.anim) return true;
+    if (re){ re.classList.add('going'); setTimeout(() => re.classList.remove('going'), 420); }
+    // the rail fills again from where the run stood
+    if (c){ c.style.transition = 'none'; c.style.transform = `scaleX(${was.toFixed(4)})`; void c.offsetWidth; c.style.transition = 'transform .26s cubic-bezier(.2,.8,.2,1)'; c.style.transform = 'scaleX(1)';
+      setTimeout(() => { if (c.isConnected && S.mg && S.mg.state === 'armed'){ c.style.transition = ''; c.style.transform = ''; } else if (c.isConnected) c.style.transition = ''; }, 300); }
+    return true;
+  },
   halt(){ clearInterval(this.T); this.T = 0; if (S.mg) clearTimeout(S.mg.lockT); },
-  drop(){ this.halt(); this.fxClear(); S.mg = null; S.mini = null; },
+  drop(){ this.halt(); this.fxClear(); this.sheetClose(); S.mg = null; S.mini = null; },
   leave(){ this.drop(); go('mini', {top: true}); },
   sync(){ if (S.view !== 'mini' && (S.mini || S.mg)) this.drop(); },
 
@@ -207,7 +285,7 @@ const Mini = {
     const G = S.mg, now = performance.now(); if (!G || G.state === 'done' || now < G.lock) return;
     if (G.id === 'find' ? typeof x !== 'number' : typeof x !== 'string') return;
     const g = this.game(G.id), root = document.querySelector('#view .mngame');
-    if (G.state === 'armed'){ G.state = 'run'; G.end = now + g.secs * 1000; this.T = setInterval(() => this.tick(), 50); if (typeof Coach !== 'undefined') Coach.hush(); if (root) root.dataset.st = 'run'; }
+    if (G.state === 'armed'){ G.state = 'run'; G.end = now + g.secs * 1000; this.T = setInterval(() => this.tick(), 50); if (typeof Coach !== 'undefined') Coach.hush(); if (root) root.dataset.st = 'run'; const re = document.getElementById('mnRe'); if (re) re.setAttribute('aria-disabled', 'false'); }
     let ok, pts = 1, L;
     if (G.id === 'follow'){
       const truth = this.reach(G.pc, G.at).includes(G.tg); ok = (x === 'y') === truth; pts = G.hid ? 2 : 1;
@@ -218,7 +296,7 @@ const Mini = {
       const i = G.sq; ok = G.id === 'find' ? x === i : (x === 'd') === this.dark(i);
       L = {i, ok, x}; G.log.push([i, ok ? 1 : 0]); if (!ok) G.miss.push(i);
     }
-    L.pts = ok ? pts : 0; G.n++; G.last = L; G.tape.push(!ok ? 'bad' : pts === 2 ? 'ok two' : 'ok');
+    L.pts = ok ? pts : 0; L.t = now; G.n++; G.last = L; G.tape.push(!ok ? 'bad' : pts === 2 ? 'ok two' : 'ok');
     if (ok){ G.right++; G.score += pts; G.row++; G.best = Math.max(G.best, G.row); Sound.play('move'); }
     else { L.lost = G.row; G.row = 0; G.end -= this.MISS * 1000; Sound.play('wrong'); }
     const hold = ok ? 0 : this.HOLD[G.id];
@@ -273,11 +351,12 @@ const Mini = {
       piece: {pc: up ? L.pc : G.pc, at: up ? L.from : G.at, white: !G.flip, off: !done && !up && G.hid}});
   },
   boardCls(G){ const done = G.state === 'done';
-    return 'board mnboard' + (done ? ' show' : G.id === 'colours' ? ' blank' : G.id === 'find' ? ' tap' : G.hid && !G.hold ? ' dark' : ''); },
+    return 'board mnboard' + (done ? ' show' : G.id === 'colours' ? ' blank' : G.id === 'find' ? ' tap' : G.hid && !G.hold ? ' dark' : '') + (!done && SET.mf ? ' fl' : ''); },
   drawBoard(G, spin){
     const b = document.getElementById('mnb'); if (!b) return;
     b.className = this.boardCls(G); b.innerHTML = this.boardOf(G);
     const p = b.querySelector('.mnpc'); if (p) p.dataset.pid = G.pid;
+    if (G.last && G.state !== 'done') this.flash(G, G.last, true);       // (a board drawn again in mid-flash, for a turn: the flash goes on from where it was)
     clearTimeout(this.TT);
     // the spin's class goes when the spin is over: left on, everything marked on the board afterwards faded in late
     if (spin){ void b.offsetWidth; b.classList.add('turn'); this.TT = setTimeout(() => { const x = document.getElementById('mnb'); if (x) x.classList.remove('turn'); }, this.TURNMS + 30); }
@@ -300,6 +379,32 @@ const Mini = {
     const host = document.querySelector('#view .mnpts'); if (!host || reduced) return;
     const p = document.createElement('span'); p.className = 'mnfloat tnum ' + cls; p.textContent = text; p.setAttribute('aria-hidden', 'true'); host.appendChild(p); setTimeout(() => p.remove(), 850);
   },
+  // ---- Colour flash (the setting `mf`): the square answered fills green when the answer was right and red when it was
+  // wrong, with its name, and fades. A miss holds its colours for as long as the miss is up: in Find the square the one
+  // tapped in red and the one asked in green. In the dark Follow the piece shows nothing for a right answer, as ever.
+  // A layer of its own in the board's drawing (.mnfl: over the marks, under the piece); each flash takes itself away.
+  flashes(G, L){
+    const c = L.ok ? 'g' : 'r';
+    return G.id === 'find' ? (L.ok ? [[L.i, 'g']] : [[L.x, 'r'], [L.i, 'g']]) : G.id === 'colours' ? [[L.i, c]] : L.ok && L.hid ? [] : [[L.tg, c]];
+  },
+  flash(G, L, again){
+    const host = document.querySelector('#mnb .mnfl'); if (!host || !SET.mf) return;
+    const solid = L.ok ? this.SOLID : this.HOLD[G.id], gone = again ? performance.now() - L.t : 0; if (gone > solid + this.FADE) return;
+    for (const [i, c] of this.flashes(G, L)) this.fill(host, i, c, G.flip, solid - gone, this.name(i));
+  },
+  SOLID: 260, FADE: 360,
+  fill(host, i, c, flip, solid, label){
+    const [x, y] = this.sq(i, flip), g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', 'mnf ' + c); g.style.animationDelay = Math.round(solid) + 'ms';
+    g.innerHTML = `<rect x="${x}" y="${y}" width="100" height="100"/>` + (label ? `<text x="${x + 50}" y="${y + 62}" text-anchor="middle">${label}</text>` : '');
+    host.appendChild(g); setTimeout(() => g.remove(), Math.max(0, solid) + this.FADE + 40);       // (a timer, not the animation's end: with less motion asked for there is no animation, and the square simply goes)
+  },
+  // Colour flash switched on: two squares show what it looks like (no names: they would be a hint)
+  demo(G){
+    const host = document.querySelector('#mnb .mnfl'); if (!host) return;
+    const busy = new Set([G.sq, G.at, G.tg]), free = [42, 45, 34, 37, 26, 29, 50, 53].filter(i => !busy.has(i));
+    this.fill(host, free[0], 'g', G.flip, 420); setTimeout(() => { const h = document.querySelector('#mnb .mnfl'); if (h && SET.mf) this.fill(h, free[1], 'r', G.flip, 420); }, 180);
+  },
   // ---- a miss, on the clock. The seconds it costs are a piece of the rail, and the miss is seen to take it: a shot
   // flies from the wrong answer to the rail, the piece breaks off in shards that fall away, a tag on the rail says what
   // was lost, the board's edge flashes and the board jolts. All of it is drawn in a layer of its own over the page
@@ -313,7 +418,7 @@ const Mini = {
     if (r.width < 40) return;
     const f1 = Math.min(1, ms / total), f0 = Math.min(1, (ms + this.MISS * 1000) / total);       // what is left, and what was
     const w = Math.max(8, (f0 - f1) * r.width), x0 = Math.min(r.left + f1 * r.width, r.right - w), cx = x0 + w / 2, cy = r.top + r.height / 2;
-    const fx = this.fx(), still = reduced || !SET.anim; if (!fx.firstChild) this.fxT = [];
+    const fx = this.fx(), still = this.calm(); if (!fx.firstChild) this.fxT = [];
     const later = (fn, ms) => { (this.fxT = this.fxT || []).push(setTimeout(fn, ms)); };
     const add = (cls, css, life) => { const e = document.createElement('i'); e.className = cls; for (const k in css) e.style[k] = typeof css[k] === 'number' ? css[k] + 'px' : css[k]; fx.appendChild(e); later(() => e.remove(), life); return e; };
     const tag = () => add('mntag tnum' + (still ? ' still' : ''), {left: Math.max(r.left + 40, Math.min(r.right - 40, cx)), top: cy}, 1000).textContent = `−${this.MISS}s`;
@@ -352,7 +457,7 @@ const Mini = {
     const row = document.getElementById('mnRow');
     if (row){ clearTimeout(this.rt); row.classList.remove('lost');
       // a run of right answers that a miss ends: its flame goes out and drops, it doesn't just vanish
-      if (!L.ok && L.lost >= 3 && !reduced && SET.anim){ row.hidden = false; row.lastElementChild.textContent = L.lost; void row.offsetWidth; row.classList.add('lost');
+      if (!L.ok && L.lost >= 3 && !this.calm()){ row.hidden = false; row.lastElementChild.textContent = L.lost; void row.offsetWidth; row.classList.add('lost');
         this.rt = setTimeout(() => { const r = document.getElementById('mnRow'); if (r){ r.classList.remove('lost'); r.hidden = !S.mg || S.mg.row < 3; if (S.mg) r.lastElementChild.textContent = S.mg.row; } }, 540); }
       else { row.hidden = G.row < 3; row.lastElementChild.textContent = G.row; } }
     const tape = document.getElementById('mnTape'); if (tape) tape.insertAdjacentHTML('beforeend', `<i class="${G.tape[G.tape.length - 1]}"></i>`);
@@ -364,6 +469,7 @@ const Mini = {
       else if (L.truth){ const p = b.querySelector('.mnpc'), [x, y] = this.sq(G.at, G.flip); if (p) p.style.transform = `translate(${x}px,${y}px)`; }
     }
     b.querySelector('.mnmk').innerHTML = this.marksOf(G).map(m => this.mark(m[0], m[1], G.flip, m[2])).join('');
+    this.flash(G, L);
     // the two answers: the right one lights up, the wrong one pressed goes red for as long as the miss is up
     const right = G.id === 'colours' ? (this.dark(L.i) ? 'd' : 'l') : G.id === 'follow' ? (L.truth ? 'y' : 'n') : null;
     if (right){ root.querySelectorAll('.mnans').forEach(a => { a.classList.remove('hit', 'no'); void a.offsetWidth; if (a.dataset.ans === right) a.classList.add('hit'); else if (!L.ok) a.classList.add('no'); });
@@ -414,7 +520,7 @@ const Mini = {
   howHTML(g){ return `<details class="mnhow"><summary>How to see it</summary>${bullets(g.how)}</details>`; },
   rules(g){
     const a = `${g.secs} seconds, from your first ${g.id === 'find' ? 'tap' : 'answer'}`, m = `A miss costs ${this.MISS} seconds`;
-    return g.id === 'follow' ? ['Can the piece go there in one move? If it can, it goes', `${g.secs} seconds. A miss costs ${this.MISS}`, 'Three right in a row and it goes dark: answers count double'] : [a, m];
+    return (g.id === 'follow' ? ['Can the piece go there in one move? If it can, it goes', `${g.secs} seconds. A miss costs ${this.MISS}`, 'Three right in a row and it goes dark: answers count double'] : [a, m]).concat(this.turnNote(g.id) || []);
   },
   tapeHTML(G){ return `<div class="mntape" id="mnTape" aria-hidden="true">${G.tape.map(c => `<i class="${c}"></i>`).join('')}</div>`; },
   missedHTML(G){
@@ -424,12 +530,12 @@ const Mini = {
     return `<p class="mnweak"><span>Missed</span>${Object.keys(n).map(p => `<span class="mnsq">${pieceIcon(p, true)}${n[p] > 1 ? `×${n[p]}` : ''}<span class="sr"> ${PIECE_NAME[p]}</span></span>`).join('')}</p>`;
   },
   panelHTML(g, G, R){
-    const done = G.state === 'done', note = this.view() !== 'x' ? '' : g.id === 'follow' ? 'The board turns with each new piece' : `The board turns every ${this.TURN} squares`;
+    const done = G.state === 'done';
     const head = done
       ? `<p class="kicker">${esc(g.name)}</p><div class="donebox ${G.top ? '' : 'plain'}"><h4>${G.top ? 'New best' : 'Time\'s up'}</h4>
           <span class="mntiles">${this.tile(G.score, g.id === 'follow' ? 'Points' : 'Right')}${this.tile(G.miss.length, 'Missed')}${this.tile(G.best, 'In a row')}</span>${this.tapeHTML(G)}${this.missedHTML(G)}</div>`
       : `${this.lvHTML(g)}<h3>${esc(g.name)}</h3>${bullets(this.rules(g))}${this.tapeHTML(G)}${this.tiles(R)}`;
-    return `${head}${this.viewHTML(note)}${this.statsHTML(g.id)}${this.nextHTML(g.id)}${this.howHTML(g)}`;
+    return `${head}${this.statsHTML(g.id)}${this.nextHTML(g.id)}${this.howHTML(g)}`;
   },
   actHTML(g, G){
     if (G.state === 'done') return '<button class="btn primary big" type="button" id="mnAgain">Play again</button>';
@@ -445,7 +551,7 @@ const Mini = {
     const pts = done ? (G.top ? '<span class="mnnew">New best</span>' : `<span class="mnwas">Best <b class="tnum">${R.best || 0}</b></span>`)
       : `<span class="mnstreak tnum" id="mnRow" ${G.row >= 3 ? '' : 'hidden'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.2c.5 3-1 4.6-2.6 6.3C8.3 10.3 6.5 12.2 6.5 15.3 6.5 19 9 21.8 12 21.8s5.5-2.5 5.5-6.1c0-2.7-1.4-4.4-2.4-5.6-.2 1.4-.8 2.5-1.9 3 .6-3.6-.2-7.1-.6-10.9z"/></svg><b>${G.row}</b></span><b class="mnscore tnum" id="mnScore" aria-label="Score">${G.score}</b>`;
     view.innerHTML = `<div class="sgrid hasup mngame g-${g.id}" data-st="${G.state}" data-side="${G.flip ? 'b' : 'w'}">
-      <div class="upbar">${upBtn('Mini games', 'id="mnUp"', esc(g.name))}</div>
+      <div class="upbar">${upBtn('Mini games', 'id="mnUp"', esc(g.name))}${this.toolsHTML(G)}</div>
       <div class="bcol">
         <div class="mnhud">${this.sideHTML(G)}<div class="mnask${G.hid && !done ? ' dark' : ''}" id="mnAsk">${this.askHTML(G)}</div><div class="mnpts">${pts}</div></div>
         <div class="mnclock" id="mnClock" role="timer" aria-label="Seconds left" aria-valuenow="${Math.ceil(this.left() / 1000)}"><i></i></div>
@@ -454,8 +560,11 @@ const Mini = {
         <div class="mnact" id="mnAct">${this.actHTML(g, G)}</div>
         <p class="sr" id="mnSay" role="status" aria-live="polite">${done ? `${G.score} ${g.unit[G.score === 1 ? 0 : 1]}.` : ''}</p>
       </div>
-      <div class="ccol"><div class="dpanel mnpanel">${this.panelHTML(g, G, R)}</div></div></div>`;
+      <div class="ccol"><div class="dpanel mnpanel">${this.panelHTML(g, G, R)}</div>${this.dockHTML()}</div></div>`;
     document.getElementById('mnUp').onclick = () => this.leave();
+    document.getElementById('mnRe').onclick = e => this.restart(e.detail === 0);
+    document.getElementById('mnSet').onclick = () => this.sheetOpen();
+    view.querySelectorAll('[data-mnopt]').forEach(b => b.onclick = () => this.opt(b.dataset.mnopt));
     view.querySelectorAll('.mnans').forEach(b => b.onclick = () => this.take(b.dataset.ans));
     const ag = document.getElementById('mnAgain'); if (ag) ag.onclick = () => this.again();
     const p = document.querySelector('#mnb .mnpc'); if (p) p.dataset.pid = G.pid;
@@ -472,19 +581,31 @@ const Mini = {
   }
 };
 // the keys: ← or L for light, → or D for dark; ← or Y for yes, → or N for no; Enter or the space bar plays again once
-// a run is over. A press counts once (Mini.press): a key held down, and its repeats, answer nothing more, and they are
-// kept from pressing a button that has the focus too (a held Enter clicks it again and again).
+// a run is over; R restarts. A press counts once (Mini.press): a key held down, and its repeats, answer nothing more,
+// and they are kept from pressing a button that has the focus too (a held Enter clicks it again and again).
+// R sits beside D on a keyboard, and a run is not to be lost to a finger that caught both: R restarts only when it is
+// pressed by itself, no other key down within Mini.CHORD milliseconds before it or after it (so it waits that long).
 document.addEventListener('keydown', e => {
-  const fresh = Mini.press(e);
+  const fresh = Mini.press(e), now = performance.now(), code = e.code || e.key;
+  if (code !== 'KeyR' && fresh){ Mini.other = now; clearTimeout(Mini.reT); }
+  if (e.key === 'Escape' && Mini.sheetIsOpen()){ e.preventDefault(); Mini.sheetClose(); return; }
   if (S.view !== 'mini' || !S.mini || !S.mg || e.metaKey || e.ctrlKey || e.altKey || Nav.sheet()) return;
   const t = e.target, tag = t && t.tagName ? t.tagName : '';
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
   if (!fresh){ if ((e.key === 'Enter' || e.key === ' ' || /^Arrow(Left|Right)$/.test(e.key)) && !(t.closest && t.closest('.mnpanel'))) e.preventDefault(); return; }
-  if (S.mg.state === 'done'){ if ((e.key === 'Enter' || e.key === ' ') && !/^(BUTTON|A|SUMMARY)$/.test(tag)){ e.preventDefault(); Mini.again(); } return; }
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, left = k === 'ArrowLeft', right = k === 'ArrowRight';
+  if (k === 'r' && !e.shiftKey){ e.preventDefault(); clearTimeout(Mini.reT); if (now - (Mini.other || -1e9) >= Mini.CHORD) Mini.reT = setTimeout(() => { if (S.view === 'mini' && S.mini && !Nav.sheet()) Mini.restart(); }, Mini.CHORD); return; }
+  if (S.mg.state === 'done'){ if ((e.key === 'Enter' || e.key === ' ') && !/^(BUTTON|A|SUMMARY)$/.test(tag)){ e.preventDefault(); Mini.again(); } return; }
   const c = S.mg.id === 'colours' ? (left || k === 'l' ? 'l' : right || k === 'd' ? 'd' : null) : S.mg.id === 'follow' ? (left || k === 'y' ? 'y' : right || k === 'n' ? 'n' : null) : null;
   if (c){ e.preventDefault(); Mini.take(c); }
 }, true);
 document.addEventListener('keyup', e => Mini.release(e), true);
 window.addEventListener('blur', () => { Mini.keys = {}; });
+// the settings' sheet: a tap outside it or on its cross closes it; its rows are the dock's own controls
+document.getElementById('mnSheet').addEventListener('click', e => {
+  if (e.target.id === 'mnSheet' || e.target.closest('[data-mnx]')){ Mini.sheetClose(); return; }
+  const v = e.target.closest('[data-mnview]'); if (v){ Mini.setView(v.dataset.mnview); return; }
+  const o = e.target.closest('[data-mnopt]'); if (o) Mini.opt(o.dataset.mnopt);
+});
+new MutationObserver(() => { if (Nav.on && !Nav.busy) setHash(); }).observe(document.getElementById('mnSheet'), {attributes: true, attributeFilter: ['hidden']});
 
