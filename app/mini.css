@@ -91,18 +91,19 @@
 .mnnew{padding:7px 12px;border-radius:var(--r-2);background:var(--accent);color:var(--accent-ink);font:700 14px/1 var(--f-body);white-space:nowrap}
 .mnwas{font-size:14px;font-weight:650;color:var(--muted);white-space:nowrap} .mnwas b{color:var(--ink);font-size:19px}
 
-/* a narrow column (a short window): the side is its king alone and the question is smaller, as on a phone. Only what is
-   inside the rows changes, never their height: the board is sized by what is left over (Fit), and a row that changed
-   height with the board's width would have the two chase each other */
+/* a narrow column above a phone's width (a short window): the side is its king alone and the question is smaller. Only
+   what is inside the rows changes, never their height: the board is sized by what is left over (Fit), and a row that
+   changed height with the board's width would have the two chase each other. A phone has its own sizes (phone.css),
+   and there the side keeps its word */
 .mngame .bcol{container:mnstage / inline-size}
-@container mnstage (max-width:430px){
+@media (min-width:641px){ @container mnstage (max-width:430px){
   .mnhud{gap:6px}
   .mnside{height:40px;padding:0 4px} .mnside b{display:none}
   .mnask{height:62px;min-width:104px;padding:0 16px;gap:8px} .mnask b{font-size:48px} .mnask > span:not(.sr){padding-bottom:13px;font-size:14px}
   .mnask .pico{width:40px;height:40px;padding:3px} .mnask .mnto{width:20px;height:20px} .mnx2{right:-8px;top:-9px;min-width:30px;height:22px;font-size:12.5px}
   .mnpts{flex-direction:column-reverse;align-items:flex-end;gap:2px} .mnscore{font-size:34px} .mnstreak{height:20px;padding:0 7px 0 4px;font-size:12px} .mnstreak svg{width:13px;height:13px}
   .mnans{font-size:19px} .mnans kbd{display:none}
-}
+} }
 
 .mnclock{height:8px;border-radius:var(--r-1) var(--r-1) 0 0;background:var(--surface-2);overflow:hidden}
 .mnclock i{display:block;height:100%;background:var(--accent);transform-origin:0 50%;transition:transform .06s linear,background-color .25s ease}

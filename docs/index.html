@@ -1995,18 +1995,19 @@ button.bkname:active .bkt{transform:scale(.99)}
 .mnnew{padding:7px 12px;border-radius:var(--r-2);background:var(--accent);color:var(--accent-ink);font:700 14px/1 var(--f-body);white-space:nowrap}
 .mnwas{font-size:14px;font-weight:650;color:var(--muted);white-space:nowrap} .mnwas b{color:var(--ink);font-size:19px}
 
-/* a narrow column (a short window): the side is its king alone and the question is smaller, as on a phone. Only what is
-   inside the rows changes, never their height: the board is sized by what is left over (Fit), and a row that changed
-   height with the board's width would have the two chase each other */
+/* a narrow column above a phone's width (a short window): the side is its king alone and the question is smaller. Only
+   what is inside the rows changes, never their height: the board is sized by what is left over (Fit), and a row that
+   changed height with the board's width would have the two chase each other. A phone has its own sizes (phone.css),
+   and there the side keeps its word */
 .mngame .bcol{container:mnstage / inline-size}
-@container mnstage (max-width:430px){
+@media (min-width:641px){ @container mnstage (max-width:430px){
   .mnhud{gap:6px}
   .mnside{height:40px;padding:0 4px} .mnside b{display:none}
   .mnask{height:62px;min-width:104px;padding:0 16px;gap:8px} .mnask b{font-size:48px} .mnask > span:not(.sr){padding-bottom:13px;font-size:14px}
   .mnask .pico{width:40px;height:40px;padding:3px} .mnask .mnto{width:20px;height:20px} .mnx2{right:-8px;top:-9px;min-width:30px;height:22px;font-size:12.5px}
   .mnpts{flex-direction:column-reverse;align-items:flex-end;gap:2px} .mnscore{font-size:34px} .mnstreak{height:20px;padding:0 7px 0 4px;font-size:12px} .mnstreak svg{width:13px;height:13px}
   .mnans{font-size:19px} .mnans kbd{display:none}
-}
+} }
 
 .mnclock{height:8px;border-radius:var(--r-1) var(--r-1) 0 0;background:var(--surface-2);overflow:hidden}
 .mnclock i{display:block;height:100%;background:var(--accent);transform-origin:0 50%;transition:transform .06s linear,background-color .25s ease}
@@ -2529,9 +2530,17 @@ details.egg > .seg{padding:0 12px 12px}
   .setseg button{font-size:13px;padding:8px 3px} .sndrow{grid-template-columns:minmax(0,1fr)}      /* Hear it goes under the three sounds, so each is a target */
   .controls:has(> :nth-child(6)) .ctl{width:42px} .controls .ctl.flip{margin-left:2px}      /* six still fit across 320, the flip a little apart */
 }
-/* the narrowest phones: a mini game's side is its king alone, so the question keeps its room */
+/* the narrowest phones: a mini game's side is its king alone, so the question keeps its room. Follow the piece's
+   question is the widest (the piece, the arrow, the square), so there the word goes a little sooner */
 @media (max-width:359px){
   .mnside b{display:none} .mnside{padding:0 4px}
+}
+@media (max-width:389px){
+  .g-follow .mnside b{display:none} .g-follow .mnside{padding:0 4px}
+}
+/* and up to there its question and its side sit a little closer, so the word has room whatever font has loaded */
+@media (min-width:390px) and (max-width:640px){
+  .g-follow .mnask{padding:0 12px;gap:6px} .g-follow .mnside{padding:0 8px 0 4px;gap:6px}
 }
 
 </style>
@@ -14358,7 +14367,9 @@ const Mini = {
     const b = document.getElementById('mnb'); if (!b) return;
     b.className = this.boardCls(G); b.innerHTML = this.boardOf(G);
     const p = b.querySelector('.mnpc'); if (p) p.dataset.pid = G.pid;
-    if (spin){ void b.offsetWidth; b.classList.add('turn'); }
+    clearTimeout(this.TT);
+    // the spin's class goes when the spin is over: left on, everything marked on the board afterwards faded in late
+    if (spin){ void b.offsetWidth; b.classList.add('turn'); this.TT = setTimeout(() => { const x = document.getElementById('mnb'); if (x) x.classList.remove('turn'); }, this.TURNMS + 30); }
   },
   // the piece on the board: where it stands now, lit or dark (a new piece jumps there, the same one slides)
   drawPiece(G){

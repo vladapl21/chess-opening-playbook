@@ -343,6 +343,14 @@ try:
         x, y = pg.evaluate(XY, None); pg.mouse.click(x, y); pg.wait_for_timeout(40); assert pg.evaluate("S.mg.n") == 6, 'no tap while the board turns'
         pg.screenshot(path=str(out / 'mini_find_turn.png'))
         right(pg, 6); assert pg.evaluate("[S.mg.score, S.mg.n, S.mg.flip]") == [12, 12, False], 'six from Black\'s side, tapped where they are, and the board is White\'s again'
+        # the spin's class goes with the spin, and a miss after a turn is named at once (left on, the class made every
+        # label on the board fade in late for the rest of the run)
+        free(pg); pg.wait_for_timeout(140)
+        assert not pg.evaluate("document.getElementById('mnb').classList.contains('turn')"), 'the spin is over: its class is gone'
+        wrong(pg); pg.wait_for_timeout(60)
+        lab = pg.evaluate("[...document.querySelectorAll('#mnb .mnm text')].map(t => [getComputedStyle(t).animationName, +getComputedStyle(t).opacity])")
+        assert len(lab) == 2 and all(a == 'none' and o == 1 for a, o in lab), ('after a turn a miss is named at once', lab)
+        free(pg)
         end_run(pg)
         assert pg.evaluate("[Mini.rd('find').best, !!(Prog.d.badges || {}).mf12, !!(Prog.d.badges || {}).mf20, mgXP(Prog.d) === 3 * XP.mini]") == [12, True, False, True], 'twelve found: its first badge, and its points'
         hush(pg); pg.evaluate("Mini.leave()"); pg.wait_for_timeout(300)
@@ -535,6 +543,8 @@ try:
                     ans: [...document.querySelectorAll('.mnans')].map(a => [Math.round(R(a).width), Math.round(R(a).height)]), kbd: [...document.querySelectorAll('.mnans kbd')].filter(k => getComputedStyle(k).display !== 'none').length}; })()""")
                 print(f'  a phone {w}x{h}, {gid}:', L)
                 assert L['inplay'] and L['header'] == 'none' and L['tabs'] == 0 and L['nav'] == '0px' and L['wide'] <= w and L['apart'] and L['rails'] == [0, 0], (w, gid, L)
+                word = m.evaluate("(() => { const b = document.querySelector('#mnSide b'); return [b.textContent, getComputedStyle(b).display !== 'none']; })()")
+                assert word == ['White', w >= (390 if gid == 'follow' else 360)], (w, gid, 'the side is named on a phone, its king alone only where the question needs the room', word)
                 assert L['board'][1] == L['board'][2] <= w and abs(L['board'][0] * 2 + L['board'][1] - w) <= 1 and L['board'][1] >= 220, (w, gid, 'the board is square, in the middle and no wider than the screen', L)
                 if gid == 'find':
                     assert L['actH'] == 0 and L['board'][1] == min(w, h - 212) and L['board'][1] / 8 >= 40 and L['board'][3] <= L['ih'], (w, 'Find the square: the board is as wide as the screen lets it be, a square a thumb wide, and nothing under it', L)
