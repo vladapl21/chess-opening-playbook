@@ -171,6 +171,14 @@ with sync_playwright() as p:
     assert got == ['Two devices', 1, False] and stored()['trs']['w:twodev']['k'] == 1, got
     bp.evaluate("Prog.d.trs['w:twodev'].done = Date.now(); Prog.d.trs['w:twodev'].t = Date.now(); Prog.save()"); bp.wait_for_timeout(1200)
     assert a.evaluate("!!(Prog.d.trs['w:twodev'] || {}).done"), 'finished on one device: finished on the other'
+    # ---- the mini games' record (app/mini.js): a best made on one device is the best on the other, and a lower one there
+    # never takes it back; the squares missed add up as the higher count of each
+    a.evaluate("(() => { const R = Mini.st('colours'); R.n = 3; R.ok = 2; R.best = 21; R.row = 12; R.at = 1700000005000; R.r = Array(64).fill(0); R.w = Array(64).fill(0); R.r[5] = 4; R.w[9] = 2; Prog.save(); })()"); a.wait_for_timeout(1200)
+    got = bp.evaluate("(() => { const R = Mini.rd('colours'); return [R.n, R.ok, R.best, R.row, R.r[5], R.w[9], mgXP(Prog.d)]; })()"); print('a mini game\'s record on the other device:', got)
+    assert got == [3, 2, 21, 12, 4, 2, 2 * bp.evaluate('XP.mini')] and stored()['mg']['colours']['best'] == 21, got
+    bp.evaluate("(() => { const R = Mini.st('colours'); R.n = 4; R.best = 14; R.w[9] = 1; R.w[10] = 3; Prog.save(); })()"); bp.wait_for_timeout(1200)
+    got = a.evaluate("(() => { const R = Mini.rd('colours'); return [R.n, R.best, R.w[9], R.w[10]]; })()")
+    assert got == [4, 21, 2, 3], ('the higher count of each stands', got)
     # ---- the Sandbox's run of clean games: the newest copy stands on both devices, and the best run is the higher
     bp.evaluate("Prog.d.sb = Object.assign({games: 0, clean: 0, slips: 0, seen: {}}, Prog.d.sb, {run: [4, 1700000004000], best: 4}); Prog.save()"); bp.wait_for_timeout(1200)
     assert a.evaluate("[Prog.d.sb.run, Prog.d.sb.best]") == [[4, 1700000004000], 4]

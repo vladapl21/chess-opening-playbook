@@ -148,11 +148,11 @@ try:
       const o = mergeProg(a, b); return [o.rt.o, o.rt.e]; })()""")
     assert got == [{'2026-12-01': [1100, 5], '2026-12-02': [1150, 9], '2026-12-03': [1180, 8]}, {'2026-12-03': [990, 8]}], got
 
-    # ---- a phone: the bar of seven tabs, nothing sideways, the names whole
+    # ---- a phone: the bar of eight tabs, nothing sideways, the names whole
     ph = b.new_context(viewport={'width': 320, 'height': 700}, is_mobile=True, has_touch=True, color_scheme='dark'); q = ph.new_page(); hook(q)
     q.goto(URL + '#social'); q.wait_for_timeout(1200)
     tabs = q.evaluate("[...document.querySelectorAll('.tabs button')].filter(b => b.offsetParent).map(b => [Math.round(b.getBoundingClientRect().width), b.querySelector('.tl').scrollWidth <= b.querySelector('.tl').clientWidth + 1])")
-    print('seven tabs at 320:', tabs); assert len(tabs) == 7 and all(w >= 40 and fits for w, fits in tabs), tabs
+    print('eight tabs at 320:', tabs); assert len(tabs) == 8 and all(w >= 40 and fits for w, fits in tabs), tabs
     assert q.evaluate('document.documentElement.scrollWidth') <= 320
     assert 'Rated after 10 lines' in q.inner_text('.socme'), 'a new player: how many lines to go, first'
     q.screenshot(path=out + 's_social_phone.png', full_page=True)

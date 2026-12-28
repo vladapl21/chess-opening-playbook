@@ -20,8 +20,8 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={'width': 1280, 'height': 900})
     pg = ctx.new_page(); hook(pg); pg.goto(URL); pg.wait_for_timeout(1000)
     tabs = [t.split('\n')[0].strip() for t in pg.locator('.tabs button').all_inner_texts()]
-    # the house player's: seven, Endings beside the Sandbox, Social before the Shop
-    print('tabs:', tabs); assert tabs[:3] == ['Home', 'Sandbox', 'Endings'] and tabs[3].startswith('Train') and tabs[4] == 'Your games' and tabs[5] == 'Social' and tabs[6] == 'Shop' and len(tabs) == 7      # Home (the course) comes first
+    # the house player's: eight, Endings beside the Sandbox, the mini games after Train, Social before the Shop
+    print('tabs:', tabs); assert tabs[:3] == ['Home', 'Sandbox', 'Endings'] and tabs[3].startswith('Train') and tabs[4:] == ['Mini games', 'Your games', 'Social', 'Shop']      # Home (the course) comes first
 
     # no colour switch: the header is the brand and the player's corner, and every tab holds both books
     assert pg.locator('.top .sidesw, #brandKick, [data-side]').count() == 0, 'no White/Black switch'
@@ -181,7 +181,7 @@ with sync_playwright() as p:
             lp.set_viewport_size({'width': w, 'height': 800}); lp.wait_for_timeout(200)
         else:
             assert m['gearAboveTabs'] and not sd['fixed'] and sd['var'] == '0px' and not sd['words'], (w, m)
-            assert m['topPics'] == (w >= 900 or w <= 640), (w, 'between a tablet and the sidebar a tab has its picture beside its name; narrower, the names alone, and on a phone the bar\'s pictures')
+            assert m['topPics'] == (w >= 950 or w <= 640), (w, 'between a tablet and the sidebar a tab has its picture beside its name; narrower, the names alone, and on a phone the bar\'s pictures')
         # a wide screen has all five of the player's things; a phone that is signed in has four (the account's picture
         # stands in for the gear, and Settings is a button in the sheet it opens), which leaves room for the name. Help
         # stands beside them wherever it fits; where it doesn't, it is a button in Settings
@@ -239,13 +239,14 @@ with sync_playwright() as p:
             dot: (() => { const d = document.getElementById('drillDot'); if (d.hidden) return true; const r = R(d), b = R(d.parentElement); return r.left >= b.left && r.right <= b.right && r.top >= tr.top - 1; })(),
             coachClear: co.bottom <= tr.top + 1, footClear: foot.bottom <= tr.top + 1}; })()""")
         if w <= 640:
-            assert bar['fixed'] and bar['atBottom'] and not bar['inHeader'] and bar['w'] >= 44 and bar['h'] >= 44 and bar['pics'] and not bar['cut'] and bar['sel'] == 1 and bar['dot'], (w, bar)
+            # (eight tabs: 44 wide each from 360px, and the house's least, 40, on the narrowest phones)
+            assert bar['fixed'] and bar['atBottom'] and not bar['inHeader'] and bar['w'] >= (44 if w >= 360 else 40) and bar['h'] >= 44 and bar['pics'] and not bar['cut'] and bar['sel'] == 1 and bar['dot'], (w, bar)
             assert bar['coachClear'] and bar['footClear'], (w, 'the coach and the end of the page stay clear of the bar', bar)
             assert bar['docFixed'] and bar['scrolled'] and bar['still'] and bar['barW'] == w, (w, 'the page scrolls inside the app, the document and the bar stay put, and the bar is as wide as the screen', bar)
             assert 'user-scalable=no' in bar['zoom'] and 'maximum-scale=1' in bar['zoom'] and bar['touch'] == 'pan-x pan-y', (w, 'no zoom on a touch screen', bar)
             if w == 390: lp.screenshot(path=out + 's_bar_390.png')
         else:
-            assert not bar['fixed'] and bar['inHeader'] and bar['pics'] == (w >= 900) and bar['sel'] == 1 and bar['dot'], (w, 'wider than a phone the tabs are in the header (a sidebar from 1180px), with their pictures from 900px', bar)
+            assert not bar['fixed'] and bar['inHeader'] and bar['pics'] == (w >= 950) and bar['sel'] == 1 and bar['dot'], (w, 'wider than a phone the tabs are in the header (a sidebar from 1180px), with their pictures from 950px', bar)
         hc.close()
 
     # ---- three coaches: the face and the name change, the words do not
@@ -260,7 +261,8 @@ with sync_playwright() as p:
       return {small, tiny, wide: Math.max(document.documentElement.scrollWidth, document.getElementById('app').scrollWidth), n: els.length}; })()"""
     PLACES = [("go('sandbox')", 'sandbox'), ("go('endings')", 'endings'), ("S.coursePath = true; go('course')", 'course'), ("S.drill = S.drillState = null; go('drill')", 'drill'),
               ("S.gseg = 'over'; go('games')", 'overview'), ("S.gseg = 'open'; go('games')", 'openings'), ("S.gseg = 'games'; S.gfold = {shots: true, reviews: true}; go('games')", 'games'), ("S.shopTab = 'shop'; go('shop')", 'shop'), ("S.shopTab = 'locker'; go('shop')", 'locker'),
-              ("useSide('w'); openLine('fried-liver', 4)", 'lesson'), ("openUnit(COURSE[0].id)", 'unit'), ("go('course'); document.getElementById('setBtn').click()", 'settings'), ("go('course'); Acct.open('me')", 'profile')]
+              ("useSide('w'); openLine('fried-liver', 4)", 'lesson'), ("openUnit(COURSE[0].id)", 'unit'), ("go('course'); document.getElementById('setBtn').click()", 'settings'), ("go('course'); Acct.open('me')", 'profile'),
+              ("go('mini')", 'the mini games'), ("Mini.open('colours')", 'a mini game'), ("Mini.open('colours'); Mini.answer(Mini.dark(S.mg.sq) ? 'd' : 'l'); S.mg.end = performance.now() - 1; Mini.tick()", 'a mini game that is over')]
     for w, h in ((390, 844), (360, 740), (320, 568)):
         hc = b.new_context(viewport={'width': w, 'height': h}, is_mobile=True, has_touch=True); lp = hc.new_page(); hook(lp); lp.goto(URL + '#course'); lp.wait_for_timeout(800)
         lp.evaluate(SEED); lp.wait_for_timeout(300)

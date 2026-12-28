@@ -26,6 +26,7 @@ const Help = {
         ['What are the numbers on my pieces?', ['The order your moves brought them out. A purple number is a move this line plays in another order than the main line.', 'The Move numbers switch beside the board turns them off.']],
         ['What does the bar beside the board show?', ['Who is better: the white part grows as White gets better, and fills the bar at checkmate.', 'The number is in pawns: plus means White is better, minus means Black is, whichever colour you play.']],
         ['When can I see the engine?', ['In a lesson (the Engine switch), on the board with the engine, and as soon as a line, a branch in Train, a practice game or an ending is over.', 'Then step back through the moves, or move a piece of either side to look at another line. Never while you are being asked for a move.']],
+        ['Where is the engine in a course unit?', ['It comes on by itself when the last step of a line is over: under the board, and in the panel.', 'After an earlier step it would give the next step away, so it waits. Move one of the other side\'s pieces there and the board opens with the engine on that move.', 'When it is your turn, their pieces go where they could have gone instead of their last move.']],
         ['Can I try a move of my own?', ['Yes. On a lesson\'s board move any piece: a move your book plays opens its line, any other opens the board with the engine.']]
       ]],
       ['learn', 'Learning your book', [
@@ -47,9 +48,13 @@ const Help = {
         ['Can I get a hint?', ['Yes, in any ending: the first hint says which piece to move, the second shows the move.', 'A step or an ending played with a hint doesn\'t count: play it once more without one.']],
         ['What is Practise?', ['Every kind of ending at your level: pick the ones you want, or Everything. Easier and Harder move the level.']]
       ]],
+      ['mini', 'Mini games', [
+        ['What are the mini games?', ['Short games on their own tab that train you to see the board without looking at it.', 'Your best in each is kept with your progress, on every device.']],
+        ['How does Light or dark? work?', ['A square is named: say whether it is a light square or a dark one. The board beside it has gone blank, and each square you answer shows in its colour.', 'You have 30 seconds from your first answer, and a miss costs 3 of them. Squares you have missed come up more often.', 'To see it: the corner square a1 is dark, one step along a row or a file flips the colour, and a diagonal keeps it.']]
+      ]],
       ['progress', 'Streaks, levels, ratings and the shop', [
         ['How does the streak work?', ['A day with five lines played counts: today\'s five, or any five.', 'Miss up to three days in a row and the streak is on hold, not lost: play five lines and it carries on.']],
-        ['How do I earn points?', ['Everything played on a board: lessons, steps, clean lines, practice games, endings, practice sets, missed shots, your last games drilled, units passed and finished days.', 'Each level needs a few more points than the one before.']],
+        ['How do I earn points?', ['Everything played on a board: lessons, steps, clean lines, practice games, endings, practice sets, missed shots, your last games drilled, a good run in a mini game, units passed and finished days.', 'Each level needs a few more points than the one before.']],
         ['What is my opening rating?', ['A rating like a chess rating: every line you play from memory is a game against that line. A long line or a rare one is rated higher.', 'A clean run is a win. A run with slips is worth part of one, up to three quarters.', 'You are rated after ten lines. The first games move it a long way, later ones less. A line left past its review counts for less each day.']],
         ['What does a slip cost my rating?', ['It depends on the slip. A fine move that just isn\'t your book\'s costs little, a blunder about five times as much.', 'One slip in a long line costs less than one in a short line. Several slips cost more, and so does missing the same move twice.', 'A practice game counts for more than a drill: nobody says which line is coming.', 'The newest run of a line counts most. The box at the end of a run says what it was worth.']],
         ['What is my ending rating?', ['Every ending you play is a game against its rating: won or held without a slip or a hint wins it.', 'A slip costs by what it threw away: a slower win costs less than letting the win go. A hint costs more, and the move shown more still.', 'It is on the Endings tab and on Social.']],
@@ -71,7 +76,7 @@ const Help = {
       ]]
     ];
   },
-  KEYS: [['← →', 'Back or forward one move (during a drill too: back through the moves so far)'], ['Home End', 'The first or the last move'], ['F', 'Flip the board (the board with the engine)'], ['Enter', 'The next practice game (Sandbox)'], ['Esc', 'Close a sheet'], ['?', 'This help'],
+  KEYS: [['← →', 'Back or forward one move (during a drill too: back through the moves so far)'], ['Home End', 'The first or the last move'], ['F', 'Flip the board (the board with the engine)'], ['Enter', 'The next practice game (Sandbox), or another run of a mini game'], ['← L', 'Light (Light or dark?)'], ['→ D', 'Dark (Light or dark?)'], ['Esc', 'Close a sheet'], ['?', 'This help'],
     ['Right-drag', 'Draw an arrow (Shift: green, Alt: blue)'], ['Right-click', 'Mark a square'], ['Click', 'Clear what you drew']],
   sheet(){ return document.getElementById('helpSheet'); },
   isOpen(){ const h = this.sheet(); return !!h && !h.hidden; },

@@ -13,7 +13,7 @@
 .gearw,.mew,.colh{display:none}
 
 /* between a tablet and the sidebar the tabs stay in the header, each with its picture beside its name */
-@media (min-width:900px) and (max-width:1179.98px){
+@media (min-width:950px) and (max-width:1179.98px){
   .tabs button{display:inline-flex;align-items:center;gap:7px}
   .tabs button .ti{display:grid;place-items:center} .tabs button .ti svg{width:18px;height:18px}
   .tabs button .todo{margin-left:0}
@@ -159,4 +159,8 @@
   header.top{padding-top:12px} .brandrow{padding-bottom:10px}
   .tabs button{padding-block:4px} .tabs button .ti{width:32px;height:32px}
   .corner{padding-top:6px;gap:0} .corner .lvbtn,.corner .mebtn,.corner .gear,.corner .acct{min-height:40px;padding-block:4px} .cpic,.corner .gear svg,.corner .acct .av{width:32px;height:32px} .corner .gear svg{padding:7px}
+}
+/* shorter still: eight tabs and the player's five rows on a 620px screen */
+@media (min-width:1180px) and (max-height:650px){
+  .tabs{gap:1px} .tabs button{padding-block:2px} .tabs button .ti{width:30px;height:30px} .tabs button .ti svg{width:19px;height:19px}
 }

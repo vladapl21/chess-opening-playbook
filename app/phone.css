@@ -162,6 +162,14 @@
   .xsplit,.xpair{grid-template-columns:78px minmax(0,1fr)} .xsplit .xsn{grid-column:2}
   .xbars li{grid-template-columns:70px minmax(0,1fr) 40px}
   .rcard .rside .linkish{min-height:40px;min-width:44px;display:inline-flex;align-items:center}      /* the rating card's Leaderboard link */
+  /* Mini games: with more than one, a card's picture stands beside its words; a game's board is as wide as the screen, or as tall as leaves
+     the two answers on it (a short phone), and the question over it and the answers under it are sized for a thumb */
+  .mngrid > .mncard:not(:only-child){grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto;align-items:start}
+  .mncard{gap:14px;padding:14px} .mnname{font-size:28px} .mngo{width:100%}
+  .mngame .bcol > .board{position:relative;left:50%;transform:translateX(-50%);width:min(100vw,calc(100dvh - 262px));margin:0;max-width:none}
+  .mnask{height:64px;margin-bottom:6px} .mnask b{font-size:62px;line-height:64px}
+  .mnact{margin-top:10px;min-height:60px} .mnans,.mnact .btn.big{min-height:60px;font-size:18px}
+  .mnhow summary{display:flex;align-items:center;min-height:40px}
 }
 /* a short phone screen (a small phone with the browser's bars showing): the rows round a board in play are thinner
    still, and the verdict on a wrong move is its heading and what it costs, so they fit under the board */

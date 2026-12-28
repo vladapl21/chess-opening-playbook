@@ -10,7 +10,7 @@ const personaOf = d => { if (!SITE) return 'house'; const m = meOf(d); return m 
 const ME_RANK = {house: 3, ready: 2, 'new': 1};
 function mergeMe(a, b){ const x = meOf(a), y = meOf(b); if (!x || !y) return x || y; const rx = ME_RANK[x.state] || 0, ry = ME_RANK[y.state] || 0; return rx !== ry ? (rx > ry ? x : y) : (y.updated || 0) > (x.updated || 0) ? y : x; }
 let PERSONA = 'house';
-const PVIEWS = ['start', 'setup', 'reading', 'findings', 'choices', 'built'], OPEN_NEW = PVIEWS.concat(['sandbox', 'explore']);
+const PVIEWS = ['start', 'setup', 'reading', 'findings', 'choices', 'built'], OPEN_NEW = PVIEWS.concat(['sandbox', 'explore', 'mini']);
 // Every account gets a playbook, whatever its games: nobody who has made an account and named a chess account is left
 // outside (a bar of 200 games once kept a player with fewer locked out of everything). The newest TAKE games are read.
 // Bullet and daily games are read only to fill up a set of fewer than NEED others; with no games at all the playbook
@@ -476,7 +476,7 @@ const Product = {
     if (PERSONA !== 'house') depersonalise();
     if (PERSONA === 'ready' && this.me().P) applyProfile(this.me());
     if (!Prog.d.badges && PERSONA !== 'new'){ Badges.check(); Prog.saveLocal(); }
-    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('lock', PERSONA === 'new' && b.dataset.view !== 'sandbox' && b.dataset.view !== 'endings'));   // Endings is hidden for them
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('lock', PERSONA === 'new' && b.dataset.view !== 'sandbox' && b.dataset.view !== 'mini' && b.dataset.view !== 'endings'));   // Endings is hidden for them; the mini games need no playbook
     syncPacks();
   },
   landing(h){ if (PERSONA === 'ready' && (this.me().picks || {}).depth === 'core' && S.dfilter){ DF_PRI = 'core'; S.dfilter.pri = 'core'; }   // drills start with the core lines
@@ -740,6 +740,8 @@ const BADGES = [
   // a badge every hundred from 1,100, for each rating (the opening rating's only once a player is rated: ten lines)
   ...[['o', 'Opening', 'opening'], ['e', 'Ending', 'ending']].flatMap(([k, Nm, nm]) => Array.from({length: 15}, (_, i) => { const at = 1100 + i * 100, t = at.toLocaleString('en-US');
     return {id: `r${k}${at / 100}`, did: `An ${nm} rating of ${t}.`, group: `${Nm} rating`, name: `${Nm} ${t}`, need: `Reach an ${nm} rating of ${t}.`, tier: at < 1500 ? 'bronze' : at < 2000 ? 'silver' : 'gold', glyph: at === 2500 ? 'crown' : String(at / 100), n: x => x['r' + k], at}; })),
+  ...[[15, 'bronze', 'Quick eye', 'Fifteen'], [25, 'silver', 'Sharp eye', 'Twenty-five'], [35, 'gold', 'Eagle eye', 'Thirty-five']].map(([at, tier, name, w]) =>
+    ({id: 'mc' + at, did: `${w} squares named in one run of Light or dark.`, group: 'Mini games', name, need: `Name ${w.toLowerCase()} squares in one run of Light or dark.`, tier, glyph: String(at), n: x => x.mcol, at})),
   {id: 'rtop', did: 'Top of a leaderboard.', group: 'Leaderboard', name: 'Top of the board', need: 'Top a leaderboard on the Social tab.', tier: 'gold', glyph: 'crown', n: x => x.top, at: 1}
 ];
 const badgeNeed = (B, x) => typeof B.at === 'function' ? B.at(x) : B.at;
@@ -748,7 +750,7 @@ function badgeStats(){
   const open = COURSE.filter(U => !U.soon);
   const rt = typeof Rating !== 'undefined', top = rt && typeof Lead !== 'undefined' && ['o', 'e'].some(k => Lead.list(k)[0].you) ? 1 : 0;
   return {clean, solid, best: Daily.best(), units: open.filter(unitPassed).length, open: Math.max(1, open.length), spar: (Prog.d.sb || {}).games || 0, deep: DEEP.filter(deepDone).length,
-    ro: rt ? Rating.best('o') : 0, re: rt ? Rating.best('e') : 0, top};
+    ro: rt ? Rating.best('o') : 0, re: rt ? Rating.best('e') : 0, top, mcol: ((Prog.d.mg || {}).colours || {}).best || 0};
 }
 // a medal: two ribbons and a struck disc; the glyph is a number or a small picture. Locked ones are drawn in grey.
 function medalSVG(tier, glyph){
@@ -1196,7 +1198,7 @@ const Coach = {
         if (ev.target.closest('.cav')) this.tap(); }); }
     return e; },
   // on the welcome, reading, findings and choice screens the coach is part of the page, so the corner one stays away
-  draw(bub){ const e = this.el(); e.hidden = !SET.coach || (PVIEWS.includes(S.view) && S.view !== 'setup') || S.view === 'grad' || libOn(); e.classList.toggle('quiet', ['drill', 'quiz', 'sandbox', 'study', 'explore'].includes(S.view));
+  draw(bub){ const e = this.el(); e.hidden = !SET.coach || (PVIEWS.includes(S.view) && S.view !== 'setup') || S.view === 'grad' || libOn(); e.classList.toggle('quiet', ['drill', 'quiz', 'sandbox', 'study', 'explore'].includes(S.view) || (S.view === 'mini' && !!S.mini));
     e.innerHTML = (bub || '') + `<button class="cav" type="button" aria-label="${coachName()}, your coach">${knightSVG(this.mood)}</button>`; },
   say(t, o = {}){
     if (typeof Tour !== 'undefined' && Tour.on) return;
@@ -1233,6 +1235,7 @@ const Coach = {
       study: ['Step through with the arrows', 'Move a piece to try something else'],
       explore: ['Move for either side', 'The engine answers'],
       social: ['Your ratings beside everyone else\'s', 'Clean lines move you up'],
+      mini: S.mini ? ['The corner square a1 is dark', 'Each step along a row flips the colour'] : 'Short games that train your eye for the board.',
       book: ['Switch off what you\'re not working on', 'Train and the practice games follow'],
       shop: Shop.isOpen() ? 'New pieces every midnight.' : 'Every line you play brings it closer.'};
     if (S.view === 'drill' && S.drill && S.drill.guided) return 'Play the green arrow\'s move.';
@@ -1253,9 +1256,10 @@ const Coach = {
   },
   // called after every full render: at most one thing to say
   onView(){
-    const v = S.view, e = this.el(), at = v === 'games' ? 'games:' + (S.gseg || 'over') : v;   // a part of Your games is a place of its own
+    const v = S.view, e = this.el(), at = v === 'games' ? 'games:' + (S.gseg || 'over') : v === 'mini' && S.mini ? 'mini:' + S.mini : v;   // a part of Your games is a place of its own, and so is a mini game
     if (typeof Tour !== 'undefined' && Tour.on){ this.lastView = at; return this.hush(); }   // the tour does the talking
     if (S.drill && S.drill.state === 'play'){ this.lastView = at; return this.hush(); } // never while a drill, a practice game or a practice set is being played
+    if (v === 'mini' && Mini.playing()){ this.lastView = at; return this.hush(); }      // nor during a run of a mini game
     if (v === 'grad' || libOn()){ this.lastView = at; return this.hush(); }            // the coach is part of those pages
     if (Badges.queue.length && PERSONA !== 'new') return Badges.show();
     if (e.querySelector('.cbub') && this.lastView === at) return this.draw(e.querySelector('.cbub').outerHTML); this.lastView = at;
@@ -1276,9 +1280,9 @@ const Coach = {
     // (not on Your games: the dots on its Recap and Games parts say both, and a bubble there would cover the numbers)
     if (v !== 'games' && Recap.announce()) return;                                     // a finished month's recap that hasn't been opened yet
     if (v !== 'games' && !(v === 'drill' && !S.drill) && Review.announce()) return;     // a game that left the book: the line to drill (Train's page has it as a card)
-    const tab = ['course', 'learn', 'drill', 'games', 'sandbox', 'endings', 'shop', 'study', 'explore', 'book'].includes(v) ? v : null;
+    const tab = ['course', 'learn', 'drill', 'games', 'sandbox', 'endings', 'shop', 'study', 'explore', 'book', 'mini'].includes(v) ? v : null;
     // a part of Your games has its own first word
-    const part = v === 'games' && S.gseg === 'games' ? 'games-last' : v === 'games' && (S.gseg === 'recap' || S.gseg === 'open') ? 'games-' + S.gseg : v === 'drill' && !S.drill ? (S.tr ? 'train-tree' : 'train') : tab;      // (Train's page and an opening's tree are places of their own)
+    const part = v === 'games' && S.gseg === 'games' ? 'games-last' : v === 'games' && (S.gseg === 'recap' || S.gseg === 'open') ? 'games-' + S.gseg : v === 'drill' && !S.drill ? (S.tr ? 'train-tree' : 'train') : v === 'mini' && S.mini ? 'mini-' + S.mini : tab;      // (Train's page, an opening's tree and a mini game are places of their own)
     if (part && this.once('tab-' + part, this.tip())) return;
     const n = tab && this.news(tab); if (n && this.today('news-' + tab, n)) return;
     this.hush();

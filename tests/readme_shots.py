@@ -674,6 +674,29 @@ with sync_playwright() as p:
         q.evaluate("Coach.hush(); document.querySelectorAll('#lvup, .xpf').forEach(e => e.remove()); document.querySelector('#toast').hidden = true; document.querySelector('[data-bkopen=\"c:w:qgslav\"]').scrollIntoView({block: 'start'}); pageBy(-284)"); q.wait_for_timeout(300); q.mouse.move(1279, 999)
         save(q.screenshot(), 'book.png')
         c.close()
+        # Mini games: Light or dark? in play (a square answered, the next one asked, the board blank), and the end of a
+        # run (the board back, the misses ringed, a new best, the squares missed most, the next badge)
+        c = b.new_context(viewport={'width': 1280, 'height': 800}, device_scale_factor=2); local_fonts(c)
+        q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(app + '#mini'); q.wait_for_function("typeof Mini !== 'undefined' && typeof COURSE !== 'undefined'"); q.wait_for_timeout(900)
+        deal = [36, 12, 54, 27, 9, 61, 18, 44, 3, 33, 22, 50, 15, 40, 6, 58, 29, 47, 10, 35, 20, 52, 1, 38, 25, 62]
+        q.evaluate("""(deal) => { Prog.d.mg = {colours: {n: 6, ok: 4, best: 14, row: 11, at: Date.now() - 864e5, r: Array(64).fill(1), w: Array(64).fill(0)}};
+          for (const [i, n] of [[9, 3], [50, 2], [38, 2]]) Prog.d.mg.colours.w[i] = n;
+          Prog.d.lvl = Level.n(); Prog.save(); Badges.queue = []; Coach.mark('tab-mini'); Coach.mark('tab-mini-colours');
+          let k = 0; Mini.pick = () => deal[k++ % deal.length]; Mini.open('colours'); Coach.hush(); }""", deal)
+        q.wait_for_function("S.mg && S.mg.state === 'armed'"); q.wait_for_timeout(300)
+
+        def ans(ok=True):
+            q.click('.mnans.' + q.evaluate("(ok) => (Mini.dark(S.mg.sq) === ok ? 'd' : 'l')", ok)); q.wait_for_timeout(60)
+        for _ in range(7): ans()
+        q.evaluate("S.mg.end = performance.now() + 21400; Coach.hush(); document.querySelectorAll('#lvup, .xpf').forEach(e => e.remove())"); settle(q, 250)
+        save(q.screenshot(), 'mini.png')
+        for k in range(12):
+            ans(k not in (4, 9))
+            if k in (4, 9): q.wait_for_timeout(720)
+        q.evaluate("S.mg.end = performance.now() + 50"); q.wait_for_function("S.mg && S.mg.state === 'done'", timeout=4000); q.wait_for_timeout(1900)
+        q.evaluate("Coach.hush(); Badges.queue = []; document.querySelectorAll('#lvup, .xpf, .burst').forEach(e => e.remove()); document.querySelector('#toast').hidden = true"); settle(q, 400)
+        save(q.screenshot(), 'mini-end.png')
+        c.close()
     finally:
         site.stop()
     b.close()

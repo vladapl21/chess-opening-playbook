@@ -104,6 +104,16 @@ Facts that shape the design:
 - **Next.** The house player's own question after the rook mate could be a short step of its own; a Train session could end with a position from its spot.
 
 
+## Phase 1.51: the engine at the end of a unit, and a tab of mini games (done, December 27)
+
+- **What was wrong.** A step of a course unit never showed the engine, at the end of the unit either: a step that was over was not a finished line, so there was nothing to step back through and nothing to ask the engine about.
+- **A step that is over is a finished line.** It steps back through its moves, a slip in it shows the coach's word again, and its board is live. Where the unit's line is over (the last step of an opening's line when no other step goes on from that position; an ending's last step) the engine comes on by itself, as at the end of every drill.
+- **In the middle of a unit it stays back**, since its best move there is the next step's own answer. One of the other side's pieces moved to a legal square opens the board with the engine on that move, and **Back to the step** returns. Where a step ends on your turn (an ending's step that ends on their king's reply), their pieces go to where they could have gone instead of their last move.
+- **Mini games**, an eighth tab, open to a new visitor too: short games for seeing the board without looking at it. The first is **Light or dark?**: a square is named in large type and its colour is the answer, with two big buttons or the arrow keys. The board beside it has gone blank, so the answer is seen in the head; the square just answered shows where it stands. Thirty seconds from the first answer (no countdown), a miss costs three, the squares missed before come up more often, and the end shows the board with the misses ringed, the best, the longest run and the squares missed most.
+- **What it earns.** A few points for a run of ten or more, three badges from the best run, nothing else: no rating, and a run left is a run dropped. The record follows the account to every device (the higher of every count stands).
+- **Eight tabs.** The header shows a long name short where the row is tight (**Minis**), its pictures start a little wider, the sidebar draws tighter on a short screen, and the phone's bar holds all eight down to 320px.
+- **Next.** More games for the same skill on the same page: a knight's jumps to a square, a bishop's diagonals, the squares between two pieces, a position shown and then rebuilt. A unit's quiet steps could say that the engine is one move away; today it is in Help.
+
 ## Phase 1.50: no computer lines (done, December 26)
 
 - **What was wrong.** The Queen's Gambit's first draft picked each move by how well it scored against what club players answer, and fell back on the engine's first choice in two positions out of three. The result was sent back the day it shipped: closed positions with the king still in the middle and pawns thrown forward (against the Old Benoni the a-pawn, the queen and the g-pawn were out before a kingside piece). The engine calls that +2 and a club player loses it. A count over both books found the same thing in the older packs, in a milder form: 608 lines of 2,614 ended with the king in the middle, the queens on and nothing decided.

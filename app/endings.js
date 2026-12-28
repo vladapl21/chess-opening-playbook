@@ -527,7 +527,7 @@ const EG = {
       const cageLine = cageN !== null ? `<p class="gcage"><i aria-hidden="true"></i>${this.cageWords(D, cageN)}</p>` : '';
       if (D.state === 'done' && L && L.step && L.prac && !D.show)
         return `<div class="dpanel">${head}<div class="donebox"><h4>Now you</h4><p class="egsub">The same step, with no arrow.</p>
-          <div class="lesson-actions"><button class="btn primary" id="egPrac">Your turn</button><button class="btn" id="egAgain">Watch it again</button></div></div></div>`;
+          <div class="lesson-actions"><button class="btn primary" id="egPrac">Your turn</button><button class="btn" id="egAgain">Watch it again</button></div>${stepQuiet(D) ? '' : '<div id="deng"></div>'}</div></div>`;
       if (D.state === 'done'){
         if (D.show) return `<div class="dpanel">${head}<div class="donebox"><h4>${par && D.mine <= par ? 'That\'s par' : 'That\'s how'}</h4>
           <div class="lesson-actions"><button class="btn primary" id="egTry">Try it yourself</button><button class="btn" id="egAgain">Again</button></div><div id="deng"></div></div></div>`;
@@ -560,7 +560,7 @@ const EG = {
     if (D.state === 'done'){
       const ok = !D.hinted, sub = !ok ? 'Play it once without a hint to finish the step.' : D.slips ? plural(D.slips, 'slip') : 'Clean';
       return `<div class="dpanel">${head}<div class="donebox ${ok && !D.slips ? '' : 'bad'}"><h4>${ok ? 'Step done' : 'Played with a hint'}</h4><p class="egsub">${esc(sub)}</p>
-        <div class="lesson-actions">${ok ? this.nextBtn(D) : '<button class="btn primary" id="egPracAgain">Again</button>'}${ok ? '<button class="btn" id="egPracAgain">Again</button>' : ''}<button class="btn" id="egWatch">Watch the step</button>${mineT ? '<button class="btn" id="egTries">From your game</button>' : ''}</div></div></div>`;
+        <div class="lesson-actions">${ok ? this.nextBtn(D) : '<button class="btn primary" id="egPracAgain">Again</button>'}${ok ? '<button class="btn" id="egPracAgain">Again</button>' : ''}<button class="btn" id="egWatch">Watch the step</button>${mineT ? '<button class="btn" id="egTries">From your game</button>' : ''}</div>${stepQuiet(D) ? '' : '<div id="deng"></div>'}</div></div>`;
     }
     // (a slip's answer alone; else a move as good as the step's first, then the step's reason for the move, then their reply)
     const note = (D.msg ? `<p class="${D.tries ? 'gwarn' : 'gnote'}">${esc(D.msg)}</p>` : '') + (D.good ? `<p class="gok">${ICON.check}<span>${D.goodTag ? `<b>${esc(D.goodTag)}</b>` : ''}${esc(D.good)}</span></p>` : '') + (!D.feed ? '' : this.oppNote(D) ? this.oppHTML(this.oppNote(D)) : `<p class="gsaid">${esc(D.feed)}</p>`) + (D.htext ? `<p class="eghtext">${esc(D.htext)}</p>` : '');
@@ -896,7 +896,7 @@ const EG = {
     const shown = I ? this.slideBoard(I) : prev ? boardSVG(prev.fen.split(' ')[0], {coords: true, flip: prev.me === 'b'}) : '';
     view.innerHTML = `${D ? '' : this.headHTML('prac')}<div class="sgrid ${up ? 'hasup' : ''}">${up ? `<div class="upbar">${up}</div>` : ''}
       <div class="bcol"><div class="mat top"></div><div class="board ${D && (D.state === 'play' || drillOver(D)) ? 'input' : ''} ${D && D.guided ? 'guided' : ''}" id="db">${D ? '' : shown}</div><div class="mat bot"></div>
-        <div class="sbtool"><div id="dctl"></div><p class="evaltext" id="deval" ${drillOver(D) ? '' : 'hidden'}>Engine: thinking…</p></div></div>
+        <div class="sbtool"><div id="dctl"></div><p class="evaltext" id="deval" ${drillOver(D) && !stepQuiet(D) ? '' : 'hidden'}>Engine: thinking…</p></div></div>
       <div class="ccol"><div id="dpanel">${D ? this.panelHTML(D) : this.topHTML(prev)}</div>
         <div id="egside">${U ? '' : (D ? '' : (typeof Rating !== 'undefined' ? `<div class="egph">${Rating.cardHTML('e')}</div>` : '')) + this.sideHTML()}</div></div></div>`;
     if (D) renderDrillBoard(); else { const el = document.getElementById('db'); matUpdate(el, I ? I.fen : prev.fen, I ? I.me === 'b' : prev.me === 'b', true); }

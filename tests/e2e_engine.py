@@ -276,6 +276,64 @@ try:
         pg.click('#dctl [data-dv="-1"]'); pg.wait_for_timeout(400)
         assert pg.evaluate("drillAt(S.drill).fen") == pg.evaluate("nodeFen(DATA.puzzles[S.drill.k].node)") == pg.evaluate('EngineUI.host.fen')
 
+        # ---- a course unit's steps. In the middle of the unit a step that is over is quiet: the steps back through it
+        # and no engine; your own pieces stay put, and one of the other side's moved to a legal square opens the board
+        # with the engine on that move. The step that ends the unit's line has the engine on by itself.
+        ends = pg.evaluate("UNIT['w-italian'].walk.map((s, k) => stepEndsLine({walk: {u: 'w-italian', k}, id: s.line, stop: s.t}))")
+        print('steps that end the unit\'s lines:', [k for k, e in enumerate(ends) if e], 'of', len(ends))
+        assert ends[1] is False and ends[-1] is True and 1 <= ends.count(True) < len(ends) / 2, ends
+        pg.evaluate("startWalk(UNIT['w-italian'], 1, 'try')"); pg.wait_for_timeout(500)
+        pg.wait_for_function("S.drill && !S.drill.intro", timeout=8000)
+        play_out(pg); pg.wait_for_timeout(600)
+        q = pg.evaluate("[S.drill.state, drillOver(S.drill), stepQuiet(S.drill), EngineUI.host, document.getElementById('deval').hidden, !!document.getElementById('deng'), document.querySelectorAll('#dctl [data-dv]').length, drillAt(S.drill).fen.split(' ')[1]]")
+        assert q == ['done', True, True, None, True, False, 4, 'b'], ('a step in the middle of its unit: stepped through, no engine', q)
+        own = pg.evaluate("fenArr(drillAt(S.drill).fen.split(' ')[0]).filter(p => p && p === p.toUpperCase() && pickable(p)).length")
+        theirs = pg.evaluate("fenArr(drillAt(S.drill).fen.split(' ')[0]).filter(p => p && p === p.toLowerCase() && pickable(p)).length")
+        assert own == 0 and theirs == pg.evaluate("fenArr(drillAt(S.drill).fen.split(' ')[0]).filter(p => p && p === p.toLowerCase()).length") >= 12, ('only the other side\'s pieces can be picked up', own, theirs)
+        mv = pg.evaluate('legalFor()[0]'); step_fen = pg.evaluate('drillAt(S.drill).fen')
+        pg.mouse.move(*square(pg, mv[:2])); pg.mouse.down(); pg.mouse.move(*square(pg, mv[2:4]), steps=6); pg.mouse.up(); pg.wait_for_timeout(700)
+        ex = pg.evaluate("[S.view, S.ex.moves[S.ex.moves.length - 1], S.ex.i === S.ex.moves.length, document.getElementById('exBack').innerText.split('\\n')[0], document.querySelector('.tabs [aria-selected=true]').dataset.view]")
+        print('one of their pieces moved at the end of a step:', mv, '->', ex)
+        assert ex[0] == 'explore' and ex[1][:4] == mv[:4] and ex[2] and ex[3] == 'Back to the step' and ex[4] == 'course', ex
+        assert wait_depth(pg, 8) and pg.evaluate("EngineUI.host.board") == 'xb' and pg.locator('#engcard .erow').count() == 3 and not notation(pg.inner_text('#engcard')), 'the engine is on there'
+        pg.screenshot(path=out + 'engine_step_their_move.png')
+        pg.click('#exBack'); pg.wait_for_timeout(500)
+        assert pg.evaluate("[S.view, S.drill.walk.k, S.drill.state, EngineUI.host, drillAt(S.drill).fen]") == ['drill', 1, 'done', None, step_fen], 'back on the step, still quiet'
+        # a move back it is your own turn: their pieces go where they could have gone instead of the reply they made
+        pg.keyboard.press('ArrowLeft'); pg.wait_for_timeout(300)
+        alt = pg.evaluate("(() => { const D = S.drill, at = drillAt(D); return {turn: at.fen.split(' ')[1], i: at.i, n: at.n, last: drillSeq(D).us[at.i - 1], alts: stepInstead(D), legal: legalFor(), eng: EngineUI.host}; })()")
+        assert alt['turn'] == 'w' and alt['i'] == alt['n'] - 1 and alt['eng'] is None and len(alt['alts']) > 5 and alt['legal'] == [a[0] for a in alt['alts']], alt
+        moved = [a for a in alt['alts'] if a[1][:2] == alt['last'][:2]]      # (the piece that made the reply: picked up where it stands now)
+        assert all(a[1][:4] != alt['last'][:4] for a in alt['alts']) and all(a[0][:2] == alt['last'][2:4] and a[0][2:] == a[1][2:] for a in moved), (alt['last'], moved)
+        assert all(a[0] == a[1] for a in alt['alts'] if a not in moved), 'the others from where they stand'
+        shown, real = (moved or alt['alts'])[0]
+        pg.mouse.move(*square(pg, shown[:2])); pg.mouse.down(); pg.wait_for_timeout(120)
+        dots = pg.evaluate("S.drill.sel"); assert dots == shown[:2], dots
+        pg.mouse.move(*square(pg, shown[2:4]), steps=6); pg.mouse.up(); pg.wait_for_timeout(700)
+        ex = pg.evaluate("[S.view, S.ex.moves[S.ex.moves.length - 1], S.ex.moves.length, S.ex.i]"); print('  instead of their reply', alt['last'], ':', shown, '->', ex)
+        assert ex[0] == 'explore' and ex[1] == real and ex[2] == ex[3] == alt['i'], ex
+        pg.click('#exBack'); pg.wait_for_timeout(500)
+        assert pg.evaluate("[S.view, drillAt(S.drill).i]") == ['drill', alt['i']], 'back on the step, at the move stepped to'
+        u = pg.evaluate("new Chess(drillAt(S.drill).fen).moves({verbose: true})[0]"); pg.evaluate(f"tryMove('{u['from']}', '{u['to']}')"); pg.wait_for_timeout(300)
+        assert pg.evaluate('S.view') == 'drill', 'a move of your own does not play on in the middle of a unit'
+        # the step that ends the unit's line: watched, and then from memory, the engine is on as after any line
+        kend = ends.index(True)
+        for mode, box in (('watch', 'Now you'), ('try', 'Step done')):
+            pg.evaluate(f"startWalk(UNIT['w-italian'], {kend}, '{mode}')"); pg.wait_for_timeout(500)
+            pg.wait_for_function("S.drill && !S.drill.intro", timeout=8000)
+            assert pg.evaluate('EngineUI.host') is None and pg.locator('#deval').is_hidden(), 'no engine while the step is played'
+            play_out(pg); pg.wait_for_timeout(600)
+            e = pg.evaluate("[S.drill.state, stepQuiet(S.drill), EngineUI.host && EngineUI.host.board, EngineUI.host && EngineUI.host.fen === drillAt(S.drill).fen, document.getElementById('deval').hidden, document.querySelector('#dpanel .donebox h4').innerText]")
+            assert e == ['done', False, 'db', True, False, box], (mode, e)
+            assert wait_depth(pg, 8) and pg.locator('#deng .eng').count() == 1 and pg.locator('#deng .ebest li').count() >= 1 and not notation(pg.inner_text('#deng')), pg.inner_text('#deng')
+            assert re.match(r'Engine, depth \d+: ', pg.inner_text('#deval')) and not notation(pg.inner_text('#deval'))
+        pg.screenshot(path=out + 'engine_step_end.png')
+        pg.keyboard.press('ArrowLeft'); pg.wait_for_timeout(400)
+        assert pg.evaluate("EngineUI.host.fen === drillAt(S.drill).fen && !drillAt(S.drill).end"), 'and on the move stepped back to'
+        u = pg.evaluate("new Chess(drillAt(S.drill).fen).moves({verbose: true})[0]"); pg.evaluate(f"tryMove('{u['from']}', '{u['to']}')"); pg.wait_for_timeout(400)
+        assert pg.evaluate('S.view') == 'explore', 'with the line over a move for either side plays on'
+        pg.click('#exBack'); pg.wait_for_timeout(400)
+
         # ---- Black book, phone width, dark: the board faces Black and nothing scrolls sideways
         ph = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, color_scheme='dark')
         q = ph.new_page(); hook(q, 'phone')
