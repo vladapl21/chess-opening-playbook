@@ -674,9 +674,10 @@ with sync_playwright() as p:
         q.evaluate("Coach.hush(); document.querySelectorAll('#lvup, .xpf').forEach(e => e.remove()); document.querySelector('#toast').hidden = true; document.querySelector('[data-bkopen=\"c:w:qgslav\"]').scrollIntoView({block: 'start'}); pageBy(-284)"); q.wait_for_timeout(300); q.mouse.move(1279, 999)
         save(q.screenshot(), 'book.png')
         c.close()
-        # Mini games: the three games (mini.png), Light or dark? in play on its blank board (mini-colours.png), Find the
-        # square from Black's side after a miss (mini-find.png), Follow the piece in the dark (mini-follow.png), and
-        # the end of a run (mini-end.png). What is dealt comes from a seeded generator, so the pictures stay the same.
+        # Mini games: the three games (mini.png), Light or dark? in play on its blank board (mini-colours.png) and a miss
+        # in it as it lands on the clock (mini-miss.png), Find the square from Black's side after a miss (mini-find.png),
+        # Follow the piece in the dark (mini-follow.png), and the end of a run (mini-end.png). What is dealt comes from
+        # a seeded generator, and a miss is held still at one moment of it, so the pictures stay the same.
         c = b.new_context(viewport={'width': 1280, 'height': 800}, device_scale_factor=2); local_fonts(c)
         q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(app + '#mini'); q.wait_for_function("typeof Mini !== 'undefined' && typeof COURSE !== 'undefined'"); q.wait_for_timeout(900)
         q.evaluate("""(() => { const now = Date.now() - 864e5;
@@ -695,6 +696,7 @@ with sync_playwright() as p:
             return q.evaluate("(i) => { const r = document.getElementById('mnb').getBoundingClientRect(), [x, y] = Mini.sq(i, S.mg.flip); return [r.left + (x + 50) / 800 * r.width, r.top + (y + 50) / 800 * r.height]; }", i)
 
         def ans(ok=True):
+            q.wait_for_function("performance.now() >= S.mg.lock && performance.now() - S.mg.asked >= Mini.GAP", timeout=6000)      # a question takes no answer in its first moments
             g = q.evaluate("S.mg.id")
             if g == 'colours': q.click('.mnans.' + q.evaluate("(ok) => (Mini.dark(S.mg.sq) === ok ? 'd' : 'l')", ok))
             elif g == 'follow': q.click('.mnans.' + q.evaluate("(ok) => (Mini.reach(S.mg.pc, S.mg.at).includes(S.mg.tg) === ok ? 'y' : 'n')", ok))
@@ -704,16 +706,26 @@ with sync_playwright() as p:
         def free():
             q.wait_for_function("performance.now() >= S.mg.lock", timeout=6000); q.wait_for_timeout(80)
 
+        def miss(at):
+            # a wrong answer, held still `at` milliseconds after it lands on the clock: the timers that would clear it
+            # away are kept back, and everything that moves is set to that moment
+            q.evaluate("(() => { const st = window.setTimeout; window.__st = st; window.setTimeout = (f, ms, ...a) => st(f, ms > 300 ? 6e5 : ms, ...a); })()")
+            ans(False); q.wait_for_selector('#mnfx .mntag', state='attached', timeout=3000)
+            q.evaluate("""(t) => { for (const a of document.getAnimations()){ const el = a.effect && a.effect.target; if (!el) continue;
+              if (el.closest('#mnfx') || el.closest('#mnb') || el.id === 'mnClock' || el.id === 'mnRow' || el.closest('.mnact')){ a.pause(); a.currentTime = (a.effect.getTiming().delay || 0) + t; } }
+              window.setTimeout = window.__st; clearInterval(Mini.T); Mini.T = 0; }""", at)
+
         def play(g):
             q.evaluate("(g) => { Mini.open(g); Coach.hush(); }", g); q.wait_for_function("S.mg && S.mg.state === 'armed'"); q.wait_for_timeout(300)
         clean(); settle(q, 300); save(q.screenshot(), 'mini.png')
         play('colours')
         for _ in range(5): ans()
         q.evaluate("S.mg.end = performance.now() + 21400"); clean(); settle(q, 300); save(q.screenshot(), 'mini-colours.png')
+        q.evaluate("S.mg.end = performance.now() + 21400"); miss(150); clean(); save(q.screenshot(), 'mini-miss.png')
         q.evaluate("Mini.leave()"); q.wait_for_timeout(300)
         play('find')                               # Both started from White's side just now, so this run starts from Black's
         for _ in range(4): ans()
-        ans(False); q.evaluate("S.mg.end = performance.now() + 19800"); clean(); settle(q, 260); save(q.screenshot(), 'mini-find.png')
+        q.evaluate("S.mg.end = performance.now() + 22800"); miss(170); clean(); save(q.screenshot(), 'mini-find.png')
         q.evaluate("Mini.leave()"); q.wait_for_timeout(300)
         play('follow')
         for _ in range(5): ans(); free()

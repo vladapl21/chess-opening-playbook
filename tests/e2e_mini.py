@@ -21,7 +21,7 @@ from serve import Site  # noqa: E402
 errors = []; out = Path(out)
 site = Site(docs=True); URL = site.start()
 PATHS = "window.__paths = true"
-NAMES = ['Light or dark?', 'Find the square', 'Follow the piece']
+NAMES = ['Find the square', 'Light or dark?', 'Follow the piece']      # the easiest first
 
 
 def hook(pg, name=''):
@@ -45,8 +45,8 @@ TOKEN = "(v) => getComputedStyle(Object.assign(document.body.appendChild(documen
 
 
 def free(pg):
-    """wait until the board takes an answer again (a miss being shown, a turn)"""
-    pg.wait_for_function("S.mg && performance.now() >= S.mg.lock", timeout=6000); pg.wait_for_timeout(50)
+    """wait until the board takes an answer again (a miss being shown, a turn, the first moments of a new question)"""
+    pg.wait_for_function("S.mg && performance.now() >= S.mg.lock && performance.now() - S.mg.asked >= Mini.GAP", timeout=6000); pg.wait_for_timeout(50)
 
 
 def right(pg, n=1, key=False, touch=False):
@@ -154,13 +154,13 @@ try:
         assert g['side'] == 'White' and g['ds'] == 'w' and g['rail'] and g['co'] == '8a7b6c5d4e3f2g1h' and g['view3'] == 'true,false,false', ('from White\'s side: its strip under the board, its letters and numbers', g)
         assert g['flush'] == [0, 0, 0], ('the clock is the board\'s top edge and the strip its bottom one', g['flush'])
         assert g['act'] <= g['ih'] and g['page'] <= g['ih'] + 1 and g['board'] >= 400, ('the question, the board and the answers are one screen', g)
-        assert g['rules'] == ['30 seconds, from your first answer', 'A miss costs 3 seconds'] and g['lv'] == 'Level 1 of 3', g
+        assert g['rules'] == ['30 seconds, from your first answer', 'A miss costs 3 seconds'] and g['lv'] == 'Level 2 of 3', g
         assert pg.inner_text('.mnnext > span:last-child').strip() == 'Quick eye at 15 in one run', 'the next badge and what it asks'
         pg.wait_for_timeout(700); assert pg.evaluate("[S.mg.state, S.mg.end]") == ['armed', 0], 'still waiting for the first answer'
         hush(pg, 0); pg.screenshot(path=str(out / 'mini_armed.png'))
 
         # a right answer: the clock starts, the square shows in its own colour where it stands, the next is asked
-        s0 = pg.evaluate(STATE); c0 = pg.evaluate(RIGHT); pg.click(f'.mnans.{c0}'); pg.wait_for_timeout(60)
+        free(pg); s0 = pg.evaluate(STATE); c0 = pg.evaluate(RIGHT); pg.click(f'.mnans.{c0}'); pg.wait_for_timeout(60)
         s1 = pg.evaluate(STATE)
         shown = pg.evaluate(f"""(() => {{ const q = document.querySelector('#mnb .q[data-q="{s0['sq']}"]'), tok = {TOKEN};
           return {{on: q.classList.contains('on'), n: document.querySelectorAll('#mnb .q.on').length, marks: {MARKS}, snd: Sound.last, hit: [...document.querySelectorAll('.mnans.hit')].map(a => a.dataset.ans), want: tok('--sq-' + (Mini.dark({s0['sq']}) ? 'dark' : 'light')),
@@ -175,27 +175,50 @@ try:
         # the keys: the arrows, and L and D
         assert pg.evaluate("document.getElementById('mnRow').hidden"), 'no run to speak of yet'
         right(pg, 3, key=True)
-        k = pg.evaluate(RIGHT); pg.keyboard.press('d' if k == 'd' else 'l'); pg.wait_for_timeout(60)
+        free(pg); k = pg.evaluate(RIGHT); pg.keyboard.press('d' if k == 'd' else 'l'); pg.wait_for_timeout(60)
         s2 = pg.evaluate(STATE); assert s2['score'] == 5 and s2['row'] == 5, s2
         assert pg.evaluate("[document.getElementById('mnRow').hidden, document.getElementById('mnRow').innerText.trim(), document.getElementById('mnScore').innerText]") == [False, '5', '5'], 'five in a row beside the score'
         pg.screenshot(path=str(out / 'mini_run.png'))
 
         # a miss: three seconds off the clock, the right colour shown for a moment (the square asked stays up, and no
         # answer is taken meanwhile), then the next square
-        s3 = pg.evaluate(STATE); w = pg.evaluate(WRONG); pg.click(f'.mnans.{w}'); pg.wait_for_timeout(80)
+        free(pg); s3 = pg.evaluate(STATE); w = pg.evaluate(WRONG)
+        geo0 = pg.evaluate("(() => { const R = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); }; return [R(document.getElementById('mnb')), R(document.getElementById('mnClock')), R(document.querySelector('.mnhud')), R(document.getElementById('mnAct'))]; })()")
+        pg.click(f'.mnans.{w}'); pg.wait_for_timeout(60)
         s4 = pg.evaluate(STATE)
         miss = pg.evaluate(f"""({{marks: {MARKS}, hit: [...document.querySelectorAll('.mnans.hit')].map(a => a.dataset.ans), no: [...document.querySelectorAll('.mnans.no')].map(a => a.dataset.ans),
-          say: document.getElementById('mnSay').innerText, snd: Sound.last, pen: (document.querySelector('.mnfloat.pen') || {{}}).innerText, flash: document.getElementById('mnClock').classList.contains('hit'), row: document.getElementById('mnRow').hidden}})""")
+          say: document.getElementById('mnSay').innerText, snd: Sound.last, old: document.querySelectorAll('.mnfloat.pen').length,
+          row: [document.getElementById('mnRow').hidden, document.getElementById('mnRow').classList.contains('lost'), document.getElementById('mnRow').innerText.trim()],
+          fx: [...document.querySelectorAll('#mnfx > i')].map(e => e.className.split(' ')[0]), layer: (() => {{ const f = document.getElementById('mnfx'), c = getComputedStyle(f); return [c.position, c.pointerEvents, f.parentNode === document.body, f.getAttribute('aria-hidden')]; }})()}})""")
         print('a miss:', s4, miss)
         assert s4['score'] == 5 and s4['row'] == 0 and s4['miss'] == 1 and s4['ask'] == s3['ask'] and 2800 <= s3['left'] - s4['left'] <= 3400, ('three seconds, and the square stays up', s3, s4)
         other = 'd' if w == 'l' else 'l'
-        assert miss['marks'] == ['bad:' + s3['ask']] and miss['hit'] == [other] and miss['no'] == [w] and miss['snd'] == 'wrong' and miss['pen'] == '−3s' and miss['flash'] and miss['row'], miss
+        assert miss['marks'] == ['bad:' + s3['ask']] and miss['hit'] == [other] and miss['no'] == [w] and miss['snd'] == 'wrong' and miss['old'] == 0, miss
         assert miss['say'] == f"{s3['ask']} is {'dark' if other == 'd' else 'light'}.", miss['say']
+        # the miss is seen to take its seconds: a shot is on its way from the wrong answer to the rail, which still looks
+        # whole until it lands (the piece it will lose is drawn in the rail's own colour); the run of five goes out
+        assert miss['fx'].count('mnshot') == 4 and miss['fx'].count('mnghost') == 1 and 'mntag' not in miss['fx'] and miss['layer'] == ['fixed', 'none', True, 'true'], ('a shot from the answer to the clock, in a layer of its own', miss)
+        assert miss['row'] == [False, True, '5'], ('the run that ended is shown going out', miss['row'])
         pg.keyboard.press('ArrowLeft'); pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(40)
         assert pg.evaluate("[S.mg.score, S.mg.miss.length, S.mg.log.length]") == [5, 1, 6], 'no answer is taken while the miss is shown'
+        # it lands: the piece breaks off in shards, a tag on the rail says what was lost, the board's edge goes red and
+        # the board jolts. The tag sits on the rail where the seconds went, and nothing in the stage has changed place
+        pg.wait_for_selector('#mnfx .mntag', timeout=1500, state='attached')
+        land = pg.evaluate("""(() => { const R = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); }, c = document.getElementById('mnClock'), cr = c.getBoundingClientRect(), t = document.querySelector('#mnfx .mntag').getBoundingClientRect(),
+            fill = c.firstElementChild.getBoundingClientRect(), sh = [...document.querySelectorAll('#mnfx .mnshard')], G = S.mg, tot = Mini.game(G.id).secs * 1000;
+          return {tag: document.querySelector('#mnfx .mntag').innerText, shards: sh.length, shot: document.querySelectorAll('#mnfx .mnshot').length, ghost: document.querySelectorAll('#mnfx .mnghost').length, vig: document.querySelectorAll('#mnfx .mnvig').length, boom: document.querySelectorAll('#mnfx .mnboom').length,
+            flash: c.classList.contains('hit'), ouch: document.getElementById('mnb').classList.contains('ouch'), onRail: Math.abs((t.top + t.bottom) / 2 - (cr.top + cr.bottom) / 2) < 14, inRail: t.left >= cr.left - 2 && t.right <= cr.right + 2,
+            atCut: (t.left + t.right) / 2 - fill.right, lost: cr.width * Mini.MISS * 1000 / tot, tagBg: getComputedStyle(document.querySelector('#mnfx .mntag')).backgroundColor,
+            geo: [R(document.getElementById('mnb')), R(c), R(document.querySelector('.mnhud')), R(document.getElementById('mnAct'))], wide: Math.max(document.documentElement.scrollWidth, document.getElementById('app').scrollWidth) <= innerWidth}; })()""")
+        print('the miss lands on the clock:', land)
+        assert land['tag'] == '−3s' and 3 <= land['shards'] <= 7 and land['vig'] == 1 and land['boom'] == 1 and land['ghost'] == 0 and land['flash'] and land['ouch'], land
+        assert land['onRail'] and land['inRail'] and -6 <= land['atCut'] <= land['lost'] + 6 and land['tagBg'] == pg.evaluate(TOKEN, '--arr-r'), ('the tag is on the rail, over the seconds that went', land)
+        assert land['geo'] == geo0 and land['wide'], ('the stage stands still under it', geo0, land['geo'])
         pg.screenshot(path=str(out / 'mini_miss.png'))
         pg.wait_for_timeout(750)
         s5 = pg.evaluate(STATE); assert s5['ask'] != s3['ask'] and s5['st'] == 'run' and pg.locator('.mnans.no, .mnans.hit').count() == 0, s5
+        pg.wait_for_timeout(700)
+        assert pg.evaluate("[document.querySelectorAll('#mnfx > i').length, document.getElementById('mnRow').hidden, document.getElementById('mnRow').classList.contains('lost'), document.getElementById('mnb').classList.contains('ouch')]") == [0, True, False, False], 'and then it is gone: nothing is left over the page'
         assert pg.evaluate(MARKS) == ['bad:' + s3['ask']], 'the missed square stays on the board until the next answer'
         right(pg, 3)
         assert pg.evaluate("[S.mg.n, S.mg.flip, document.querySelector('#mnb .mnco').textContent]") == [9, False, '8'], 'Play as White: nine answers and the board has not turned'
@@ -215,8 +238,11 @@ try:
         assert pg.evaluate('Level.xp()') == xp0 and pg.evaluate('mgXP(Prog.d)') == 0, 'a run short of ten earns no points'
         hush(pg); pg.screenshot(path=str(out / 'mini_done.png'))
 
-        # again (Enter): a new run, the board blank; ten right or more earns its points, and fifteen the first badge
-        pg.keyboard.press('Enter'); pg.wait_for_timeout(300)
+        # again (Enter, held a while: it plays again once, and the new run waits for a press of its own): a new run, the
+        # board blank; ten right or more earns its points, and fifteen the first badge
+        pg.keyboard.down('Enter'); pg.wait_for_timeout(120)
+        for _ in range(6): pg.keyboard.down('Enter'); pg.wait_for_timeout(40)
+        pg.keyboard.up('Enter'); pg.wait_for_timeout(200)
         a = pg.evaluate("(() => { const q = [...document.querySelectorAll('#mnb .q')].map(e => getComputedStyle(e).fill); return [S.mg.state, S.mg.score, new Set(q).size, document.querySelectorAll('#mnb .mnm').length, Mini.rd('colours').n]; })()")
         assert a == ['armed', 0, 1, 0, 1], a
         right(pg, 15); pg.wait_for_timeout(100)
@@ -236,7 +262,7 @@ try:
         pg.click('#mnUp'); pg.wait_for_timeout(400)
         assert pg.evaluate("[S.view, S.mini || null, S.mg || null, Mini.T, location.pathname, Mini.rd('colours').n]") == ['mini', None, None, 0, '/mini', 3], 'left: dropped'
         card = pg.evaluate("[...document.querySelectorAll('.mncard')].map(c => (c.querySelector('.mnbestc') || {innerText: ''}).innerText.trim())"); print('the cards after three runs:', card)
-        assert card == ['Best 15', '', ''], card
+        assert card == ['', 'Best 15', ''], card
         hush(pg); pg.screenshot(path=str(out / 'mini_hub_played.png'))
         # another tab drops it too, and so does the browser's Back, which leads to the games
         pg.click('[data-mini="colours"]'); pg.wait_for_timeout(300); right(pg, 2)
@@ -257,7 +283,7 @@ try:
         pg.click('[data-mini="colours"]'); pg.wait_for_timeout(400); hush(pg, 0)
         assert pg.evaluate("[S.mg.flip, document.querySelector('.mnpanel .mnnote').innerText]") == [False, 'The board turns every 6 squares']
         right(pg, 5); assert pg.evaluate("[S.mg.flip, S.mg.n]") == [False, 5]
-        sq6 = pg.evaluate('S.mg.sq'); c6 = pg.evaluate(RIGHT); pg.click(f'.mnans.{c6}'); pg.wait_for_timeout(40)
+        free(pg); sq6 = pg.evaluate('S.mg.sq'); c6 = pg.evaluate(RIGHT); pg.click(f'.mnans.{c6}'); pg.wait_for_timeout(40)
         t = pg.evaluate(f"""(() => {{ const G = S.mg, m = document.querySelector('#mnb .mnm rect'), [x, y] = Mini.sq({sq6}, true), tok = {TOKEN};
           return {{flip: G.flip, n: G.n, side: document.getElementById('mnSide').innerText.trim(), ds: document.querySelector('.mngame').dataset.side, turn: document.getElementById('mnb').classList.contains('turn'),
             co: [...document.querySelectorAll('#mnb .mnco')].map(t => t.textContent).join(''), mark: [+m.getAttribute('x') - 6, +m.getAttribute('y') - 6], at: [x, y], on: document.querySelector('#mnb .q.on').dataset.q,
@@ -277,6 +303,58 @@ try:
         right(pg, 7); assert pg.evaluate("[S.mg.n, S.mg.flip]") == [7, True], 'Black throughout'
         pg.evaluate("Mini.leave()"); pg.wait_for_timeout(300)
 
+        # ================================================================ one press, one answer
+        # A key held down is one press, however long it is held: its repeats answer nothing, and the same key answers
+        # again only once it has been let go. (A key held a moment too long used to answer the next square as well.)
+        pg.click('.mnbar [data-mnview="w"]'); pg.wait_for_timeout(200); pg.click('[data-mini="colours"]'); pg.wait_for_timeout(400); hush(pg)
+        key = lambda c: 'ArrowRight' if c == 'd' else 'ArrowLeft'
+        N = "[S.mg.n, S.mg.score, S.mg.miss.length]"
+        free(pg); k = key(pg.evaluate(RIGHT)); pg.keyboard.down(k); pg.wait_for_timeout(40)
+        assert pg.evaluate(N) == [1, 1, 0], 'the press itself answers'
+        for _ in range(14): pg.keyboard.down(k); pg.wait_for_timeout(35)        # held: the key repeats (the browser says so)
+        assert pg.evaluate(N) == [1, 1, 0], ('a held key answers once: half a second of repeats and the next square is untouched', pg.evaluate(N))
+        pg.keyboard.up(k); free(pg)
+        k2 = key(pg.evaluate(RIGHT)); pg.keyboard.press(k2); pg.wait_for_timeout(40)
+        assert pg.evaluate(N) == [2, 2, 0], 'let go and pressed again: the next answer, the same key or the other'
+        # a system that does not mark its repeats: the key goes down again without having come up, or "comes up" and
+        # goes down in the same instant. Neither is a press
+        free(pg); fire = "(a) => { for (const [t, k] of a) document.dispatchEvent(new KeyboardEvent(t, {key: k, code: k, bubbles: true})); }"
+        k3 = key(pg.evaluate(RIGHT)); pg.evaluate(fire, [['keydown', k3]]); pg.wait_for_timeout(200)
+        assert pg.evaluate(N) == [3, 3, 0]
+        pg.evaluate(fire, [['keydown', k3], ['keydown', k3], ['keyup', k3], ['keydown', k3], ['keyup', k3], ['keydown', k3]]); pg.wait_for_timeout(60)
+        assert pg.evaluate(N) == [3, 3, 0], ('still down, or up and down at once: the same press', pg.evaluate(N))
+        pg.evaluate(fire, [['keyup', k3]]); pg.wait_for_timeout(60)
+        # the other key while the first is still down is a press of its own (two fingers, as fast players use them)
+        free(pg); a, b2 = key(pg.evaluate(RIGHT)), None
+        pg.keyboard.down(a); pg.wait_for_timeout(40); free(pg); b2 = key(pg.evaluate(RIGHT))
+        other = b2 if b2 != a else None
+        if other: pg.keyboard.down(other); pg.wait_for_timeout(40); assert pg.evaluate(N) == [5, 5, 0], ('the other key, with the first still held', pg.evaluate(N)); pg.keyboard.up(other)
+        pg.keyboard.up(a)
+        # ---- and a question takes no answer in its first moments: a second tap that lands at once was meant for the
+        # square before. It is dropped, not counted as a miss; a moment later the same key answers
+        free(pg); n0 = pg.evaluate(N); gap = pg.evaluate("Mini.GAP"); assert 100 <= gap <= 200, gap
+        r1 = pg.evaluate(RIGHT); pg.keyboard.press(key(r1)); pg.keyboard.press('ArrowLeft'); pg.keyboard.press('ArrowRight')
+        since = pg.evaluate("performance.now() - S.mg.asked")
+        n1 = pg.evaluate(N); assert since < gap and n1 == [n0[0] + 1, n0[1] + 1, 0], ('three presses in a few milliseconds: one answer', since, n0, n1)
+        r2 = pg.evaluate(RIGHT); pg.click(f'.mnans.{r2}') if pg.evaluate("performance.now() - S.mg.asked") < gap - 60 else None       # a click in that moment is dropped the same way
+        free(pg); pg.keyboard.press(key(pg.evaluate(RIGHT))); pg.wait_for_timeout(40)
+        n2 = pg.evaluate(N); assert n2[2] == 0 and n2[0] == n2[1] and n2[0] >= n1[0] + 1, ('and after it, the key answers', n1, n2)
+        # a miss is shown for longer than the buffer, and the buffer starts again with the square after it
+        free(pg); wr = pg.evaluate(WRONG); pg.keyboard.press(key(wr)); pg.wait_for_timeout(30)
+        m0 = pg.evaluate(N); assert m0[2] == 1
+        for _ in range(3): pg.keyboard.press('ArrowLeft'); pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(120)
+        assert pg.evaluate(N) == m0, 'keys hammered while the miss is up answer nothing'
+        pg.wait_for_function("performance.now() >= S.mg.lock"); pg.keyboard.press('ArrowLeft'); t = pg.evaluate("performance.now() - S.mg.asked")
+        assert t >= gap or pg.evaluate(N) == m0, ('nor does one that lands as the next square comes up', t, pg.evaluate(N), m0)
+        # a held Enter on a button that has the focus presses it once, not again and again
+        free(pg); c1 = pg.evaluate(RIGHT); pg.focus(f'.mnans.{c1}'); h0 = pg.evaluate(N)
+        pg.keyboard.down('Enter'); pg.wait_for_timeout(40)
+        for _ in range(8): pg.keyboard.down('Enter'); pg.wait_for_timeout(40)
+        pg.keyboard.up('Enter'); h1 = pg.evaluate(N)
+        assert h1[0] == h0[0] + 1 and h1[1] == h0[1] + 1, ('Enter held on an answer: one answer', h0, h1)
+        n9 = pg.evaluate("Mini.rd('colours').n"); hush(pg); pg.evaluate("Mini.leave()"); pg.wait_for_timeout(300)
+        assert pg.evaluate("Mini.rd('colours').n") == n9, 'a run that is left is dropped, as ever'
+
         # ================================================================ Find the square
         pg.click('.mnbar [data-mnview="w"]'); pg.wait_for_timeout(200)
         pg.click('[data-mini="find"]'); pg.wait_for_timeout(500)
@@ -288,7 +366,7 @@ try:
             rules: [...document.querySelectorAll('.mnpanel > .bul li')].map(l => l.innerText), lv: document.querySelector('.mnpanel .mnpips').getAttribute('aria-label'), next: document.querySelector('.mnnext > span:last-child').innerText.trim(),
             act: Math.round(R(document.getElementById('mnAct')).bottom), ih: innerHeight, page: document.documentElement.scrollHeight, board: Math.round(R(bd).width)}; })()""")
         print('Find the square opened:', f)
-        assert f['path'] == '/mini/find' and f['st'] == 'armed' and f['ask'] == f['name'] and f['up'] == 'Mini games | Find the square' and f['lv'] == 'Level 2 of 3', f
+        assert f['path'] == '/mini/find' and f['st'] == 'armed' and f['ask'] == f['name'] and f['up'] == 'Mini games | Find the square' and f['lv'] == 'Level 1 of 3', f
         assert f['kinds'] == 2 and f['co'] == 0 and f['coords'] is True and f['text'] == '' and f['tap'] and f['ans'] == 0 and f['cap'] == 'Tap the square', ('the board in its colours, with no letter and no number on it, and nothing to press but the board', f)
         assert f['rules'] == ['30 seconds, from your first tap', 'A miss costs 3 seconds'] and f['next'] == 'Map reader at 12 in one run' and f['act'] <= f['ih'] and f['page'] <= f['ih'] + 1 and f['board'] >= 400, f
         hush(pg, 0); pg.screenshot(path=str(out / 'mini_find_armed.png'))
@@ -299,15 +377,18 @@ try:
         # a corner tapped by where it is on the screen: the bottom left one is a1 from White's side
         pg.evaluate("Mini._pick = Mini._pick || Mini.pick; Mini.pick = () => 0; S.mg.sq = 0; Mini.ask(S.mg); 0")
         r = pg.evaluate("(() => { const r = document.getElementById('mnb').getBoundingClientRect(); return [r.left + 5, r.bottom - 5, r.right - 5, r.top + 5]; })()")
-        pg.mouse.click(r[0], r[1]); pg.wait_for_timeout(60)
+        free(pg); pg.mouse.click(r[0], r[1]); pg.wait_for_timeout(60)
         assert pg.evaluate("[S.mg.score, S.mg.last.ok, S.mg.last.x]") == [2, True, 0], 'the bottom left corner is a1'
         pg.evaluate("void (Mini.pick = Mini._pick)")
         # a miss: the square tapped is named in red, the one asked is ringed, three seconds go, and no tap is taken meanwhile
-        s2 = pg.evaluate(STATE); i = wrong(pg)
+        s2 = pg.evaluate(STATE); free(pg); i = pg.evaluate("(S.mg.sq + 17) % 64"); xi, yi = pg.evaluate(XY, i); pg.mouse.click(xi, yi)
+        fly = pg.evaluate("(() => { const e = document.querySelector('#mnfx .mnshot'); const k = e.getAnimations()[0].effect.getKeyframes(), n = t => t.match(/-?[\\d.]+/g).slice(0, 2).map(Number), c = document.getElementById('mnClock').getBoundingClientRect(); return {from: n(k[0].transform), to: n(k[k.length - 1].transform), rail: [c.left, c.right, (c.top + c.bottom) / 2]}; })()")
+        assert abs(fly['from'][0] - xi) < 2 and abs(fly['from'][1] - yi) < 2 and fly['rail'][0] <= fly['to'][0] <= fly['rail'][1] and abs(fly['to'][1] - fly['rail'][2]) < 2, ('the shot flies from the square that was tapped to the rail', fly, xi, yi)
+        pg.wait_for_timeout(60)
         s3 = pg.evaluate(STATE); mm = pg.evaluate(MARKS); nm = pg.evaluate(f"Mini.name({i})")
         print('a miss in Find the square:', s3, mm)
         assert s3['score'] == 2 and s3['row'] == 0 and s3['miss'] == 1 and s3['ask'] == s2['ask'] and 2800 <= s2['left'] - s3['left'] <= 3400 and mm == ['bad:' + nm, 'want:' + s2['ask']], (s2, s3, mm)
-        assert pg.evaluate("[document.getElementById('mnCap').innerText, document.getElementById('mnCap').classList.contains('bad'), document.getElementById('mnSay').innerText, (document.querySelector('.mnfloat.pen') || {}).innerText, Sound.last]") == [f'You tapped {nm}', True, f'You tapped {nm}.', '−3s', 'wrong']
+        assert pg.evaluate("[document.getElementById('mnCap').innerText, document.getElementById('mnCap').classList.contains('bad'), document.getElementById('mnSay').innerText, document.querySelectorAll('#mnfx .mnshot').length, Sound.last]") == [f'You tapped {nm}', True, f'You tapped {nm}.', 4, 'wrong']
         x, y = pg.evaluate(XY, None); pg.mouse.click(x, y); pg.wait_for_timeout(40)
         assert pg.evaluate("[S.mg.score, S.mg.n]") == [2, 3], 'no tap is taken while the miss is shown'
         pg.screenshot(path=str(out / 'mini_find_miss.png'))
@@ -326,9 +407,9 @@ try:
         assert pg.evaluate("[S.mg.flip, document.getElementById('mnSide').innerText.trim(), document.querySelectorAll('#mnb .mnco').length]") == [True, 'Black', 0]
         pg.evaluate("Mini._pick = Mini._pick || Mini.pick; Mini.pick = () => 0; S.mg.sq = 0; Mini.ask(S.mg); 0")
         r = pg.evaluate("(() => { const r = document.getElementById('mnb').getBoundingClientRect(); return [r.left + 5, r.bottom - 5, r.right - 5, r.top + 5]; })()")
-        pg.mouse.click(r[2], r[3]); pg.wait_for_timeout(60)
+        free(pg); pg.mouse.click(r[2], r[3]); pg.wait_for_timeout(60)
         assert pg.evaluate("[S.mg.score, S.mg.last.x]") == [1, 0], 'the top right corner is a1 from Black\'s side'
-        pg.evaluate("Mini.pick = () => 63; S.mg.sq = 63; Mini.ask(S.mg); 0"); pg.mouse.click(r[0], r[1]); pg.wait_for_timeout(60)
+        pg.evaluate("Mini.pick = () => 63; S.mg.sq = 63; Mini.ask(S.mg); 0"); free(pg); pg.mouse.click(r[0], r[1]); pg.wait_for_timeout(60)
         assert pg.evaluate("[S.mg.score, S.mg.last.x]") == [2, 63], 'and the bottom left one is h8'
         pg.evaluate("Mini.pick = Mini._pick; Mini.leave(); 0"); pg.wait_for_timeout(300)
 
@@ -336,7 +417,7 @@ try:
         pg.click('.mnbar [data-mnview="x"]'); pg.wait_for_timeout(200); pg.click('[data-mini="find"]'); pg.wait_for_timeout(400); hush(pg, 0)
         assert pg.evaluate("S.mg.flip") is False
         right(pg, 5); e0 = pg.evaluate("S.mg.end")
-        x, y = pg.evaluate(XY, None); pg.mouse.click(x, y); pg.wait_for_timeout(40)
+        free(pg); x, y = pg.evaluate(XY, None); pg.mouse.click(x, y); pg.wait_for_timeout(40)
         t = pg.evaluate("({flip: S.mg.flip, n: S.mg.n, held: S.mg.lock - performance.now(), more: S.mg.end, turn: document.getElementById('mnb').classList.contains('turn'), side: document.getElementById('mnSide').innerText.trim(), ms: Mini.TURNMS})")
         print('Find the square turns:', t)
         assert t['flip'] and t['n'] == 6 and t['turn'] and t['side'] == 'Black' and 300 < t['held'] <= t['ms'] and abs(t['more'] - e0 - t['ms']) < 2, ('the clock waits for the turn', t, e0)
@@ -374,17 +455,17 @@ try:
         hush(pg, 0); pg.screenshot(path=str(out / 'mini_follow_armed.png'))
         # a square it can go to: Yes is right, and the piece goes there
         tg = pg.evaluate("(() => { const G = S.mg; G.tg = Mini.reach(G.pc, G.at)[2]; Mini.ask(G); return G.tg; })()")
-        pg.click('.mnans.y'); pg.wait_for_timeout(350)
+        free(pg); pg.click('.mnans.y'); pg.wait_for_timeout(350)
         o1 = pg.evaluate(PC); print('it can go there:', o1, pg.evaluate(MARKS))
         assert o1['at'] == tg and o1['where'] and o1['score'] == 1 and o1['row'] == 1 and o1['life'] == 1 and not o1['fresh'] and pg.evaluate(MARKS) == ['ok:' + pg.evaluate(f"Mini.name({tg})")] and pg.evaluate("S.mg.state") == 'run', o1
         # a square it can't go to: No is right, and it stays where it is, the square shown all the same
         no = pg.evaluate("(() => { const G = S.mg, r = new Set(Mini.reach(G.pc, G.at)); G.tg = [...Array(64).keys()].find(s => !r.has(s) && s !== G.at); Mini.ask(G); return G.tg; })()")
-        pg.keyboard.press('n'); pg.wait_for_timeout(120)
+        free(pg); pg.keyboard.press('n'); pg.wait_for_timeout(120)
         o2 = pg.evaluate(PC)
         assert o2['at'] == tg and o2['score'] == 2 and o2['row'] == 2 and pg.evaluate(MARKS) == ['no:' + pg.evaluate(f"Mini.name({no})")], ('it stays', o2)
         assert not o2['hid'] and not o2['dark'], 'two right: still lit'
         # three right in a row: the lights go out. The piece is on the board no more, and an answer is worth two
-        pg.keyboard.press('ArrowLeft' if pg.evaluate(RIGHT) == 'y' else 'ArrowRight'); pg.wait_for_timeout(450)
+        free(pg); pg.keyboard.press('ArrowLeft' if pg.evaluate(RIGHT) == 'y' else 'ArrowRight'); pg.wait_for_timeout(450)
         o3 = pg.evaluate(PC); print('three in a row:', o3)
         assert o3['hid'] and o3['dark'] and o3['off'] and o3['x2'] and o3['pdark'] and o3['score'] == 3 and o3['row'] == 3 and o3['where'], ('dark: the piece is where it went, and not drawn', o3)
         assert pg.evaluate("parseFloat(getComputedStyle(document.querySelector('#mnb .mnpc')).opacity)") == 0 and pg.evaluate("parseFloat(getComputedStyle(document.querySelector('#mnb .night')).fillOpacity)") > .3, 'nothing to see but a darkened board'
@@ -392,14 +473,14 @@ try:
         pg.screenshot(path=str(out / 'mini_follow_dark.png'))
         # in the dark, a square it can go to: it goes there unseen, nothing is drawn, and two points come
         tg2 = pg.evaluate("(() => { const G = S.mg; G.tg = Mini.reach(G.pc, G.at)[0]; Mini.ask(G); return G.tg; })()")
-        pg.click('.mnans.y'); pg.wait_for_timeout(300)
+        free(pg); pg.click('.mnans.y'); pg.wait_for_timeout(300)
         o4 = pg.evaluate(PC)
         assert o4['at'] == tg2 and o4['where'] and o4['score'] == 5 and o4['row'] == 4 and o4['hid'] and o4['dark'] and o4['off'] and pg.evaluate(MARKS) == [] and o4['dots'] == 0, ('followed in the head', o4)
         assert pg.evaluate("[S.mg.last.pts, [...document.querySelectorAll('#mnTape i')].map(i => i.className).join('|')]") == [2, 'ok|ok|ok|ok two']
         # a miss in the dark: the lights come back on. The piece where it stood, the squares it can go to, the square asked;
         # three seconds; then it is where it went (it could go there, so it has gone)
         tg3 = pg.evaluate("(() => { const G = S.mg; G.tg = Mini.reach(G.pc, G.at)[1]; Mini.ask(G); return G.tg; })()"); l0 = pg.evaluate("Mini.left()")
-        pg.click('.mnans.n'); pg.wait_for_timeout(120)
+        free(pg); pg.click('.mnans.n'); pg.wait_for_timeout(120)
         o5 = pg.evaluate(PC); up = pg.evaluate(f"""(() => {{ const G = S.mg, p = document.querySelector('#mnb .mnpc'), [x, y] = Mini.sq(G.last.from, G.flip); return {{from: G.last.from, stood: p.style.transform.replace(/ /g, '') === `translate(${{x}}px,${{y}}px)`, marks: {MARKS}, say: document.getElementById('mnSay').innerText,
           hit: [...document.querySelectorAll('.mnans.hit')].map(a => a.dataset.ans), no: [...document.querySelectorAll('.mnans.no')].map(a => a.dataset.ans), left: Mini.left(), reach: Mini.reach(G.last.pc, G.last.from).length, held: G.lock - performance.now()}}; }})()""")
         print('a miss in the dark:', o5, up)
@@ -479,7 +560,7 @@ try:
         assert m['same'] and m['find'] == 4 and m['alone'] == 12 and m['none'] and m['known'], m
 
         # ---- kept across a reload; a link straight to a game opens it ready, and its way back is the games
-        for gid, nm in zip(('colours', 'find', 'follow'), NAMES):
+        for gid, nm in zip(('find', 'colours', 'follow'), NAMES):
             pg.goto(URL + 'mini/' + gid); pg.wait_for_timeout(1200)
             assert pg.evaluate("[S.view, S.mini, S.mg.state, location.pathname, document.getElementById('mnUp').innerText.split('\\n')[1]]") == ['mini', gid, 'armed', '/mini/' + gid, nm], gid
         assert pg.evaluate("[Mini.rd('colours').best, Mini.rd('find').best, Mini.rd('follow').best >= 12, SET.mv]") == [15, 12, True, 'w']
@@ -520,6 +601,21 @@ try:
         assert q.evaluate("[S.mg.hid, document.getElementById('mnb').classList.contains('dark'), parseFloat(getComputedStyle(document.querySelector('#mnb .night')).fillOpacity) > .3]") == [True, True, True]
         q.screenshot(path=str(out / 'mini_dark_follow.png')); dk.close()
 
+        # ---- a reader who asked for less motion, and a player with animations off: nothing flies and nothing shakes. The
+        # piece of the rail that went is shown in red and fades, the tag says what was lost, the run of right answers just goes
+        for how in ('reduced', 'off'):
+            rm = b.new_context(viewport={'width': 1280, 'height': 800}, **({'reduced_motion': 'reduce'} if how == 'reduced' else {})); rm.add_init_script(PATHS)
+            q = rm.new_page(); hook(q, 'motion ' + how); q.goto(URL + 'mini/colours'); q.wait_for_timeout(1200); hush(q, 0)
+            if how == 'off': q.evaluate("setSetting('anim', false)"); q.wait_for_timeout(200)
+            q.evaluate("Mini.setView('w')"); q.wait_for_timeout(200); right(q, 4); wrong(q); q.wait_for_timeout(40)
+            st = q.evaluate("""(() => { const fx = [...document.querySelectorAll('#mnfx > i')], row = document.getElementById('mnRow');
+              return {fx: fx.map(e => e.className.replace(' tnum', '')), tag: (document.querySelector('#mnfx .mntag') || {}).innerText, ouch: document.getElementById('mnb').classList.contains('ouch'), row: [row.hidden, row.classList.contains('lost')],
+                flash: document.getElementById('mnClock').classList.contains('hit'), moves: fx.some(e => e.getAnimations().some(a => a.effect.getKeyframes().some(k => k.transform && k.transform !== 'none')))}; })()""")
+            print(f'a miss with motion {how}:', st)
+            assert sorted(st['fx']) == ['mnslice', 'mntag still'] and st['tag'] == '−3s' and not st['ouch'] and st['row'] == [True, False] and st['flash'] and not st['moves'], (how, st)
+            q.wait_for_timeout(1300); assert q.evaluate("document.querySelectorAll('#mnfx > i').length") == 0, how
+            q.close(); rm.close()
+
         # ---- a phone, and two short ones: the tab's page is a row a game; the header and the tabs step aside for a game,
         # the way back is first on the screen, nothing scrolls sideways, and the question, the board and the answers are on
         # the screen at once. Find the square's board is as wide as the screen lets it be: a square is a thumb wide.
@@ -554,6 +650,9 @@ try:
                     assert L['upTop'] < L['askTop'] < L['actBottom'] <= L['ih'] and all(a[0] >= 130 and a[1] >= 56 for a in L['ans']) and L['kbd'] == 0, (w, gid, 'everything a run needs is on the screen, the answers a thumb wide', L)
                     right(m, 1, touch=True); wrong(m, touch=True)
                     assert m.evaluate("[S.mg.state, S.mg.right, S.mg.miss.length]") == ['run', 1, 1], (w, gid)
+                m.wait_for_selector('#mnfx .mntag', state='attached', timeout=1500)
+                fxp = m.evaluate("(() => { const t = document.querySelector('#mnfx .mntag').getBoundingClientRect(), c = document.getElementById('mnClock').getBoundingClientRect(); return [t.left >= 0 && t.right <= innerWidth, Math.abs((t.top + t.bottom) / 2 - (c.top + c.bottom) / 2) < 14, document.querySelectorAll('#mnfx .mnshard').length >= 3, Math.max(document.documentElement.scrollWidth, document.getElementById('app').scrollWidth) <= innerWidth]; })()")
+                assert fxp == [True, True, True, True], (w, gid, 'the miss lands on the rail, inside the screen', fxp)
                 assert m.evaluate("pageY()") == 0, (w, gid, 'the page stays where it is')
                 if w == 390: m.screenshot(path=str(out / f'mini_phone_{gid}.png'))
                 free(m); end_run(m); hush(m, 100)

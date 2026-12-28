@@ -33,12 +33,12 @@
    sixty-four squares, a1 first; for Follow the piece its four pieces, rook, bishop, knight, queen). Nothing of a run
    is stored before it is over. */
 const MINI = [
-  {id: 'colours', name: 'Light or dark?', skill: 'Colours', level: 1, secs: 30, unit: ['square', 'squares'],
-    line: 'A square is named. Say its colour.',
-    how: ['The corner square a1 is dark, and h1 is light', 'One step along a row or a file flips the colour', 'A diagonal keeps its colour all the way']},
-  {id: 'find', name: 'Find the square', skill: 'Squares', level: 2, secs: 30, unit: ['square', 'squares'],
+  {id: 'find', name: 'Find the square', skill: 'Squares', level: 1, secs: 30, unit: ['square', 'squares'],
     line: 'A square is named. Tap it on a board with no letters and no numbers.',
     how: ['As White, a1 is the corner by your left hand. As Black it is the far corner on your right', 'The letters run a to h from White\'s left, the numbers 1 to 8 away from White', 'Know the middle first: d4, e4, d5, e5']},
+  {id: 'colours', name: 'Light or dark?', skill: 'Colours', level: 2, secs: 30, unit: ['square', 'squares'],
+    line: 'A square is named. Say its colour.',
+    how: ['The corner square a1 is dark, and h1 is light', 'One step along a row or a file flips the colour', 'A diagonal keeps its colour all the way']},
   {id: 'follow', name: 'Follow the piece', skill: 'Pieces', level: 3, secs: 45, unit: ['point', 'points'],
     line: 'A piece goes from square to square. Say where it can go, then follow it in the dark.',
     how: ['A rook keeps its letter or its number', 'A bishop keeps its colour: one letter and one number at a time', 'A knight lands on the other colour: two one way, one the other', 'A queen is a rook and a bishop in one']}
@@ -57,6 +57,7 @@ function mgMerge(o, r){
 }
 const Mini = {
   MISS: 3, OK: 10, TURN: 6, TURNMS: 520, LIFE: 6, DARK: 3, PCS: 'rbnq', T: 0,
+  GAP: 150,               // a new question takes no answer for this long: less than anyone needs to read it, more than a finger's second tap
   HOLD: {colours: 650, find: 900, follow: 1300},      // how long a miss stays up
   rand: Math.random,      // (a test deals its own)
   flipNext: false,        // Both: the side the next run starts from
@@ -134,14 +135,14 @@ const Mini = {
   open(id){ if (!this.game(id)) return; S.mini = id; this.arm(); go('mini', {top: true}); },
   again(){ if (!S.mini) return; this.arm(); render(); },
   halt(){ clearInterval(this.T); this.T = 0; if (S.mg) clearTimeout(S.mg.lockT); },
-  drop(){ this.halt(); S.mg = null; S.mini = null; },
+  drop(){ this.halt(); this.fxClear(); S.mg = null; S.mini = null; },
   leave(){ this.drop(); go('mini', {top: true}); },
   sync(){ if (S.view !== 'mini' && (S.mini || S.mg)) this.drop(); },
 
   // ---- a run. armed: the first question is up and the clock waits for the first answer; run; done
   arm(){
     this.halt(); const g = this.game(S.mini);
-    const G = S.mg = {id: g.id, state: 'armed', score: 0, right: 0, row: 0, best: 0, n: 0, miss: [], log: [], tape: [], yn: [], end: 0, lock: 0, flip: this.startFlip(), last: null, hold: false, top: false, sq: null};
+    const G = S.mg = {id: g.id, state: 'armed', score: 0, right: 0, row: 0, best: 0, n: 0, miss: [], log: [], tape: [], yn: [], end: 0, lock: 0, asked: performance.now(), flip: this.startFlip(), last: null, hold: false, top: false, sq: null};
     this.deal(G);
   },
   // the next thing to ask. True when the board turns for it (Both: every TURN squares, or with a new piece)
@@ -187,6 +188,20 @@ const Mini = {
     if (!pool.length) pool = reach;
     G.tg = pool[Math.floor(this.rand() * pool.length)]; G.yn.push(set.has(G.tg));
   },
+  // ---- an answer from a hand. Two things keep one press from answering two questions. A key held down is one press
+  // however long it is held: its repeats answer nothing, and the same key answers again only once it has been let go
+  // (press: the browser's own word for a repeat, a key that never came up, or one that "came up" and went down in the
+  // same instant, which is how some systems report a repeat). And a question takes no answer in its first GAP
+  // milliseconds, from a key, a button or a tap: nobody reads a square that fast, so whatever lands then was meant for
+  // the question before.
+  keys: {},
+  press(e){
+    const now = performance.now(), k = e.code || e.key, st = this.keys[k] || (this.keys[k] = {down: false, at: -1e9, up: -1e9});
+    const again = !!e.repeat || (st.down && now - st.at < 1000) || now - st.up < 25;
+    st.down = true; st.at = now; return !again;
+  },
+  release(e){ const st = this.keys[e.code || e.key]; if (st){ st.down = false; st.up = performance.now(); } },
+  take(x){ const G = S.mg; if (!G || performance.now() - (G.asked || 0) < this.GAP) return false; this.answer(x); return true; },
   // an answer: 'l' or 'd' (Light or dark?), a square's number (Find the square), 'y' or 'n' (Follow the piece)
   answer(x){
     const G = S.mg, now = performance.now(); if (!G || G.state === 'done' || now < G.lock) return;
@@ -205,7 +220,7 @@ const Mini = {
     }
     L.pts = ok ? pts : 0; G.n++; G.last = L; G.tape.push(!ok ? 'bad' : pts === 2 ? 'ok two' : 'ok');
     if (ok){ G.right++; G.score += pts; G.row++; G.best = Math.max(G.best, G.row); Sound.play('move'); }
-    else { G.row = 0; G.end -= this.MISS * 1000; Sound.play('wrong'); }
+    else { L.lost = G.row; G.row = 0; G.end -= this.MISS * 1000; Sound.play('wrong'); }
     const hold = ok ? 0 : this.HOLD[G.id];
     G.hold = !!hold; this.show(G);
     const next = () => { if (S.mg !== G || G.state !== 'run') return; G.hold = false; const turn = this.deal(G); if (turn) this.turn(G); this.ask(G, turn); };
@@ -285,15 +300,64 @@ const Mini = {
     const host = document.querySelector('#view .mnpts'); if (!host || reduced) return;
     const p = document.createElement('span'); p.className = 'mnfloat tnum ' + cls; p.textContent = text; p.setAttribute('aria-hidden', 'true'); host.appendChild(p); setTimeout(() => p.remove(), 850);
   },
+  // ---- a miss, on the clock. The seconds it costs are a piece of the rail, and the miss is seen to take it: a shot
+  // flies from the wrong answer to the rail, the piece breaks off in shards that fall away, a tag on the rail says what
+  // was lost, the board's edge flashes and the board jolts. All of it is drawn in a layer of its own over the page
+  // (#mnfx, fixed to the screen, takes no pointer), so nothing in the stage changes size or place. With animations off,
+  // or for a reader who asked for less motion, the piece goes red and fades and the tag shows: nothing flies.
+  fx(){ let f = document.getElementById('mnfx'); if (!f){ f = document.createElement('div'); f.id = 'mnfx'; f.className = 'mnfx'; f.setAttribute('aria-hidden', 'true'); document.body.appendChild(f); } return f; },
+  fxClear(){ const f = document.getElementById('mnfx'); if (f) f.innerHTML = ''; (this.fxT || []).forEach(clearTimeout); this.fxT = []; },
+  hit(G, L){
+    const c = document.getElementById('mnClock'), b = document.getElementById('mnb'); if (!c || !b) return;
+    const r = c.getBoundingClientRect(), br = b.getBoundingClientRect(), total = this.game(G.id).secs * 1000, ms = Math.max(0, G.end - performance.now());
+    if (r.width < 40) return;
+    const f1 = Math.min(1, ms / total), f0 = Math.min(1, (ms + this.MISS * 1000) / total);       // what is left, and what was
+    const w = Math.max(8, (f0 - f1) * r.width), x0 = Math.min(r.left + f1 * r.width, r.right - w), cx = x0 + w / 2, cy = r.top + r.height / 2;
+    const fx = this.fx(), still = reduced || !SET.anim; if (!fx.firstChild) this.fxT = [];
+    const later = (fn, ms) => { (this.fxT = this.fxT || []).push(setTimeout(fn, ms)); };
+    const add = (cls, css, life) => { const e = document.createElement('i'); e.className = cls; for (const k in css) e.style[k] = typeof css[k] === 'number' ? css[k] + 'px' : css[k]; fx.appendChild(e); later(() => e.remove(), life); return e; };
+    const tag = () => add('mntag tnum' + (still ? ' still' : ''), {left: Math.max(r.left + 40, Math.min(r.right - 40, cx)), top: cy}, 1000).textContent = `−${this.MISS}s`;
+    c.classList.remove('hit'); void c.offsetWidth;
+    if (still){ c.classList.add('hit'); add('mnslice', {left: x0, top: r.top, width: w, height: r.height}, 700); tag(); return; }
+    // where the shot starts: the answer that was wrong (the square tapped, or the button pressed)
+    let from = [br.left + br.width / 2, br.bottom];
+    if (G.id === 'find'){ const [x, y] = this.sq(L.x, G.flip); from = [br.left + (x + 50) / 800 * br.width, br.top + (y + 50) / 800 * br.height]; }
+    else { const a = document.querySelector(`#view .mnans[data-ans="${L.x}"]`); if (a){ const ar = a.getBoundingClientRect(); from = [ar.left + ar.width / 2, ar.top + ar.height / 2]; } }
+    const dx = cx - from[0], dy = cy - from[1], dist = Math.hypot(dx, dy) || 1, T = Math.round(Math.max(110, Math.min(210, dist / 3)));
+    const bend = dist * .14 * (dx < 0 ? 1 : -1), mx = from[0] + dx * .55 - dy / dist * bend, my = from[1] + dy * .55 + dx / dist * bend;
+    // until the shot lands the rail looks whole: the piece is still there, in the rail's own colour
+    add('mnghost', {left: x0, top: r.top, width: w, height: r.height, background: getComputedStyle(c.firstElementChild).backgroundColor}, T);
+    for (let k = 0; k < 4; k++) add('mnshot' + (k ? ' tail' : ''), {left: 0, top: 0}, T + 60).animate(
+      [{transform: `translate(${from[0]}px,${from[1]}px) scale(${.5 - k * .08})`, opacity: k ? .5 - k * .1 : 1}, {transform: `translate(${mx}px,${my}px) scale(${1 - k * .16})`, offset: .55}, {transform: `translate(${cx}px,${cy}px) scale(${1.15 - k * .2})`, opacity: k ? 0 : 1}],
+      {duration: T, delay: k * 16, easing: 'cubic-bezier(.45,0,.85,.55)', fill: 'both'});
+    later(() => {
+      if (!document.getElementById('mnClock')) return;
+      c.classList.add('hit');
+      const n = Math.max(3, Math.min(7, Math.round(w / 9))), g = 1500;
+      for (let k = 0; k < n; k++){
+        const vx = (this.rand() - .35) * 230, vy = -70 - this.rand() * 150, spin = (this.rand() - .5) * 540, D = 620 + this.rand() * 160, at = t => `translate(${(vx * t).toFixed(1)}px,${(vy * t + g * t * t / 2).toFixed(1)}px) rotate(${(spin * t).toFixed(0)}deg) scale(${(1 + t * 1.1).toFixed(2)})`;
+        add('mnshard', {left: x0 + k * w / n, top: r.top, width: Math.ceil(w / n), height: r.height}, D + 40).animate(
+          [0, .25, .5, .75, 1].map(q => ({transform: at(q * D / 1000), opacity: q < .6 ? 1 : 1 - (q - .6) / .4, offset: q})), {duration: D, easing: 'linear', fill: 'both'});
+      }
+      add('mnboom', {left: cx, top: cy}, 460); tag();
+      add('mnvig', {left: br.left, top: br.top, width: br.width, height: br.height, borderRadius: getComputedStyle(b).borderRadius}, 560);
+      b.classList.remove('ouch'); void b.offsetWidth; b.classList.add('ouch'); later(() => { const x = document.getElementById('mnb'); if (x) x.classList.remove('ouch'); }, 340);
+    }, T);
+  },
   // the answer just given: the score, the board, the answers' own colours, the words
   show(G){
     const L = G.last, root = document.querySelector('#view .mngame'), b = document.getElementById('mnb'); if (!root || !b || !L) return;
     const sc = document.getElementById('mnScore');
     if (sc){ sc.textContent = G.score; if (L.ok && !reduced){ sc.classList.remove('bump'); void sc.offsetWidth; sc.classList.add('bump'); } }
-    const row = document.getElementById('mnRow'); if (row){ row.hidden = G.row < 3; row.lastElementChild.textContent = G.row; }
+    const row = document.getElementById('mnRow');
+    if (row){ clearTimeout(this.rt); row.classList.remove('lost');
+      // a run of right answers that a miss ends: its flame goes out and drops, it doesn't just vanish
+      if (!L.ok && L.lost >= 3 && !reduced && SET.anim){ row.hidden = false; row.lastElementChild.textContent = L.lost; void row.offsetWidth; row.classList.add('lost');
+        this.rt = setTimeout(() => { const r = document.getElementById('mnRow'); if (r){ r.classList.remove('lost'); r.hidden = !S.mg || S.mg.row < 3; if (S.mg) r.lastElementChild.textContent = S.mg.row; } }, 540); }
+      else { row.hidden = G.row < 3; row.lastElementChild.textContent = G.row; } }
     const tape = document.getElementById('mnTape'); if (tape) tape.insertAdjacentHTML('beforeend', `<i class="${G.tape[G.tape.length - 1]}"></i>`);
     if (L.pts === 2) this.float('+2', 'up');
-    if (!L.ok){ this.float(`−${this.MISS}s`, 'pen'); const c = document.getElementById('mnClock'); if (c){ c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); } }
+    if (!L.ok) this.hit(G, L);
     if (G.id === 'colours'){ b.querySelectorAll('.q.on').forEach(q => q.classList.remove('on')); const q = b.querySelector(`.q[data-q="${L.i}"]`); if (q) q.classList.add('on'); }
     if (G.id === 'follow'){
       if (!L.ok){ b.classList.remove('dark'); const p = b.querySelector('.mnpc'); if (p) p.classList.remove('off'); b.querySelector('.mndots').innerHTML = this.dotsSVG(this.reach(L.pc, L.from), G.flip); }
@@ -312,6 +376,7 @@ const Mini = {
   // the next question: the plate, and what of the last answer stays on the board (a turn has drawn the board itself)
   ask(G, turned){
     const a = document.getElementById('mnAsk'), b = document.getElementById('mnb');
+    G.asked = performance.now();
     if (a){ a.innerHTML = this.askHTML(G); a.classList.toggle('dark', !!G.hid); }
     if (b && !turned){
       if (G.id === 'follow'){ b.querySelector('.mndots').innerHTML = ''; if (!G.last || !G.last.ok) b.querySelector('.mnmk').innerHTML = ''; this.drawPiece(G); b.classList.toggle('dark', !!G.hid); }
@@ -391,7 +456,7 @@ const Mini = {
       </div>
       <div class="ccol"><div class="dpanel mnpanel">${this.panelHTML(g, G, R)}</div></div></div>`;
     document.getElementById('mnUp').onclick = () => this.leave();
-    view.querySelectorAll('.mnans').forEach(b => b.onclick = () => this.answer(b.dataset.ans));
+    view.querySelectorAll('.mnans').forEach(b => b.onclick = () => this.take(b.dataset.ans));
     const ag = document.getElementById('mnAgain'); if (ag) ag.onclick = () => this.again();
     const p = document.querySelector('#mnb .mnpc'); if (p) p.dataset.pid = G.pid;
     // Find the square: a tap on the board is the answer, read from where it lands (a mouse answers as its button goes
@@ -399,7 +464,7 @@ const Mini = {
     const bd = document.getElementById('mnb'); let at = 0;
     const tap = e => { const X = S.mg; if (!X || X.id !== 'find' || X.state === 'done') return;
       const r = bd.getBoundingClientRect(), c = Math.floor((e.clientX - r.left) / r.width * 8), k = Math.floor((e.clientY - r.top) / r.height * 8); if (c < 0 || c > 7 || k < 0 || k > 7) return;
-      e.preventDefault(); this.answer((X.flip ? k : 7 - k) * 8 + (X.flip ? 7 - c : c)); };
+      e.preventDefault(); this.take((X.flip ? k : 7 - k) * 8 + (X.flip ? 7 - c : c)); };
     bd.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0){ at = performance.now(); tap(e); } });
     bd.addEventListener('click', e => { if (performance.now() - at > 400) tap(e); });
     this.wireView();
@@ -407,13 +472,19 @@ const Mini = {
   }
 };
 // the keys: ← or L for light, → or D for dark; ← or Y for yes, → or N for no; Enter or the space bar plays again once
-// a run is over
+// a run is over. A press counts once (Mini.press): a key held down, and its repeats, answer nothing more, and they are
+// kept from pressing a button that has the focus too (a held Enter clicks it again and again).
 document.addEventListener('keydown', e => {
+  const fresh = Mini.press(e);
   if (S.view !== 'mini' || !S.mini || !S.mg || e.metaKey || e.ctrlKey || e.altKey || Nav.sheet()) return;
   const t = e.target, tag = t && t.tagName ? t.tagName : '';
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
+  if (!fresh){ if ((e.key === 'Enter' || e.key === ' ' || /^Arrow(Left|Right)$/.test(e.key)) && !(t.closest && t.closest('.mnpanel'))) e.preventDefault(); return; }
   if (S.mg.state === 'done'){ if ((e.key === 'Enter' || e.key === ' ') && !/^(BUTTON|A|SUMMARY)$/.test(tag)){ e.preventDefault(); Mini.again(); } return; }
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, left = k === 'ArrowLeft', right = k === 'ArrowRight';
   const c = S.mg.id === 'colours' ? (left || k === 'l' ? 'l' : right || k === 'd' ? 'd' : null) : S.mg.id === 'follow' ? (left || k === 'y' ? 'y' : right || k === 'n' ? 'n' : null) : null;
-  if (c){ e.preventDefault(); Mini.answer(c); }
-});
+  if (c){ e.preventDefault(); Mini.take(c); }
+}, true);
+document.addEventListener('keyup', e => Mini.release(e), true);
+window.addEventListener('blur', () => { Mini.keys = {}; });
+
