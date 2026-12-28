@@ -203,7 +203,15 @@
   .setseg button{font-size:13px;padding:8px 3px} .sndrow{grid-template-columns:minmax(0,1fr)}      /* Hear it goes under the three sounds, so each is a target */
   .controls:has(> :nth-child(6)) .ctl{width:42px} .controls .ctl.flip{margin-left:2px}      /* six still fit across 320, the flip a little apart */
 }
-/* the narrowest phones: a mini game's side is its king alone, so the question keeps its room */
+/* the narrowest phones: a mini game's side is its king alone, so the question keeps its room. Follow the piece's
+   question is the widest (the piece, the arrow, the square), so there the word goes a little sooner */
 @media (max-width:359px){
   .mnside b{display:none} .mnside{padding:0 4px}
+}
+@media (max-width:389px){
+  .g-follow .mnside b{display:none} .g-follow .mnside{padding:0 4px}
+}
+/* and up to there its question and its side sit a little closer, so the word has room whatever font has loaded */
+@media (min-width:390px) and (max-width:640px){
+  .g-follow .mnask{padding:0 12px;gap:6px} .g-follow .mnside{padding:0 8px 0 4px;gap:6px}
 }

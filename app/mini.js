@@ -263,7 +263,9 @@ const Mini = {
     const b = document.getElementById('mnb'); if (!b) return;
     b.className = this.boardCls(G); b.innerHTML = this.boardOf(G);
     const p = b.querySelector('.mnpc'); if (p) p.dataset.pid = G.pid;
-    if (spin){ void b.offsetWidth; b.classList.add('turn'); }
+    clearTimeout(this.TT);
+    // the spin's class goes when the spin is over: left on, everything marked on the board afterwards faded in late
+    if (spin){ void b.offsetWidth; b.classList.add('turn'); this.TT = setTimeout(() => { const x = document.getElementById('mnb'); if (x) x.classList.remove('turn'); }, this.TURNMS + 30); }
   },
   // the piece on the board: where it stands now, lit or dark (a new piece jumps there, the same one slides)
   drawPiece(G){
