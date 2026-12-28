@@ -674,28 +674,54 @@ with sync_playwright() as p:
         q.evaluate("Coach.hush(); document.querySelectorAll('#lvup, .xpf').forEach(e => e.remove()); document.querySelector('#toast').hidden = true; document.querySelector('[data-bkopen=\"c:w:qgslav\"]').scrollIntoView({block: 'start'}); pageBy(-284)"); q.wait_for_timeout(300); q.mouse.move(1279, 999)
         save(q.screenshot(), 'book.png')
         c.close()
-        # Mini games: Light or dark? in play (a square answered, the next one asked, the board blank), and the end of a
-        # run (the board back, the misses ringed, a new best, the squares missed most, the next badge)
+        # Mini games: the three games (mini.png), Light or dark? in play on its blank board (mini-colours.png), Find the
+        # square from Black's side after a miss (mini-find.png), Follow the piece in the dark (mini-follow.png), and
+        # the end of a run (mini-end.png). What is dealt comes from a seeded generator, so the pictures stay the same.
         c = b.new_context(viewport={'width': 1280, 'height': 800}, device_scale_factor=2); local_fonts(c)
         q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(app + '#mini'); q.wait_for_function("typeof Mini !== 'undefined' && typeof COURSE !== 'undefined'"); q.wait_for_timeout(900)
-        deal = [36, 12, 54, 27, 9, 61, 18, 44, 3, 33, 22, 50, 15, 40, 6, 58, 29, 47, 10, 35, 20, 52, 1, 38, 25, 62]
-        q.evaluate("""(deal) => { Prog.d.mg = {colours: {n: 6, ok: 4, best: 14, row: 11, at: Date.now() - 864e5, r: Array(64).fill(1), w: Array(64).fill(0)}};
-          for (const [i, n] of [[9, 3], [50, 2], [38, 2]]) Prog.d.mg.colours.w[i] = n;
-          Prog.d.lvl = Level.n(); Prog.save(); Badges.queue = []; Coach.mark('tab-mini'); Coach.mark('tab-mini-colours');
-          let k = 0; Mini.pick = () => deal[k++ % deal.length]; Mini.open('colours'); Coach.hush(); }""", deal)
-        q.wait_for_function("S.mg && S.mg.state === 'armed'"); q.wait_for_timeout(300)
+        q.evaluate("""(() => { const now = Date.now() - 864e5;
+          Prog.d.mg = {colours: {n: 6, ok: 4, best: 14, row: 11, at: now, r: Array(64).fill(2), w: Array(64).fill(0)}, find: {n: 4, ok: 2, best: 13, row: 7, at: now, r: Array(64).fill(1), w: Array(64).fill(0)},
+            follow: {n: 3, ok: 1, best: 11, row: 6, at: now, r: [9, 7, 4, 6], w: [1, 3, 5, 2]}};
+          for (const [i, n] of [[9, 3], [50, 2], [38, 2], [14, 1], [57, 1]]) Prog.d.mg.colours.w[i] = n;
+          for (const [i, n] of [[6, 3], [62, 2], [15, 2], [49, 1], [1, 1], [57, 2]]) Prog.d.mg.find.w[i] = n;
+          Prog.d.lvl = Level.n(); Prog.save(); Badges.queue = []; ['', '-colours', '-find', '-follow'].forEach(k => Coach.mark('tab-mini' + k));
+          let a = 20261227; Mini.rand = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+          setSetting('mv', 'x'); Mini.flipNext = false; go('mini'); Coach.hush(); })()""")
+
+        def clean():
+            q.evaluate("Coach.hush(); Badges.queue = []; document.querySelectorAll('#lvup, .xpf, .burst').forEach(e => e.remove()); document.querySelector('#toast').hidden = true"); q.mouse.move(1279, 799)
+
+        def at(i):
+            return q.evaluate("(i) => { const r = document.getElementById('mnb').getBoundingClientRect(), [x, y] = Mini.sq(i, S.mg.flip); return [r.left + (x + 50) / 800 * r.width, r.top + (y + 50) / 800 * r.height]; }", i)
 
         def ans(ok=True):
-            q.click('.mnans.' + q.evaluate("(ok) => (Mini.dark(S.mg.sq) === ok ? 'd' : 'l')", ok)); q.wait_for_timeout(60)
-        for _ in range(7): ans()
-        q.evaluate("S.mg.end = performance.now() + 21400; Coach.hush(); document.querySelectorAll('#lvup, .xpf').forEach(e => e.remove())"); settle(q, 250)
-        save(q.screenshot(), 'mini.png')
-        for k in range(12):
-            ans(k not in (4, 9))
-            if k in (4, 9): q.wait_for_timeout(720)
+            g = q.evaluate("S.mg.id")
+            if g == 'colours': q.click('.mnans.' + q.evaluate("(ok) => (Mini.dark(S.mg.sq) === ok ? 'd' : 'l')", ok))
+            elif g == 'follow': q.click('.mnans.' + q.evaluate("(ok) => (Mini.reach(S.mg.pc, S.mg.at).includes(S.mg.tg) === ok ? 'y' : 'n')", ok))
+            else: q.mouse.click(*at(q.evaluate("(ok) => ok ? S.mg.sq : (S.mg.sq + 9) % 64", ok)))
+            q.wait_for_timeout(90)
+
+        def free():
+            q.wait_for_function("performance.now() >= S.mg.lock", timeout=6000); q.wait_for_timeout(80)
+
+        def play(g):
+            q.evaluate("(g) => { Mini.open(g); Coach.hush(); }", g); q.wait_for_function("S.mg && S.mg.state === 'armed'"); q.wait_for_timeout(300)
+        clean(); settle(q, 300); save(q.screenshot(), 'mini.png')
+        play('colours')
+        for _ in range(5): ans()
+        q.evaluate("S.mg.end = performance.now() + 21400"); clean(); settle(q, 300); save(q.screenshot(), 'mini-colours.png')
+        q.evaluate("Mini.leave()"); q.wait_for_timeout(300)
+        play('find')                               # Both started from White's side just now, so this run starts from Black's
+        for _ in range(4): ans()
+        ans(False); q.evaluate("S.mg.end = performance.now() + 19800"); clean(); settle(q, 260); save(q.screenshot(), 'mini-find.png')
+        q.evaluate("Mini.leave()"); q.wait_for_timeout(300)
+        play('follow')
+        for _ in range(5): ans(); free()
+        q.wait_for_function("S.mg.hid", timeout=4000); q.evaluate("S.mg.end = performance.now() + 31200"); clean(); settle(q, 500); save(q.screenshot(), 'mini-follow.png')
+        for k in range(7):
+            ans(k != 3); free()
         q.evaluate("S.mg.end = performance.now() + 50"); q.wait_for_function("S.mg && S.mg.state === 'done'", timeout=4000); q.wait_for_timeout(1900)
-        q.evaluate("Coach.hush(); Badges.queue = []; document.querySelectorAll('#lvup, .xpf, .burst').forEach(e => e.remove()); document.querySelector('#toast').hidden = true"); settle(q, 400)
-        save(q.screenshot(), 'mini-end.png')
+        clean(); settle(q, 400); save(q.screenshot(), 'mini-end.png')
         c.close()
     finally:
         site.stop()

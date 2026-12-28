@@ -49,8 +49,11 @@ const Help = {
         ['What is Practise?', ['Every kind of ending at your level: pick the ones you want, or Everything. Easier and Harder move the level.']]
       ]],
       ['mini', 'Mini games', [
-        ['What are the mini games?', ['Short games on their own tab that train you to see the board without looking at it.', 'Your best in each is kept with your progress, on every device.']],
-        ['How does Light or dark? work?', ['A square is named: say whether it is a light square or a dark one. The board beside it has gone blank, and each square you answer shows in its colour.', 'You have 30 seconds from your first answer, and a miss costs 3 of them. Squares you have missed come up more often.', 'To see it: the corner square a1 is dark, one step along a row or a file flips the colour, and a diagonal keeps it.']]
+        ['What are the mini games?', ['Three short games on their own tab that train you to see the board in your head, each a little harder than the last.', 'In all of them the clock starts with your first answer, and a miss costs 3 seconds.', 'Your best in each is kept with your progress, on every device.']],
+        ['How does Light or dark? work?', ['A square is named: say whether it is a light square or a dark one. The board has gone blank, and each square you answer shows in its colour.', 'Squares you have missed come up more often.', 'To see it: the corner square a1 is dark, one step along a row or a file flips the colour, and a diagonal keeps it.']],
+        ['How does Find the square work?', ['A square is named: tap it. The board has no letters and no numbers.', 'A miss names the square you tapped and rings the right one.', 'As White, a1 is the corner by your left hand. As Black it is the far corner on your right.']],
+        ['How does Follow the piece work?', ['One piece is on the board and a square is named. Yes if the piece can go there in one move, and then it does go there.', 'Three right in a row and the piece goes dark: it still moves, but you have to follow it in your head. Answers in the dark count double.', 'A miss puts the lights back on and shows the squares it could reach. A new piece comes every six questions.']],
+        ['Can I see the board from Black\'s side?', ['Yes: <b>Play as</b>, on the Mini games page and beside every game. White, Black, or Both.', 'With Both the board turns as you play: every six squares, or with each new piece. The side you are on is named beside the question, and the strip under the board is its colour.']]
       ]],
       ['progress', 'Streaks, levels, ratings and the shop', [
         ['How does the streak work?', ['A day with five lines played counts: today\'s five, or any five.', 'Miss up to three days in a row and the streak is on hold, not lost: play five lines and it carries on.']],
@@ -76,7 +79,7 @@ const Help = {
       ]]
     ];
   },
-  KEYS: [['← →', 'Back or forward one move (during a drill too: back through the moves so far)'], ['Home End', 'The first or the last move'], ['F', 'Flip the board (the board with the engine)'], ['Enter', 'The next practice game (Sandbox), or another run of a mini game'], ['← L', 'Light (Light or dark?)'], ['→ D', 'Dark (Light or dark?)'], ['Esc', 'Close a sheet'], ['?', 'This help'],
+  KEYS: [['← →', 'Back or forward one move (during a drill too: back through the moves so far)'], ['Home End', 'The first or the last move'], ['F', 'Flip the board (the board with the engine)'], ['Enter', 'The next practice game (Sandbox), or another run of a mini game'], ['← L', 'Light (Light or dark?)'], ['→ D', 'Dark (Light or dark?)'], ['← Y', 'Yes (Follow the piece)'], ['→ N', 'No (Follow the piece)'], ['Esc', 'Close a sheet'], ['?', 'This help'],
     ['Right-drag', 'Draw an arrow (Shift: green, Alt: blue)'], ['Right-click', 'Mark a square'], ['Click', 'Clear what you drew']],
   sheet(){ return document.getElementById('helpSheet'); },
   isOpen(){ const h = this.sheet(); return !!h && !h.hidden; },

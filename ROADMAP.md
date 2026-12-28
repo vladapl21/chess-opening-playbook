@@ -104,6 +104,16 @@ Facts that shape the design:
 - **Next.** The house player's own question after the rook mate could be a short step of its own; a Train session could end with a position from its spot.
 
 
+## Phase 1.52: three mini games, from both sides of the board (done, December 28)
+
+- **What was wrong.** The first mini game worked, but its look could be improved a lot: a plain board with a small clock and a count beside it. And one game, seen only from White's side, is not yet training for playing blindfold.
+- **One stage for every game.** Over the board: whose side it is seen from, the thing asked in large type on a dark plate, and the score with the run of right answers beside it. The clock is a rail along the board's top edge, the strip under the board is the colour of the side that sits there, and the answers are large tiles (for Light or dark?, the two colours themselves). The tab's page is a card a game with a picture of it and its level as pips; the panel has the run as dots, a small map of the squares missed and the next badge. The rows round the board keep their height at every width, so the board is as large as the screen allows and never changes size during a run.
+- **Find the square.** A square is named: tap it on a board with no letters and no numbers. A miss names the square tapped and rings the one asked.
+- **Follow the piece**, the harder one, with a piece on the board. A square is named: can the piece go there in one move? If it can, it goes. Three right in a row and it goes dark: the piece is not drawn, the board dims, and it is followed in the head for double points. A miss puts the lights back on with the piece and the squares it could reach. A new piece every six questions.
+- **Both sides.** **Play as** White, Black or Both is one setting for all three. With Both, the default, a run starts from the other side than the last, and the board turns as it goes (every six squares, or with a new piece): one spin with the clock stopped, the side named beside the question and the strip under the board changing colour.
+- **What it earns.** As before: a few points for a run that scores ten, three badges a game, no rating. The records and the side played from follow the account.
+- **Next.** Two pieces followed at once; the squares between two pieces; a short line of moves heard and the final square of a piece named; a position shown for a few seconds and then rebuilt. A sound for each answer that says the square aloud would let Follow the piece be played with the eyes shut.
+
 ## Phase 1.51: the engine at the end of a unit, and a tab of mini games (done, December 27)
 
 - **What was wrong.** A step of a course unit never showed the engine, at the end of the unit either: a step that was over was not a finished line, so there was nothing to step back through and nothing to ask the engine about.

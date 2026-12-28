@@ -1,21 +1,47 @@
-/* ---- Mini games (the tab `mini`): short games for seeing the board without looking at it. The tab's page lists
-   them (MINI: one so far, and a card alone is the page's hero); a game is a place deeper (S.mini: its id) with the way
-   back over its panel, and on a phone the header and the tabs step aside for it as for any board in play. A game
-   lives only on its own page: left, its run is over (Mini.sync, from render).
+/* ---- Mini games (the tab `mini`): short games for seeing the board without looking at it, each a little harder than
+   the last. The tab's page lists them (MINI) under the one control they share, Play as; a game is a place deeper
+   (S.mini: its id) with the way back over its panel, and on a phone the header and the tabs step aside for it as for
+   any board in play. A game lives only on its own page: left, its run is over (Mini.sync, from render).
 
-   Light or dark? (`colours`). A square is named and the answer is its colour. The board beside the question has gone
-   blank: every square the tone between the two, so nothing on it gives the answer away. A square that is answered
-   shows in its own colour where it stands, ringed green or red, until the next answer. Thirty seconds from the first
-   answer (the clock waits for it: no countdown), and a miss costs three of them and a moment in which the right
-   colour shows. Squares missed before come up more often. At the end the whole board is back, the misses ringed.
+   One shape for all of them. Over the board: whose side the board is seen from, the thing asked on a dark plate, the
+   score. The clock is a rail along the board's top edge, and the strip under the board is the colour of the side that
+   sits there. The clock waits for the first answer (no countdown), a miss costs three seconds and a moment in which
+   the truth shows, and at the end the board says what was missed.
+
+   Light or dark? (`colours`). A square is named and the answer is its colour: the two answers are the two colours.
+   The board has gone blank, every square the tone between the two, so nothing on it gives the answer away; the square
+   answered shows in its own colour where it stands until the next answer.
+
+   Find the square (`find`). A square is named and the answer is a tap on it, on a board with no letters and no
+   numbers. A miss names the square that was tapped and rings the one that was asked.
+
+   Follow the piece (`follow`). One piece on the board and a square named: can it go there in one move? If it can it
+   goes, so the piece travels. Three right in a row and it goes dark: the piece is no longer drawn and has to be
+   followed in the head, each answer worth two. A miss puts the lights back on, with the piece, its squares and the
+   square asked. A new piece comes every few questions, shown for its first one.
+
+   Both sides. The setting `mv` (it follows the account like every setting): White, Black, or Both. With Both a run
+   starts from the other side than the last one did and the board turns as it goes: every Mini.TURN squares, or with
+   each new piece. A turn is a spin of the board with the clock stopped, the side named beside the question and the
+   strip under the board changing colour.
+
    These games name squares: that is what they train, so the house rule against notation does not reach them.
 
    What is kept, with the progress so it follows the player (Prog.d.mg[id], merged by mgMerge): n the runs finished,
-   ok those that got Mini.OK right or more (the points: XP.mini each), best the most right in one run, row the longest
-   run of right answers, at when it was last played, and for each square how often it was answered right and wrong
-   (r, w: 64 each, a1 first). Nothing of a run is stored before it is over. */
+   ok those that scored Mini.OK or more (the points: XP.mini each), best the highest score, row the longest run of
+   right answers, at when it was last played, and how often each thing asked was answered right and wrong (r, w: the
+   sixty-four squares, a1 first; for Follow the piece its four pieces, rook, bishop, knight, queen). Nothing of a run
+   is stored before it is over. */
 const MINI = [
-  {id: 'colours', name: 'Light or dark?', kick: 'See the board', line: 'A square is named. Say its colour before the clock runs out.'}
+  {id: 'colours', name: 'Light or dark?', skill: 'Colours', level: 1, secs: 30, unit: ['square', 'squares'],
+    line: 'A square is named. Say its colour.',
+    how: ['The corner square a1 is dark, and h1 is light', 'One step along a row or a file flips the colour', 'A diagonal keeps its colour all the way']},
+  {id: 'find', name: 'Find the square', skill: 'Squares', level: 2, secs: 30, unit: ['square', 'squares'],
+    line: 'A square is named. Tap it on a board with no letters and no numbers.',
+    how: ['As White, a1 is the corner by your left hand. As Black it is the far corner on your right', 'The letters run a to h from White\'s left, the numbers 1 to 8 away from White', 'Know the middle first: d4, e4, d5, e5']},
+  {id: 'follow', name: 'Follow the piece', skill: 'Pieces', level: 3, secs: 45, unit: ['point', 'points'],
+    line: 'A piece goes from square to square. Say where it can go, then follow it in the dark.',
+    how: ['A rook keeps its letter or its number', 'A bishop keeps its colour: one letter and one number at a time', 'A knight lands on the other colour: two one way, one the other', 'A queen is a rook and a bishop in one']}
 ];
 // points: a run that got far enough (computed from the record, like every other point)
 const mgXP = d => { let x = 0; for (const k in (d.mg || {})) x += ((d.mg[k] || {}).ok || 0) * XP.mini; return x; };
@@ -30,41 +56,77 @@ function mgMerge(o, r){
   o.mg = m;
 }
 const Mini = {
-  SECS: 30, MISS: 3, OK: 10, LOCK: 650, T: 0,
-  rand: Math.random,      // (a test deals its own squares)
+  MISS: 3, OK: 10, TURN: 6, TURNMS: 520, LIFE: 6, DARK: 3, PCS: 'rbnq', T: 0,
+  HOLD: {colours: 650, find: 900, follow: 1300},      // how long a miss stays up
+  rand: Math.random,      // (a test deals its own)
+  flipNext: false,        // Both: the side the next run starts from
   game(id){ return MINI.find(g => g.id === id) || null; },
   rd(id){ return (Prog.d.mg || {})[id] || {}; },
   st(id){ const m = Prog.d.mg || (Prog.d.mg = {}); return m[id] || (m[id] = {n: 0, ok: 0, best: 0, row: 0, at: 0, r: [], w: []}); },
   // a square by its number, a1 = 0, b1 = 1 … h8 = 63: a1 is dark, and each step along a row or a file flips the colour
   dark: i => ((i & 7) + (i >> 3)) % 2 === 0,
   name: i => 'abcdefgh'[i & 7] + ((i >> 3) + 1),
+  // where a square is drawn (the board is 800 units wide), from White's side or from Black's
+  sq(i, flip){ const f = i & 7, r = i >> 3; return [(flip ? 7 - f : f) * 100, (flip ? r : 7 - r) * 100]; },
+  // the squares a piece can go to in one move on a board with nothing else on it
+  reach(pc, s){
+    const f = s & 7, r = s >> 3, out = [], inb = (x, y) => x >= 0 && x < 8 && y >= 0 && y < 8;
+    const ray = (df, dr) => { for (let x = f + df, y = r + dr; inb(x, y); x += df, y += dr) out.push(y * 8 + x); };
+    if (pc === 'n'){ for (const [df, dr] of [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]]) if (inb(f + df, r + dr)) out.push((r + dr) * 8 + f + df); return out; }
+    if (pc !== 'b') [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(d => ray(d[0], d[1]));
+    if (pc !== 'r') [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(d => ray(d[0], d[1]));
+    return out;
+  },
   playing(){ return !!S.mg && S.mg.state === 'run'; },
 
-  // ---- the board: blank until a square is answered (o.on: the squares shown in their colour; o.marks: [square, kind])
-  mark(i, k, label){ const x = (i & 7) * 100, y = (7 - (i >> 3)) * 100;
+  // ---- whose side the board is seen from
+  view(){ return SET.mv === 'w' || SET.mv === 'b' ? SET.mv : 'x'; },
+  startFlip(){ const v = this.view(); if (v !== 'x') return v === 'b'; const f = this.flipNext; this.flipNext = !f; return f; },
+  setView(k){ if (this.playing() || !['w', 'b', 'x'].includes(k) || k === this.view()) return; setSetting('mv', k); this.flipNext = false; if (S.mini && S.mg && S.mg.state === 'armed') this.arm(); render(); },
+  viewHTML(note){
+    const v = this.view(), b = (k, lab, ic) => `<button type="button" data-mnview="${k}" aria-pressed="${v === k}">${ic}${lab}</button>`;
+    return `<div class="mnview"><span class="mnvl" id="mnViewL">Play as</span><div class="mnseg" role="group" aria-labelledby="mnViewL">${b('w', 'White', pieceIcon('k', true))}${b('b', 'Black', pieceIcon('k', false))}${b('x', 'Both', '')}</div>${note ? `<small class="mnnote">${note}</small>` : ''}</div>`;
+  },
+  wireView(){ view.querySelectorAll('[data-mnview]').forEach(b => b.onclick = () => this.setView(b.dataset.mnview)); },
+  sideHTML(G){ return `<span class="mnside" id="mnSide" data-tip="The board is seen from ${G.flip ? 'Black' : 'White'}'s side"><span class="mnkg">${pieceIcon('k', !G.flip)}</span><b>${G.flip ? 'Black' : 'White'}</b></span>`; },
+
+  // ---- the board. o.flip: from Black's side; o.blank: the colours hidden; o.on: squares shown in their colour all the
+  // same; o.coords: the letters and numbers; o.marks: [square, kind, label]; o.dots: squares dotted; o.piece: {pc, at,
+  // white, off}; o.wave: the colours come back in a wave (the end of a run)
+  mark(i, k, flip, label){ const [x, y] = this.sq(i, flip);
     return `<g class="mnm ${k}"><rect x="${x + 6}" y="${y + 6}" width="88" height="88" rx="12"/><text x="${x + 50}" y="${y + 62}" text-anchor="middle">${label || this.name(i)}</text></g>`; },
   board(o = {}){
-    const on = new Set(o.on || []), co = !o.small && SET.coords;
-    let s = `<svg viewBox="0 0 800 800" role="img" aria-label="${o.show ? 'The board' : 'The board, its colours hidden'}"><rect class="q0" width="800" height="800"/>`;
-    for (let i = 0; i < 64; i++) s += `<rect class="q ${this.dark(i) ? 'd' : 'l'}${on.has(i) ? ' on' : ''}" data-q="${i}" x="${(i & 7) * 100}" y="${(7 - (i >> 3)) * 100}" width="100" height="100"/>`;
-    s += `<path class="grid" d="${[1, 2, 3, 4, 5, 6, 7].map(k => `M${k * 100} 0V800M0 ${k * 100}H800`).join('')}"/>`;
-    if (co){ for (let r = 0; r < 8; r++) s += `<text class="mnco" x="6" y="${(7 - r) * 100 + 20}">${r + 1}</text>`;
-      for (let c = 0; c < 8; c++) s += `<text class="mnco" x="${c * 100 + 86}" y="793">${'abcdefgh'[c]}</text>`; }
-    return s + `<g class="mnmk">${(o.marks || []).map(m => this.mark(m[0], m[1], m[2])).join('')}</g></svg>`;
+    const on = new Set(o.on || []), flip = !!o.flip;
+    let s = `<svg viewBox="0 0 800 800" role="img" aria-label="${o.label || 'The board'}"><rect class="q0" width="800" height="800"/>`;
+    for (let i = 0; i < 64; i++){ const [x, y] = this.sq(i, flip);
+      s += `<rect class="q ${this.dark(i) ? 'd' : 'l'}${on.has(i) ? ' on' : ''}" data-q="${i}" x="${x}" y="${y}" width="100" height="100"${o.wave ? ` style="--k:${(x + y) / 100}"` : ''}/>`; }
+    if (o.blank) s += `<path class="grid2" d="${[1, 2, 3, 4, 5, 6, 7].map(k => `M${k * 100 + 2} 0V800M0 ${k * 100 + 2}H800`).join('')}"/><path class="grid" d="${[1, 2, 3, 4, 5, 6, 7].map(k => `M${k * 100} 0V800M0 ${k * 100}H800`).join('')}"/>`;
+    if (o.coords) for (let k = 0; k < 8; k++) s += `<text class="mnco" x="8" y="${k * 100 + 25}">${flip ? k + 1 : 8 - k}</text><text class="mnco" x="${k * 100 + 92}" y="790" text-anchor="end">${'abcdefgh'[flip ? 7 - k : k]}</text>`;
+    s += `<rect class="night" width="800" height="800"/>${o.shade ? '<path class="mnshade" d="M470 0H800V800H250z"/>' : ''}<g class="mndots">${this.dotsSVG(o.dots, flip)}</g><g class="mnmk">${(o.marks || []).map(m => this.mark(m[0], m[1], flip, m[2])).join('')}</g>`;
+    if (o.piece){ const p = o.piece, [x, y] = this.sq(p.at, flip); s += `<g class="mnpc${p.off ? ' off' : ''}" style="transform:translate(${x}px,${y}px)"><use href="#p-${p.white ? 'w' : 'b'}${p.pc}" width="100" height="100"/></g>`; }
+    return s + '</svg>';
   },
-  // a game's picture on its card: a few squares answered, one being asked
-  pic(){ const q = n => 'abcdefgh'.indexOf(n[0]) + (+n[1] - 1) * 8, ok = ['f5', 'c3', 'g7', 'b6'].map(q), bad = q('e2'), ask = q('d4');
-    return this.board({small: true, on: ok.concat([bad]), marks: ok.map(i => [i, 'ok']).concat([[bad, 'bad'], [ask, 'ask', '?']])}); },
+  dotsSVG(dots, flip){ return (dots || []).map(i => { const [x, y] = this.sq(i, flip); return `<circle class="mndot" cx="${x + 50}" cy="${y + 50}" r="15"/>`; }).join(''); },
+  // a game's picture on its card
+  pic(id){
+    const q = n => 'abcdefgh'.indexOf(n[0]) + (+n[1] - 1) * 8;
+    if (id === 'find') return this.board({marks: [[q('e4'), 'ok'], [q('g6'), 'bad'], [q('c6'), 'ask', '?']]});
+    if (id === 'follow') return this.board({shade: true, piece: {pc: 'b', at: q('c1'), white: true}, dots: this.reach('b', q('c1')).filter(i => i !== q('g5')), marks: [[q('g5'), 'ok']]});
+    const ok = ['f5', 'c3', 'g7', 'b6'].map(q), bad = q('e2');
+    return this.board({blank: true, on: ok.concat([bad]), marks: ok.map(i => [i, 'ok']).concat([[bad, 'bad'], [q('d4'), 'ask', '?']])});
+  },
 
-  // ---- the tab's page
+  // ---- the tab's page: Play as, then a card a game
   tile: (v, l) => `<span class="mnt"><b class="tnum">${v}</b><i>${l}</i></span>`,
   tiles(R){ return R.n ? `<span class="mntiles">${this.tile(R.best || 0, 'Best')}${this.tile(R.row || 0, 'In a row')}${this.tile(R.n, R.n === 1 ? 'Run' : 'Runs')}</span>` : ''; },
+  lvHTML(g, tag = 'p'){ return `<${tag} class="mnlv"><span class="mnpips" role="img" aria-label="Level ${g.level} of ${MINI.length}">${MINI.map((_, k) => `<i${k < g.level ? ' class="on"' : ''}></i>`).join('')}</span>${esc(g.skill)}</${tag}>`; },
   cardHTML(g){ const R = this.rd(g.id);
-    return `<button class="mncard" type="button" data-mini="${g.id}"><span class="mnpic board mnboard" aria-hidden="true">${this.pic(g.id)}</span>
-      <span class="mntx"><span class="kicker">${esc(g.kick)}</span><b class="mnname">${esc(g.name)}</b><span class="mnline">${esc(g.line)}</span>${this.tiles(R)}<span class="btn primary big mngo">Play</span></span></button>`; },
+    return `<button class="mncard" type="button" data-mini="${g.id}"><span class="mnpic board mnboard${g.id === 'colours' ? ' blank' : ''}" aria-hidden="true">${this.pic(g.id)}</span>
+      <span class="mntx">${this.lvHTML(g, 'span')}<b class="mnname">${esc(g.name)}</b><span class="mnline">${esc(g.line)}</span>${R.n ? `<span class="mnbestc">Best <b class="tnum">${R.best || 0}</b></span>` : ''}<span class="btn primary mngo">Play</span></span></button>`; },
   renderHub(){
-    view.innerHTML = `<div class="mnhub"><div class="mngrid">${MINI.map(g => this.cardHTML(g)).join('')}</div></div>`;
+    view.innerHTML = `<div class="mnhub"><div class="mnbar">${this.viewHTML(this.view() === 'x' ? 'The board turns as you play' : '')}</div><div class="mngrid">${MINI.map(g => this.cardHTML(g)).join('')}</div></div>`;
     view.querySelectorAll('[data-mini]').forEach(b => b.onclick = () => this.open(b.dataset.mini));
+    this.wireView();
   },
   render(){ if (S.mini && !this.game(S.mini)) S.mini = null; if (S.mini) this.renderGame(); else { this.halt(); S.mg = null; this.renderHub(); } },
 
@@ -76,116 +138,280 @@ const Mini = {
   leave(){ this.drop(); go('mini', {top: true}); },
   sync(){ if (S.view !== 'mini' && (S.mini || S.mg)) this.drop(); },
 
-  // ---- a run. armed: the first square is up and the clock waits for the first answer; run; done
-  arm(){ this.halt(); S.mg = {id: S.mini, state: 'armed', score: 0, row: 0, best: 0, miss: [], log: [], end: 0, lock: 0, sq: null, last: null, top: false}; S.mg.sq = this.pick(); },
+  // ---- a run. armed: the first question is up and the clock waits for the first answer; run; done
+  arm(){
+    this.halt(); const g = this.game(S.mini);
+    const G = S.mg = {id: g.id, state: 'armed', score: 0, right: 0, row: 0, best: 0, n: 0, miss: [], log: [], tape: [], yn: [], end: 0, lock: 0, flip: this.startFlip(), last: null, hold: false, top: false, sq: null};
+    this.deal(G);
+  },
+  // the next thing to ask. True when the board turns for it (Both: every TURN squares, or with a new piece)
+  deal(G){
+    const both = this.view() === 'x';
+    if (G.id === 'follow'){
+      let turn = false;
+      if (G.pc === undefined || G.life >= this.LIFE){ turn = both && G.pc !== undefined; this.piece(G); } else G.fresh = false;
+      G.hid = G.row >= this.DARK && !G.fresh;        // dark: after a run of right answers, but a new piece is seen once
+      this.target(G); return turn;
+    }
+    G.sq = this.pick(); return both && G.n > 0 && G.n % this.TURN === 0;
+  },
   // the next square: never the one just asked, seldom one of the last few, and more often one that has been missed
   pick(){
     const G = S.mg, R = this.rd(G.id), r = R.r || [], w = R.w || [], recent = G.log.slice(-6).map(x => x[0]), ws = []; let tot = 0;
     for (let i = 0; i < 64; i++){ const a = r[i] || 0, b = w[i] || 0, x = i === G.sq ? 0 : recent.includes(i) ? .1 : 1 + 3 * b / (a + b + 2); ws.push(x); tot += x; }
     let t = this.rand() * tot; for (let i = 0; i < 64; i++){ t -= ws[i]; if (t <= 0) return i; } return 63;
   },
-  answer(c){      // 'l' or 'd'
-    const G = S.mg, now = performance.now(); if (!G || G.state === 'done' || now < G.lock || G.sq === null) return;
-    if (G.state === 'armed'){ G.state = 'run'; G.end = now + this.SECS * 1000; this.T = setInterval(() => this.tick(), 50); if (typeof Coach !== 'undefined') Coach.hush(); }
-    const i = G.sq, ok = (c === 'd') === this.dark(i);
-    G.log.push([i, ok ? 1 : 0]); G.last = {i, ok, c};
-    if (ok){ G.score++; G.row++; G.best = Math.max(G.best, G.row); Sound.play('move'); G.sq = this.pick(); this.paint(); return; }
-    // a miss: three seconds off the clock, the right colour shown for a moment, then the next square
-    G.row = 0; G.miss.push(i); G.end -= this.MISS * 1000; G.lock = now + this.LOCK; Sound.play('wrong'); this.paint();
-    G.lockT = setTimeout(() => { if (S.mg !== G || G.state !== 'run') return; G.sq = this.pick(); G.last = Object.assign({}, G.last, {held: true}); this.paint(); }, this.LOCK);
+  // a new piece on a new square: not the kind that just left, a rook or a bishop to start a run with, and more often a
+  // kind that has been missed
+  piece(G){
+    const R = this.rd(G.id), r = R.r || [], w = R.w || [], first = G.pc === undefined;
+    const ws = [...this.PCS].map((p, k) => p === G.pc || (first && (p === 'n' || p === 'q')) ? 0 : 1 + 2 * (w[k] || 0) / ((r[k] || 0) + (w[k] || 0) + 2));
+    let t = this.rand() * ws.reduce((a, b) => a + b, 0), k = 0; for (; k < 3; k++){ t -= ws[k]; if (t <= 0 && ws[k]) break; }
+    if (!ws[k]) k = ws.findIndex(Boolean);
+    let at; do { at = Math.floor(this.rand() * 64); } while (at === G.at);
+    G.pc = this.PCS[k]; G.at = at; G.life = 0; G.fresh = true; G.tg = null; G.pid = (G.pid || 0) + 1;
   },
-  left(){ const G = S.mg; return !G ? 0 : G.state === 'armed' ? this.SECS * 1000 : G.state === 'run' ? Math.max(0, G.end - performance.now()) : 0; },
+  // the square to ask about: as often one it can go to as one it can't (never four of a kind running), and a square it
+  // can't go to is mostly a near miss: beside one of its lines, and for a bishop on its own colour
+  target(G){
+    const reach = this.reach(G.pc, G.at), set = new Set(reach), last = G.yn.slice(-3);
+    const yes = last.length === 3 && last.every(v => v === last[0]) ? !last[0] : this.rand() < .5;
+    let pool;
+    if (yes) pool = reach.filter(s => s !== G.tg);
+    else {
+      const no = Array.from({length: 64}, (_, s) => s).filter(s => !set.has(s) && s !== G.at && s !== G.tg);
+      const beside = s => reach.some(t => Math.max(Math.abs((t & 7) - (s & 7)), Math.abs((t >> 3) - (s >> 3))) === 1);
+      const close = no.filter(s => beside(s) && (G.pc !== 'b' || this.dark(s) === this.dark(G.at)));
+      pool = close.length >= 3 && this.rand() < .8 ? close : no;
+    }
+    if (!pool.length) pool = reach;
+    G.tg = pool[Math.floor(this.rand() * pool.length)]; G.yn.push(set.has(G.tg));
+  },
+  // an answer: 'l' or 'd' (Light or dark?), a square's number (Find the square), 'y' or 'n' (Follow the piece)
+  answer(x){
+    const G = S.mg, now = performance.now(); if (!G || G.state === 'done' || now < G.lock) return;
+    if (G.id === 'find' ? typeof x !== 'number' : typeof x !== 'string') return;
+    const g = this.game(G.id), root = document.querySelector('#view .mngame');
+    if (G.state === 'armed'){ G.state = 'run'; G.end = now + g.secs * 1000; this.T = setInterval(() => this.tick(), 50); if (typeof Coach !== 'undefined') Coach.hush(); if (root) root.dataset.st = 'run'; }
+    let ok, pts = 1, L;
+    if (G.id === 'follow'){
+      const truth = this.reach(G.pc, G.at).includes(G.tg); ok = (x === 'y') === truth; pts = G.hid ? 2 : 1;
+      L = {ok, x, truth, pc: G.pc, from: G.at, tg: G.tg, hid: G.hid}; G.log.push([this.PCS.indexOf(G.pc), ok ? 1 : 0]); if (!ok) G.miss.push(G.pc);
+      if (truth) G.at = G.tg;         // it can go there: it goes
+      G.life++;
+    } else {
+      const i = G.sq; ok = G.id === 'find' ? x === i : (x === 'd') === this.dark(i);
+      L = {i, ok, x}; G.log.push([i, ok ? 1 : 0]); if (!ok) G.miss.push(i);
+    }
+    L.pts = ok ? pts : 0; G.n++; G.last = L; G.tape.push(!ok ? 'bad' : pts === 2 ? 'ok two' : 'ok');
+    if (ok){ G.right++; G.score += pts; G.row++; G.best = Math.max(G.best, G.row); Sound.play('move'); }
+    else { G.row = 0; G.end -= this.MISS * 1000; Sound.play('wrong'); }
+    const hold = ok ? 0 : this.HOLD[G.id];
+    G.hold = !!hold; this.show(G);
+    const next = () => { if (S.mg !== G || G.state !== 'run') return; G.hold = false; const turn = this.deal(G); if (turn) this.turn(G); this.ask(G, turn); };
+    if (hold){ G.lock = now + hold; G.lockT = setTimeout(next, hold); } else next();
+  },
+  left(){ const G = S.mg; return !G ? 0 : G.state === 'armed' ? this.game(G.id).secs * 1000 : G.state === 'run' ? Math.max(0, G.end - performance.now()) : 0; },
   tick(){
     const G = S.mg; if (!G || G.state !== 'run'){ this.halt(); return; }
     const ms = this.left(), c = document.getElementById('mnClock');
-    if (c){ c.firstElementChild.style.transform = `scaleX(${(ms / (this.SECS * 1000)).toFixed(4)})`; c.classList.toggle('low', ms < 5000); c.setAttribute('aria-valuenow', Math.ceil(ms / 1000)); }
+    if (c){ c.firstElementChild.style.transform = `scaleX(${Math.min(1, ms / (this.game(G.id).secs * 1000)).toFixed(4)})`; c.classList.toggle('mid', ms < 10000 && ms >= 5000); c.classList.toggle('low', ms < 5000); c.setAttribute('aria-valuenow', Math.ceil(ms / 1000)); }
     if (ms <= 0) this.finish();
   },
   finish(){
     const G = S.mg; if (!G || G.state === 'done') return;
-    this.halt(); G.state = 'done';
-    const R = this.st(G.id), was = R.best || 0;
+    this.halt(); G.state = 'done'; G.hold = false; G.hid = false;
+    const R = this.st(G.id), was = R.best || 0, len = G.id === 'follow' ? this.PCS.length : 64;
     R.n = (R.n || 0) + 1; if (G.score >= this.OK) R.ok = (R.ok || 0) + 1;
     G.top = G.score > was; R.best = Math.max(was, G.score); R.row = Math.max(R.row || 0, G.best); R.at = Date.now();
-    for (const f of ['r', 'w']) R[f] = Array.from({length: 64}, (_, k) => (R[f] || [])[k] || 0);
+    for (const f of ['r', 'w']) R[f] = Array.from({length: len}, (_, k) => (R[f] || [])[k] || 0);
     for (const [i, ok] of G.log) (ok ? R.r : R.w)[i]++;
     Sound.play(G.top ? 'win' : 'done');
     Prog.save(); render();
     if (G.top && typeof burst === 'function') burst(document.getElementById('mnAsk'), 18);
   },
+  // the board turns to the other side: a spin with the clock stopped (no spin where animations are off)
+  turn(G){
+    const now = performance.now(), ms = reduced || !SET.anim ? 0 : this.TURNMS;
+    G.flip = !G.flip; if (ms && G.id !== 'colours'){ G.lock = Math.max(G.lock, now + ms); G.end += ms; }      // (a square's colour is the same from either side: nothing to wait for there)
+    this.drawBoard(G, ms > 0);
+    const s = document.getElementById('mnSide'), root = document.querySelector('#view .mngame');
+    if (s){ s.outerHTML = this.sideHTML(G); const n = document.getElementById('mnSide'); if (n && ms) n.classList.add('new'); }
+    if (root) root.dataset.side = G.flip ? 'b' : 'w';
+    const say = document.getElementById('mnSay'); if (say) say.textContent = `${G.flip ? 'Black' : 'White'}'s side.`;
+  },
 
-  // ---- drawing a run without drawing the page again: the square asked, the score, the answered square on the board
+  // ---- drawing a run without drawing the page again
+  // what is marked on the board: the last square answered, and while a miss is up what was wrong with it
+  marksOf(G){
+    const L = G.last; if (!L) return [];
+    if (G.id === 'colours') return [[L.i, L.ok ? 'ok' : 'bad']];
+    if (G.id === 'find') return L.ok ? [[L.i, 'ok']] : G.hold ? [[L.x, 'bad'], [L.i, 'want']] : [[L.i, 'want']];
+    return L.ok ? (L.hid ? [] : [[L.tg, L.truth ? 'ok' : 'no']]) : G.hold ? [[L.tg, 'bad']] : [];
+  },
+  boardOf(G){
+    const done = G.state === 'done', L = G.last, lost = [...new Set(G.miss)];
+    if (G.id === 'colours') return this.board({flip: G.flip, blank: !done, coords: SET.coords, wave: done && !reduced, on: !done && L ? [L.i] : [], marks: done ? lost.map(i => [i, 'bad']) : this.marksOf(G), label: done ? 'The board' : 'The board, its colours hidden'});
+    if (G.id === 'find') return this.board({flip: G.flip, marks: done ? lost.map(i => [i, 'bad']) : this.marksOf(G), label: 'The board, with no letters and no numbers'});
+    const up = !done && G.hold && L && !L.ok;        // a miss being shown: the piece where it stood, and its squares
+    return this.board({flip: G.flip, marks: done ? [] : this.marksOf(G), dots: up ? this.reach(L.pc, L.from) : [], label: 'The board',
+      piece: {pc: up ? L.pc : G.pc, at: up ? L.from : G.at, white: !G.flip, off: !done && !up && G.hid}});
+  },
+  boardCls(G){ const done = G.state === 'done';
+    return 'board mnboard' + (done ? ' show' : G.id === 'colours' ? ' blank' : G.id === 'find' ? ' tap' : G.hid && !G.hold ? ' dark' : ''); },
+  drawBoard(G, spin){
+    const b = document.getElementById('mnb'); if (!b) return;
+    b.className = this.boardCls(G); b.innerHTML = this.boardOf(G);
+    const p = b.querySelector('.mnpc'); if (p) p.dataset.pid = G.pid;
+    if (spin){ void b.offsetWidth; b.classList.add('turn'); }
+  },
+  // the piece on the board: where it stands now, lit or dark (a new piece jumps there, the same one slides)
+  drawPiece(G){
+    const p = document.querySelector('#mnb .mnpc'); if (!p) return;
+    const u = p.firstElementChild, [x, y] = this.sq(G.at, G.flip), fresh = p.dataset.pid !== String(G.pid);
+    if (fresh){ p.classList.add('jump'); u.setAttribute('href', `#p-${G.flip ? 'b' : 'w'}${G.pc}`); }
+    p.style.transform = `translate(${x}px,${y}px)`; p.classList.toggle('off', !!G.hid && !G.hold);
+    if (fresh){ p.dataset.pid = G.pid; void p.getBoundingClientRect(); p.classList.remove('jump'); }
+  },
   askHTML(G){
-    if (G.state === 'done') return `<b class="tnum">${G.score}</b><span>${G.score === 1 ? 'square' : 'squares'}</span>`;
+    const g = this.game(G.id);
+    if (G.state === 'done') return `<b class="tnum">${G.score}</b><span>${g.unit[G.score === 1 ? 0 : 1]}</span>`;
+    if (G.id === 'follow') return `${pieceIcon(G.pc, !G.flip)}<svg class="mnto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg><b class="pop">${this.name(G.tg)}</b>${G.hid ? '<i class="mnx2 tnum" aria-hidden="true">×2</i>' : ''}<span class="sr">${G.hid ? 'In the dark. ' : ''}Can the ${PIECE_NAME[G.pc]} go to ${this.name(G.tg)}?</span>`;
     return `<b class="pop">${this.name(G.sq)}</b>`;
   },
-  paint(){
-    const G = S.mg, L = G.last, root = document.querySelector('#view .mngame'); if (!root) return;
-    const hold = L && !L.ok && !L.held;      // a miss being shown: the square asked stays up with its colour
-    root.dataset.st = G.state;
-    const ask = document.getElementById('mnAsk'); if (ask && !hold) ask.innerHTML = this.askHTML(G);
-    const sc = document.getElementById('mnScore'); if (sc) sc.textContent = G.score;
-    const row = document.getElementById('mnRow'); if (row) row.textContent = G.row >= 3 ? `${G.row} in a row` : '';
-    const b = document.getElementById('mnb');
-    if (b && L){ b.querySelectorAll('.q.on').forEach(q => q.classList.remove('on')); const q = b.querySelector(`.q[data-q="${L.i}"]`); if (q) q.classList.add('on');
-      b.querySelector('.mnmk').innerHTML = this.mark(L.i, L.ok ? 'ok' : 'bad'); }
-    // the buttons: the right colour lights up, the wrong one tapped goes red for as long as the miss is shown
-    if (L && !L.held){ const right = this.dark(L.i) ? 'd' : 'l';
-      root.querySelectorAll('.mnans').forEach(a => { const k = a.dataset.ans; a.classList.remove('hit', 'no'); void a.offsetWidth; if (k === right) a.classList.add('hit'); else if (!L.ok) a.classList.add('no'); });
-      clearTimeout(this.ft); this.ft = setTimeout(() => root.querySelectorAll('.mnans').forEach(a => a.classList.remove('hit', 'no')), L.ok ? 260 : this.LOCK); }
-    if (hold){ const hud = root.querySelector('.mnhud'), c = document.getElementById('mnClock');
-      if (c){ c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); }
-      if (hud && !reduced){ const p = document.createElement('span'); p.className = 'mnpen tnum'; p.textContent = `−${this.MISS}`; p.setAttribute('aria-hidden', 'true'); hud.appendChild(p); setTimeout(() => p.remove(), 800); } }
-    const say = document.getElementById('mnSay'); if (say && L && !L.held) say.textContent = L.ok ? '' : `${this.name(L.i)} is ${this.dark(L.i) ? 'dark' : 'light'}.`;
+  float(text, cls){
+    const host = document.querySelector('#view .mnpts'); if (!host || reduced) return;
+    const p = document.createElement('span'); p.className = 'mnfloat tnum ' + cls; p.textContent = text; p.setAttribute('aria-hidden', 'true'); host.appendChild(p); setTimeout(() => p.remove(), 850);
+  },
+  // the answer just given: the score, the board, the answers' own colours, the words
+  show(G){
+    const L = G.last, root = document.querySelector('#view .mngame'), b = document.getElementById('mnb'); if (!root || !b || !L) return;
+    const sc = document.getElementById('mnScore');
+    if (sc){ sc.textContent = G.score; if (L.ok && !reduced){ sc.classList.remove('bump'); void sc.offsetWidth; sc.classList.add('bump'); } }
+    const row = document.getElementById('mnRow'); if (row){ row.hidden = G.row < 3; row.lastElementChild.textContent = G.row; }
+    const tape = document.getElementById('mnTape'); if (tape) tape.insertAdjacentHTML('beforeend', `<i class="${G.tape[G.tape.length - 1]}"></i>`);
+    if (L.pts === 2) this.float('+2', 'up');
+    if (!L.ok){ this.float(`−${this.MISS}s`, 'pen'); const c = document.getElementById('mnClock'); if (c){ c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); } }
+    if (G.id === 'colours'){ b.querySelectorAll('.q.on').forEach(q => q.classList.remove('on')); const q = b.querySelector(`.q[data-q="${L.i}"]`); if (q) q.classList.add('on'); }
+    if (G.id === 'follow'){
+      if (!L.ok){ b.classList.remove('dark'); const p = b.querySelector('.mnpc'); if (p) p.classList.remove('off'); b.querySelector('.mndots').innerHTML = this.dotsSVG(this.reach(L.pc, L.from), G.flip); }
+      else if (L.truth){ const p = b.querySelector('.mnpc'), [x, y] = this.sq(G.at, G.flip); if (p) p.style.transform = `translate(${x}px,${y}px)`; }
+    }
+    b.querySelector('.mnmk').innerHTML = this.marksOf(G).map(m => this.mark(m[0], m[1], G.flip, m[2])).join('');
+    // the two answers: the right one lights up, the wrong one pressed goes red for as long as the miss is up
+    const right = G.id === 'colours' ? (this.dark(L.i) ? 'd' : 'l') : G.id === 'follow' ? (L.truth ? 'y' : 'n') : null;
+    if (right){ root.querySelectorAll('.mnans').forEach(a => { a.classList.remove('hit', 'no'); void a.offsetWidth; if (a.dataset.ans === right) a.classList.add('hit'); else if (!L.ok) a.classList.add('no'); });
+      clearTimeout(this.ft); this.ft = setTimeout(() => root.querySelectorAll('.mnans').forEach(a => a.classList.remove('hit', 'no')), L.ok ? 260 : this.HOLD[G.id]); }
+    const words = L.ok ? '' : G.id === 'colours' ? `${this.name(L.i)} is ${this.dark(L.i) ? 'dark' : 'light'}.` : G.id === 'find' ? `You tapped ${this.name(L.x)}.` : `The ${PIECE_NAME[L.pc]} ${L.truth ? 'can' : 'can\'t'} go to ${this.name(L.tg)}.`;
+    const say = document.getElementById('mnSay'); if (say) say.textContent = words;
+    const cap = document.getElementById('mnCap'); if (cap){ cap.textContent = G.id === 'find' && !L.ok ? `You tapped ${this.name(L.x)}` : ''; cap.classList.toggle('bad', !L.ok); }
     this.tick();
   },
+  // the next question: the plate, and what of the last answer stays on the board (a turn has drawn the board itself)
+  ask(G, turned){
+    const a = document.getElementById('mnAsk'), b = document.getElementById('mnb');
+    if (a){ a.innerHTML = this.askHTML(G); a.classList.toggle('dark', !!G.hid); }
+    if (b && !turned){
+      if (G.id === 'follow'){ b.querySelector('.mndots').innerHTML = ''; if (!G.last || !G.last.ok) b.querySelector('.mnmk').innerHTML = ''; this.drawPiece(G); b.classList.toggle('dark', !!G.hid); }
+      else if (G.last && !G.last.ok) b.querySelector('.mnmk').innerHTML = this.marksOf(G).map(m => this.mark(m[0], m[1], G.flip, m[2])).join('');
+    }
+    const cap = document.getElementById('mnCap'); if (cap && !G.hold){ cap.textContent = ''; cap.classList.remove('bad'); }
+    this.tick();
+  },
+
+  // ---- the panel beside the board
   sqChip(i){ const d = this.dark(i); return `<span class="mnsq ${d ? 'd' : 'l'}"><i class="mnsw" aria-hidden="true"></i>${this.name(i)}<span class="sr"> ${d ? 'dark' : 'light'}</span></span>`; },
   // the squares that are missed most: twice or more, and one answer in four
   weak(id){ const R = this.rd(id), r = R.r || [], w = R.w || [];
     return w.map((b, i) => [i, b || 0, (b || 0) / ((r[i] || 0) + (b || 0) || 1)]).filter(x => x[1] >= 2 && x[2] >= .25).sort((a, b) => b[1] - a[1] || b[2] - a[2]).slice(0, 4).map(x => x[0]); },
-  // the next badge a run can earn, and the score it asks for
-  nextHTML(id){ const best = this.rd(id).best || 0, B = typeof BADGES !== 'undefined' && id === 'colours' ? BADGES.filter(x => x.group === 'Mini games' && x.at > best)[0] : null;
-    return B ? `<p class="mnnext"><span class="mnmedal" aria-hidden="true">${medalSVG(B.tier, B.glyph)}</span><span><b>${esc(B.name)}</b> at ${B.at} in one run</span></p>` : ''; },
-  howHTML(){ return `<details class="mnhow"><summary>How to see it</summary>${bullets(['The corner square a1 is dark, and h1 is light', 'One step along a row or a file flips the colour', 'A diagonal keeps its colour all the way'])}</details>`; },
-  panelHTML(g, G, R){
-    if (G.state === 'done'){
-      const miss = [...new Set(G.miss)];
-      return `<p class="kicker">${esc(g.name)}</p><div class="donebox ${G.top ? '' : 'plain'}"><h4>${G.top ? 'New best' : 'Time\'s up'}</h4>
-        <span class="mntiles">${this.tile(G.score, 'Right')}${this.tile(G.miss.length, 'Missed')}${this.tile(G.best, 'In a row')}</span>
-        ${miss.length ? `<p class="mnweak"><span>Missed</span>${miss.map(i => this.sqChip(i)).join('')}</p>` : ''}</div>
-        ${G.top ? '' : `<p class="mnbest">Your best is <b class="tnum">${R.best || 0}</b></p>`}${this.nextHTML(g.id)}${this.howHTML()}`;
+  // where the misses are, over every run: the board in small, a square the redder the more of its answers were wrong;
+  // for Follow the piece, each piece with the share of its answers that were right
+  statsHTML(id){
+    const R = this.rd(id), r = R.r || [], w = R.w || [];
+    if (id === 'follow'){
+      const rows = [...this.PCS].map((p, k) => [p, r[k] || 0, w[k] || 0]).filter(x => x[1] + x[2] >= 3); if (!rows.length) return '';
+      return `<div class="mnstat col"><p class="mnsth">Your pieces</p><ul class="mnpcs">${rows.map(([p, a, b]) => { const pct = Math.round(a / (a + b) * 100);
+        return `<li>${pieceIcon(p, true)}<span class="mnbar2" aria-hidden="true"><i style="width:${pct}%"></i></span><b class="tnum">${pct}%</b><span class="sr"> of ${PIECE_NAME[p]} answers right</span></li>`; }).join('')}</ul></div>`;
     }
-    const wk = this.weak(g.id);
-    return `<p class="kicker">${esc(g.kick)}</p><h3>${esc(g.name)}</h3>
-      ${bullets([`${this.SECS} seconds, from your first answer`, `A miss costs ${this.MISS} seconds`])}<p class="mnrow tnum" id="mnRow" aria-hidden="true"></p>
-      ${this.tiles(R)}${wk.length ? `<p class="mnweak"><span>You miss these most</span>${wk.map(i => this.sqChip(i)).join('')}</p>` : ''}${this.nextHTML(g.id)}${this.howHTML()}`;
+    if (!w.some(Boolean)) return '';
+    let s = '';
+    for (let i = 0; i < 64; i++){ const a = r[i] || 0, b = w[i] || 0, x = (i & 7) * 10, y = (7 - (i >> 3)) * 10;
+      s += `<rect class="${a + b ? 'k' : 'u'}" x="${x + .5}" y="${y + .5}" width="9" height="9" rx="1.6"/>` + (b ? `<rect class="m" x="${x + .5}" y="${y + .5}" width="9" height="9" rx="1.6" fill-opacity="${Math.min(1, .25 + b / (a + b)).toFixed(2)}"/>` : ''); }
+    const wk = this.weak(id);
+    return `<div class="mnstat"><svg class="mnheat" viewBox="0 0 80 80" role="img" aria-label="The board from White's side: the squares you miss in red">${s}</svg>
+      <div class="mnstx"><p class="mnsth">Where you miss</p>${wk.length ? `<p class="mnweak">${wk.map(i => this.sqChip(i)).join('')}</p>` : ''}</div></div>`;
+  },
+  // the next badge a run can earn, and the score it asks for
+  nextHTML(id){ const best = this.rd(id).best || 0, B = typeof BADGES !== 'undefined' ? BADGES.filter(x => x.mini === id && x.at > best)[0] : null;
+    return B ? `<p class="mnnext"><span class="mnmedal" aria-hidden="true">${medalSVG(B.tier, B.glyph)}</span><span><b>${esc(B.name)}</b> at ${B.at} in one run</span></p>` : ''; },
+  howHTML(g){ return `<details class="mnhow"><summary>How to see it</summary>${bullets(g.how)}</details>`; },
+  rules(g){
+    const a = `${g.secs} seconds, from your first ${g.id === 'find' ? 'tap' : 'answer'}`, m = `A miss costs ${this.MISS} seconds`;
+    return g.id === 'follow' ? ['Can the piece go there in one move? If it can, it goes', `${g.secs} seconds. A miss costs ${this.MISS}`, 'Three right in a row and it goes dark: answers count double'] : [a, m];
+  },
+  tapeHTML(G){ return `<div class="mntape" id="mnTape" aria-hidden="true">${G.tape.map(c => `<i class="${c}"></i>`).join('')}</div>`; },
+  missedHTML(G){
+    if (!G.miss.length) return '';
+    if (G.id !== 'follow') return `<p class="mnweak"><span>Missed</span>${[...new Set(G.miss)].map(i => this.sqChip(i)).join('')}</p>`;
+    const n = {}; for (const p of G.miss) n[p] = (n[p] || 0) + 1;
+    return `<p class="mnweak"><span>Missed</span>${Object.keys(n).map(p => `<span class="mnsq">${pieceIcon(p, true)}${n[p] > 1 ? `×${n[p]}` : ''}<span class="sr"> ${PIECE_NAME[p]}</span></span>`).join('')}</p>`;
+  },
+  panelHTML(g, G, R){
+    const done = G.state === 'done', note = this.view() !== 'x' ? '' : g.id === 'follow' ? 'The board turns with each new piece' : `The board turns every ${this.TURN} squares`;
+    const head = done
+      ? `<p class="kicker">${esc(g.name)}</p><div class="donebox ${G.top ? '' : 'plain'}"><h4>${G.top ? 'New best' : 'Time\'s up'}</h4>
+          <span class="mntiles">${this.tile(G.score, g.id === 'follow' ? 'Points' : 'Right')}${this.tile(G.miss.length, 'Missed')}${this.tile(G.best, 'In a row')}</span>${this.tapeHTML(G)}${this.missedHTML(G)}</div>`
+      : `${this.lvHTML(g)}<h3>${esc(g.name)}</h3>${bullets(this.rules(g))}${this.tapeHTML(G)}${this.tiles(R)}`;
+    return `${head}${this.viewHTML(note)}${this.statsHTML(g.id)}${this.nextHTML(g.id)}${this.howHTML(g)}`;
+  },
+  actHTML(g, G){
+    if (G.state === 'done') return '<button class="btn primary big" type="button" id="mnAgain">Play again</button>';
+    const ans = (k, word, key, pic) => `<button class="mnans ${k}" type="button" data-ans="${k}">${pic || ''}<span>${word}</span><kbd aria-hidden="true">${key}</kbd></button>`;
+    const ic = d => `<svg class="mnyn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+    if (g.id === 'colours') return ans('l', 'Light', '←') + ans('d', 'Dark', '→');
+    if (g.id === 'follow') return ans('y', 'Yes', '←', ic('M5 12.5l4.5 4.5L19 7.5')) + ans('n', 'No', '→', ic('M6.5 6.5l11 11M17.5 6.5l-11 11'));
+    return `<p class="mncap" id="mnCap">${G.state === 'armed' ? 'Tap the square' : ''}</p>`;
   },
   renderGame(){
     const g = this.game(S.mini); if (!S.mg || S.mg.id !== g.id) this.arm();
     const G = S.mg, R = this.rd(g.id), done = G.state === 'done';
-    const ans = (k, word, key) => `<button class="mnans ${k}" type="button" data-ans="${k}"><i class="mnsw" aria-hidden="true"></i><span>${word}</span><kbd aria-hidden="true">${key}</kbd></button>`;
-    view.innerHTML = `<div class="sgrid hasup mngame" data-st="${G.state}">
+    const pts = done ? (G.top ? '<span class="mnnew">New best</span>' : `<span class="mnwas">Best <b class="tnum">${R.best || 0}</b></span>`)
+      : `<span class="mnstreak tnum" id="mnRow" ${G.row >= 3 ? '' : 'hidden'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.2c.5 3-1 4.6-2.6 6.3C8.3 10.3 6.5 12.2 6.5 15.3 6.5 19 9 21.8 12 21.8s5.5-2.5 5.5-6.1c0-2.7-1.4-4.4-2.4-5.6-.2 1.4-.8 2.5-1.9 3 .6-3.6-.2-7.1-.6-10.9z"/></svg><b>${G.row}</b></span><b class="mnscore tnum" id="mnScore" aria-label="Score">${G.score}</b>`;
+    view.innerHTML = `<div class="sgrid hasup mngame g-${g.id}" data-st="${G.state}" data-side="${G.flip ? 'b' : 'w'}">
       <div class="upbar">${upBtn('Mini games', 'id="mnUp"', esc(g.name))}</div>
       <div class="bcol">
-        <div class="mnhud"><div class="mnclock" id="mnClock" role="timer" aria-label="Seconds left" aria-valuenow="${Math.ceil(this.left() / 1000)}"><i></i></div><b class="mnscore tnum" id="mnScore" aria-label="Right so far">${G.score}</b></div>
-        <div class="mnask" id="mnAsk">${this.askHTML(G)}</div>
-        <div class="board mnboard ${done ? 'show' : ''}" id="mnb">${this.board({show: done, marks: done ? [...new Set(G.miss)].map(i => [i, 'bad']) : []})}</div>
-        <div class="mnact" id="mnAct">${done ? '<button class="btn primary big" type="button" id="mnAgain">Play again</button>' : ans('l', 'Light', '←') + ans('d', 'Dark', '→')}</div>
-        <p class="sr" id="mnSay" role="status" aria-live="polite">${done ? `${G.score} right.` : ''}</p>
+        <div class="mnhud">${this.sideHTML(G)}<div class="mnask${G.hid && !done ? ' dark' : ''}" id="mnAsk">${this.askHTML(G)}</div><div class="mnpts">${pts}</div></div>
+        <div class="mnclock" id="mnClock" role="timer" aria-label="Seconds left" aria-valuenow="${Math.ceil(this.left() / 1000)}"><i></i></div>
+        <div class="${this.boardCls(G)}" id="mnb">${this.boardOf(G)}</div>
+        <div class="mnrail" aria-hidden="true"></div>
+        <div class="mnact" id="mnAct">${this.actHTML(g, G)}</div>
+        <p class="sr" id="mnSay" role="status" aria-live="polite">${done ? `${G.score} ${g.unit[G.score === 1 ? 0 : 1]}.` : ''}</p>
       </div>
       <div class="ccol"><div class="dpanel mnpanel">${this.panelHTML(g, G, R)}</div></div></div>`;
     document.getElementById('mnUp').onclick = () => this.leave();
     view.querySelectorAll('.mnans').forEach(b => b.onclick = () => this.answer(b.dataset.ans));
     const ag = document.getElementById('mnAgain'); if (ag) ag.onclick = () => this.again();
-    if (G.state === 'run'){ if (!this.T) this.T = setInterval(() => this.tick(), 50); this.paint(); }
+    const p = document.querySelector('#mnb .mnpc'); if (p) p.dataset.pid = G.pid;
+    // Find the square: a tap on the board is the answer, read from where it lands (a mouse answers as its button goes
+    // down, a finger as it lifts, so a finger that only scrolls the page answers nothing)
+    const bd = document.getElementById('mnb'); let at = 0;
+    const tap = e => { const X = S.mg; if (!X || X.id !== 'find' || X.state === 'done') return;
+      const r = bd.getBoundingClientRect(), c = Math.floor((e.clientX - r.left) / r.width * 8), k = Math.floor((e.clientY - r.top) / r.height * 8); if (c < 0 || c > 7 || k < 0 || k > 7) return;
+      e.preventDefault(); this.answer((X.flip ? k : 7 - k) * 8 + (X.flip ? 7 - c : c)); };
+    bd.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0){ at = performance.now(); tap(e); } });
+    bd.addEventListener('click', e => { if (performance.now() - at > 400) tap(e); });
+    this.wireView();
+    if (G.state === 'run'){ if (!this.T) this.T = setInterval(() => this.tick(), 50); this.tick(); }
   }
 };
-// the keys: ← or L for light, → or D for dark; Enter or the space bar plays again once a run is over
+// the keys: ← or L for light, → or D for dark; ← or Y for yes, → or N for no; Enter or the space bar plays again once
+// a run is over
 document.addEventListener('keydown', e => {
   if (S.view !== 'mini' || !S.mini || !S.mg || e.metaKey || e.ctrlKey || e.altKey || Nav.sheet()) return;
   const t = e.target, tag = t && t.tagName ? t.tagName : '';
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
   if (S.mg.state === 'done'){ if ((e.key === 'Enter' || e.key === ' ') && !/^(BUTTON|A|SUMMARY)$/.test(tag)){ e.preventDefault(); Mini.again(); } return; }
-  const c = e.key === 'ArrowLeft' || e.key === 'l' || e.key === 'L' ? 'l' : e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D' ? 'd' : null;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, left = k === 'ArrowLeft', right = k === 'ArrowRight';
+  const c = S.mg.id === 'colours' ? (left || k === 'l' ? 'l' : right || k === 'd' ? 'd' : null) : S.mg.id === 'follow' ? (left || k === 'y' ? 'y' : right || k === 'n' ? 'n' : null) : null;
   if (c){ e.preventDefault(); Mini.answer(c); }
 });

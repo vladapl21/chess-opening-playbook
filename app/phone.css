@@ -164,11 +164,22 @@
   .rcard .rside .linkish{min-height:40px;min-width:44px;display:inline-flex;align-items:center}      /* the rating card's Leaderboard link */
   /* Mini games: with more than one, a card's picture stands beside its words; a game's board is as wide as the screen, or as tall as leaves
      the two answers on it (a short phone), and the question over it and the answers under it are sized for a thumb */
-  .mngrid > .mncard:not(:only-child){grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto;align-items:start}
-  .mncard{gap:14px;padding:14px} .mnname{font-size:28px} .mngo{width:100%}
-  .mngame .bcol > .board{position:relative;left:50%;transform:translateX(-50%);width:min(100vw,calc(100dvh - 262px));margin:0;max-width:none}
-  .mnask{height:64px;margin-bottom:6px} .mnask b{font-size:62px;line-height:64px}
-  .mnact{margin-top:10px;min-height:60px} .mnans,.mnact .btn.big{min-height:60px;font-size:18px}
+  .mnhub{gap:12px} .mngrid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .mncard{flex-direction:row;align-items:center;gap:14px;padding:10px 14px 10px 10px} .mnpic{flex:none;width:96px}
+  .mntx{gap:5px;padding:0} .mnname{font-size:25px} .mnline{font-size:13.5px;line-height:1.35} .mngo{display:none}
+  .mnview{display:grid;grid-template-columns:auto minmax(0,1fr);width:100%} .mnview .mnnote{grid-column:1 / -1} .mnseg button{min-height:42px;padding:4px 8px}
+  .mngame .bcol > .board,.mngame .bcol > .mnclock,.mngame .bcol > .mnrail{position:relative;left:50%;transform:translateX(-50%);width:min(100vw,calc(100dvh - 282px));margin:0;max-width:none;border-radius:0}
+  .mnhud{height:60px;margin-bottom:8px;gap:6px}
+  .mnask{height:60px;min-width:104px;padding:0 16px;gap:8px} .mnask b{font-size:48px} .mnask > span:not(.sr){padding-bottom:13px;font-size:14px}
+  .mnask .pico{width:40px;height:40px;padding:3px} .mnask .mnto{width:20px;height:20px} .mnx2{right:-8px;top:-9px;min-width:30px;height:22px;font-size:12.5px}
+  .mnside{height:40px;padding:0 11px 0 4px;font-size:14px}
+  .mnpts{flex-direction:column-reverse;align-items:flex-end;gap:2px} .mnscore{font-size:34px} .mnstreak{height:20px;padding:0 7px 0 4px;font-size:12px} .mnstreak svg{width:13px;height:13px}
+  .mnrail{height:8px}
+  .mnact{margin-top:10px;height:60px} .mnans{font-size:19px}
+  /* Find the square is played on the board: no row under it until the run is over, so its squares are a thumb wide on a short phone too */
+  .g-find:not([data-st="done"]) .mnact{display:none}
+  .g-find[data-st="done"] .mnact{position:sticky;bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:3}      /* (Play again stays on a short screen, over the board's foot if it must) */
+  .mngame.g-find .bcol > .board,.mngame.g-find .bcol > .mnclock,.mngame.g-find .bcol > .mnrail{width:min(100vw,calc(100dvh - 212px))}
   .mnhow summary{display:flex;align-items:center;min-height:40px}
 }
 /* a short phone screen (a small phone with the browser's bars showing): the rows round a board in play are thinner
@@ -191,4 +202,8 @@
   .animrow{grid-template-columns:minmax(0,1fr)} .animpv{width:76px;height:76px}
   .setseg button{font-size:13px;padding:8px 3px} .sndrow{grid-template-columns:minmax(0,1fr)}      /* Hear it goes under the three sounds, so each is a target */
   .controls:has(> :nth-child(6)) .ctl{width:42px} .controls .ctl.flip{margin-left:2px}      /* six still fit across 320, the flip a little apart */
+}
+/* the narrowest phones: a mini game's side is its king alone, so the question keeps its room */
+@media (max-width:359px){
+  .mnside b{display:none} .mnside{padding:0 4px}
 }

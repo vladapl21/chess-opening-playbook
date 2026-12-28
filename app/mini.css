@@ -1,85 +1,179 @@
-/* ---- Mini games (app/mini.js): the tab's page of game cards, and a game's own page (a board and its panel). */
-.mnhub{display:grid;gap:20px}
-.mngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
-.mncard{display:grid;grid-template-rows:auto 1fr;gap:14px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:var(--r-3);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;
-  -webkit-tap-highlight-color:transparent;transition:transform .12s ease,box-shadow .15s ease}
+/* ---- Mini games (app/mini.js): the tab's page of game cards under Play as, and a game's own page (a board and its
+   panel). Every colour is a token; the board's own tones come from the board's two. */
+
+/* ---- the tab's page */
+.mnhub{display:grid;gap:18px;max-width:1180px}
+.mnbar{display:flex;align-items:center;min-height:42px}
+.mnview{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0}
+.mnvl{font-size:13px;font-weight:650;color:var(--muted)}
+.mnseg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;padding:3px;border-radius:var(--r-3);background:var(--surface-2)}
+.mnseg button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:4px 14px;border:0;border-radius:var(--r-2);background:none;color:var(--muted);font:650 14px/1 var(--f-body);cursor:pointer;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;transition:transform .08s ease,color .12s ease}
+.mnseg button:active{transform:scale(.96)}
+.mnseg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.mnseg .pico{width:20px;height:20px;flex:none}
+@media (hover:hover){ .mnseg button:not([aria-pressed="true"]):hover{color:var(--ink)} }
+.mnpanel .mnseg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);box-shadow:none}
+.mnnote{font-size:13px;color:var(--muted)}
+.mngame[data-st="run"] .mnview{opacity:.45;pointer-events:none}
+
+.mngrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;align-items:stretch}
+.mncard{display:flex;flex-direction:column;gap:14px;text-align:left;padding:12px 12px 16px;border:1px solid var(--line);border-radius:var(--r-4);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;transition:transform .14s ease,box-shadow .16s ease}
 .mncard:active{transform:scale(.985)}
-@media (hover:hover){ .mncard:hover{box-shadow:0 0 0 1.5px var(--accent),0 8px 22px var(--kn-sh)} .mncard:hover .mngo{filter:brightness(1.08)} }
-.mnpic{display:block}
-.mntx{display:grid;gap:8px;align-content:center;justify-items:start;min-width:0}
-.mnname{font-family:var(--f-display);font-size:32px;line-height:1.05;font-weight:700}
+@media (hover:hover){ .mncard:hover{transform:translateY(-3px);box-shadow:0 0 0 1.5px var(--accent),0 16px 30px -18px var(--kn-drop)} .mncard:hover .mngo{filter:brightness(1.08)} }
+.mnpic{display:block;border-radius:var(--r-2)}
+.mntx{display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:1;min-width:0;padding:0 4px}
+.mnlv{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:650;color:var(--muted)}
+.mnpips{display:inline-flex;gap:3px}
+.mnpips i{width:8px;height:8px;border-radius:50%;background:var(--line)} .mnpips i.on{background:var(--accent)}
+.mnname{font-family:var(--f-display);font-size:30px;line-height:1.05;font-weight:700}
 .mnline{color:var(--muted);font-size:14.5px;line-height:1.4}
+.mnbestc{padding:4px 10px;border-radius:var(--r-1);background:var(--surface-2);font-size:13px;font-weight:650;color:var(--muted)} .mnbestc b{color:var(--ink);font-weight:700}
+.mngo{margin-top:auto;align-self:stretch;min-height:48px;font-size:16px}
+
+/* ---- the board. Blank: every square the tone between the board's two, until a square is answered or the run is over */
+.mnboard{--mn-blank:var(--sq-dark);background:var(--surface-2)}
+@supports (color:color-mix(in srgb,red,blue)){ .mnboard{--mn-blank:color-mix(in srgb,var(--sq-light) 52%,var(--sq-dark))} }
+.mnboard .q0{fill:var(--sq-dark)}
+.mnboard .q{transition:fill .25s ease}
+.mnboard .q.l{fill:var(--sq-light)} .mnboard .q.d{fill:var(--sq-dark)}
+.mnboard.blank .q{fill:var(--mn-blank)}
+.mnboard.blank .q.l.on{fill:var(--sq-light)} .mnboard.blank .q.d.on{fill:var(--sq-dark)}
+.mnboard .grid{fill:none;stroke:var(--evb);stroke-opacity:.13;stroke-width:2}
+.mnboard .grid2{fill:none;stroke:var(--evw);stroke-opacity:.42;stroke-width:2}
+.mnboard.blank .q.on{transform-box:fill-box;transform-origin:50% 50%;animation:mnflip .24s ease-out}
+.mnshade{fill:var(--evb);fill-opacity:.5;pointer-events:none}
+.mnco{font:700 19px var(--f-body);fill:var(--evb);fill-opacity:.55}
+.mnboard .night{fill:var(--evb);fill-opacity:0;pointer-events:none;transition:fill-opacity .35s ease}
+.mnboard.dark .night{fill-opacity:.46}
+.mndots,.mnmk,.mnpc{pointer-events:none}
+.mndot{fill:var(--evb);fill-opacity:.36}
+.mnm{transform-box:fill-box;transform-origin:50% 50%;animation:mnring .2s ease-out}
+.mnm rect{fill:none;stroke-width:9}
+.mnm.ok rect{stroke:var(--arr-g)} .mnm.bad rect{stroke:var(--arr-r)}
+.mnm.want rect{stroke:var(--arr-g);stroke-dasharray:16 11}
+.mnm.no rect{stroke:var(--evb);stroke-opacity:.5}
+.mnm.ask rect{stroke:var(--evb);stroke-opacity:.55;stroke-dasharray:15 11}
+.mnm text{font:700 34px var(--f-body);fill:var(--evb)}
+.mnpc{transition:transform .2s cubic-bezier(.3,.85,.3,1),opacity .2s ease .14s}
+.mnpc.off{opacity:0} .mnpc.jump{transition:none}
+.mnboard.tap{cursor:pointer}
+@media (hover:hover){ .mnboard.tap .q:hover{filter:brightness(1.07)} }
+/* the end of a run of Light or dark?: the colours come back in a wave from the corner */
+.mnboard.show .q[style]{animation:mnwave .42s ease-out both;animation-delay:calc(var(--k) * 24ms)}
+/* the board turns to the other side: half a turn, the square kept inside its own box all the way round */
+.mnboard.turn svg{animation:mnturn .5s linear}
+.mnboard.turn .mnco,.mnboard.turn .mnm text{animation:mnfade .5s ease-in}
+
+/* ---- a game's page: whose side, the question, the score; the clock along the board's top edge; the board; the strip
+   of the side that sits there; the answers */
+.mnhud{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;height:76px;margin-bottom:12px}
+.mnside{justify-self:start;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 14px 0 5px;border-radius:var(--r-3);background:var(--surface);box-shadow:var(--shadow);font:700 15px/1 var(--f-body);white-space:nowrap}
+.mnside.new{animation:mnpop .34s ease-out}
+.mnkg{display:grid;place-items:center;width:32px;height:32px;border-radius:var(--r-2);background:var(--surface-2)} .mnkg .pico{width:25px;height:25px}
+.mnask{justify-self:center;position:relative;display:flex;align-items:center;justify-content:center;gap:12px;min-width:136px;height:76px;padding:0 26px;box-sizing:border-box;border-radius:var(--r-4);background:var(--ink);color:var(--bg);
+  box-shadow:0 12px 24px -14px var(--kn-drop);white-space:nowrap}
+.mnask b{font:700 62px/1 var(--f-display);letter-spacing:.01em}
+.mnask b.pop{animation:mnpop .16s ease-out}
+.mnask > span:not(.sr){align-self:flex-end;padding-bottom:17px;font-size:16px;font-weight:650;opacity:.74}
+.mnask .pico{flex:none;width:50px;height:50px;padding:4px;box-sizing:border-box;border-radius:var(--r-2);background:var(--sq-light)}
+.mnask .mnto{flex:none;width:26px;height:26px;opacity:.66}
+.mnx2{position:absolute;right:-12px;top:-10px;display:grid;place-items:center;min-width:36px;height:26px;padding:0 7px;box-sizing:border-box;border-radius:var(--r-2);background:var(--flame);color:var(--flame-ink);font:800 14px/1 var(--f-body);font-style:normal;
+  animation:mnpop .3s ease-out}
+.mnpts{justify-self:end;position:relative;display:flex;align-items:center;gap:10px;min-width:0}
+.mnscore{min-width:1.1ch;text-align:right;font:700 46px/1 var(--f-body);font-variant-numeric:tabular-nums}
+.mnscore.bump{animation:mnbump .22s ease-out}
+.mnstreak{display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 10px 0 6px;border-radius:var(--r-3);background:var(--flame-soft);color:var(--flame);font:800 14px/1 var(--f-body)}
+.mnstreak svg{width:16px;height:16px;fill:currentColor}
+.mnfloat{position:absolute;right:0;top:-8px;font:800 15px/1 var(--f-body);pointer-events:none;animation:mnfloat .85s ease-out forwards}
+.mnfloat.pen{color:var(--rosso)} .mnfloat.up{color:var(--flame)}
+.mnnew{padding:7px 12px;border-radius:var(--r-2);background:var(--accent);color:var(--accent-ink);font:700 14px/1 var(--f-body);white-space:nowrap}
+.mnwas{font-size:14px;font-weight:650;color:var(--muted);white-space:nowrap} .mnwas b{color:var(--ink);font-size:19px}
+
+/* a narrow column (a short window): the side is its king alone and the question is smaller, as on a phone. Only what is
+   inside the rows changes, never their height: the board is sized by what is left over (Fit), and a row that changed
+   height with the board's width would have the two chase each other */
+.mngame .bcol{container:mnstage / inline-size}
+@container mnstage (max-width:430px){
+  .mnhud{gap:6px}
+  .mnside{height:40px;padding:0 4px} .mnside b{display:none}
+  .mnask{height:62px;min-width:104px;padding:0 16px;gap:8px} .mnask b{font-size:48px} .mnask > span:not(.sr){padding-bottom:13px;font-size:14px}
+  .mnask .pico{width:40px;height:40px;padding:3px} .mnask .mnto{width:20px;height:20px} .mnx2{right:-8px;top:-9px;min-width:30px;height:22px;font-size:12.5px}
+  .mnpts{flex-direction:column-reverse;align-items:flex-end;gap:2px} .mnscore{font-size:34px} .mnstreak{height:20px;padding:0 7px 0 4px;font-size:12px} .mnstreak svg{width:13px;height:13px}
+  .mnans{font-size:19px} .mnans kbd{display:none}
+}
+
+.mnclock{height:8px;border-radius:var(--r-1) var(--r-1) 0 0;background:var(--surface-2);overflow:hidden}
+.mnclock i{display:block;height:100%;background:var(--accent);transform-origin:0 50%;transition:transform .06s linear,background-color .25s ease}
+.mnclock.mid i{background:var(--oro)} .mnclock.low i{background:var(--rosso)}
+.mnclock.hit{animation:mnflash .42s ease-out}
+.mngame[data-st="done"] .mnclock i{transform:scaleX(0)}
+.mngame .bcol > .mnboard{border-radius:0;box-shadow:0 0 0 1px var(--line)}
+.mnrail{height:10px;border-radius:0 0 var(--r-1) var(--r-1);background:var(--evw);box-shadow:0 0 0 1px var(--line),0 14px 22px -14px var(--kn-drop);transition:background-color .3s ease}
+.mngame[data-side="b"] .mnrail{background:var(--evb)}
+
+.mnact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;height:68px}
+.mngame[data-st="done"] .mnact,.g-find .mnact{grid-template-columns:1fr}
+.mnact .btn.big{min-height:0;height:100%;font-size:19px}
+.mnans{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;height:100%;padding:0 14px 4px;border:0;border-radius:var(--r-3);color:var(--evb);font:700 21px/1 var(--f-body);cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 -5px 0 var(--kn-sh),inset 0 0 0 1px var(--kn-sh);transition:transform .07s ease,box-shadow .07s ease,filter .12s ease}
+.mnans.l{background:var(--sq-light)} .mnans.d{background:var(--sq-dark)}
+.mnans.y,.mnans.n{background:var(--surface);color:var(--ink)}
+.mnans:active{transform:translateY(3px);box-shadow:inset 0 -2px 0 var(--kn-sh),inset 0 0 0 1px var(--kn-sh)}
+@media (hover:hover){ .mnans:hover{filter:brightness(1.04)} }
+.mnans kbd{display:none;min-width:22px;height:22px;place-items:center;padding:0 5px;box-sizing:border-box;border-radius:var(--r-1);background:var(--kn-hi);box-shadow:inset 0 0 0 1px var(--kn-sh);color:inherit;font:700 12px/1 var(--f-body);opacity:.8}
+@media (hover:hover) and (pointer:fine){ .mnans kbd{display:inline-grid} }
+.mnans.hit{box-shadow:inset 0 -5px 0 var(--kn-sh),0 0 0 3px var(--arr-g)}
+.mnans.no{box-shadow:inset 0 -5px 0 var(--kn-sh),0 0 0 3px var(--arr-r);animation:mnshake .3s ease}
+.mnyn{flex:none;width:24px;height:24px}
+.mnans.y .mnyn{color:var(--arr-g)} .mnans.n .mnyn{color:var(--arr-r)}
+.mncap{display:flex;align-items:center;justify-content:center;height:100%;margin:0;font-size:16px;font-weight:650;color:var(--muted)}
+.mncap.bad{color:var(--rosso)}
+
+/* ---- the panel beside it */
+.mnpanel .bul{margin:0}
 .mntiles{display:flex;flex-wrap:wrap;gap:8px}
 .mnt{display:grid;gap:2px;min-width:74px;padding:8px 12px;border-radius:var(--r-2);background:var(--surface-2);text-align:left}
 .mnt b{font:700 22px/1.1 var(--f-body);font-variant-numeric:tabular-nums}
 .mnt i{font-style:normal;font-size:11.5px;font-weight:600;color:var(--muted)}
-.mngo{margin-top:6px;min-width:132px}
-/* a card alone is the page: its picture as tall as the screen allows, its words and its button beside it (under it on
-   a phone). With a second game the cards are a grid, a picture over its words each. */
-.mngrid > .mncard:only-child{grid-column:1 / -1;border-radius:var(--r-4)}
-@media (min-width:700px){
-  .mngrid > .mncard:only-child{grid-template-columns:minmax(0,min(40vw,calc(100dvh - 220px),560px)) minmax(0,1fr);grid-template-rows:auto;gap:clamp(20px,3vw,48px);align-items:center;padding:clamp(18px,2.2vw,32px)}
-  .mngrid > .mncard:only-child .mnname{font-size:clamp(36px,3.8vw,56px)}
-  .mngrid > .mncard:only-child .mnline{font-size:17px;max-width:40ch}
-  .mngrid > .mncard:only-child .mntx{gap:14px}
-  .mngrid > .mncard:only-child .mngo{min-width:180px;min-height:60px;font-size:19px}
-}
-
-/* ---- the board: blank (every square the tone between the two colours) until a square is answered or the run is over */
-.mnboard .q0,.mnboard .q{fill:var(--sq-dark)}
-@supports (color:color-mix(in srgb,red,blue)){ .mnboard .q0,.mnboard .q{fill:color-mix(in srgb,var(--sq-light) 52%,var(--sq-dark))} }
-.mnboard .q{transition:fill .28s ease}
-.mnboard .q.l.on,.mnboard.show .q.l{fill:var(--sq-light)}
-.mnboard .q.d.on,.mnboard.show .q.d{fill:var(--sq-dark)}
-.mnboard .grid{fill:none;stroke:var(--evb);stroke-opacity:.1;stroke-width:2;transition:stroke-opacity .28s ease}
-.mnboard.show .grid{stroke-opacity:0}
-.mnco{font:700 15px var(--f-body);fill:var(--evb);fill-opacity:.5}
-.mnm rect{fill:none;stroke-width:9}
-.mnm.ok rect{stroke:var(--arr-g)} .mnm.bad rect{stroke:var(--arr-r)}
-.mnm.ask rect{stroke:var(--evb);stroke-opacity:.55;stroke-dasharray:15 11}
-.mnm text{font:700 34px var(--f-body);fill:var(--evb)}
-
-/* ---- a game's page: the clock and the score, the square asked, the board, the two answers */
-.mnhud{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;height:28px;margin-bottom:2px}
-.mnclock{height:10px;border-radius:var(--r-1);background:var(--surface-2);overflow:hidden}
-.mnclock i{display:block;height:100%;border-radius:var(--r-1);background:var(--accent);transform-origin:0 50%;transition:transform .06s linear,background-color .2s ease}
-.mnclock.low i{background:var(--rosso)}
-.mnclock.hit{animation:mnshake .32s ease}
-.mnscore{min-width:2ch;text-align:right;font:700 22px/1 var(--f-body);font-variant-numeric:tabular-nums}
-.mngame[data-st="done"] .mnhud{visibility:hidden}
-.mnpen{position:absolute;right:44px;top:-2px;font:800 14px/1 var(--f-body);color:var(--rosso);pointer-events:none;animation:mnpen .8s ease-out forwards}
-.mnask{display:flex;align-items:baseline;justify-content:center;gap:12px;height:78px;margin-bottom:8px;position:relative}
-.mnask b{font:700 76px/78px var(--f-display);letter-spacing:.01em}
-.mnask b.pop{animation:mnpop .16s ease-out}
-.mnask span{font-size:17px;font-weight:650;color:var(--muted)}
-.mnact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;min-height:64px}
-.mngame[data-st="done"] .mnact{grid-template-columns:1fr}
-.mnact .btn.big{min-height:64px;font-size:19px}
-.mnans{display:flex;align-items:center;justify-content:center;gap:12px;min-height:64px;padding:8px 14px;border:1.5px solid var(--line);border-radius:var(--r-3);background:var(--surface);color:var(--ink);font:700 19px/1 var(--f-body);cursor:pointer;
-  touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s ease,background-color .12s ease,border-color .12s ease}
-.mnans:active{transform:scale(.97)}
-@media (hover:hover){ .mnans:hover{border-color:var(--muted)} }
-.mnsw{flex:none;width:30px;height:30px;border-radius:var(--r-1);box-shadow:inset 0 0 0 1px var(--line)}
-.mnans.l .mnsw,.mnsq.l .mnsw{background:var(--sq-light)} .mnans.d .mnsw,.mnsq.d .mnsw{background:var(--sq-dark)}
-.mnans kbd{display:none;min-width:22px;height:22px;place-items:center;padding:0 5px;box-sizing:border-box;border:1px solid var(--line);border-bottom-width:2px;border-radius:var(--r-1);background:var(--surface-2);color:var(--muted);font:700 12px/1 var(--f-body)}
-@media (hover:hover) and (pointer:fine){ .mnans kbd{display:inline-grid} }
-.mnans.hit{background:var(--accent-soft);border-color:var(--accent)}
-.mnans.no{background:var(--rosso-soft);border-color:var(--rosso)}
-
-/* ---- the panel beside it */
-.mnpanel .bul{margin:0}
-.mnrow{min-height:20px;font-weight:700;font-size:14.5px;color:var(--accent)}
-.mnweak{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:13px;font-weight:600;color:var(--muted)}
+.mntape{display:flex;flex-wrap:wrap;gap:4px;min-height:10px}
+.mntape i{width:10px;height:10px;border-radius:50%;background:var(--arr-g)}
+.mntape i.bad{background:var(--arr-r)}
+.mntape i.two{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--flame);margin:0 2px}
+.donebox .mntape i.two{box-shadow:0 0 0 2px var(--accent-soft),0 0 0 4px var(--flame)}
+.mnstat{display:flex;align-items:center;gap:14px}
+.mnstat.col{display:grid;gap:8px}
+.mnheat{flex:none;width:104px;height:104px}
+.mnheat .u{fill:var(--surface-2)} .mnheat .k{fill:var(--accent-soft)} .mnheat .m{fill:var(--rosso)}
+.mnstx{display:grid;gap:8px;min-width:0}
+.mnsth{margin:0;font-size:13px;font-weight:650;color:var(--muted)}
+.mnweak{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0;font-size:13px;font-weight:600;color:var(--muted)}
 .mnsq{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 4px;border-radius:var(--r-1);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:700 13.5px/1.25 var(--f-body)}
-.mnsq .mnsw{width:18px;height:18px}
-.mnbest{font-size:14px;color:var(--muted)} .mnbest b{color:var(--ink)}
-.mnnext{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)} .mnnext b{color:var(--ink);font-weight:650}
+.mnsw{flex:none;width:18px;height:18px;border-radius:var(--r-1);box-shadow:inset 0 0 0 1px var(--line)}
+.mnsq.l .mnsw{background:var(--sq-light)} .mnsq.d .mnsw{background:var(--sq-dark)}
+.mnsq .pico{width:20px;height:20px}
+.mnpcs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mnpcs li{display:grid;grid-template-columns:26px minmax(0,1fr) 44px;align-items:center;gap:10px;font-size:13.5px}
+.mnpcs .pico{width:26px;height:26px} .mnpcs b{text-align:right;font-weight:700}
+.mnbar2{height:8px;border-radius:var(--r-1);background:var(--rosso-soft);overflow:hidden} .mnbar2 i{display:block;height:100%;border-radius:var(--r-1);background:var(--accent)}
+.mnnext{display:flex;align-items:center;gap:10px;margin:0;font-size:14px;color:var(--muted)} .mnnext b{color:var(--ink);font-weight:650}
 .mnmedal{flex:none;width:30px} .mnmedal svg{display:block;width:100%;height:auto}
 .mnpanel .donebox.plain{background:var(--surface-2)}
 .mnpanel .donebox .mnt{background:var(--surface)}
 .mnhow summary{cursor:pointer;font-weight:650;font-size:14px;padding:4px 0;color:var(--ink)}
 .mnhow .bul{margin-top:8px;color:var(--muted);font-size:14px}
 
-@keyframes mnpop{from{transform:scale(.86);opacity:.35} to{transform:none;opacity:1}}
-@keyframes mnshake{0%,100%{transform:none} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)}}
-@keyframes mnpen{from{transform:translateY(4px);opacity:0} 20%{opacity:1} to{transform:translateY(-14px);opacity:0}}
+@keyframes mnflip{from{transform:scaleX(.08)} to{transform:none}}
+@keyframes mnpop{from{transform:scale(.84);opacity:.3} to{transform:none;opacity:1}}
+@keyframes mnbump{35%{transform:scale(1.22)} to{transform:none}}
+@keyframes mnring{from{transform:scale(.72);opacity:.2} to{transform:none;opacity:1}}
+@keyframes mnshake{0%,100%{transform:none} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)}}
+@keyframes mnflash{0%,40%{background:var(--rosso-soft)} to{background:var(--surface-2)}}
+@keyframes mnfloat{from{transform:translateY(6px);opacity:0} 20%{opacity:1} to{transform:translateY(-16px);opacity:0}}
+@keyframes mnfade{0%,70%{opacity:0} to{opacity:1}}
+@keyframes mnwave{from{fill:var(--mn-blank)}}
+@keyframes mnturn{0%{transform:rotate(180deg) scale(1)} 5%{transform:rotate(178.7deg) scale(.978)} 10%{transform:rotate(175deg) scale(.923)} 15%{transform:rotate(169.1deg) scale(.854)} 20%{transform:rotate(161.3deg) scale(.789)}
+  25%{transform:rotate(151.9deg) scale(.739)} 30%{transform:rotate(141.1deg) scale(.711)} 35%{transform:rotate(129.3deg) scale(.707)} 50%{transform:rotate(90deg) scale(.707)} 65%{transform:rotate(50.7deg) scale(.707)}
+  70%{transform:rotate(38.9deg) scale(.711)} 75%{transform:rotate(28.1deg) scale(.739)} 80%{transform:rotate(18.7deg) scale(.789)} 85%{transform:rotate(10.9deg) scale(.854)} 90%{transform:rotate(5deg) scale(.923)} 95%{transform:rotate(1.3deg) scale(.978)}
+  100%{transform:rotate(0deg) scale(1)}}
