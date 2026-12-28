@@ -2172,7 +2172,7 @@ function useSide(side){
 }
 /* ------------------------------------------------------------------ settings (kept on this device and with the progress) */
 const SET_KEY = 'playbook-settings', HOST_THEME = document.documentElement.dataset.theme || '';
-const SET_DEF = {theme: 'system', size: 'm', board: 'green', coords: true, coach: true, who: 'knight', nums: true, anim: true, animk: 'medium', snd: true, sndk: 'soft', egl: 0, lb: true};
+const SET_DEF = {theme: 'system', size: 'm', board: 'green', coords: true, coach: true, who: 'knight', nums: true, anim: true, animk: 'medium', snd: true, sndk: 'soft', egl: 0, lb: true, mv: 'x'};
 const SET = Object.assign({}, SET_DEF);
 try { Object.assign(SET, JSON.parse(localStorage.getItem(SET_KEY) || '{}')); } catch(e){}
 const SIZES = {s: .92, m: 1, l: 1.08, xl: 1.16};
@@ -2238,7 +2238,7 @@ addEventListener('appinstalled', () => { Install.ev = null; if (!document.getEle
 // the phone never undoes a coach picked on the laptop. A choice made before times were kept counts as very old (time 1)
 // but still beats a device that never chose (time 0). d.set keeps the older one-time-for-all form for pages still open
 // on an earlier version.
-const SET_KEYS = ['theme', 'size', 'board', 'coords', 'coach', 'who', 'nums', 'anim', 'animk', 'snd', 'sndk', 'egl', 'lb'];
+const SET_KEYS = ['theme', 'size', 'board', 'coords', 'coach', 'who', 'nums', 'anim', 'animk', 'snd', 'sndk', 'egl', 'lb', 'mv'];      // (mv: the mini games' Play as, White, Black or both: 'w', 'b', 'x')
 const SET_BOOL = new Set(['coords', 'coach', 'anim', 'snd', 'lb']);
 SET.ts = SET.ts || {};
 for (const k of SET_KEYS) if (SET.ts[k] === undefined) SET.ts[k] = SET.t || (SET[k] !== SET_DEF[k] ? 1 : 0);
@@ -5636,7 +5636,7 @@ function start(saved){
   else if (h.startsWith('egunit.') && EG.unit(h.slice(7))){ S.egUnit = h.slice(7); S.view = 'egunit'; }
   else if (h === 'egcourse'){ S.courseAt = 'end'; S.view = 'course'; }
   else if (h.startsWith('drill.') && Train.fromToken(h)){ S.view = 'drill'; }      // an opening's spot in Train
-  else if (h.startsWith('mini.') && Mini.game(h.slice(5))){ S.mini = h.slice(5); S.view = 'mini'; }      // a mini game, ready to play
+  else if (h.startsWith('mini.')){ S.view = 'mini'; if (Mini.game(h.slice(5))) S.mini = h.slice(5); }      // a mini game, ready to play (one there is none of: the games)
   else if (h === 'explore' && exLoad()){ if (S.ex.side && BOOKS[S.ex.side] && S.ex.side !== SIDE){ loadBook(S.ex.side); S.chapter = savedChapter(SIDE); } S.view = 'explore'; }
   else if (VIEWS.includes(h) || h === 'learn' || h === 'book') S.view = h;   // #learn: the openings, now under Your games; #book: the switches
   else if (h === 'cheat'){ S.view = 'learn'; S.lview = 'glance'; }   // the old cheat sheet: an opening's page, at a glance

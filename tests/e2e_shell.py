@@ -262,7 +262,9 @@ with sync_playwright() as p:
     PLACES = [("go('sandbox')", 'sandbox'), ("go('endings')", 'endings'), ("S.coursePath = true; go('course')", 'course'), ("S.drill = S.drillState = null; go('drill')", 'drill'),
               ("S.gseg = 'over'; go('games')", 'overview'), ("S.gseg = 'open'; go('games')", 'openings'), ("S.gseg = 'games'; S.gfold = {shots: true, reviews: true}; go('games')", 'games'), ("S.shopTab = 'shop'; go('shop')", 'shop'), ("S.shopTab = 'locker'; go('shop')", 'locker'),
               ("useSide('w'); openLine('fried-liver', 4)", 'lesson'), ("openUnit(COURSE[0].id)", 'unit'), ("go('course'); document.getElementById('setBtn').click()", 'settings'), ("go('course'); Acct.open('me')", 'profile'),
-              ("go('mini')", 'the mini games'), ("Mini.open('colours')", 'a mini game'), ("Mini.open('colours'); Mini.answer(Mini.dark(S.mg.sq) ? 'd' : 'l'); S.mg.end = performance.now() - 1; Mini.tick()", 'a mini game that is over')]
+              ("go('mini')", 'the mini games'), ("Mini.open('colours')", 'a mini game'), ("Mini.open('colours'); Mini.answer(Mini.dark(S.mg.sq) ? 'd' : 'l'); S.mg.end = performance.now() - 1; Mini.tick()", 'a mini game that is over'),
+              ("Mini.open('find')", 'Find the square'), ("Mini.open('find'); Mini.answer(S.mg.sq); S.mg.end = performance.now() - 1; Mini.tick()", 'Find the square, over'),
+              ("Mini.open('follow')", 'Follow the piece'), ("Mini.open('follow'); Mini.answer(Mini.reach(S.mg.pc, S.mg.at).includes(S.mg.tg) ? 'y' : 'n'); S.mg.end = performance.now() - 1; Mini.tick()", 'Follow the piece, over')]
     for w, h in ((390, 844), (360, 740), (320, 568)):
         hc = b.new_context(viewport={'width': w, 'height': h}, is_mobile=True, has_touch=True); lp = hc.new_page(); hook(lp); lp.goto(URL + '#course'); lp.wait_for_timeout(800)
         lp.evaluate(SEED); lp.wait_for_timeout(300)

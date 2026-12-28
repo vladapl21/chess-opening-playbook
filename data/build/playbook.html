@@ -1902,91 +1902,185 @@ button.bkname:active .bkt{transform:scale(.99)}
 @media (max-width:640px){ .socrow{grid-template-columns:24px 30px minmax(0,1fr) auto;padding:6px 10px;gap:8px} .sdel{display:none} .sav{width:30px;height:30px;font-size:13px} .socme{grid-template-columns:minmax(0,1fr) auto;padding:14px} .socme > .sav{display:none}
   .sname{flex-wrap:wrap;gap:2px 6px} .sname b{white-space:normal;font-size:14px;line-height:1.2} .sname .chip{font-size:11px;padding:1px 6px} .srat{font-size:15px} }
 
-/* ---- Mini games (app/mini.js): the tab's page of game cards, and a game's own page (a board and its panel). */
-.mnhub{display:grid;gap:20px}
-.mngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
-.mncard{display:grid;grid-template-rows:auto 1fr;gap:14px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:var(--r-3);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;
-  -webkit-tap-highlight-color:transparent;transition:transform .12s ease,box-shadow .15s ease}
+/* ---- Mini games (app/mini.js): the tab's page of game cards under Play as, and a game's own page (a board and its
+   panel). Every colour is a token; the board's own tones come from the board's two. */
+
+/* ---- the tab's page */
+.mnhub{display:grid;gap:18px;max-width:1180px}
+.mnbar{display:flex;align-items:center;min-height:42px}
+.mnview{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0}
+.mnvl{font-size:13px;font-weight:650;color:var(--muted)}
+.mnseg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;padding:3px;border-radius:var(--r-3);background:var(--surface-2)}
+.mnseg button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:4px 14px;border:0;border-radius:var(--r-2);background:none;color:var(--muted);font:650 14px/1 var(--f-body);cursor:pointer;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;transition:transform .08s ease,color .12s ease}
+.mnseg button:active{transform:scale(.96)}
+.mnseg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.mnseg .pico{width:20px;height:20px;flex:none}
+@media (hover:hover){ .mnseg button:not([aria-pressed="true"]):hover{color:var(--ink)} }
+.mnpanel .mnseg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);box-shadow:none}
+.mnnote{font-size:13px;color:var(--muted)}
+.mngame[data-st="run"] .mnview{opacity:.45;pointer-events:none}
+
+.mngrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;align-items:stretch}
+.mncard{display:flex;flex-direction:column;gap:14px;text-align:left;padding:12px 12px 16px;border:1px solid var(--line);border-radius:var(--r-4);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;transition:transform .14s ease,box-shadow .16s ease}
 .mncard:active{transform:scale(.985)}
-@media (hover:hover){ .mncard:hover{box-shadow:0 0 0 1.5px var(--accent),0 8px 22px var(--kn-sh)} .mncard:hover .mngo{filter:brightness(1.08)} }
-.mnpic{display:block}
-.mntx{display:grid;gap:8px;align-content:center;justify-items:start;min-width:0}
-.mnname{font-family:var(--f-display);font-size:32px;line-height:1.05;font-weight:700}
+@media (hover:hover){ .mncard:hover{transform:translateY(-3px);box-shadow:0 0 0 1.5px var(--accent),0 16px 30px -18px var(--kn-drop)} .mncard:hover .mngo{filter:brightness(1.08)} }
+.mnpic{display:block;border-radius:var(--r-2)}
+.mntx{display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:1;min-width:0;padding:0 4px}
+.mnlv{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:650;color:var(--muted)}
+.mnpips{display:inline-flex;gap:3px}
+.mnpips i{width:8px;height:8px;border-radius:50%;background:var(--line)} .mnpips i.on{background:var(--accent)}
+.mnname{font-family:var(--f-display);font-size:30px;line-height:1.05;font-weight:700}
 .mnline{color:var(--muted);font-size:14.5px;line-height:1.4}
+.mnbestc{padding:4px 10px;border-radius:var(--r-1);background:var(--surface-2);font-size:13px;font-weight:650;color:var(--muted)} .mnbestc b{color:var(--ink);font-weight:700}
+.mngo{margin-top:auto;align-self:stretch;min-height:48px;font-size:16px}
+
+/* ---- the board. Blank: every square the tone between the board's two, until a square is answered or the run is over */
+.mnboard{--mn-blank:var(--sq-dark);background:var(--surface-2)}
+@supports (color:color-mix(in srgb,red,blue)){ .mnboard{--mn-blank:color-mix(in srgb,var(--sq-light) 52%,var(--sq-dark))} }
+.mnboard .q0{fill:var(--sq-dark)}
+.mnboard .q{transition:fill .25s ease}
+.mnboard .q.l{fill:var(--sq-light)} .mnboard .q.d{fill:var(--sq-dark)}
+.mnboard.blank .q{fill:var(--mn-blank)}
+.mnboard.blank .q.l.on{fill:var(--sq-light)} .mnboard.blank .q.d.on{fill:var(--sq-dark)}
+.mnboard .grid{fill:none;stroke:var(--evb);stroke-opacity:.13;stroke-width:2}
+.mnboard .grid2{fill:none;stroke:var(--evw);stroke-opacity:.42;stroke-width:2}
+.mnboard.blank .q.on{transform-box:fill-box;transform-origin:50% 50%;animation:mnflip .24s ease-out}
+.mnshade{fill:var(--evb);fill-opacity:.5;pointer-events:none}
+.mnco{font:700 19px var(--f-body);fill:var(--evb);fill-opacity:.55}
+.mnboard .night{fill:var(--evb);fill-opacity:0;pointer-events:none;transition:fill-opacity .35s ease}
+.mnboard.dark .night{fill-opacity:.46}
+.mndots,.mnmk,.mnpc{pointer-events:none}
+.mndot{fill:var(--evb);fill-opacity:.36}
+.mnm{transform-box:fill-box;transform-origin:50% 50%;animation:mnring .2s ease-out}
+.mnm rect{fill:none;stroke-width:9}
+.mnm.ok rect{stroke:var(--arr-g)} .mnm.bad rect{stroke:var(--arr-r)}
+.mnm.want rect{stroke:var(--arr-g);stroke-dasharray:16 11}
+.mnm.no rect{stroke:var(--evb);stroke-opacity:.5}
+.mnm.ask rect{stroke:var(--evb);stroke-opacity:.55;stroke-dasharray:15 11}
+.mnm text{font:700 34px var(--f-body);fill:var(--evb)}
+.mnpc{transition:transform .2s cubic-bezier(.3,.85,.3,1),opacity .2s ease .14s}
+.mnpc.off{opacity:0} .mnpc.jump{transition:none}
+.mnboard.tap{cursor:pointer}
+@media (hover:hover){ .mnboard.tap .q:hover{filter:brightness(1.07)} }
+/* the end of a run of Light or dark?: the colours come back in a wave from the corner */
+.mnboard.show .q[style]{animation:mnwave .42s ease-out both;animation-delay:calc(var(--k) * 24ms)}
+/* the board turns to the other side: half a turn, the square kept inside its own box all the way round */
+.mnboard.turn svg{animation:mnturn .5s linear}
+.mnboard.turn .mnco,.mnboard.turn .mnm text{animation:mnfade .5s ease-in}
+
+/* ---- a game's page: whose side, the question, the score; the clock along the board's top edge; the board; the strip
+   of the side that sits there; the answers */
+.mnhud{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;height:76px;margin-bottom:12px}
+.mnside{justify-self:start;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 14px 0 5px;border-radius:var(--r-3);background:var(--surface);box-shadow:var(--shadow);font:700 15px/1 var(--f-body);white-space:nowrap}
+.mnside.new{animation:mnpop .34s ease-out}
+.mnkg{display:grid;place-items:center;width:32px;height:32px;border-radius:var(--r-2);background:var(--surface-2)} .mnkg .pico{width:25px;height:25px}
+.mnask{justify-self:center;position:relative;display:flex;align-items:center;justify-content:center;gap:12px;min-width:136px;height:76px;padding:0 26px;box-sizing:border-box;border-radius:var(--r-4);background:var(--ink);color:var(--bg);
+  box-shadow:0 12px 24px -14px var(--kn-drop);white-space:nowrap}
+.mnask b{font:700 62px/1 var(--f-display);letter-spacing:.01em}
+.mnask b.pop{animation:mnpop .16s ease-out}
+.mnask > span:not(.sr){align-self:flex-end;padding-bottom:17px;font-size:16px;font-weight:650;opacity:.74}
+.mnask .pico{flex:none;width:50px;height:50px;padding:4px;box-sizing:border-box;border-radius:var(--r-2);background:var(--sq-light)}
+.mnask .mnto{flex:none;width:26px;height:26px;opacity:.66}
+.mnx2{position:absolute;right:-12px;top:-10px;display:grid;place-items:center;min-width:36px;height:26px;padding:0 7px;box-sizing:border-box;border-radius:var(--r-2);background:var(--flame);color:var(--flame-ink);font:800 14px/1 var(--f-body);font-style:normal;
+  animation:mnpop .3s ease-out}
+.mnpts{justify-self:end;position:relative;display:flex;align-items:center;gap:10px;min-width:0}
+.mnscore{min-width:1.1ch;text-align:right;font:700 46px/1 var(--f-body);font-variant-numeric:tabular-nums}
+.mnscore.bump{animation:mnbump .22s ease-out}
+.mnstreak{display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 10px 0 6px;border-radius:var(--r-3);background:var(--flame-soft);color:var(--flame);font:800 14px/1 var(--f-body)}
+.mnstreak svg{width:16px;height:16px;fill:currentColor}
+.mnfloat{position:absolute;right:0;top:-8px;font:800 15px/1 var(--f-body);pointer-events:none;animation:mnfloat .85s ease-out forwards}
+.mnfloat.pen{color:var(--rosso)} .mnfloat.up{color:var(--flame)}
+.mnnew{padding:7px 12px;border-radius:var(--r-2);background:var(--accent);color:var(--accent-ink);font:700 14px/1 var(--f-body);white-space:nowrap}
+.mnwas{font-size:14px;font-weight:650;color:var(--muted);white-space:nowrap} .mnwas b{color:var(--ink);font-size:19px}
+
+/* a narrow column (a short window): the side is its king alone and the question is smaller, as on a phone. Only what is
+   inside the rows changes, never their height: the board is sized by what is left over (Fit), and a row that changed
+   height with the board's width would have the two chase each other */
+.mngame .bcol{container:mnstage / inline-size}
+@container mnstage (max-width:430px){
+  .mnhud{gap:6px}
+  .mnside{height:40px;padding:0 4px} .mnside b{display:none}
+  .mnask{height:62px;min-width:104px;padding:0 16px;gap:8px} .mnask b{font-size:48px} .mnask > span:not(.sr){padding-bottom:13px;font-size:14px}
+  .mnask .pico{width:40px;height:40px;padding:3px} .mnask .mnto{width:20px;height:20px} .mnx2{right:-8px;top:-9px;min-width:30px;height:22px;font-size:12.5px}
+  .mnpts{flex-direction:column-reverse;align-items:flex-end;gap:2px} .mnscore{font-size:34px} .mnstreak{height:20px;padding:0 7px 0 4px;font-size:12px} .mnstreak svg{width:13px;height:13px}
+  .mnans{font-size:19px} .mnans kbd{display:none}
+}
+
+.mnclock{height:8px;border-radius:var(--r-1) var(--r-1) 0 0;background:var(--surface-2);overflow:hidden}
+.mnclock i{display:block;height:100%;background:var(--accent);transform-origin:0 50%;transition:transform .06s linear,background-color .25s ease}
+.mnclock.mid i{background:var(--oro)} .mnclock.low i{background:var(--rosso)}
+.mnclock.hit{animation:mnflash .42s ease-out}
+.mngame[data-st="done"] .mnclock i{transform:scaleX(0)}
+.mngame .bcol > .mnboard{border-radius:0;box-shadow:0 0 0 1px var(--line)}
+.mnrail{height:10px;border-radius:0 0 var(--r-1) var(--r-1);background:var(--evw);box-shadow:0 0 0 1px var(--line),0 14px 22px -14px var(--kn-drop);transition:background-color .3s ease}
+.mngame[data-side="b"] .mnrail{background:var(--evb)}
+
+.mnact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;height:68px}
+.mngame[data-st="done"] .mnact,.g-find .mnact{grid-template-columns:1fr}
+.mnact .btn.big{min-height:0;height:100%;font-size:19px}
+.mnans{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;height:100%;padding:0 14px 4px;border:0;border-radius:var(--r-3);color:var(--evb);font:700 21px/1 var(--f-body);cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 -5px 0 var(--kn-sh),inset 0 0 0 1px var(--kn-sh);transition:transform .07s ease,box-shadow .07s ease,filter .12s ease}
+.mnans.l{background:var(--sq-light)} .mnans.d{background:var(--sq-dark)}
+.mnans.y,.mnans.n{background:var(--surface);color:var(--ink)}
+.mnans:active{transform:translateY(3px);box-shadow:inset 0 -2px 0 var(--kn-sh),inset 0 0 0 1px var(--kn-sh)}
+@media (hover:hover){ .mnans:hover{filter:brightness(1.04)} }
+.mnans kbd{display:none;min-width:22px;height:22px;place-items:center;padding:0 5px;box-sizing:border-box;border-radius:var(--r-1);background:var(--kn-hi);box-shadow:inset 0 0 0 1px var(--kn-sh);color:inherit;font:700 12px/1 var(--f-body);opacity:.8}
+@media (hover:hover) and (pointer:fine){ .mnans kbd{display:inline-grid} }
+.mnans.hit{box-shadow:inset 0 -5px 0 var(--kn-sh),0 0 0 3px var(--arr-g)}
+.mnans.no{box-shadow:inset 0 -5px 0 var(--kn-sh),0 0 0 3px var(--arr-r);animation:mnshake .3s ease}
+.mnyn{flex:none;width:24px;height:24px}
+.mnans.y .mnyn{color:var(--arr-g)} .mnans.n .mnyn{color:var(--arr-r)}
+.mncap{display:flex;align-items:center;justify-content:center;height:100%;margin:0;font-size:16px;font-weight:650;color:var(--muted)}
+.mncap.bad{color:var(--rosso)}
+
+/* ---- the panel beside it */
+.mnpanel .bul{margin:0}
 .mntiles{display:flex;flex-wrap:wrap;gap:8px}
 .mnt{display:grid;gap:2px;min-width:74px;padding:8px 12px;border-radius:var(--r-2);background:var(--surface-2);text-align:left}
 .mnt b{font:700 22px/1.1 var(--f-body);font-variant-numeric:tabular-nums}
 .mnt i{font-style:normal;font-size:11.5px;font-weight:600;color:var(--muted)}
-.mngo{margin-top:6px;min-width:132px}
-/* a card alone is the page: its picture as tall as the screen allows, its words and its button beside it (under it on
-   a phone). With a second game the cards are a grid, a picture over its words each. */
-.mngrid > .mncard:only-child{grid-column:1 / -1;border-radius:var(--r-4)}
-@media (min-width:700px){
-  .mngrid > .mncard:only-child{grid-template-columns:minmax(0,min(40vw,calc(100dvh - 220px),560px)) minmax(0,1fr);grid-template-rows:auto;gap:clamp(20px,3vw,48px);align-items:center;padding:clamp(18px,2.2vw,32px)}
-  .mngrid > .mncard:only-child .mnname{font-size:clamp(36px,3.8vw,56px)}
-  .mngrid > .mncard:only-child .mnline{font-size:17px;max-width:40ch}
-  .mngrid > .mncard:only-child .mntx{gap:14px}
-  .mngrid > .mncard:only-child .mngo{min-width:180px;min-height:60px;font-size:19px}
-}
-
-/* ---- the board: blank (every square the tone between the two colours) until a square is answered or the run is over */
-.mnboard .q0,.mnboard .q{fill:var(--sq-dark)}
-@supports (color:color-mix(in srgb,red,blue)){ .mnboard .q0,.mnboard .q{fill:color-mix(in srgb,var(--sq-light) 52%,var(--sq-dark))} }
-.mnboard .q{transition:fill .28s ease}
-.mnboard .q.l.on,.mnboard.show .q.l{fill:var(--sq-light)}
-.mnboard .q.d.on,.mnboard.show .q.d{fill:var(--sq-dark)}
-.mnboard .grid{fill:none;stroke:var(--evb);stroke-opacity:.1;stroke-width:2;transition:stroke-opacity .28s ease}
-.mnboard.show .grid{stroke-opacity:0}
-.mnco{font:700 15px var(--f-body);fill:var(--evb);fill-opacity:.5}
-.mnm rect{fill:none;stroke-width:9}
-.mnm.ok rect{stroke:var(--arr-g)} .mnm.bad rect{stroke:var(--arr-r)}
-.mnm.ask rect{stroke:var(--evb);stroke-opacity:.55;stroke-dasharray:15 11}
-.mnm text{font:700 34px var(--f-body);fill:var(--evb)}
-
-/* ---- a game's page: the clock and the score, the square asked, the board, the two answers */
-.mnhud{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;height:28px;margin-bottom:2px}
-.mnclock{height:10px;border-radius:var(--r-1);background:var(--surface-2);overflow:hidden}
-.mnclock i{display:block;height:100%;border-radius:var(--r-1);background:var(--accent);transform-origin:0 50%;transition:transform .06s linear,background-color .2s ease}
-.mnclock.low i{background:var(--rosso)}
-.mnclock.hit{animation:mnshake .32s ease}
-.mnscore{min-width:2ch;text-align:right;font:700 22px/1 var(--f-body);font-variant-numeric:tabular-nums}
-.mngame[data-st="done"] .mnhud{visibility:hidden}
-.mnpen{position:absolute;right:44px;top:-2px;font:800 14px/1 var(--f-body);color:var(--rosso);pointer-events:none;animation:mnpen .8s ease-out forwards}
-.mnask{display:flex;align-items:baseline;justify-content:center;gap:12px;height:78px;margin-bottom:8px;position:relative}
-.mnask b{font:700 76px/78px var(--f-display);letter-spacing:.01em}
-.mnask b.pop{animation:mnpop .16s ease-out}
-.mnask span{font-size:17px;font-weight:650;color:var(--muted)}
-.mnact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;min-height:64px}
-.mngame[data-st="done"] .mnact{grid-template-columns:1fr}
-.mnact .btn.big{min-height:64px;font-size:19px}
-.mnans{display:flex;align-items:center;justify-content:center;gap:12px;min-height:64px;padding:8px 14px;border:1.5px solid var(--line);border-radius:var(--r-3);background:var(--surface);color:var(--ink);font:700 19px/1 var(--f-body);cursor:pointer;
-  touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s ease,background-color .12s ease,border-color .12s ease}
-.mnans:active{transform:scale(.97)}
-@media (hover:hover){ .mnans:hover{border-color:var(--muted)} }
-.mnsw{flex:none;width:30px;height:30px;border-radius:var(--r-1);box-shadow:inset 0 0 0 1px var(--line)}
-.mnans.l .mnsw,.mnsq.l .mnsw{background:var(--sq-light)} .mnans.d .mnsw,.mnsq.d .mnsw{background:var(--sq-dark)}
-.mnans kbd{display:none;min-width:22px;height:22px;place-items:center;padding:0 5px;box-sizing:border-box;border:1px solid var(--line);border-bottom-width:2px;border-radius:var(--r-1);background:var(--surface-2);color:var(--muted);font:700 12px/1 var(--f-body)}
-@media (hover:hover) and (pointer:fine){ .mnans kbd{display:inline-grid} }
-.mnans.hit{background:var(--accent-soft);border-color:var(--accent)}
-.mnans.no{background:var(--rosso-soft);border-color:var(--rosso)}
-
-/* ---- the panel beside it */
-.mnpanel .bul{margin:0}
-.mnrow{min-height:20px;font-weight:700;font-size:14.5px;color:var(--accent)}
-.mnweak{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:13px;font-weight:600;color:var(--muted)}
+.mntape{display:flex;flex-wrap:wrap;gap:4px;min-height:10px}
+.mntape i{width:10px;height:10px;border-radius:50%;background:var(--arr-g)}
+.mntape i.bad{background:var(--arr-r)}
+.mntape i.two{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--flame);margin:0 2px}
+.donebox .mntape i.two{box-shadow:0 0 0 2px var(--accent-soft),0 0 0 4px var(--flame)}
+.mnstat{display:flex;align-items:center;gap:14px}
+.mnstat.col{display:grid;gap:8px}
+.mnheat{flex:none;width:104px;height:104px}
+.mnheat .u{fill:var(--surface-2)} .mnheat .k{fill:var(--accent-soft)} .mnheat .m{fill:var(--rosso)}
+.mnstx{display:grid;gap:8px;min-width:0}
+.mnsth{margin:0;font-size:13px;font-weight:650;color:var(--muted)}
+.mnweak{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0;font-size:13px;font-weight:600;color:var(--muted)}
 .mnsq{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 4px;border-radius:var(--r-1);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:700 13.5px/1.25 var(--f-body)}
-.mnsq .mnsw{width:18px;height:18px}
-.mnbest{font-size:14px;color:var(--muted)} .mnbest b{color:var(--ink)}
-.mnnext{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)} .mnnext b{color:var(--ink);font-weight:650}
+.mnsw{flex:none;width:18px;height:18px;border-radius:var(--r-1);box-shadow:inset 0 0 0 1px var(--line)}
+.mnsq.l .mnsw{background:var(--sq-light)} .mnsq.d .mnsw{background:var(--sq-dark)}
+.mnsq .pico{width:20px;height:20px}
+.mnpcs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mnpcs li{display:grid;grid-template-columns:26px minmax(0,1fr) 44px;align-items:center;gap:10px;font-size:13.5px}
+.mnpcs .pico{width:26px;height:26px} .mnpcs b{text-align:right;font-weight:700}
+.mnbar2{height:8px;border-radius:var(--r-1);background:var(--rosso-soft);overflow:hidden} .mnbar2 i{display:block;height:100%;border-radius:var(--r-1);background:var(--accent)}
+.mnnext{display:flex;align-items:center;gap:10px;margin:0;font-size:14px;color:var(--muted)} .mnnext b{color:var(--ink);font-weight:650}
 .mnmedal{flex:none;width:30px} .mnmedal svg{display:block;width:100%;height:auto}
 .mnpanel .donebox.plain{background:var(--surface-2)}
 .mnpanel .donebox .mnt{background:var(--surface)}
 .mnhow summary{cursor:pointer;font-weight:650;font-size:14px;padding:4px 0;color:var(--ink)}
 .mnhow .bul{margin-top:8px;color:var(--muted);font-size:14px}
 
-@keyframes mnpop{from{transform:scale(.86);opacity:.35} to{transform:none;opacity:1}}
-@keyframes mnshake{0%,100%{transform:none} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)}}
-@keyframes mnpen{from{transform:translateY(4px);opacity:0} 20%{opacity:1} to{transform:translateY(-14px);opacity:0}}
+@keyframes mnflip{from{transform:scaleX(.08)} to{transform:none}}
+@keyframes mnpop{from{transform:scale(.84);opacity:.3} to{transform:none;opacity:1}}
+@keyframes mnbump{35%{transform:scale(1.22)} to{transform:none}}
+@keyframes mnring{from{transform:scale(.72);opacity:.2} to{transform:none;opacity:1}}
+@keyframes mnshake{0%,100%{transform:none} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)}}
+@keyframes mnflash{0%,40%{background:var(--rosso-soft)} to{background:var(--surface-2)}}
+@keyframes mnfloat{from{transform:translateY(6px);opacity:0} 20%{opacity:1} to{transform:translateY(-16px);opacity:0}}
+@keyframes mnfade{0%,70%{opacity:0} to{opacity:1}}
+@keyframes mnwave{from{fill:var(--mn-blank)}}
+@keyframes mnturn{0%{transform:rotate(180deg) scale(1)} 5%{transform:rotate(178.7deg) scale(.978)} 10%{transform:rotate(175deg) scale(.923)} 15%{transform:rotate(169.1deg) scale(.854)} 20%{transform:rotate(161.3deg) scale(.789)}
+  25%{transform:rotate(151.9deg) scale(.739)} 30%{transform:rotate(141.1deg) scale(.711)} 35%{transform:rotate(129.3deg) scale(.707)} 50%{transform:rotate(90deg) scale(.707)} 65%{transform:rotate(50.7deg) scale(.707)}
+  70%{transform:rotate(38.9deg) scale(.711)} 75%{transform:rotate(28.1deg) scale(.739)} 80%{transform:rotate(18.7deg) scale(.789)} 85%{transform:rotate(10.9deg) scale(.854)} 90%{transform:rotate(5deg) scale(.923)} 95%{transform:rotate(1.3deg) scale(.978)}
+  100%{transform:rotate(0deg) scale(1)}}
 
 /* the Endings tab and the endings course (app/endings.js): everything else is the drill board's and the course's own */
 .egcount{margin:2px 0 10px;color:var(--muted);font-size:13px;font-family:var(--f-body);font-variant-numeric:tabular-nums}
@@ -2396,11 +2490,22 @@ details.egg > .seg{padding:0 12px 12px}
   .rcard .rside .linkish{min-height:40px;min-width:44px;display:inline-flex;align-items:center}      /* the rating card's Leaderboard link */
   /* Mini games: with more than one, a card's picture stands beside its words; a game's board is as wide as the screen, or as tall as leaves
      the two answers on it (a short phone), and the question over it and the answers under it are sized for a thumb */
-  .mngrid > .mncard:not(:only-child){grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto;align-items:start}
-  .mncard{gap:14px;padding:14px} .mnname{font-size:28px} .mngo{width:100%}
-  .mngame .bcol > .board{position:relative;left:50%;transform:translateX(-50%);width:min(100vw,calc(100dvh - 262px));margin:0;max-width:none}
-  .mnask{height:64px;margin-bottom:6px} .mnask b{font-size:62px;line-height:64px}
-  .mnact{margin-top:10px;min-height:60px} .mnans,.mnact .btn.big{min-height:60px;font-size:18px}
+  .mnhub{gap:12px} .mngrid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .mncard{flex-direction:row;align-items:center;gap:14px;padding:10px 14px 10px 10px} .mnpic{flex:none;width:96px}
+  .mntx{gap:5px;padding:0} .mnname{font-size:25px} .mnline{font-size:13.5px;line-height:1.35} .mngo{display:none}
+  .mnview{display:grid;grid-template-columns:auto minmax(0,1fr);width:100%} .mnview .mnnote{grid-column:1 / -1} .mnseg button{min-height:42px;padding:4px 8px}
+  .mngame .bcol > .board,.mngame .bcol > .mnclock,.mngame .bcol > .mnrail{position:relative;left:50%;transform:translateX(-50%);width:min(100vw,calc(100dvh - 282px));margin:0;max-width:none;border-radius:0}
+  .mnhud{height:60px;margin-bottom:8px;gap:6px}
+  .mnask{height:60px;min-width:104px;padding:0 16px;gap:8px} .mnask b{font-size:48px} .mnask > span:not(.sr){padding-bottom:13px;font-size:14px}
+  .mnask .pico{width:40px;height:40px;padding:3px} .mnask .mnto{width:20px;height:20px} .mnx2{right:-8px;top:-9px;min-width:30px;height:22px;font-size:12.5px}
+  .mnside{height:40px;padding:0 11px 0 4px;font-size:14px}
+  .mnpts{flex-direction:column-reverse;align-items:flex-end;gap:2px} .mnscore{font-size:34px} .mnstreak{height:20px;padding:0 7px 0 4px;font-size:12px} .mnstreak svg{width:13px;height:13px}
+  .mnrail{height:8px}
+  .mnact{margin-top:10px;height:60px} .mnans{font-size:19px}
+  /* Find the square is played on the board: no row under it until the run is over, so its squares are a thumb wide on a short phone too */
+  .g-find:not([data-st="done"]) .mnact{display:none}
+  .g-find[data-st="done"] .mnact{position:sticky;bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:3}      /* (Play again stays on a short screen, over the board's foot if it must) */
+  .mngame.g-find .bcol > .board,.mngame.g-find .bcol > .mnclock,.mngame.g-find .bcol > .mnrail{width:min(100vw,calc(100dvh - 212px))}
   .mnhow summary{display:flex;align-items:center;min-height:40px}
 }
 /* a short phone screen (a small phone with the browser's bars showing): the rows round a board in play are thinner
@@ -2423,6 +2528,10 @@ details.egg > .seg{padding:0 12px 12px}
   .animrow{grid-template-columns:minmax(0,1fr)} .animpv{width:76px;height:76px}
   .setseg button{font-size:13px;padding:8px 3px} .sndrow{grid-template-columns:minmax(0,1fr)}      /* Hear it goes under the three sounds, so each is a target */
   .controls:has(> :nth-child(6)) .ctl{width:42px} .controls .ctl.flip{margin-left:2px}      /* six still fit across 320, the flip a little apart */
+}
+/* the narrowest phones: a mini game's side is its king alone, so the question keeps its room */
+@media (max-width:359px){
+  .mnside b{display:none} .mnside{padding:0 4px}
 }
 
 </style>
@@ -6606,7 +6715,7 @@ function useSide(side){
 }
 /* ------------------------------------------------------------------ settings (kept on this device and with the progress) */
 const SET_KEY = 'playbook-settings', HOST_THEME = document.documentElement.dataset.theme || '';
-const SET_DEF = {theme: 'system', size: 'm', board: 'green', coords: true, coach: true, who: 'knight', nums: true, anim: true, animk: 'medium', snd: true, sndk: 'soft', egl: 0, lb: true};
+const SET_DEF = {theme: 'system', size: 'm', board: 'green', coords: true, coach: true, who: 'knight', nums: true, anim: true, animk: 'medium', snd: true, sndk: 'soft', egl: 0, lb: true, mv: 'x'};
 const SET = Object.assign({}, SET_DEF);
 try { Object.assign(SET, JSON.parse(localStorage.getItem(SET_KEY) || '{}')); } catch(e){}
 const SIZES = {s: .92, m: 1, l: 1.08, xl: 1.16};
@@ -6672,7 +6781,7 @@ addEventListener('appinstalled', () => { Install.ev = null; if (!document.getEle
 // the phone never undoes a coach picked on the laptop. A choice made before times were kept counts as very old (time 1)
 // but still beats a device that never chose (time 0). d.set keeps the older one-time-for-all form for pages still open
 // on an earlier version.
-const SET_KEYS = ['theme', 'size', 'board', 'coords', 'coach', 'who', 'nums', 'anim', 'animk', 'snd', 'sndk', 'egl', 'lb'];
+const SET_KEYS = ['theme', 'size', 'board', 'coords', 'coach', 'who', 'nums', 'anim', 'animk', 'snd', 'sndk', 'egl', 'lb', 'mv'];      // (mv: the mini games' Play as, White, Black or both: 'w', 'b', 'x')
 const SET_BOOL = new Set(['coords', 'coach', 'anim', 'snd', 'lb']);
 SET.ts = SET.ts || {};
 for (const k of SET_KEYS) if (SET.ts[k] === undefined) SET.ts[k] = SET.t || (SET[k] !== SET_DEF[k] ? 1 : 0);
@@ -10771,17 +10880,22 @@ const BADGES = [
   // a badge every hundred from 1,100, for each rating (the opening rating's only once a player is rated: ten lines)
   ...[['o', 'Opening', 'opening'], ['e', 'Ending', 'ending']].flatMap(([k, Nm, nm]) => Array.from({length: 15}, (_, i) => { const at = 1100 + i * 100, t = at.toLocaleString('en-US');
     return {id: `r${k}${at / 100}`, did: `An ${nm} rating of ${t}.`, group: `${Nm} rating`, name: `${Nm} ${t}`, need: `Reach an ${nm} rating of ${t}.`, tier: at < 1500 ? 'bronze' : at < 2000 ? 'silver' : 'gold', glyph: at === 2500 ? 'crown' : String(at / 100), n: x => x['r' + k], at}; })),
+  // the mini games: three badges each, from the best run (`mini` is the game, for the next badge on its page)
   ...[[15, 'bronze', 'Quick eye', 'Fifteen'], [25, 'silver', 'Sharp eye', 'Twenty-five'], [35, 'gold', 'Eagle eye', 'Thirty-five']].map(([at, tier, name, w]) =>
-    ({id: 'mc' + at, did: `${w} squares named in one run of Light or dark.`, group: 'Mini games', name, need: `Name ${w.toLowerCase()} squares in one run of Light or dark.`, tier, glyph: String(at), n: x => x.mcol, at})),
+    ({id: 'mc' + at, did: `${w} squares named in one run of Light or dark.`, group: 'Mini games', name, need: `Name ${w.toLowerCase()} squares in one run of Light or dark.`, tier, glyph: String(at), n: x => x.mcol, at, mini: 'colours'})),
+  ...[[12, 'bronze', 'Map reader', 'Twelve'], [20, 'silver', 'Navigator', 'Twenty'], [28, 'gold', 'Board in your head', 'Twenty-eight']].map(([at, tier, name, w]) =>
+    ({id: 'mf' + at, did: `${w} squares found in one run of Find the square.`, group: 'Mini games', name, need: `Find ${w.toLowerCase()} squares in one run of Find the square.`, tier, glyph: String(at), n: x => x.mfind, at, mini: 'find'})),
+  ...[[12, 'bronze', 'Night watch', 'Twelve'], [20, 'silver', 'Night owl', 'Twenty'], [30, 'gold', 'Blindfold', 'Thirty']].map(([at, tier, name, w]) =>
+    ({id: 'mp' + at, did: `${w} points in one run of Follow the piece.`, group: 'Mini games', name, need: `Score ${w.toLowerCase()} points in one run of Follow the piece.`, tier, glyph: String(at), n: x => x.mfol, at, mini: 'follow'})),
   {id: 'rtop', did: 'Top of a leaderboard.', group: 'Leaderboard', name: 'Top of the board', need: 'Top a leaderboard on the Social tab.', tier: 'gold', glyph: 'crown', n: x => x.top, at: 1}
 ];
 const badgeNeed = (B, x) => typeof B.at === 'function' ? B.at(x) : B.at;
 function badgeStats(){
   let clean = 0, solid = 0; for (const id in (Prog.d.lines || {})){ const r = Prog.rec(id); if (!r) continue; if (r.clean) clean++; if ((r.box || 0) >= 4) solid++; }
   const open = COURSE.filter(U => !U.soon);
-  const rt = typeof Rating !== 'undefined', top = rt && typeof Lead !== 'undefined' && ['o', 'e'].some(k => Lead.list(k)[0].you) ? 1 : 0;
+  const rt = typeof Rating !== 'undefined', top = rt && typeof Lead !== 'undefined' && ['o', 'e'].some(k => Lead.list(k)[0].you) ? 1 : 0, mbest = id => ((Prog.d.mg || {})[id] || {}).best || 0;
   return {clean, solid, best: Daily.best(), units: open.filter(unitPassed).length, open: Math.max(1, open.length), spar: (Prog.d.sb || {}).games || 0, deep: DEEP.filter(deepDone).length,
-    ro: rt ? Rating.best('o') : 0, re: rt ? Rating.best('e') : 0, top, mcol: ((Prog.d.mg || {}).colours || {}).best || 0};
+    ro: rt ? Rating.best('o') : 0, re: rt ? Rating.best('e') : 0, top, mcol: mbest('colours'), mfind: mbest('find'), mfol: mbest('follow')};
 }
 // a medal: two ribbons and a struck disc; the glyph is a number or a small picture. Locked ones are drawn in grey.
 function medalSVG(tier, glyph){
@@ -11266,7 +11380,7 @@ const Coach = {
       study: ['Step through with the arrows', 'Move a piece to try something else'],
       explore: ['Move for either side', 'The engine answers'],
       social: ['Your ratings beside everyone else\'s', 'Clean lines move you up'],
-      mini: S.mini ? ['The corner square a1 is dark', 'Each step along a row flips the colour'] : 'Short games that train your eye for the board.',
+      mini: S.mini === 'find' ? ['As White, a1 is by your left hand', 'As Black the board is turned: a1 is the far corner on your right'] : S.mini === 'follow' ? ['Yes if the piece can go there in one move', 'Three right in a row and it goes dark: keep following it'] : S.mini ? ['The corner square a1 is dark', 'Each step along a row flips the colour'] : 'Short games that train you to see the board in your head.',
       book: ['Switch off what you\'re not working on', 'Train and the practice games follow'],
       shop: Shop.isOpen() ? 'New pieces every midnight.' : 'Every line you play brings it closer.'};
     if (S.view === 'drill' && S.drill && S.drill.guided) return 'Play the green arrow\'s move.';
@@ -12963,8 +13077,11 @@ const Help = {
         ['What is Practise?', ['Every kind of ending at your level: pick the ones you want, or Everything. Easier and Harder move the level.']]
       ]],
       ['mini', 'Mini games', [
-        ['What are the mini games?', ['Short games on their own tab that train you to see the board without looking at it.', 'Your best in each is kept with your progress, on every device.']],
-        ['How does Light or dark? work?', ['A square is named: say whether it is a light square or a dark one. The board beside it has gone blank, and each square you answer shows in its colour.', 'You have 30 seconds from your first answer, and a miss costs 3 of them. Squares you have missed come up more often.', 'To see it: the corner square a1 is dark, one step along a row or a file flips the colour, and a diagonal keeps it.']]
+        ['What are the mini games?', ['Three short games on their own tab that train you to see the board in your head, each a little harder than the last.', 'In all of them the clock starts with your first answer, and a miss costs 3 seconds.', 'Your best in each is kept with your progress, on every device.']],
+        ['How does Light or dark? work?', ['A square is named: say whether it is a light square or a dark one. The board has gone blank, and each square you answer shows in its colour.', 'Squares you have missed come up more often.', 'To see it: the corner square a1 is dark, one step along a row or a file flips the colour, and a diagonal keeps it.']],
+        ['How does Find the square work?', ['A square is named: tap it. The board has no letters and no numbers.', 'A miss names the square you tapped and rings the right one.', 'As White, a1 is the corner by your left hand. As Black it is the far corner on your right.']],
+        ['How does Follow the piece work?', ['One piece is on the board and a square is named. Yes if the piece can go there in one move, and then it does go there.', 'Three right in a row and the piece goes dark: it still moves, but you have to follow it in your head. Answers in the dark count double.', 'A miss puts the lights back on and shows the squares it could reach. A new piece comes every six questions.']],
+        ['Can I see the board from Black\'s side?', ['Yes: <b>Play as<\/b>, on the Mini games page and beside every game. White, Black, or Both.', 'With Both the board turns as you play: every six squares, or with each new piece. The side you are on is named beside the question, and the strip under the board is its colour.']]
       ]],
       ['progress', 'Streaks, levels, ratings and the shop', [
         ['How does the streak work?', ['A day with five lines played counts: today\'s five, or any five.', 'Miss up to three days in a row and the streak is on hold, not lost: play five lines and it carries on.']],
@@ -12990,7 +13107,7 @@ const Help = {
       ]]
     ];
   },
-  KEYS: [['← →', 'Back or forward one move (during a drill too: back through the moves so far)'], ['Home End', 'The first or the last move'], ['F', 'Flip the board (the board with the engine)'], ['Enter', 'The next practice game (Sandbox), or another run of a mini game'], ['← L', 'Light (Light or dark?)'], ['→ D', 'Dark (Light or dark?)'], ['Esc', 'Close a sheet'], ['?', 'This help'],
+  KEYS: [['← →', 'Back or forward one move (during a drill too: back through the moves so far)'], ['Home End', 'The first or the last move'], ['F', 'Flip the board (the board with the engine)'], ['Enter', 'The next practice game (Sandbox), or another run of a mini game'], ['← L', 'Light (Light or dark?)'], ['→ D', 'Dark (Light or dark?)'], ['← Y', 'Yes (Follow the piece)'], ['→ N', 'No (Follow the piece)'], ['Esc', 'Close a sheet'], ['?', 'This help'],
     ['Right-drag', 'Draw an arrow (Shift: green, Alt: blue)'], ['Right-click', 'Mark a square'], ['Click', 'Clear what you drew']],
   sheet(){ return document.getElementById('helpSheet'); },
   isOpen(){ const h = this.sheet(); return !!h && !h.hidden; },
@@ -13975,24 +14092,50 @@ function renderSocial(){
   Lead.fetch();
 }
 
-/* ---- Mini games (the tab `mini`): short games for seeing the board without looking at it. The tab's page lists
-   them (MINI: one so far, and a card alone is the page's hero); a game is a place deeper (S.mini: its id) with the way
-   back over its panel, and on a phone the header and the tabs step aside for it as for any board in play. A game
-   lives only on its own page: left, its run is over (Mini.sync, from render).
+/* ---- Mini games (the tab `mini`): short games for seeing the board without looking at it, each a little harder than
+   the last. The tab's page lists them (MINI) under the one control they share, Play as; a game is a place deeper
+   (S.mini: its id) with the way back over its panel, and on a phone the header and the tabs step aside for it as for
+   any board in play. A game lives only on its own page: left, its run is over (Mini.sync, from render).
 
-   Light or dark? (`colours`). A square is named and the answer is its colour. The board beside the question has gone
-   blank: every square the tone between the two, so nothing on it gives the answer away. A square that is answered
-   shows in its own colour where it stands, ringed green or red, until the next answer. Thirty seconds from the first
-   answer (the clock waits for it: no countdown), and a miss costs three of them and a moment in which the right
-   colour shows. Squares missed before come up more often. At the end the whole board is back, the misses ringed.
+   One shape for all of them. Over the board: whose side the board is seen from, the thing asked on a dark plate, the
+   score. The clock is a rail along the board's top edge, and the strip under the board is the colour of the side that
+   sits there. The clock waits for the first answer (no countdown), a miss costs three seconds and a moment in which
+   the truth shows, and at the end the board says what was missed.
+
+   Light or dark? (`colours`). A square is named and the answer is its colour: the two answers are the two colours.
+   The board has gone blank, every square the tone between the two, so nothing on it gives the answer away; the square
+   answered shows in its own colour where it stands until the next answer.
+
+   Find the square (`find`). A square is named and the answer is a tap on it, on a board with no letters and no
+   numbers. A miss names the square that was tapped and rings the one that was asked.
+
+   Follow the piece (`follow`). One piece on the board and a square named: can it go there in one move? If it can it
+   goes, so the piece travels. Three right in a row and it goes dark: the piece is no longer drawn and has to be
+   followed in the head, each answer worth two. A miss puts the lights back on, with the piece, its squares and the
+   square asked. A new piece comes every few questions, shown for its first one.
+
+   Both sides. The setting `mv` (it follows the account like every setting): White, Black, or Both. With Both a run
+   starts from the other side than the last one did and the board turns as it goes: every Mini.TURN squares, or with
+   each new piece. A turn is a spin of the board with the clock stopped, the side named beside the question and the
+   strip under the board changing colour.
+
    These games name squares: that is what they train, so the house rule against notation does not reach them.
 
    What is kept, with the progress so it follows the player (Prog.d.mg[id], merged by mgMerge): n the runs finished,
-   ok those that got Mini.OK right or more (the points: XP.mini each), best the most right in one run, row the longest
-   run of right answers, at when it was last played, and for each square how often it was answered right and wrong
-   (r, w: 64 each, a1 first). Nothing of a run is stored before it is over. */
+   ok those that scored Mini.OK or more (the points: XP.mini each), best the highest score, row the longest run of
+   right answers, at when it was last played, and how often each thing asked was answered right and wrong (r, w: the
+   sixty-four squares, a1 first; for Follow the piece its four pieces, rook, bishop, knight, queen). Nothing of a run
+   is stored before it is over. */
 const MINI = [
-  {id: 'colours', name: 'Light or dark?', kick: 'See the board', line: 'A square is named. Say its colour before the clock runs out.'}
+  {id: 'colours', name: 'Light or dark?', skill: 'Colours', level: 1, secs: 30, unit: ['square', 'squares'],
+    line: 'A square is named. Say its colour.',
+    how: ['The corner square a1 is dark, and h1 is light', 'One step along a row or a file flips the colour', 'A diagonal keeps its colour all the way']},
+  {id: 'find', name: 'Find the square', skill: 'Squares', level: 2, secs: 30, unit: ['square', 'squares'],
+    line: 'A square is named. Tap it on a board with no letters and no numbers.',
+    how: ['As White, a1 is the corner by your left hand. As Black it is the far corner on your right', 'The letters run a to h from White\'s left, the numbers 1 to 8 away from White', 'Know the middle first: d4, e4, d5, e5']},
+  {id: 'follow', name: 'Follow the piece', skill: 'Pieces', level: 3, secs: 45, unit: ['point', 'points'],
+    line: 'A piece goes from square to square. Say where it can go, then follow it in the dark.',
+    how: ['A rook keeps its letter or its number', 'A bishop keeps its colour: one letter and one number at a time', 'A knight lands on the other colour: two one way, one the other', 'A queen is a rook and a bishop in one']}
 ];
 // points: a run that got far enough (computed from the record, like every other point)
 const mgXP = d => { let x = 0; for (const k in (d.mg || {})) x += ((d.mg[k] || {}).ok || 0) * XP.mini; return x; };
@@ -14007,41 +14150,77 @@ function mgMerge(o, r){
   o.mg = m;
 }
 const Mini = {
-  SECS: 30, MISS: 3, OK: 10, LOCK: 650, T: 0,
-  rand: Math.random,      // (a test deals its own squares)
+  MISS: 3, OK: 10, TURN: 6, TURNMS: 520, LIFE: 6, DARK: 3, PCS: 'rbnq', T: 0,
+  HOLD: {colours: 650, find: 900, follow: 1300},      // how long a miss stays up
+  rand: Math.random,      // (a test deals its own)
+  flipNext: false,        // Both: the side the next run starts from
   game(id){ return MINI.find(g => g.id === id) || null; },
   rd(id){ return (Prog.d.mg || {})[id] || {}; },
   st(id){ const m = Prog.d.mg || (Prog.d.mg = {}); return m[id] || (m[id] = {n: 0, ok: 0, best: 0, row: 0, at: 0, r: [], w: []}); },
   // a square by its number, a1 = 0, b1 = 1 … h8 = 63: a1 is dark, and each step along a row or a file flips the colour
   dark: i => ((i & 7) + (i >> 3)) % 2 === 0,
   name: i => 'abcdefgh'[i & 7] + ((i >> 3) + 1),
+  // where a square is drawn (the board is 800 units wide), from White's side or from Black's
+  sq(i, flip){ const f = i & 7, r = i >> 3; return [(flip ? 7 - f : f) * 100, (flip ? r : 7 - r) * 100]; },
+  // the squares a piece can go to in one move on a board with nothing else on it
+  reach(pc, s){
+    const f = s & 7, r = s >> 3, out = [], inb = (x, y) => x >= 0 && x < 8 && y >= 0 && y < 8;
+    const ray = (df, dr) => { for (let x = f + df, y = r + dr; inb(x, y); x += df, y += dr) out.push(y * 8 + x); };
+    if (pc === 'n'){ for (const [df, dr] of [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]]) if (inb(f + df, r + dr)) out.push((r + dr) * 8 + f + df); return out; }
+    if (pc !== 'b') [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(d => ray(d[0], d[1]));
+    if (pc !== 'r') [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(d => ray(d[0], d[1]));
+    return out;
+  },
   playing(){ return !!S.mg && S.mg.state === 'run'; },
 
-  // ---- the board: blank until a square is answered (o.on: the squares shown in their colour; o.marks: [square, kind])
-  mark(i, k, label){ const x = (i & 7) * 100, y = (7 - (i >> 3)) * 100;
+  // ---- whose side the board is seen from
+  view(){ return SET.mv === 'w' || SET.mv === 'b' ? SET.mv : 'x'; },
+  startFlip(){ const v = this.view(); if (v !== 'x') return v === 'b'; const f = this.flipNext; this.flipNext = !f; return f; },
+  setView(k){ if (this.playing() || !['w', 'b', 'x'].includes(k) || k === this.view()) return; setSetting('mv', k); this.flipNext = false; if (S.mini && S.mg && S.mg.state === 'armed') this.arm(); render(); },
+  viewHTML(note){
+    const v = this.view(), b = (k, lab, ic) => `<button type="button" data-mnview="${k}" aria-pressed="${v === k}">${ic}${lab}<\/button>`;
+    return `<div class="mnview"><span class="mnvl" id="mnViewL">Play as<\/span><div class="mnseg" role="group" aria-labelledby="mnViewL">${b('w', 'White', pieceIcon('k', true))}${b('b', 'Black', pieceIcon('k', false))}${b('x', 'Both', '')}<\/div>${note ? `<small class="mnnote">${note}<\/small>` : ''}<\/div>`;
+  },
+  wireView(){ view.querySelectorAll('[data-mnview]').forEach(b => b.onclick = () => this.setView(b.dataset.mnview)); },
+  sideHTML(G){ return `<span class="mnside" id="mnSide" data-tip="The board is seen from ${G.flip ? 'Black' : 'White'}'s side"><span class="mnkg">${pieceIcon('k', !G.flip)}<\/span><b>${G.flip ? 'Black' : 'White'}<\/b><\/span>`; },
+
+  // ---- the board. o.flip: from Black's side; o.blank: the colours hidden; o.on: squares shown in their colour all the
+  // same; o.coords: the letters and numbers; o.marks: [square, kind, label]; o.dots: squares dotted; o.piece: {pc, at,
+  // white, off}; o.wave: the colours come back in a wave (the end of a run)
+  mark(i, k, flip, label){ const [x, y] = this.sq(i, flip);
     return `<g class="mnm ${k}"><rect x="${x + 6}" y="${y + 6}" width="88" height="88" rx="12"/><text x="${x + 50}" y="${y + 62}" text-anchor="middle">${label || this.name(i)}<\/text><\/g>`; },
   board(o = {}){
-    const on = new Set(o.on || []), co = !o.small && SET.coords;
-    let s = `<svg viewBox="0 0 800 800" role="img" aria-label="${o.show ? 'The board' : 'The board, its colours hidden'}"><rect class="q0" width="800" height="800"/>`;
-    for (let i = 0; i < 64; i++) s += `<rect class="q ${this.dark(i) ? 'd' : 'l'}${on.has(i) ? ' on' : ''}" data-q="${i}" x="${(i & 7) * 100}" y="${(7 - (i >> 3)) * 100}" width="100" height="100"/>`;
-    s += `<path class="grid" d="${[1, 2, 3, 4, 5, 6, 7].map(k => `M${k * 100} 0V800M0 ${k * 100}H800`).join('')}"/>`;
-    if (co){ for (let r = 0; r < 8; r++) s += `<text class="mnco" x="6" y="${(7 - r) * 100 + 20}">${r + 1}<\/text>`;
-      for (let c = 0; c < 8; c++) s += `<text class="mnco" x="${c * 100 + 86}" y="793">${'abcdefgh'[c]}<\/text>`; }
-    return s + `<g class="mnmk">${(o.marks || []).map(m => this.mark(m[0], m[1], m[2])).join('')}<\/g><\/svg>`;
+    const on = new Set(o.on || []), flip = !!o.flip;
+    let s = `<svg viewBox="0 0 800 800" role="img" aria-label="${o.label || 'The board'}"><rect class="q0" width="800" height="800"/>`;
+    for (let i = 0; i < 64; i++){ const [x, y] = this.sq(i, flip);
+      s += `<rect class="q ${this.dark(i) ? 'd' : 'l'}${on.has(i) ? ' on' : ''}" data-q="${i}" x="${x}" y="${y}" width="100" height="100"${o.wave ? ` style="--k:${(x + y) / 100}"` : ''}/>`; }
+    if (o.blank) s += `<path class="grid2" d="${[1, 2, 3, 4, 5, 6, 7].map(k => `M${k * 100 + 2} 0V800M0 ${k * 100 + 2}H800`).join('')}"/><path class="grid" d="${[1, 2, 3, 4, 5, 6, 7].map(k => `M${k * 100} 0V800M0 ${k * 100}H800`).join('')}"/>`;
+    if (o.coords) for (let k = 0; k < 8; k++) s += `<text class="mnco" x="8" y="${k * 100 + 25}">${flip ? k + 1 : 8 - k}<\/text><text class="mnco" x="${k * 100 + 92}" y="790" text-anchor="end">${'abcdefgh'[flip ? 7 - k : k]}<\/text>`;
+    s += `<rect class="night" width="800" height="800"/>${o.shade ? '<path class="mnshade" d="M470 0H800V800H250z"/>' : ''}<g class="mndots">${this.dotsSVG(o.dots, flip)}<\/g><g class="mnmk">${(o.marks || []).map(m => this.mark(m[0], m[1], flip, m[2])).join('')}<\/g>`;
+    if (o.piece){ const p = o.piece, [x, y] = this.sq(p.at, flip); s += `<g class="mnpc${p.off ? ' off' : ''}" style="transform:translate(${x}px,${y}px)"><use href="#p-${p.white ? 'w' : 'b'}${p.pc}" width="100" height="100"/><\/g>`; }
+    return s + '<\/svg>';
   },
-  // a game's picture on its card: a few squares answered, one being asked
-  pic(){ const q = n => 'abcdefgh'.indexOf(n[0]) + (+n[1] - 1) * 8, ok = ['f5', 'c3', 'g7', 'b6'].map(q), bad = q('e2'), ask = q('d4');
-    return this.board({small: true, on: ok.concat([bad]), marks: ok.map(i => [i, 'ok']).concat([[bad, 'bad'], [ask, 'ask', '?']])}); },
+  dotsSVG(dots, flip){ return (dots || []).map(i => { const [x, y] = this.sq(i, flip); return `<circle class="mndot" cx="${x + 50}" cy="${y + 50}" r="15"/>`; }).join(''); },
+  // a game's picture on its card
+  pic(id){
+    const q = n => 'abcdefgh'.indexOf(n[0]) + (+n[1] - 1) * 8;
+    if (id === 'find') return this.board({marks: [[q('e4'), 'ok'], [q('g6'), 'bad'], [q('c6'), 'ask', '?']]});
+    if (id === 'follow') return this.board({shade: true, piece: {pc: 'b', at: q('c1'), white: true}, dots: this.reach('b', q('c1')).filter(i => i !== q('g5')), marks: [[q('g5'), 'ok']]});
+    const ok = ['f5', 'c3', 'g7', 'b6'].map(q), bad = q('e2');
+    return this.board({blank: true, on: ok.concat([bad]), marks: ok.map(i => [i, 'ok']).concat([[bad, 'bad'], [q('d4'), 'ask', '?']])});
+  },
 
-  // ---- the tab's page
+  // ---- the tab's page: Play as, then a card a game
   tile: (v, l) => `<span class="mnt"><b class="tnum">${v}<\/b><i>${l}<\/i><\/span>`,
   tiles(R){ return R.n ? `<span class="mntiles">${this.tile(R.best || 0, 'Best')}${this.tile(R.row || 0, 'In a row')}${this.tile(R.n, R.n === 1 ? 'Run' : 'Runs')}<\/span>` : ''; },
+  lvHTML(g, tag = 'p'){ return `<${tag} class="mnlv"><span class="mnpips" role="img" aria-label="Level ${g.level} of ${MINI.length}">${MINI.map((_, k) => `<i${k < g.level ? ' class="on"' : ''}><\/i>`).join('')}<\/span>${esc(g.skill)}<\/${tag}>`; },
   cardHTML(g){ const R = this.rd(g.id);
-    return `<button class="mncard" type="button" data-mini="${g.id}"><span class="mnpic board mnboard" aria-hidden="true">${this.pic(g.id)}<\/span>
-      <span class="mntx"><span class="kicker">${esc(g.kick)}<\/span><b class="mnname">${esc(g.name)}<\/b><span class="mnline">${esc(g.line)}<\/span>${this.tiles(R)}<span class="btn primary big mngo">Play<\/span><\/span><\/button>`; },
+    return `<button class="mncard" type="button" data-mini="${g.id}"><span class="mnpic board mnboard${g.id === 'colours' ? ' blank' : ''}" aria-hidden="true">${this.pic(g.id)}<\/span>
+      <span class="mntx">${this.lvHTML(g, 'span')}<b class="mnname">${esc(g.name)}<\/b><span class="mnline">${esc(g.line)}<\/span>${R.n ? `<span class="mnbestc">Best <b class="tnum">${R.best || 0}<\/b><\/span>` : ''}<span class="btn primary mngo">Play<\/span><\/span><\/button>`; },
   renderHub(){
-    view.innerHTML = `<div class="mnhub"><div class="mngrid">${MINI.map(g => this.cardHTML(g)).join('')}<\/div><\/div>`;
+    view.innerHTML = `<div class="mnhub"><div class="mnbar">${this.viewHTML(this.view() === 'x' ? 'The board turns as you play' : '')}<\/div><div class="mngrid">${MINI.map(g => this.cardHTML(g)).join('')}<\/div><\/div>`;
     view.querySelectorAll('[data-mini]').forEach(b => b.onclick = () => this.open(b.dataset.mini));
+    this.wireView();
   },
   render(){ if (S.mini && !this.game(S.mini)) S.mini = null; if (S.mini) this.renderGame(); else { this.halt(); S.mg = null; this.renderHub(); } },
 
@@ -14053,117 +14232,281 @@ const Mini = {
   leave(){ this.drop(); go('mini', {top: true}); },
   sync(){ if (S.view !== 'mini' && (S.mini || S.mg)) this.drop(); },
 
-  // ---- a run. armed: the first square is up and the clock waits for the first answer; run; done
-  arm(){ this.halt(); S.mg = {id: S.mini, state: 'armed', score: 0, row: 0, best: 0, miss: [], log: [], end: 0, lock: 0, sq: null, last: null, top: false}; S.mg.sq = this.pick(); },
+  // ---- a run. armed: the first question is up and the clock waits for the first answer; run; done
+  arm(){
+    this.halt(); const g = this.game(S.mini);
+    const G = S.mg = {id: g.id, state: 'armed', score: 0, right: 0, row: 0, best: 0, n: 0, miss: [], log: [], tape: [], yn: [], end: 0, lock: 0, flip: this.startFlip(), last: null, hold: false, top: false, sq: null};
+    this.deal(G);
+  },
+  // the next thing to ask. True when the board turns for it (Both: every TURN squares, or with a new piece)
+  deal(G){
+    const both = this.view() === 'x';
+    if (G.id === 'follow'){
+      let turn = false;
+      if (G.pc === undefined || G.life >= this.LIFE){ turn = both && G.pc !== undefined; this.piece(G); } else G.fresh = false;
+      G.hid = G.row >= this.DARK && !G.fresh;        // dark: after a run of right answers, but a new piece is seen once
+      this.target(G); return turn;
+    }
+    G.sq = this.pick(); return both && G.n > 0 && G.n % this.TURN === 0;
+  },
   // the next square: never the one just asked, seldom one of the last few, and more often one that has been missed
   pick(){
     const G = S.mg, R = this.rd(G.id), r = R.r || [], w = R.w || [], recent = G.log.slice(-6).map(x => x[0]), ws = []; let tot = 0;
     for (let i = 0; i < 64; i++){ const a = r[i] || 0, b = w[i] || 0, x = i === G.sq ? 0 : recent.includes(i) ? .1 : 1 + 3 * b / (a + b + 2); ws.push(x); tot += x; }
     let t = this.rand() * tot; for (let i = 0; i < 64; i++){ t -= ws[i]; if (t <= 0) return i; } return 63;
   },
-  answer(c){      // 'l' or 'd'
-    const G = S.mg, now = performance.now(); if (!G || G.state === 'done' || now < G.lock || G.sq === null) return;
-    if (G.state === 'armed'){ G.state = 'run'; G.end = now + this.SECS * 1000; this.T = setInterval(() => this.tick(), 50); if (typeof Coach !== 'undefined') Coach.hush(); }
-    const i = G.sq, ok = (c === 'd') === this.dark(i);
-    G.log.push([i, ok ? 1 : 0]); G.last = {i, ok, c};
-    if (ok){ G.score++; G.row++; G.best = Math.max(G.best, G.row); Sound.play('move'); G.sq = this.pick(); this.paint(); return; }
-    // a miss: three seconds off the clock, the right colour shown for a moment, then the next square
-    G.row = 0; G.miss.push(i); G.end -= this.MISS * 1000; G.lock = now + this.LOCK; Sound.play('wrong'); this.paint();
-    G.lockT = setTimeout(() => { if (S.mg !== G || G.state !== 'run') return; G.sq = this.pick(); G.last = Object.assign({}, G.last, {held: true}); this.paint(); }, this.LOCK);
+  // a new piece on a new square: not the kind that just left, a rook or a bishop to start a run with, and more often a
+  // kind that has been missed
+  piece(G){
+    const R = this.rd(G.id), r = R.r || [], w = R.w || [], first = G.pc === undefined;
+    const ws = [...this.PCS].map((p, k) => p === G.pc || (first && (p === 'n' || p === 'q')) ? 0 : 1 + 2 * (w[k] || 0) / ((r[k] || 0) + (w[k] || 0) + 2));
+    let t = this.rand() * ws.reduce((a, b) => a + b, 0), k = 0; for (; k < 3; k++){ t -= ws[k]; if (t <= 0 && ws[k]) break; }
+    if (!ws[k]) k = ws.findIndex(Boolean);
+    let at; do { at = Math.floor(this.rand() * 64); } while (at === G.at);
+    G.pc = this.PCS[k]; G.at = at; G.life = 0; G.fresh = true; G.tg = null; G.pid = (G.pid || 0) + 1;
   },
-  left(){ const G = S.mg; return !G ? 0 : G.state === 'armed' ? this.SECS * 1000 : G.state === 'run' ? Math.max(0, G.end - performance.now()) : 0; },
+  // the square to ask about: as often one it can go to as one it can't (never four of a kind running), and a square it
+  // can't go to is mostly a near miss: beside one of its lines, and for a bishop on its own colour
+  target(G){
+    const reach = this.reach(G.pc, G.at), set = new Set(reach), last = G.yn.slice(-3);
+    const yes = last.length === 3 && last.every(v => v === last[0]) ? !last[0] : this.rand() < .5;
+    let pool;
+    if (yes) pool = reach.filter(s => s !== G.tg);
+    else {
+      const no = Array.from({length: 64}, (_, s) => s).filter(s => !set.has(s) && s !== G.at && s !== G.tg);
+      const beside = s => reach.some(t => Math.max(Math.abs((t & 7) - (s & 7)), Math.abs((t >> 3) - (s >> 3))) === 1);
+      const close = no.filter(s => beside(s) && (G.pc !== 'b' || this.dark(s) === this.dark(G.at)));
+      pool = close.length >= 3 && this.rand() < .8 ? close : no;
+    }
+    if (!pool.length) pool = reach;
+    G.tg = pool[Math.floor(this.rand() * pool.length)]; G.yn.push(set.has(G.tg));
+  },
+  // an answer: 'l' or 'd' (Light or dark?), a square's number (Find the square), 'y' or 'n' (Follow the piece)
+  answer(x){
+    const G = S.mg, now = performance.now(); if (!G || G.state === 'done' || now < G.lock) return;
+    if (G.id === 'find' ? typeof x !== 'number' : typeof x !== 'string') return;
+    const g = this.game(G.id), root = document.querySelector('#view .mngame');
+    if (G.state === 'armed'){ G.state = 'run'; G.end = now + g.secs * 1000; this.T = setInterval(() => this.tick(), 50); if (typeof Coach !== 'undefined') Coach.hush(); if (root) root.dataset.st = 'run'; }
+    let ok, pts = 1, L;
+    if (G.id === 'follow'){
+      const truth = this.reach(G.pc, G.at).includes(G.tg); ok = (x === 'y') === truth; pts = G.hid ? 2 : 1;
+      L = {ok, x, truth, pc: G.pc, from: G.at, tg: G.tg, hid: G.hid}; G.log.push([this.PCS.indexOf(G.pc), ok ? 1 : 0]); if (!ok) G.miss.push(G.pc);
+      if (truth) G.at = G.tg;         // it can go there: it goes
+      G.life++;
+    } else {
+      const i = G.sq; ok = G.id === 'find' ? x === i : (x === 'd') === this.dark(i);
+      L = {i, ok, x}; G.log.push([i, ok ? 1 : 0]); if (!ok) G.miss.push(i);
+    }
+    L.pts = ok ? pts : 0; G.n++; G.last = L; G.tape.push(!ok ? 'bad' : pts === 2 ? 'ok two' : 'ok');
+    if (ok){ G.right++; G.score += pts; G.row++; G.best = Math.max(G.best, G.row); Sound.play('move'); }
+    else { G.row = 0; G.end -= this.MISS * 1000; Sound.play('wrong'); }
+    const hold = ok ? 0 : this.HOLD[G.id];
+    G.hold = !!hold; this.show(G);
+    const next = () => { if (S.mg !== G || G.state !== 'run') return; G.hold = false; const turn = this.deal(G); if (turn) this.turn(G); this.ask(G, turn); };
+    if (hold){ G.lock = now + hold; G.lockT = setTimeout(next, hold); } else next();
+  },
+  left(){ const G = S.mg; return !G ? 0 : G.state === 'armed' ? this.game(G.id).secs * 1000 : G.state === 'run' ? Math.max(0, G.end - performance.now()) : 0; },
   tick(){
     const G = S.mg; if (!G || G.state !== 'run'){ this.halt(); return; }
     const ms = this.left(), c = document.getElementById('mnClock');
-    if (c){ c.firstElementChild.style.transform = `scaleX(${(ms / (this.SECS * 1000)).toFixed(4)})`; c.classList.toggle('low', ms < 5000); c.setAttribute('aria-valuenow', Math.ceil(ms / 1000)); }
+    if (c){ c.firstElementChild.style.transform = `scaleX(${Math.min(1, ms / (this.game(G.id).secs * 1000)).toFixed(4)})`; c.classList.toggle('mid', ms < 10000 && ms >= 5000); c.classList.toggle('low', ms < 5000); c.setAttribute('aria-valuenow', Math.ceil(ms / 1000)); }
     if (ms <= 0) this.finish();
   },
   finish(){
     const G = S.mg; if (!G || G.state === 'done') return;
-    this.halt(); G.state = 'done';
-    const R = this.st(G.id), was = R.best || 0;
+    this.halt(); G.state = 'done'; G.hold = false; G.hid = false;
+    const R = this.st(G.id), was = R.best || 0, len = G.id === 'follow' ? this.PCS.length : 64;
     R.n = (R.n || 0) + 1; if (G.score >= this.OK) R.ok = (R.ok || 0) + 1;
     G.top = G.score > was; R.best = Math.max(was, G.score); R.row = Math.max(R.row || 0, G.best); R.at = Date.now();
-    for (const f of ['r', 'w']) R[f] = Array.from({length: 64}, (_, k) => (R[f] || [])[k] || 0);
+    for (const f of ['r', 'w']) R[f] = Array.from({length: len}, (_, k) => (R[f] || [])[k] || 0);
     for (const [i, ok] of G.log) (ok ? R.r : R.w)[i]++;
     Sound.play(G.top ? 'win' : 'done');
     Prog.save(); render();
     if (G.top && typeof burst === 'function') burst(document.getElementById('mnAsk'), 18);
   },
+  // the board turns to the other side: a spin with the clock stopped (no spin where animations are off)
+  turn(G){
+    const now = performance.now(), ms = reduced || !SET.anim ? 0 : this.TURNMS;
+    G.flip = !G.flip; if (ms && G.id !== 'colours'){ G.lock = Math.max(G.lock, now + ms); G.end += ms; }      // (a square's colour is the same from either side: nothing to wait for there)
+    this.drawBoard(G, ms > 0);
+    const s = document.getElementById('mnSide'), root = document.querySelector('#view .mngame');
+    if (s){ s.outerHTML = this.sideHTML(G); const n = document.getElementById('mnSide'); if (n && ms) n.classList.add('new'); }
+    if (root) root.dataset.side = G.flip ? 'b' : 'w';
+    const say = document.getElementById('mnSay'); if (say) say.textContent = `${G.flip ? 'Black' : 'White'}'s side.`;
+  },
 
-  // ---- drawing a run without drawing the page again: the square asked, the score, the answered square on the board
+  // ---- drawing a run without drawing the page again
+  // what is marked on the board: the last square answered, and while a miss is up what was wrong with it
+  marksOf(G){
+    const L = G.last; if (!L) return [];
+    if (G.id === 'colours') return [[L.i, L.ok ? 'ok' : 'bad']];
+    if (G.id === 'find') return L.ok ? [[L.i, 'ok']] : G.hold ? [[L.x, 'bad'], [L.i, 'want']] : [[L.i, 'want']];
+    return L.ok ? (L.hid ? [] : [[L.tg, L.truth ? 'ok' : 'no']]) : G.hold ? [[L.tg, 'bad']] : [];
+  },
+  boardOf(G){
+    const done = G.state === 'done', L = G.last, lost = [...new Set(G.miss)];
+    if (G.id === 'colours') return this.board({flip: G.flip, blank: !done, coords: SET.coords, wave: done && !reduced, on: !done && L ? [L.i] : [], marks: done ? lost.map(i => [i, 'bad']) : this.marksOf(G), label: done ? 'The board' : 'The board, its colours hidden'});
+    if (G.id === 'find') return this.board({flip: G.flip, marks: done ? lost.map(i => [i, 'bad']) : this.marksOf(G), label: 'The board, with no letters and no numbers'});
+    const up = !done && G.hold && L && !L.ok;        // a miss being shown: the piece where it stood, and its squares
+    return this.board({flip: G.flip, marks: done ? [] : this.marksOf(G), dots: up ? this.reach(L.pc, L.from) : [], label: 'The board',
+      piece: {pc: up ? L.pc : G.pc, at: up ? L.from : G.at, white: !G.flip, off: !done && !up && G.hid}});
+  },
+  boardCls(G){ const done = G.state === 'done';
+    return 'board mnboard' + (done ? ' show' : G.id === 'colours' ? ' blank' : G.id === 'find' ? ' tap' : G.hid && !G.hold ? ' dark' : ''); },
+  drawBoard(G, spin){
+    const b = document.getElementById('mnb'); if (!b) return;
+    b.className = this.boardCls(G); b.innerHTML = this.boardOf(G);
+    const p = b.querySelector('.mnpc'); if (p) p.dataset.pid = G.pid;
+    if (spin){ void b.offsetWidth; b.classList.add('turn'); }
+  },
+  // the piece on the board: where it stands now, lit or dark (a new piece jumps there, the same one slides)
+  drawPiece(G){
+    const p = document.querySelector('#mnb .mnpc'); if (!p) return;
+    const u = p.firstElementChild, [x, y] = this.sq(G.at, G.flip), fresh = p.dataset.pid !== String(G.pid);
+    if (fresh){ p.classList.add('jump'); u.setAttribute('href', `#p-${G.flip ? 'b' : 'w'}${G.pc}`); }
+    p.style.transform = `translate(${x}px,${y}px)`; p.classList.toggle('off', !!G.hid && !G.hold);
+    if (fresh){ p.dataset.pid = G.pid; void p.getBoundingClientRect(); p.classList.remove('jump'); }
+  },
   askHTML(G){
-    if (G.state === 'done') return `<b class="tnum">${G.score}<\/b><span>${G.score === 1 ? 'square' : 'squares'}<\/span>`;
+    const g = this.game(G.id);
+    if (G.state === 'done') return `<b class="tnum">${G.score}<\/b><span>${g.unit[G.score === 1 ? 0 : 1]}<\/span>`;
+    if (G.id === 'follow') return `${pieceIcon(G.pc, !G.flip)}<svg class="mnto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/><\/svg><b class="pop">${this.name(G.tg)}<\/b>${G.hid ? '<i class="mnx2 tnum" aria-hidden="true">×2<\/i>' : ''}<span class="sr">${G.hid ? 'In the dark. ' : ''}Can the ${PIECE_NAME[G.pc]} go to ${this.name(G.tg)}?<\/span>`;
     return `<b class="pop">${this.name(G.sq)}<\/b>`;
   },
-  paint(){
-    const G = S.mg, L = G.last, root = document.querySelector('#view .mngame'); if (!root) return;
-    const hold = L && !L.ok && !L.held;      // a miss being shown: the square asked stays up with its colour
-    root.dataset.st = G.state;
-    const ask = document.getElementById('mnAsk'); if (ask && !hold) ask.innerHTML = this.askHTML(G);
-    const sc = document.getElementById('mnScore'); if (sc) sc.textContent = G.score;
-    const row = document.getElementById('mnRow'); if (row) row.textContent = G.row >= 3 ? `${G.row} in a row` : '';
-    const b = document.getElementById('mnb');
-    if (b && L){ b.querySelectorAll('.q.on').forEach(q => q.classList.remove('on')); const q = b.querySelector(`.q[data-q="${L.i}"]`); if (q) q.classList.add('on');
-      b.querySelector('.mnmk').innerHTML = this.mark(L.i, L.ok ? 'ok' : 'bad'); }
-    // the buttons: the right colour lights up, the wrong one tapped goes red for as long as the miss is shown
-    if (L && !L.held){ const right = this.dark(L.i) ? 'd' : 'l';
-      root.querySelectorAll('.mnans').forEach(a => { const k = a.dataset.ans; a.classList.remove('hit', 'no'); void a.offsetWidth; if (k === right) a.classList.add('hit'); else if (!L.ok) a.classList.add('no'); });
-      clearTimeout(this.ft); this.ft = setTimeout(() => root.querySelectorAll('.mnans').forEach(a => a.classList.remove('hit', 'no')), L.ok ? 260 : this.LOCK); }
-    if (hold){ const hud = root.querySelector('.mnhud'), c = document.getElementById('mnClock');
-      if (c){ c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); }
-      if (hud && !reduced){ const p = document.createElement('span'); p.className = 'mnpen tnum'; p.textContent = `−${this.MISS}`; p.setAttribute('aria-hidden', 'true'); hud.appendChild(p); setTimeout(() => p.remove(), 800); } }
-    const say = document.getElementById('mnSay'); if (say && L && !L.held) say.textContent = L.ok ? '' : `${this.name(L.i)} is ${this.dark(L.i) ? 'dark' : 'light'}.`;
+  float(text, cls){
+    const host = document.querySelector('#view .mnpts'); if (!host || reduced) return;
+    const p = document.createElement('span'); p.className = 'mnfloat tnum ' + cls; p.textContent = text; p.setAttribute('aria-hidden', 'true'); host.appendChild(p); setTimeout(() => p.remove(), 850);
+  },
+  // the answer just given: the score, the board, the answers' own colours, the words
+  show(G){
+    const L = G.last, root = document.querySelector('#view .mngame'), b = document.getElementById('mnb'); if (!root || !b || !L) return;
+    const sc = document.getElementById('mnScore');
+    if (sc){ sc.textContent = G.score; if (L.ok && !reduced){ sc.classList.remove('bump'); void sc.offsetWidth; sc.classList.add('bump'); } }
+    const row = document.getElementById('mnRow'); if (row){ row.hidden = G.row < 3; row.lastElementChild.textContent = G.row; }
+    const tape = document.getElementById('mnTape'); if (tape) tape.insertAdjacentHTML('beforeend', `<i class="${G.tape[G.tape.length - 1]}"><\/i>`);
+    if (L.pts === 2) this.float('+2', 'up');
+    if (!L.ok){ this.float(`−${this.MISS}s`, 'pen'); const c = document.getElementById('mnClock'); if (c){ c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); } }
+    if (G.id === 'colours'){ b.querySelectorAll('.q.on').forEach(q => q.classList.remove('on')); const q = b.querySelector(`.q[data-q="${L.i}"]`); if (q) q.classList.add('on'); }
+    if (G.id === 'follow'){
+      if (!L.ok){ b.classList.remove('dark'); const p = b.querySelector('.mnpc'); if (p) p.classList.remove('off'); b.querySelector('.mndots').innerHTML = this.dotsSVG(this.reach(L.pc, L.from), G.flip); }
+      else if (L.truth){ const p = b.querySelector('.mnpc'), [x, y] = this.sq(G.at, G.flip); if (p) p.style.transform = `translate(${x}px,${y}px)`; }
+    }
+    b.querySelector('.mnmk').innerHTML = this.marksOf(G).map(m => this.mark(m[0], m[1], G.flip, m[2])).join('');
+    // the two answers: the right one lights up, the wrong one pressed goes red for as long as the miss is up
+    const right = G.id === 'colours' ? (this.dark(L.i) ? 'd' : 'l') : G.id === 'follow' ? (L.truth ? 'y' : 'n') : null;
+    if (right){ root.querySelectorAll('.mnans').forEach(a => { a.classList.remove('hit', 'no'); void a.offsetWidth; if (a.dataset.ans === right) a.classList.add('hit'); else if (!L.ok) a.classList.add('no'); });
+      clearTimeout(this.ft); this.ft = setTimeout(() => root.querySelectorAll('.mnans').forEach(a => a.classList.remove('hit', 'no')), L.ok ? 260 : this.HOLD[G.id]); }
+    const words = L.ok ? '' : G.id === 'colours' ? `${this.name(L.i)} is ${this.dark(L.i) ? 'dark' : 'light'}.` : G.id === 'find' ? `You tapped ${this.name(L.x)}.` : `The ${PIECE_NAME[L.pc]} ${L.truth ? 'can' : 'can\'t'} go to ${this.name(L.tg)}.`;
+    const say = document.getElementById('mnSay'); if (say) say.textContent = words;
+    const cap = document.getElementById('mnCap'); if (cap){ cap.textContent = G.id === 'find' && !L.ok ? `You tapped ${this.name(L.x)}` : ''; cap.classList.toggle('bad', !L.ok); }
     this.tick();
   },
+  // the next question: the plate, and what of the last answer stays on the board (a turn has drawn the board itself)
+  ask(G, turned){
+    const a = document.getElementById('mnAsk'), b = document.getElementById('mnb');
+    if (a){ a.innerHTML = this.askHTML(G); a.classList.toggle('dark', !!G.hid); }
+    if (b && !turned){
+      if (G.id === 'follow'){ b.querySelector('.mndots').innerHTML = ''; if (!G.last || !G.last.ok) b.querySelector('.mnmk').innerHTML = ''; this.drawPiece(G); b.classList.toggle('dark', !!G.hid); }
+      else if (G.last && !G.last.ok) b.querySelector('.mnmk').innerHTML = this.marksOf(G).map(m => this.mark(m[0], m[1], G.flip, m[2])).join('');
+    }
+    const cap = document.getElementById('mnCap'); if (cap && !G.hold){ cap.textContent = ''; cap.classList.remove('bad'); }
+    this.tick();
+  },
+
+  // ---- the panel beside the board
   sqChip(i){ const d = this.dark(i); return `<span class="mnsq ${d ? 'd' : 'l'}"><i class="mnsw" aria-hidden="true"><\/i>${this.name(i)}<span class="sr"> ${d ? 'dark' : 'light'}<\/span><\/span>`; },
   // the squares that are missed most: twice or more, and one answer in four
   weak(id){ const R = this.rd(id), r = R.r || [], w = R.w || [];
     return w.map((b, i) => [i, b || 0, (b || 0) / ((r[i] || 0) + (b || 0) || 1)]).filter(x => x[1] >= 2 && x[2] >= .25).sort((a, b) => b[1] - a[1] || b[2] - a[2]).slice(0, 4).map(x => x[0]); },
-  // the next badge a run can earn, and the score it asks for
-  nextHTML(id){ const best = this.rd(id).best || 0, B = typeof BADGES !== 'undefined' && id === 'colours' ? BADGES.filter(x => x.group === 'Mini games' && x.at > best)[0] : null;
-    return B ? `<p class="mnnext"><span class="mnmedal" aria-hidden="true">${medalSVG(B.tier, B.glyph)}<\/span><span><b>${esc(B.name)}<\/b> at ${B.at} in one run<\/span><\/p>` : ''; },
-  howHTML(){ return `<details class="mnhow"><summary>How to see it<\/summary>${bullets(['The corner square a1 is dark, and h1 is light', 'One step along a row or a file flips the colour', 'A diagonal keeps its colour all the way'])}<\/details>`; },
-  panelHTML(g, G, R){
-    if (G.state === 'done'){
-      const miss = [...new Set(G.miss)];
-      return `<p class="kicker">${esc(g.name)}<\/p><div class="donebox ${G.top ? '' : 'plain'}"><h4>${G.top ? 'New best' : 'Time\'s up'}<\/h4>
-        <span class="mntiles">${this.tile(G.score, 'Right')}${this.tile(G.miss.length, 'Missed')}${this.tile(G.best, 'In a row')}<\/span>
-        ${miss.length ? `<p class="mnweak"><span>Missed<\/span>${miss.map(i => this.sqChip(i)).join('')}<\/p>` : ''}<\/div>
-        ${G.top ? '' : `<p class="mnbest">Your best is <b class="tnum">${R.best || 0}<\/b><\/p>`}${this.nextHTML(g.id)}${this.howHTML()}`;
+  // where the misses are, over every run: the board in small, a square the redder the more of its answers were wrong;
+  // for Follow the piece, each piece with the share of its answers that were right
+  statsHTML(id){
+    const R = this.rd(id), r = R.r || [], w = R.w || [];
+    if (id === 'follow'){
+      const rows = [...this.PCS].map((p, k) => [p, r[k] || 0, w[k] || 0]).filter(x => x[1] + x[2] >= 3); if (!rows.length) return '';
+      return `<div class="mnstat col"><p class="mnsth">Your pieces<\/p><ul class="mnpcs">${rows.map(([p, a, b]) => { const pct = Math.round(a / (a + b) * 100);
+        return `<li>${pieceIcon(p, true)}<span class="mnbar2" aria-hidden="true"><i style="width:${pct}%"><\/i><\/span><b class="tnum">${pct}%<\/b><span class="sr"> of ${PIECE_NAME[p]} answers right<\/span><\/li>`; }).join('')}<\/ul><\/div>`;
     }
-    const wk = this.weak(g.id);
-    return `<p class="kicker">${esc(g.kick)}<\/p><h3>${esc(g.name)}<\/h3>
-      ${bullets([`${this.SECS} seconds, from your first answer`, `A miss costs ${this.MISS} seconds`])}<p class="mnrow tnum" id="mnRow" aria-hidden="true"><\/p>
-      ${this.tiles(R)}${wk.length ? `<p class="mnweak"><span>You miss these most<\/span>${wk.map(i => this.sqChip(i)).join('')}<\/p>` : ''}${this.nextHTML(g.id)}${this.howHTML()}`;
+    if (!w.some(Boolean)) return '';
+    let s = '';
+    for (let i = 0; i < 64; i++){ const a = r[i] || 0, b = w[i] || 0, x = (i & 7) * 10, y = (7 - (i >> 3)) * 10;
+      s += `<rect class="${a + b ? 'k' : 'u'}" x="${x + .5}" y="${y + .5}" width="9" height="9" rx="1.6"/>` + (b ? `<rect class="m" x="${x + .5}" y="${y + .5}" width="9" height="9" rx="1.6" fill-opacity="${Math.min(1, .25 + b / (a + b)).toFixed(2)}"/>` : ''); }
+    const wk = this.weak(id);
+    return `<div class="mnstat"><svg class="mnheat" viewBox="0 0 80 80" role="img" aria-label="The board from White's side: the squares you miss in red">${s}<\/svg>
+      <div class="mnstx"><p class="mnsth">Where you miss<\/p>${wk.length ? `<p class="mnweak">${wk.map(i => this.sqChip(i)).join('')}<\/p>` : ''}<\/div><\/div>`;
+  },
+  // the next badge a run can earn, and the score it asks for
+  nextHTML(id){ const best = this.rd(id).best || 0, B = typeof BADGES !== 'undefined' ? BADGES.filter(x => x.mini === id && x.at > best)[0] : null;
+    return B ? `<p class="mnnext"><span class="mnmedal" aria-hidden="true">${medalSVG(B.tier, B.glyph)}<\/span><span><b>${esc(B.name)}<\/b> at ${B.at} in one run<\/span><\/p>` : ''; },
+  howHTML(g){ return `<details class="mnhow"><summary>How to see it<\/summary>${bullets(g.how)}<\/details>`; },
+  rules(g){
+    const a = `${g.secs} seconds, from your first ${g.id === 'find' ? 'tap' : 'answer'}`, m = `A miss costs ${this.MISS} seconds`;
+    return g.id === 'follow' ? ['Can the piece go there in one move? If it can, it goes', `${g.secs} seconds. A miss costs ${this.MISS}`, 'Three right in a row and it goes dark: answers count double'] : [a, m];
+  },
+  tapeHTML(G){ return `<div class="mntape" id="mnTape" aria-hidden="true">${G.tape.map(c => `<i class="${c}"><\/i>`).join('')}<\/div>`; },
+  missedHTML(G){
+    if (!G.miss.length) return '';
+    if (G.id !== 'follow') return `<p class="mnweak"><span>Missed<\/span>${[...new Set(G.miss)].map(i => this.sqChip(i)).join('')}<\/p>`;
+    const n = {}; for (const p of G.miss) n[p] = (n[p] || 0) + 1;
+    return `<p class="mnweak"><span>Missed<\/span>${Object.keys(n).map(p => `<span class="mnsq">${pieceIcon(p, true)}${n[p] > 1 ? `×${n[p]}` : ''}<span class="sr"> ${PIECE_NAME[p]}<\/span><\/span>`).join('')}<\/p>`;
+  },
+  panelHTML(g, G, R){
+    const done = G.state === 'done', note = this.view() !== 'x' ? '' : g.id === 'follow' ? 'The board turns with each new piece' : `The board turns every ${this.TURN} squares`;
+    const head = done
+      ? `<p class="kicker">${esc(g.name)}<\/p><div class="donebox ${G.top ? '' : 'plain'}"><h4>${G.top ? 'New best' : 'Time\'s up'}<\/h4>
+          <span class="mntiles">${this.tile(G.score, g.id === 'follow' ? 'Points' : 'Right')}${this.tile(G.miss.length, 'Missed')}${this.tile(G.best, 'In a row')}<\/span>${this.tapeHTML(G)}${this.missedHTML(G)}<\/div>`
+      : `${this.lvHTML(g)}<h3>${esc(g.name)}<\/h3>${bullets(this.rules(g))}${this.tapeHTML(G)}${this.tiles(R)}`;
+    return `${head}${this.viewHTML(note)}${this.statsHTML(g.id)}${this.nextHTML(g.id)}${this.howHTML(g)}`;
+  },
+  actHTML(g, G){
+    if (G.state === 'done') return '<button class="btn primary big" type="button" id="mnAgain">Play again<\/button>';
+    const ans = (k, word, key, pic) => `<button class="mnans ${k}" type="button" data-ans="${k}">${pic || ''}<span>${word}<\/span><kbd aria-hidden="true">${key}<\/kbd><\/button>`;
+    const ic = d => `<svg class="mnyn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/><\/svg>`;
+    if (g.id === 'colours') return ans('l', 'Light', '←') + ans('d', 'Dark', '→');
+    if (g.id === 'follow') return ans('y', 'Yes', '←', ic('M5 12.5l4.5 4.5L19 7.5')) + ans('n', 'No', '→', ic('M6.5 6.5l11 11M17.5 6.5l-11 11'));
+    return `<p class="mncap" id="mnCap">${G.state === 'armed' ? 'Tap the square' : ''}<\/p>`;
   },
   renderGame(){
     const g = this.game(S.mini); if (!S.mg || S.mg.id !== g.id) this.arm();
     const G = S.mg, R = this.rd(g.id), done = G.state === 'done';
-    const ans = (k, word, key) => `<button class="mnans ${k}" type="button" data-ans="${k}"><i class="mnsw" aria-hidden="true"><\/i><span>${word}<\/span><kbd aria-hidden="true">${key}<\/kbd><\/button>`;
-    view.innerHTML = `<div class="sgrid hasup mngame" data-st="${G.state}">
+    const pts = done ? (G.top ? '<span class="mnnew">New best<\/span>' : `<span class="mnwas">Best <b class="tnum">${R.best || 0}<\/b><\/span>`)
+      : `<span class="mnstreak tnum" id="mnRow" ${G.row >= 3 ? '' : 'hidden'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.2c.5 3-1 4.6-2.6 6.3C8.3 10.3 6.5 12.2 6.5 15.3 6.5 19 9 21.8 12 21.8s5.5-2.5 5.5-6.1c0-2.7-1.4-4.4-2.4-5.6-.2 1.4-.8 2.5-1.9 3 .6-3.6-.2-7.1-.6-10.9z"/><\/svg><b>${G.row}<\/b><\/span><b class="mnscore tnum" id="mnScore" aria-label="Score">${G.score}<\/b>`;
+    view.innerHTML = `<div class="sgrid hasup mngame g-${g.id}" data-st="${G.state}" data-side="${G.flip ? 'b' : 'w'}">
       <div class="upbar">${upBtn('Mini games', 'id="mnUp"', esc(g.name))}<\/div>
       <div class="bcol">
-        <div class="mnhud"><div class="mnclock" id="mnClock" role="timer" aria-label="Seconds left" aria-valuenow="${Math.ceil(this.left() / 1000)}"><i><\/i><\/div><b class="mnscore tnum" id="mnScore" aria-label="Right so far">${G.score}<\/b><\/div>
-        <div class="mnask" id="mnAsk">${this.askHTML(G)}<\/div>
-        <div class="board mnboard ${done ? 'show' : ''}" id="mnb">${this.board({show: done, marks: done ? [...new Set(G.miss)].map(i => [i, 'bad']) : []})}<\/div>
-        <div class="mnact" id="mnAct">${done ? '<button class="btn primary big" type="button" id="mnAgain">Play again<\/button>' : ans('l', 'Light', '←') + ans('d', 'Dark', '→')}<\/div>
-        <p class="sr" id="mnSay" role="status" aria-live="polite">${done ? `${G.score} right.` : ''}<\/p>
+        <div class="mnhud">${this.sideHTML(G)}<div class="mnask${G.hid && !done ? ' dark' : ''}" id="mnAsk">${this.askHTML(G)}<\/div><div class="mnpts">${pts}<\/div><\/div>
+        <div class="mnclock" id="mnClock" role="timer" aria-label="Seconds left" aria-valuenow="${Math.ceil(this.left() / 1000)}"><i><\/i><\/div>
+        <div class="${this.boardCls(G)}" id="mnb">${this.boardOf(G)}<\/div>
+        <div class="mnrail" aria-hidden="true"><\/div>
+        <div class="mnact" id="mnAct">${this.actHTML(g, G)}<\/div>
+        <p class="sr" id="mnSay" role="status" aria-live="polite">${done ? `${G.score} ${g.unit[G.score === 1 ? 0 : 1]}.` : ''}<\/p>
       <\/div>
       <div class="ccol"><div class="dpanel mnpanel">${this.panelHTML(g, G, R)}<\/div><\/div><\/div>`;
     document.getElementById('mnUp').onclick = () => this.leave();
     view.querySelectorAll('.mnans').forEach(b => b.onclick = () => this.answer(b.dataset.ans));
     const ag = document.getElementById('mnAgain'); if (ag) ag.onclick = () => this.again();
-    if (G.state === 'run'){ if (!this.T) this.T = setInterval(() => this.tick(), 50); this.paint(); }
+    const p = document.querySelector('#mnb .mnpc'); if (p) p.dataset.pid = G.pid;
+    // Find the square: a tap on the board is the answer, read from where it lands (a mouse answers as its button goes
+    // down, a finger as it lifts, so a finger that only scrolls the page answers nothing)
+    const bd = document.getElementById('mnb'); let at = 0;
+    const tap = e => { const X = S.mg; if (!X || X.id !== 'find' || X.state === 'done') return;
+      const r = bd.getBoundingClientRect(), c = Math.floor((e.clientX - r.left) / r.width * 8), k = Math.floor((e.clientY - r.top) / r.height * 8); if (c < 0 || c > 7 || k < 0 || k > 7) return;
+      e.preventDefault(); this.answer((X.flip ? k : 7 - k) * 8 + (X.flip ? 7 - c : c)); };
+    bd.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0){ at = performance.now(); tap(e); } });
+    bd.addEventListener('click', e => { if (performance.now() - at > 400) tap(e); });
+    this.wireView();
+    if (G.state === 'run'){ if (!this.T) this.T = setInterval(() => this.tick(), 50); this.tick(); }
   }
 };
-// the keys: ← or L for light, → or D for dark; Enter or the space bar plays again once a run is over
+// the keys: ← or L for light, → or D for dark; ← or Y for yes, → or N for no; Enter or the space bar plays again once
+// a run is over
 document.addEventListener('keydown', e => {
   if (S.view !== 'mini' || !S.mini || !S.mg || e.metaKey || e.ctrlKey || e.altKey || Nav.sheet()) return;
   const t = e.target, tag = t && t.tagName ? t.tagName : '';
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
   if (S.mg.state === 'done'){ if ((e.key === 'Enter' || e.key === ' ') && !/^(BUTTON|A|SUMMARY)$/.test(tag)){ e.preventDefault(); Mini.again(); } return; }
-  const c = e.key === 'ArrowLeft' || e.key === 'l' || e.key === 'L' ? 'l' : e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D' ? 'd' : null;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, left = k === 'ArrowLeft', right = k === 'ArrowRight';
+  const c = S.mg.id === 'colours' ? (left || k === 'l' ? 'l' : right || k === 'd' ? 'd' : null) : S.mg.id === 'follow' ? (left || k === 'y' ? 'y' : right || k === 'n' ? 'n' : null) : null;
   if (c){ e.preventDefault(); Mini.answer(c); }
 });
 
@@ -15144,7 +15487,7 @@ function start(saved){
   else if (h.startsWith('egunit.') && EG.unit(h.slice(7))){ S.egUnit = h.slice(7); S.view = 'egunit'; }
   else if (h === 'egcourse'){ S.courseAt = 'end'; S.view = 'course'; }
   else if (h.startsWith('drill.') && Train.fromToken(h)){ S.view = 'drill'; }      // an opening's spot in Train
-  else if (h.startsWith('mini.') && Mini.game(h.slice(5))){ S.mini = h.slice(5); S.view = 'mini'; }      // a mini game, ready to play
+  else if (h.startsWith('mini.')){ S.view = 'mini'; if (Mini.game(h.slice(5))) S.mini = h.slice(5); }      // a mini game, ready to play (one there is none of: the games)
   else if (h === 'explore' && exLoad()){ if (S.ex.side && BOOKS[S.ex.side] && S.ex.side !== SIDE){ loadBook(S.ex.side); S.chapter = savedChapter(SIDE); } S.view = 'explore'; }
   else if (VIEWS.includes(h) || h === 'learn' || h === 'book') S.view = h;   // #learn: the openings, now under Your games; #book: the switches
   else if (h === 'cheat'){ S.view = 'learn'; S.lview = 'glance'; }   // the old cheat sheet: an opening's page, at a glance
