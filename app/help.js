@@ -53,7 +53,9 @@ const Help = {
         ['How does Find the square work?', ['A square is named: tap it. The board has no letters and no numbers.', 'A miss names the square you tapped and rings the right one.', 'As White, a1 is the corner by your left hand. As Black it is the far corner on your right.']],
         ['How does Light or dark? work?', ['A square is named: say whether it is a light square or a dark one. The board has gone blank, and each square you answer shows in its colour.', 'Squares you have missed come up more often.', 'To see it: the corner square a1 is dark, one step along a row or a file flips the colour, and a diagonal keeps it.']],
         ['How does Follow the piece work?', ['One piece is on the board and a square is named. Yes if the piece can go there in one move, and then it does go there.', 'Three right in a row and the piece goes dark: it still moves, but you have to follow it in your head. Answers in the dark count double.', 'A miss puts the lights back on and shows the squares it could reach. A new piece comes every six questions.']],
-        ['Can I see the board from Black\'s side?', ['Yes: <b>Play as</b>, on the Mini games page and beside every game. White, Black, or Both.', 'With Both the board turns as you play: every six squares, or with each new piece. The side you are on is named beside the question, and the strip under the board is its colour.']]
+        ['Can I see the board from Black\'s side?', ['Yes: <b>Play as</b>, on the Mini games page and in every game\'s settings. White, Black, or Both.', 'With Both the board turns as you play: every six squares, or with each new piece. The side you are on is named beside the question, and the strip under the board is its colour.']],
+        ['Can I restart a run?', ['Yes: <b>Restart</b>, beside the game\'s name, or the R key.', 'The run is dropped and a new one stands ready at once. Nothing of the dropped run is kept.']],
+        ['What can I set in a mini game?', ['The settings are at the foot of the panel beside the board. On a phone, tap the gear beside Restart.', '<b>Colour flash</b>: the square you answer flashes green when you are right and red when you are wrong. It is off to start with.', '<b>Miss effects</b>: the shot at the clock when you miss. Switched off, a miss shows only what it cost.', '<b>Sound</b> is the app\'s own: it goes on or off everywhere.', 'They follow you to every device, and none of them changes while a run is on.']]
       ]],
       ['progress', 'Streaks, levels, ratings and the shop', [
         ['How does the streak work?', ['A day with five lines played counts: today\'s five, or any five.', 'Miss up to three days in a row and the streak is on hold, not lost: play five lines and it carries on.']],
@@ -79,13 +81,14 @@ const Help = {
       ]]
     ];
   },
-  KEYS: [['← →', 'Back or forward one move (during a drill too: back through the moves so far)'], ['Home End', 'The first or the last move'], ['F', 'Flip the board (the board with the engine)'], ['Enter', 'The next practice game (Sandbox), or another run of a mini game'], ['← L', 'Light (Light or dark?)'], ['→ D', 'Dark (Light or dark?)'], ['← Y', 'Yes (Follow the piece)'], ['→ N', 'No (Follow the piece)'], ['Esc', 'Close a sheet'], ['?', 'This help'],
+  KEYS: [['← →', 'Back or forward one move (during a drill too: back through the moves so far)'], ['Home End', 'The first or the last move'], ['F', 'Flip the board (the board with the engine)'], ['Enter', 'The next practice game (Sandbox), or another run of a mini game'], ['R', 'Restart a mini game\'s run'], ['← L', 'Light (Light or dark?)'], ['→ D', 'Dark (Light or dark?)'], ['← Y', 'Yes (Follow the piece)'], ['→ N', 'No (Follow the piece)'], ['Esc', 'Close a sheet'], ['?', 'This help'],
     ['Right-drag', 'Draw an arrow (Shift: green, Alt: blue)'], ['Right-click', 'Mark a square'], ['Click', 'Clear what you drew']],
   sheet(){ return document.getElementById('helpSheet'); },
   isOpen(){ const h = this.sheet(); return !!h && !h.hidden; },
   open(at){
     if (!document.getElementById('setSheet').hidden) Settings.close();
     if (typeof Acct !== 'undefined' && !document.getElementById('acctSheet').hidden) Acct.close();
+    if (typeof Mini !== 'undefined') Mini.sheetClose();
     this.q = ''; this.at = at || null; this.sheet().hidden = false; this.render();
     const P = document.getElementById('helpPanel'), t = at && P.querySelector(`[data-hsec="${at}"]`);
     if (t){ t.scrollIntoView({block: 'start'}); }

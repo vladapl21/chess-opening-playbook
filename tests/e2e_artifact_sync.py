@@ -179,13 +179,14 @@ with sync_playwright() as p:
     bp.evaluate("(() => { const R = Mini.st('colours'); R.n = 4; R.best = 14; R.w[9] = 1; R.w[10] = 3; Prog.save(); })()"); bp.wait_for_timeout(1200)
     got = a.evaluate("(() => { const R = Mini.rd('colours'); return [R.n, R.best, R.w[9], R.w[10]]; })()")
     assert got == [4, 21, 2, 3], ('the higher count of each stands', got)
-    # the other two games keep theirs the same way (Follow the piece counts its four pieces), and Play as is a setting
-    a.evaluate("(() => { const F = Mini.st('find'); F.n = 2; F.ok = 1; F.best = 13; F.row = 7; F.at = 1700000006000; F.r = Array(64).fill(0); F.w = Array(64).fill(0); F.w[63] = 2; const P = Mini.st('follow'); P.n = 5; P.ok = 3; P.best = 17; P.row = 9; P.at = 1700000007000; P.r = [6, 4, 2, 5]; P.w = [1, 0, 3, 0]; Prog.save(); setSetting('mv', 'b'); })()"); a.wait_for_timeout(1200)
-    got = bp.evaluate("(() => { const F = Mini.rd('find'), P = Mini.rd('follow'); return [F.best, F.w[63], P.best, P.r, P.w, SET.mv, Mini.view(), mgXP(Prog.d)]; })()"); print('the other mini games and Play as on the other device:', got)
-    assert got == [13, 2, 17, [6, 4, 2, 5], [1, 0, 3, 0], 'b', 'b', 6 * bp.evaluate('XP.mini')], got
-    bp.evaluate("(() => { const P = Mini.st('follow'); P.best = 12; P.w[2] = 1; P.w[3] = 2; Prog.save(); setSetting('mv', 'x'); })()"); bp.wait_for_timeout(1200)
-    got = a.evaluate("(() => { const P = Mini.rd('follow'); return [P.best, P.w, SET.mv]; })()")
-    assert got == [17, [1, 0, 3, 2], 'x'] and stored()['mg']['follow']['best'] == 17, ('the higher count of each piece, the newer setting', got)
+    # the other two games keep theirs the same way (Follow the piece counts its four pieces), and Play as, Colour flash and
+    # Miss effects are settings
+    a.evaluate("(() => { const F = Mini.st('find'); F.n = 2; F.ok = 1; F.best = 13; F.row = 7; F.at = 1700000006000; F.r = Array(64).fill(0); F.w = Array(64).fill(0); F.w[63] = 2; const P = Mini.st('follow'); P.n = 5; P.ok = 3; P.best = 17; P.row = 9; P.at = 1700000007000; P.r = [6, 4, 2, 5]; P.w = [1, 0, 3, 0]; Prog.save(); setSetting('mv', 'b'); setSetting('mf', true); setSetting('mx', false); })()"); a.wait_for_timeout(1200)
+    got = bp.evaluate("(() => { const F = Mini.rd('find'), P = Mini.rd('follow'); return [F.best, F.w[63], P.best, P.r, P.w, SET.mv, Mini.view(), mgXP(Prog.d), SET.mf, SET.mx, Mini.calm()]; })()"); print('the other mini games and their settings on the other device:', got)
+    assert got == [13, 2, 17, [6, 4, 2, 5], [1, 0, 3, 0], 'b', 'b', 6 * bp.evaluate('XP.mini'), True, False, True], ('the records, Play as, Colour flash on and Miss effects off', got)
+    bp.evaluate("(() => { const P = Mini.st('follow'); P.best = 12; P.w[2] = 1; P.w[3] = 2; Prog.save(); setSetting('mv', 'x'); setSetting('mf', false); })()"); bp.wait_for_timeout(1200)
+    got = a.evaluate("(() => { const P = Mini.rd('follow'); return [P.best, P.w, SET.mv, SET.mf, SET.mx]; })()")
+    assert got == [17, [1, 0, 3, 2], 'x', False, False] and stored()['mg']['follow']['best'] == 17, ('the higher count of each piece, the newer setting', got)
     # ---- the Sandbox's run of clean games: the newest copy stands on both devices, and the best run is the higher
     bp.evaluate("Prog.d.sb = Object.assign({games: 0, clean: 0, slips: 0, seen: {}}, Prog.d.sb, {run: [4, 1700000004000], best: 4}); Prog.save()"); bp.wait_for_timeout(1200)
     assert a.evaluate("[Prog.d.sb.run, Prog.d.sb.best]") == [[4, 1700000004000], 4]

@@ -108,7 +108,7 @@
     scrollbar-width:thin;scrollbar-gutter:stable;padding:6px 10px 16px;margin:-6px -10px 0}
   html:not(.nostage) #view > :is(.sgrid,.ugrid):has(> .bcol) > .ccol > *{flex-shrink:0}
   /* more of the pane below what is on the screen: its foot fades (not under the Sandbox's Play, which has its own) */
-  html:not(.nostage) #view > :is(.sgrid,.ugrid):has(> .bcol) > :is(.ccol,.ucol).more:not(:has(> #sbpanel:not(:empty))){-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent)}
+  html:not(.nostage) #view > :is(.sgrid,.ugrid):has(> .bcol) > :is(.ccol,.ucol).more:not(:has(> #sbpanel:not(:empty))):not(:has(> .mndock)){-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent)}
   html:not(.nostage) body:has(#coach:not([hidden])) #view > :is(.sgrid,.ugrid):has(> .bcol) > :is(.ccol,.ucol){margin-bottom:84px}
   /* the engine's word under a board keeps two lines of its own, filled or not, so the board never changes size as it reads */
   .engrow .evaltext{flex:1 0 100%}
@@ -119,6 +119,10 @@
   html:not(.nostage) #view > .sgrid.hasup:has(> .bcol) > .upbar::after{left:10px;right:10px}
   /* the Sandbox's Play stays at the foot of the pane, however long the menu above it */
   html:not(.nostage) #view > .sbg.menu > .ccol > #sbpanel{position:sticky;bottom:-16px;z-index:5;padding:12px 0 16px;margin-top:-12px;background:linear-gradient(transparent,var(--bg) 12px)}
+  /* a mini game's settings stay there too: at the foot of the pane whatever its length, the panel scrolling under them */
+  html:not(.nostage) #view > .mngame > .ccol > .mndock{position:sticky;bottom:0;z-index:5;margin-top:auto}      /* (bottom 0 is the pane's own foot, its room under the cards kept) */
+  html:not(.nostage) #view > .mngame > .ccol > .mndock::before{content:"";position:absolute;left:-11px;right:-11px;bottom:100%;height:22px;margin-bottom:1px;background:linear-gradient(transparent,var(--bg) 14px);pointer-events:none}
+  html:not(.nostage) #view > .mngame > .ccol > .mndock::after{content:"";position:absolute;left:-11px;right:-11px;top:100%;height:16px;margin-top:1px;background:var(--bg);pointer-events:none}      /* (exactly the pane's room under it: a pixel more and the pane would scroll by it) */
 }
 /* A short window with the header over the page (981 to 1179px wide, up to 760px tall): while a board is in play the header
    steps aside, as it does on a phone (html.inplay, set only with a way back on the page, which is then the first thing

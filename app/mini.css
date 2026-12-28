@@ -15,7 +15,41 @@
 @media (hover:hover){ .mnseg button:not([aria-pressed="true"]):hover{color:var(--ink)} }
 .mnpanel .mnseg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);box-shadow:none}
 .mnnote{font-size:13px;color:var(--muted)}
-.mngame[data-st="run"] .mnview{opacity:.45;pointer-events:none}
+
+/* ---- a game's settings and its Restart. Beside the board the settings are a dock at the foot of the panel (it stays
+   there while the panel scrolls under it); in one column and on a phone they are a sheet, opened by the gear in the
+   game's bar. Restart is in that bar on every width. None of the settings changes while a run is on */
+.mngame .upbar{display:flex;align-items:center;gap:8px}
+.mngame .upbar .btn.up{width:auto;flex:1 1 0;min-width:0}
+.mngame .upbar .upl{min-width:0} .mngame .upbar .upl > *{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mntools{flex:none;display:flex;align-items:center;gap:8px}
+.mnico{flex:none;width:18px;height:18px}
+.mnre{min-height:52px;padding:0 14px;gap:8px;font-size:15px;transition:opacity .15s ease,transform .08s ease}
+.mnre kbd{display:none;min-width:22px;height:22px;place-items:center;padding:0 5px;box-sizing:border-box;border-radius:var(--r-1);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);font:700 12px/1 var(--f-body);color:var(--muted)}
+@media (hover:hover) and (pointer:fine){ .mnre kbd{display:inline-grid} }
+.mnre[aria-disabled="true"]{opacity:.42;cursor:default;pointer-events:none}
+.mnre.going .mnico{animation:mnspin .4s cubic-bezier(.3,.7,.3,1)}
+.mngear{display:none;width:52px;min-height:52px;padding:0;justify-content:center} .mngear .mnico{width:22px;height:22px}
+.mngame[data-st="run"] .mngear{opacity:.42;pointer-events:none}
+.mndock{display:none;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-3);background:var(--surface)}
+.mndock > *{transition:opacity .15s ease}
+.mngame[data-st="run"] .mndock{pointer-events:none} .mngame[data-st="run"] .mndock > *{opacity:.42}      /* (what is in it dims, not the dock: the panel scrolls under it) */
+.mnsws{display:flex;flex-wrap:wrap;gap:8px}
+.mnopt{min-height:34px}
+.mnopt[aria-pressed="true"]{border-color:var(--accent)} .mnopt[aria-pressed="true"] i{background:var(--accent)}
+@media (min-width:981px){ .mndock{display:grid} }
+@media (max-width:980.98px){ .mngear{display:inline-flex} }
+/* the sheet's rows: a picture, the setting and what it does, the switch */
+.mnsheet .setseg .pico{width:20px;height:20px;margin-right:6px} .mnsheet .setseg button{display:inline-flex;align-items:center;justify-content:center}
+.mnrow{min-height:56px;padding:8px 0;border-top:1px solid var(--line);gap:12px}
+.mnrow > span{flex:1;min-width:0}
+.mnric{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r-2);background:var(--surface-2);color:var(--ink)}
+.mnric svg{width:22px;height:22px}
+.mnric.fl{grid-template-columns:1fr 1fr;place-items:stretch;padding:5px;box-sizing:border-box;gap:0;overflow:hidden}
+.mnric.fl i{background:var(--sq-light)} .mnric.fl i:nth-child(2),.mnric.fl i:nth-child(3){background:var(--sq-dark)}
+.mnric.fl i:nth-child(1){border-radius:var(--r-1) 0 0 0} .mnric.fl i:nth-child(2){border-radius:0 var(--r-1) 0 0} .mnric.fl i:nth-child(3){border-radius:0 0 0 var(--r-1)} .mnric.fl i:nth-child(4){border-radius:0 0 var(--r-1) 0}
+.mnrow[aria-checked="true"] .mnric.fl i:nth-child(2){animation:mnpvg 2.4s ease-in-out infinite} .mnrow[aria-checked="true"] .mnric.fl i:nth-child(3){animation:mnpvr 2.4s ease-in-out infinite}
+.mnrow[aria-checked="false"] .mnric{color:var(--muted)}
 
 .mngrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;align-items:stretch}
 .mncard{display:flex;flex-direction:column;gap:14px;text-align:left;padding:12px 12px 16px;border:1px solid var(--line);border-radius:var(--r-4);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;
@@ -56,6 +90,13 @@
 .mnm.no rect{stroke:var(--evb);stroke-opacity:.5}
 .mnm.ask rect{stroke:var(--evb);stroke-opacity:.55;stroke-dasharray:15 11}
 .mnm text{font:700 34px var(--f-body);fill:var(--evb)}
+/* Colour flash: the square answered fills green or red with its name, and fades (its delay, set on the element, is how
+   long it stays whole). A mark is then its name alone: the flash is the ring */
+.mnfl{pointer-events:none}
+.mnf{animation:mnfout .36s ease-in both}
+.mnf.g rect{fill:var(--arr-g)} .mnf.r rect{fill:var(--arr-r)}
+.mnf text{font:700 34px var(--f-body);fill:var(--evw)}
+.mnboard.fl .mnm rect{stroke:none}
 .mnpc{transition:transform .2s cubic-bezier(.3,.85,.3,1),opacity .2s ease .14s}
 .mnpc.off{opacity:0} .mnpc.jump{transition:none}
 .mnboard.tap{cursor:pointer}
@@ -195,6 +236,10 @@
 @keyframes mnlost{0%{transform:scale(1.16)} 22%{transform:rotate(-10deg) scale(1.06)} 100%{transform:translateY(22px) rotate(18deg) scale(.9);opacity:0}}
 @keyframes mnfloat{from{transform:translateY(6px);opacity:0} 20%{opacity:1} to{transform:translateY(-16px);opacity:0}}
 @keyframes mnfade{0%,70%{opacity:0} to{opacity:1}}
+@keyframes mnfout{from{opacity:1} to{opacity:0}}
+@keyframes mnspin{from{transform:rotate(-300deg)} to{transform:none}}
+@keyframes mnpvg{0%,8%,46%,100%{background:var(--sq-dark)} 14%,34%{background:var(--arr-g)}}
+@keyframes mnpvr{0%,54%,92%,100%{background:var(--sq-dark)} 60%,80%{background:var(--arr-r)}}
 @keyframes mnwave{from{fill:var(--mn-blank)}}
 @keyframes mnturn{0%{transform:rotate(180deg) scale(1)} 5%{transform:rotate(178.7deg) scale(.978)} 10%{transform:rotate(175deg) scale(.923)} 15%{transform:rotate(169.1deg) scale(.854)} 20%{transform:rotate(161.3deg) scale(.789)}
   25%{transform:rotate(151.9deg) scale(.739)} 30%{transform:rotate(141.1deg) scale(.711)} 35%{transform:rotate(129.3deg) scale(.707)} 50%{transform:rotate(90deg) scale(.707)} 65%{transform:rotate(50.7deg) scale(.707)}

@@ -1003,6 +1003,7 @@ footer.foot .fcopy{margin-left:auto}
 <div class="scrim" id="acctSheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="acctTitle" id="acctPanel"></div></div>
 <div class="scrim" id="setSheet" hidden><div class="sheet setsheet" role="dialog" aria-modal="true" aria-labelledby="setTitle" id="setPanel"></div></div>
 <div class="scrim" id="helpSheet" hidden><div class="sheet helpsheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle" id="helpPanel"></div></div>
+<div class="scrim" id="mnSheet" hidden><div class="sheet mnsheet" role="dialog" aria-modal="true" aria-labelledby="mnSetTitle" id="mnSetPanel"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
@@ -2172,7 +2173,7 @@ function useSide(side){
 }
 /* ------------------------------------------------------------------ settings (kept on this device and with the progress) */
 const SET_KEY = 'playbook-settings', HOST_THEME = document.documentElement.dataset.theme || '';
-const SET_DEF = {theme: 'system', size: 'm', board: 'green', coords: true, coach: true, who: 'knight', nums: true, anim: true, animk: 'medium', snd: true, sndk: 'soft', egl: 0, lb: true, mv: 'x'};
+const SET_DEF = {theme: 'system', size: 'm', board: 'green', coords: true, coach: true, who: 'knight', nums: true, anim: true, animk: 'medium', snd: true, sndk: 'soft', egl: 0, lb: true, mv: 'x', mf: false, mx: true};
 const SET = Object.assign({}, SET_DEF);
 try { Object.assign(SET, JSON.parse(localStorage.getItem(SET_KEY) || '{}')); } catch(e){}
 const SIZES = {s: .92, m: 1, l: 1.08, xl: 1.16};
@@ -2238,8 +2239,8 @@ addEventListener('appinstalled', () => { Install.ev = null; if (!document.getEle
 // the phone never undoes a coach picked on the laptop. A choice made before times were kept counts as very old (time 1)
 // but still beats a device that never chose (time 0). d.set keeps the older one-time-for-all form for pages still open
 // on an earlier version.
-const SET_KEYS = ['theme', 'size', 'board', 'coords', 'coach', 'who', 'nums', 'anim', 'animk', 'snd', 'sndk', 'egl', 'lb', 'mv'];      // (mv: the mini games' Play as, White, Black or both: 'w', 'b', 'x')
-const SET_BOOL = new Set(['coords', 'coach', 'anim', 'snd', 'lb']);
+const SET_KEYS = ['theme', 'size', 'board', 'coords', 'coach', 'who', 'nums', 'anim', 'animk', 'snd', 'sndk', 'egl', 'lb', 'mv', 'mf', 'mx'];      // (the mini games': mv, Play as, White, Black or both: 'w', 'b', 'x'; mf, squares flash green or red; mx, the effects on a miss)
+const SET_BOOL = new Set(['coords', 'coach', 'anim', 'snd', 'lb', 'mf', 'mx']);
 SET.ts = SET.ts || {};
 for (const k of SET_KEYS) if (SET.ts[k] === undefined) SET.ts[k] = SET.t || (SET[k] !== SET_DEF[k] ? 1 : 0);
 const setLocal = () => { try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch(e){} };
@@ -2381,7 +2382,7 @@ new MutationObserver(() => { if (Tip.at && !Tip.at.isConnected) Tip.hide(); }).o
    Where a page lands: a new place opens at its top, at once; the way back returns to where that page was left. */
 const Nav = {
   on: Route.paths, d: 0, base: 0, busy: 0, t: null, pos: {}, back: 0,
-  sheet: () => !document.getElementById('acctSheet').hidden || !document.getElementById('setSheet').hidden || !document.getElementById('helpSheet').hidden,
+  sheet: () => !document.getElementById('acctSheet').hidden || !document.getElementById('setSheet').hidden || !document.getElementById('helpSheet').hidden || !document.getElementById('mnSheet').hidden,
   bar: () => document.querySelector('#view > .crumbs, #view .upbar:not(:empty)'),
   crumb: () => document.querySelector('#view > .crumbs > button:first-child, #view .upbar > button'),
   depth(){ return (this.crumb() ? 2 : S.view !== 'course' && VIEWS.includes(S.view) ? 1 : 0) + (this.sheet() ? 1 : 0); },
@@ -2415,6 +2416,7 @@ const Nav = {
   up(){
     if (!document.getElementById('setSheet').hidden) return Settings.close();
     if (!document.getElementById('helpSheet').hidden) return Help.close();
+    if (!document.getElementById('mnSheet').hidden) return Mini.sheetClose();
     if (!document.getElementById('acctSheet').hidden) return Acct.close();
     this.back = performance.now();
     const c = this.crumb(); if (c) return c.click();
