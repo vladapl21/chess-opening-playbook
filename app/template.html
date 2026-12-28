@@ -130,10 +130,12 @@ header.top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-a
 .tabs button .sm,.tabs button .ti{display:none}
 .tabs button .todo{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--flame);color:var(--flame-ink);font:800 11.5px/1 var(--f-body);margin-left:6px;vertical-align:1px}
 @media (max-width:900px){ .lvw,.acct .acctx{display:none} .corner .acct.out{padding:6px 14px} .corner .lvbtn{padding:4px;gap:0} .corner .mebtn{padding:4px 11px 4px 8px} }      /* under .corner: the chips' own rules come later in this sheet, and without it these never applied (a ring with room kept for a hidden word) */
+/* eight tabs in a row: below 860px their short names (Games, Minis) and less room round each */
+@media (max-width:860px){ .tabs button{padding-left:9px;padding-right:9px} .tabs button .lg{display:none} .tabs button .sm{display:inline} }
 /* tablets and phones: the tabs share the width */
 @media (max-width:760px){
   header.top{gap:10px 10px}
-  .tabs button{flex:1 1 0;min-width:0;text-align:center}
+  .tabs button{flex:1 1 0;min-width:0;text-align:center;font-size:13.5px}
 }
 @media (max-width:640px){
   .brand{gap:9px} .brand .mark{width:38px;height:38px} .wordmark{font-size:17px}
@@ -158,7 +160,7 @@ header.top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-a
     padding:4px max(4px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px))}
   @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) and (background:color-mix(in srgb,red 50%,blue)){
     .tabs{background:color-mix(in srgb,var(--surface) 86%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px)} }
-  .tabs button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:46px;padding:3px 0 2px;font-size:10.5px;font-weight:650;letter-spacing:.01em;line-height:1.15;color:var(--muted);-webkit-tap-highlight-color:transparent}
+  .tabs button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:46px;padding:3px 0 2px;font-size:10px;font-weight:650;letter-spacing:.01em;line-height:1.15;color:var(--muted);-webkit-tap-highlight-color:transparent}
   .tabs button[hidden]{display:none}
   .tabs button .ti{display:grid;place-items:center;width:46px;height:26px;border-radius:13px;transition:background-color .18s ease,color .18s ease,transform .12s ease}
   .tabs button .ti svg{width:22px;height:22px}
@@ -168,7 +170,9 @@ header.top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-a
   .tabs button[aria-selected="true"]::before{display:none}
   .tabs button .todo{position:absolute;top:1px;left:calc(50% + 7px);width:15px;height:15px;font-size:10.5px;margin:0;box-shadow:0 0 0 2px var(--surface)}
   .tabs button .tl{max-width:100%;overflow:hidden;text-overflow:clip}
-  @media (max-width:374.98px){ .tabs button{font-size:9.6px;letter-spacing:-.01em} .tabs button .ti{width:40px} }      /* seven names under seven pictures on the narrowest phones */
+  /* eight names under eight pictures on the narrowest phones: the bar gives its side padding to the tabs (40px each at 320) */
+  @media (max-width:374.98px){ .tabs{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)} .tabs button{font-size:9.6px;letter-spacing:-.01em} .tabs button .ti{width:38px} }
+  @media (max-width:339.98px){ .tabs button{font-size:9px} }
   body:has(textarea:focus,input:is([type=text],[type=email],[type=password],[type=search],[type=url],[type=number],:not([type])):focus) .tabs{display:none}
   @media (prefers-reduced-motion:reduce){ .tabs button .ti{transition:none} .tabs button:active .ti{transform:none} }
 }
@@ -959,6 +963,7 @@ footer.foot .fcopy{margin-left:auto}
 /*__TRAIN_CSS__*/
 /*__LINES_CSS__*/
 /*__SOCIAL_CSS__*/
+/*__MINI_CSS__*/
 /*__ENDINGS_CSS__*/
 /*__DESK_CSS__*/
 /*__PHONE_CSS__*/
@@ -986,6 +991,7 @@ footer.foot .fcopy{margin-left:auto}
       <button role="tab" data-view="sandbox" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.6"/><path d="M12 3.5v17M3.5 12h17"/><path d="M3.5 6.1a2.6 2.6 0 0 1 2.6-2.6H12V12H3.5zM12 12h8.5v5.9a2.6 2.6 0 0 1-2.6 2.6H12z" fill="currentColor" fill-opacity=".3" stroke="none"/></svg></span><span class="tl">Sandbox</span></button>
       <button role="tab" data-view="endings" aria-selected="false" hidden><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19.5h14M5.6 15.8 4 7.6l4.7 3.5L12 4.8l3.3 6.3L20 7.6l-1.6 8.2z"/></svg></span><span class="tl">Endings</span></button>
       <button role="tab" data-view="drill" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/></svg></span><span class="tl">Train</span><span class="todo" id="drillDot" hidden data-tip="Today's five lines are not done yet">!</span></button>
+      <button role="tab" data-view="mini" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6.3" r="2.8"/><path d="M12 9.1v5.1"/><rect x="4.4" y="14.2" width="15.2" height="6.2" rx="2.2"/><path d="M16.3 17.3h.01"/></svg></span><span class="tl"><span class="lg">Mini games</span><span class="sm">Minis</span></span></button>
       <button role="tab" data-view="games" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="11" width="4.2" height="9.4" rx="1.1"/><rect x="9.9" y="3.6" width="4.2" height="16.8" rx="1.1"/><rect x="16.2" y="13.6" width="4.2" height="6.8" rx="1.1"/></svg></span><span class="tl"><span class="lg">Your games</span><span class="sm">Games</span></span></button>
       <button role="tab" data-view="social" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20.2V18a3.4 3.4 0 0 1 3.4-3.4h3.2A3.4 3.4 0 0 1 17 18v2.2"/><circle cx="12" cy="8.6" r="3.4"/><path d="M3.2 18.6v-1.2a2.8 2.8 0 0 1 2.4-2.8M20.8 18.6v-1.2a2.8 2.8 0 0 0-2.4-2.8M6.4 11.6a2.6 2.6 0 0 1 0-5M17.6 11.6a2.6 2.6 0 0 0 0-5"/></svg></span><span class="tl">Social</span></button>
       <button role="tab" data-view="shop" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 8.6h12.8l1 11h-14.8zM8.8 8.6V7.2a3.2 3.2 0 0 1 6.4 0v1.4"/></svg></span><span class="tl">Shop</span></button>
@@ -1076,13 +1082,36 @@ function setPerspective(side){
 const isMine = nd => nd.w === ME;
 const isMyPiece = p => !!p && (ME === 1 ? p === p.toUpperCase() : p === p.toLowerCase());
 // the pieces a tap or a drag can pick up: your own, or on the Sandbox's set-up board those of the side to move
-function pickable(p){ const D = S.drill; if (D && (D.kind === 'sbset' || sbOver(D) || drillOver(D))){ const w = drillOver(D) ? drillAt(D).fen.split(' ')[1] === 'w' : ply(dNode()) % 2 === 0; return !!p && (w ? p === p.toUpperCase() : p === p.toLowerCase()); } return isMyPiece(p); }
+function pickable(p){ const D = S.drill; if (D && (D.kind === 'sbset' || sbOver(D) || drillOver(D))){ const w = drillOver(D) ? drillAt(D).fen.split(' ')[1] === 'w' : ply(dNode()) % 2 === 0; if (stepQuiet(D) && w === (ME === 1)) return drillAt(D).i > 0 && !!p && !isMyPiece(p); return !!p && (w ? p === p.toUpperCase() : p === p.toLowerCase()); } return isMyPiece(p); }
 // a Sandbox game that has ended: its board stays live (the engine, the steps through the game, a move to play on)
 const sbOver = D => !!D && D.kind === 'sb' && D.state === 'done' && !D.tour;
 // a line drill (Play along too), a missed shot, a review drill or an ending that has ended: like a finished game, the
 // engine comes on, the arrows under the board step back and forward through it, and a move for either side plays on
 // from the position on the board on the explore board
-const drillOver = D => !!D && D.state === 'done' && !D.tour && !D.walk && !(D.L && D.L.step) && (D.kind === 'line' || D.kind === 'puz' || D.kind === 'rv' || D.kind === 'eg');      // (a step of a mate taught a step at a time is not a finished game: its questions come next; a branch of a Train session is: the engine comes on as soon as it is over)
+const drillOver = D => !!D && D.state === 'done' && !D.tour && (D.kind === 'line' || D.kind === 'puz' || D.kind === 'rv' || D.kind === 'eg');      // (a branch of a Train session too: the engine comes on as soon as it is over)
+// A step of a course unit that is over (an opening unit's, or an ending's watched or played alone) is a finished line
+// too: the arrows step back through it and its board is live. The engine comes on by itself only where the unit's line
+// is over: the step plays its line's last move and no other step goes on from there (an ending: its last step). Before
+// that its favourite move would be the next step's answer, so it waits to be asked (stepQuiet): a move of one of the
+// other side's pieces opens the board with the engine on that move, and your own stay put.
+const isStep = D => !!D && (!!D.walk || (D.kind === 'eg' && !!(D.L && D.L.step)));
+function stepEndsLine(D){
+  if (!D.walk) return D.L.step[0] >= D.L.step[1];
+  const n = LINES[D.id].n, last = D.stop !== undefined ? Math.min(D.stop, n.length - 1) : n.length - 1, U = UNIT[D.walk.u];
+  return last >= n.length - 1 && !(U && U.walk && U.walk.some(w => w.t > w.f && LINES[w.line] && LINES[w.line].n[w.f] === n[last]));
+}
+const stepQuiet = D => drillOver(D) && isStep(D) && !stepEndsLine(D);
+// A quiet step with your own side to move (an ending's step ends on their king's reply): the other side's pieces can
+// still be picked up, for what they could have played instead of their last move. stepInstead: every such move as
+// [where the piece stands now + where it would have gone, the move itself], read from the position before the reply.
+const stepAlt = D => stepQuiet(D) && (drillAt(D).fen.split(' ')[1] === 'w') === (ME === 1);
+function stepInstead(D){
+  const at = drillAt(D); if (at.i < 1) return [];
+  const q = drillSeq(D), last = q.us[at.i - 1], ch = new Chess(q.fens[at.i - 1]), lf = last.slice(0, 2), lt = last.slice(2, 4);
+  const pc = ch.get(lf), rk = pc && pc.type === 'k' ? ROOK_CASTLE[last.slice(0, 4)] : null;      // (castled: the rook stands somewhere else now too)
+  return ch.moves({verbose: true}).map(m => m.from + m.to + (m.promotion || '')).filter(u => u.slice(0, 4) !== last.slice(0, 4))
+    .map(u => { const f = u.slice(0, 2); return [(f === lf ? lt : rk && f === rk.slice(0, 2) ? rk.slice(2, 4) : f) + u.slice(2), u]; });
+}
 const chapterOf = L => CHAPTERS[PARTS[L.part].ch];
 const pctTxt = q => q >= 0.995 ? '100%' : q >= 0.095 ? Math.round(q * 100) + '%' : q >= 0.01 ? (q * 100).toFixed(q >= 0.05 ? 0 : 1).replace(/\.0$/, '') + '%' : '<1%';
 function lessonOf(lineId){ const l = LINES[lineId]; return LESSONS[l.lesson] || null; }
@@ -1120,7 +1149,7 @@ function pageBy(d, behavior){ pageTo(pageY() + d, behavior); }
 // a board is in play: a game, a line, an ending, a practice set, a lesson, the board with the engine. On a phone the
 // header and the tabs step aside for it (phone.css: html.inplay), so the way back is the first thing on the screen and
 // the board sits under it.
-const inPlay = () => S.view === 'explore' || S.view === 'quiz' || S.view === 'study' || (!!S.drill && !S.drill.tour && (S.view === 'sandbox' || S.view === 'drill' || S.view === 'endings'));
+const inPlay = () => S.view === 'explore' || S.view === 'quiz' || S.view === 'study' || (S.view === 'mini' && !!S.mini) || (!!S.drill && !S.drill.tour && (S.view === 'sandbox' || S.view === 'drill' || S.view === 'endings'));
 const Cue = {
   el: null, cur: null, tick: 0,
   // what has come in below, the most pressing first: the coach's word on a move, then the button that leads on
@@ -1745,7 +1774,7 @@ const Daily = {
 // 5; a unit passed 40; a position of a practice set or a missed shot 2 to 4; the endings by egXP; a day with today's five
 // 15. Each level needs 15 more than the one before (45, 60, 75…). Level 5 opens the shop.
 // d.lvl only remembers the highest level already celebrated (merged as the larger), so the moment shows once.
-const XP = {clean: 10, slip: 4, lesson: 5, step: 4, game: 5, pass: 40, day: 15, pos: 2};      // pos: a position of a practice set or a missed shot got right
+const XP = {clean: 10, slip: 4, lesson: 5, step: 4, game: 5, pass: 40, day: 15, pos: 2, mini: 3};      // pos: a position of a practice set or a missed shot got right; mini: a run of a mini game that got far enough (app/mini.js)
 const Level = {
   xp(d = Prog.d){
     let x = 0;
@@ -1758,7 +1787,7 @@ const Level = {
     const rv = d.rvx || [0, 0]; x += (rv[1] || 0) * XP.clean + Math.max(0, (rv[0] || 0) - (rv[1] || 0)) * XP.slip;      // the moves of your last games, drilled
     x += ((d.sb || {}).games || 0) * XP.game;
     for (const k in (d.days || {})){ const v = d.days[k]; if ((Array.isArray(v) ? v.length : v || 0) >= DAILY) x += XP.day; }
-    return x + egXP(d) + (d.xpb || 0);
+    return x + egXP(d) + mgXP(d) + (d.xpb || 0);
   },
   step: n => 30 + 15 * n,
   of(x = this.xp()){ let n = 1, base = 0; while (x >= base + this.step(n)){ base += this.step(n); n++; } return {n, into: x - base, need: this.step(n), xp: x}; },
@@ -1803,7 +1832,7 @@ const SITE = /*__SITE__*/null;
 const canon = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((a, x) => (a[x] = v[x], a), {}) : v);
 const newer = (x, y) => !x ? y : !y ? x : (y.v || 1) !== (x.v || 1) ? ((y.v || 1) > (x.v || 1) ? y : x) : (y.last || 0) > (x.last || 0) ? y : x;
 // two copies of the progress object -> one: newest record per line and puzzle, best of everything else
-const KNOWN = new Set(['lines', 'puz', 'sb', 'course', 'days', 'updated', 'packs', 'set', 'prefs', 'mail', 'badges', 'tz', 'me', 'owner', 'shop', 'lvl', 'recap', 'tour', 'rg', 'reset', 'end', 'sw', 'rt', 'rvx', 'trs', 'on']);
+const KNOWN = new Set(['lines', 'puz', 'sb', 'course', 'days', 'updated', 'packs', 'set', 'prefs', 'mail', 'badges', 'tz', 'me', 'owner', 'shop', 'lvl', 'recap', 'tour', 'rg', 'reset', 'end', 'sw', 'rt', 'rvx', 'trs', 'on', 'mg']);
 function mergeProg(a, b){
   // an account that was reset (Settings, Advanced settings): the copy with the later reset stands whole, and what an
   // older copy still holds from before it is gone
@@ -1861,6 +1890,7 @@ function mergeProg(a, b){
     for (const f of ['chk', 'seen']){ const m = Math.max(x[f] || 0, y[f] || 0); if (m) o.rg[f] = m; } }
   if (r.tour && r.tour.done) o.tour = {done: o.tour && o.tour.done ? Math.min(o.tour.done, r.tour.done) : r.tour.done};   // the tour (app/product.js): taken once, anywhere
   egMerge(o, r);                                         // the endings (app/endings.js)
+  mgMerge(o, r);                                         // the mini games (app/mini.js)
   if (o.rt || r.rt){ const x = o.rt || {}, y = r.rt || {}, rt = {};      // a snapshot a day of each rating (app/rating.js): per day, the newest copy
     for (const k of ['o', 'e']){ const m = Object.assign({}, x[k]); for (const d in (y[k] || {})) if (!m[d] || (y[k][d][1] || 0) > (m[d][1] || 0)) m[d] = y[k][d].slice(); rt[k] = m; }
     o.rt = rt; }
@@ -2294,7 +2324,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.
 applySettings();
 
 const view = document.getElementById('view');
-const VIEWS = ['sandbox', 'endings', 'course', 'drill', 'games', 'social', 'shop'];
+const VIEWS = ['sandbox', 'endings', 'course', 'drill', 'mini', 'games', 'social', 'shop'];
 const CVIEWS = ['course', 'unit', 'quiz', 'grad', 'egunit'];
 const tabOf = (v, from) => CVIEWS.includes(v) || (v === 'study' && from === 'unit') ? 'course' : v === 'study' ? tabOf(from || 'learn') : v === 'learn' ? 'games' : v === 'book' ? (S.bookFrom === 'sandbox' ? 'sandbox' : 'drill') : VIEWS.includes(v) ? v : 'course';      // (Your book, the switches, is Train's, or the Sandbox's when it was opened from there)
 function setTab(v){
@@ -2307,7 +2337,7 @@ function setTab(v){
 function placeToken(){
   const bk = SIDE === 'b' ? 'b.' : '';      // only an opening's page and a lesson's line carry their colour: every tab holds both books
   return S.view === 'endings' ? 'endings' : S.view === 'egunit' ? 'egunit.' + S.egUnit : S.view === 'course' ? (S.deep ? 'deep.' + S.deep : S.coursePath && gradAt() ? 'course.path' : 'course') : S.view === 'grad' ? 'grad' : S.view === 'explore' ? 'explore' : (S.view === 'unit' || S.view === 'quiz') && S.unit ? 'unit.' + S.unit
-    : S.view === 'study' && S.line ? bk + 'line.' + S.line : S.view === 'learn' ? bk + (S.chapter !== DATA.chapters[0].id ? 'learn.' + S.chapter : 'learn') : S.view === 'drill' && !S.drill && S.tr ? Train.token() : S.view;
+    : S.view === 'study' && S.line ? bk + 'line.' + S.line : S.view === 'learn' ? bk + (S.chapter !== DATA.chapters[0].id ? 'learn.' + S.chapter : 'learn') : S.view === 'drill' && !S.drill && S.tr ? Train.token() : S.view === 'mini' && S.mini ? 'mini.' + S.mini : S.view;
 }
 function setHash(){ Nav.go(placeToken()); }
 /* ---- Tooltips: what a button that is only a picture does, the moment the pointer rests on it (a mouse: a finger has no
@@ -2449,7 +2479,7 @@ const Still = {
   y: null, sy: 0, key: null, sub: null, h: 0, pad: 0, own: null,
   board(){ const b = document.querySelector('#view .bcol .board'); return b && b.offsetParent !== null ? b : null; },
   subject(){ return S.view === 'explore' ? S.ex : S.view === 'study' ? ((typeof lessonOf === 'function' && lessonOf(S.line)) || {}).id || S.line
-    : ['drill', 'sandbox', 'endings', 'quiz'].includes(S.view) ? S.drill : null; },
+    : ['drill', 'sandbox', 'endings', 'quiz'].includes(S.view) ? S.drill : S.view === 'mini' ? S.mg || null : null; },
   reset(){ view.style.removeProperty('--keep'); view.style.removeProperty('--below'); this.h = 0; this.pad = 0; this.y = null; },
   mark(){ const b = this.board(); this.y = b ? b.getBoundingClientRect().top : null; this.sy = pageY(); },
   // a scroll: where the board is from now on, unless it is the scroll that put the board back (the place it was is kept,
@@ -2612,9 +2642,10 @@ function setChapter(id, scroll){
 function openLine(lineId, i, from){ S.line = lineId; S.i = (i === undefined ? lineStart(lineId) : i); S.showPre = false; go('study', {from}); }
 function refresh(){ adoptSettings(); render(); }
 // new data from another device: show it, but never pull the board out from under a line being played
-function refreshSoon(){ if (S.drill && S.drill.state === 'play'){ adoptSettings(); renderChrome(); return; } refresh(); }
+function refreshSoon(){ if ((S.drill && S.drill.state === 'play') || Mini.playing()){ adoptSettings(); renderChrome(); return; } refresh(); }      // (nor from under a run of a mini game)
 function render(){
   Nav.leave(); Lines.sync();      // (the switches may have come from another device)
+  Mini.sync();                    // (a mini game lives only on its own page: left, its run is over)
   // the engine on a finished Sandbox game or drill lets go as soon as anything else is on the page
   if (EngineUI.host && EngineUI.host.board === 'db' && !(S.view === 'sandbox' && sbOver(S.sbState)) && !(S.view === 'drill' && drillOver(S.drillState)) && !(S.view === 'endings' && drillOver(S.egState))) EngineUI.detach();
   const U = (S.view === 'unit' || S.view === 'quiz') && UNIT[S.unit];
@@ -2645,6 +2676,7 @@ function render(){
   else if (S.view === 'games') renderGames();
   else if (S.view === 'shop') renderShop();
   else if (S.view === 'social') renderSocial();
+  else if (S.view === 'mini') Mini.render();
   else if (S.view === 'book') Lines.render();
   else if (S.view === 'grad') renderGrad();
   else if (S.view === 'explore') renderExplore();
@@ -2664,6 +2696,7 @@ document.addEventListener('click', e => {
   if (t.dataset.view){ if (t.dataset.view === 'course'){ S.deep = null; S.coursePath = false; }
     // the Train tab opens on its own page, unless a line of its own is being played: a course's step, a play-along or a
     // line that is over stays where it was left, and an opening's tree is one tap back from it
+    if (t.dataset.view === 'mini' && t.closest('.tabs')) Mini.drop();      // the tab is the list of games, whatever was open
     if (t.dataset.view === 'drill' && t.closest('.tabs')){ const D = S.drillState; if (!D || D.unit || D.walk || (D.guided && !D.tr) || D.state !== 'play'){ S.drillState = null; S.tr = null; } }
     go(t.dataset.view); return; }
   if (t.dataset.ch){ setChapter(t.dataset.ch, true); return; }
@@ -3127,7 +3160,7 @@ function drillAdvance(){
     renderDrillPanel(); }
 }
 function expectedMove(){ const D = S.drill; if (D.kind === 'rv') return [D.moves[D.i]]; if (D.kind === 'puz') return DATA.puzzles[D.k].ok; if (D.kind === 'q'){ const it = D.items[D.k]; return it.ok || it.safe; } if (D.kind === 'sb') return sbMyKids(sbAt(D)).map(c => N[c].u); return [N[LINES[D.id].n[D.i + 1]].u]; }
-function legalFor(){ const D = S.drill; if (sbOver(D) || drillOver(D)) return new Chess(sbOver(D) ? nodeFen(dNode()) : drillAt(D).fen).moves({verbose: true}).map(m => m.from + m.to + (m.promotion || '')); if (D.kind === 'rv') return Review.legal(D); if (D.kind === 'eg' || D.kind === 'egq') return EG.legal(D); if (D.kind === 'sbset') return sbLegal(D.node); if (D.kind === 'sb' && D.jump && D.jump[0] === D.node) return DATA.legal[String(D.jump[1])] || sbLegal(D.node); if (D.kind === 'puz') return DATA.puzzles[D.k].legal; if (D.kind === 'q'){ const it = D.items[D.k]; return it.legal || DATA.legal[String(it.node)] || []; } return DATA.legal[String(dNode())] || []; }
+function legalFor(){ const D = S.drill; if (drillOver(D) && stepAlt(D)) return stepInstead(D).map(x => x[0]); if (sbOver(D) || drillOver(D)) return new Chess(sbOver(D) ? nodeFen(dNode()) : drillAt(D).fen).moves({verbose: true}).map(m => m.from + m.to + (m.promotion || '')); if (D.kind === 'rv') return Review.legal(D); if (D.kind === 'eg' || D.kind === 'egq') return EG.legal(D); if (D.kind === 'sbset') return sbLegal(D.node); if (D.kind === 'sb' && D.jump && D.jump[0] === D.node) return DATA.legal[String(D.jump[1])] || sbLegal(D.node); if (D.kind === 'puz') return DATA.puzzles[D.k].legal; if (D.kind === 'q'){ const it = D.items[D.k]; return it.legal || DATA.legal[String(it.node)] || []; } return DATA.legal[String(dNode())] || []; }
 // how many of your moves later the line plays this move (0: it doesn't)
 function laterInLine(D, u){ const n = LINES[D.id].n; let c = 0; for (let k = D.i + 2; k < n.length; k++){ if (!isMine(N[n[k]])) continue; c++; if (N[n[k]].u === u) return c; } return 0; }
 const HOWMANY = ['', 'one move', 'two moves', 'three moves', 'four moves', 'five moves', 'six moves'];
@@ -3288,14 +3321,17 @@ function drillToSlip(){
   drillView(i - drillAt(D).i); pageSettle('db');
 }
 // The end of a drill: its last position for the engine and the explore board (the moves that reach it, a title, the plan)
+// the last move of a line drill on its line: the line's own, or a unit's step's
+const drillLast = D => { const n = LINES[D.id].n.length - 1; return D.stop !== undefined ? Math.min(D.stop, n) : n; };
 function drillEnd(D){
   if (D._end) return D._end;
   let e;
-  if (D.kind === 'line'){ const line = LINES[D.id], L = lessonOf(D.id), idx = line.n[line.n.length - 1];
-    e = {fen: nodeFen(idx), pre: nodeUcis(idx), name: L ? L.title : line.title, title: `${L ? L.title : line.title} · end of the ${line.main ? 'main line' : 'line'}`, plan: planOf(line.id) ? {side: SIDE, line: line.id} : null}; }
+  if (D.kind === 'line'){ const line = LINES[D.id], L = lessonOf(D.id), last = drillLast(D), idx = line.n[last], whole = last === line.n.length - 1;
+    const W = D.walk && UNIT[D.walk.u] ? UNIT[D.walk.u].walk[D.walk.k] : null;      // (a unit's step: the board is named after the step until its line is over)
+    e = {fen: nodeFen(idx), pre: nodeUcis(idx), name: L ? L.title : line.title, title: W && !whole ? `${L ? L.title : line.title} · ${W.h}` : `${L ? L.title : line.title} · end of the ${line.main ? 'main line' : 'line'}`, plan: whole && planOf(line.id) ? {side: SIDE, line: line.id} : null}; }
   else if (D.kind === 'puz'){ const P = DATA.puzzles[D.k], m = D.after ? [D.after.u] : [];
     e = {fen: fenAfter(nodeFen(P.node), m), pre: nodeUcis(P.node).concat(m), title: `Missed shot · ${P.title}`}; }
-  else if (D.kind === 'eg') e = {fen: EG.fen(D), pre: [], title: D.k.name};
+  else if (D.kind === 'eg') e = {fen: EG.fen(D), pre: [], title: D.L && D.L.step && D.L.name ? D.L.name : D.k.name};
   else { const R = Review.get(D.rid);
     e = {fen: Review.fen(D, D.moves.length), pre: R ? R.u.slice(0, Review.spot(R, D.part)).concat(D.moves) : [], name: `Your game against ${D.opp}`, title: `Your game against ${D.opp} · after the drill`}; }
   return (D._end = e);
@@ -3309,7 +3345,7 @@ function drillSeq(D){
   else { const ch = new Chess(); fens = [ch.fen()]; us = [];
     for (const u of e.pre){ if (!ch.move(uciObj(u))) break; us.push(u); fens.push(ch.fen()); }
     if (!same(fens[fens.length - 1], e.fen)){ fens = [e.fen]; us = []; } }      // moves that don't lead there: the end alone
-  if (D.kind === 'line'){ nodes = []; for (let i = LINES[D.id].n[LINES[D.id].n.length - 1]; i !== null && i !== undefined; i = N[i].p) nodes.push(i); nodes.reverse(); if (nodes.length !== fens.length) nodes = null; }
+  if (D.kind === 'line'){ nodes = []; for (let i = LINES[D.id].n[drillLast(D)]; i !== null && i !== undefined; i = N[i].p) nodes.push(i); nodes.reverse(); if (nodes.length !== fens.length) nodes = null; }
   return (D._seq = {fens, us, nodes});
 }
 // the one on the board: D.vi, the last until the arrows under the board step back (i of n; pre: the moves from move one)
@@ -3437,12 +3473,14 @@ const Past = {
   }
 };
 function drillExplore(D, o){ const e = drillEnd(D), at = drillAt(D); EngineUI.detach();
-  exploreFrom(at.fen, Object.assign({pre: at.pre, title: at.end ? e.title : e.name || e.title, plan: at.end ? e.plan || null : null, rel: D.kind === 'eg'}, o)); }
+  exploreFrom(at.fen, Object.assign({pre: at.pre, title: at.end ? e.title : e.name || e.title, plan: at.end ? e.plan || null : null, rel: D.kind === 'eg'}, isStep(D) ? {back: Object.assign(backHere(), {as: 'the step'})} : null, o)); }
 // the engine on a finished drill's board: the verdict under it, the arrows on it, the card in the panel, for the
 // position the steps are on
 function drillEngine(){
   const D = S.drill; if ((S.view !== 'drill' && S.view !== 'endings') || !drillOver(D) || !document.getElementById('db')) return;
-  const at = drillAt(D), t = document.getElementById('deval'); if (t) t.hidden = false;
+  const at = drillAt(D), t = document.getElementById('deval');
+  if (stepQuiet(D)){ if (t) t.hidden = true; drillCtl(); if (EngineUI.host && EngineUI.host.board === 'db') EngineUI.detach(); return; }      // a step in the middle of its unit: the steps back, and no engine until it is asked
+  if (t) t.hidden = false;
   drillCtl();
   if (EngineUI.host && EngineUI.host.board === 'db' && EngineUI.host.fen === at.fen){ EngineUI.paint(); return; }
   const q = drillSeq(D), fenAt = k => k === at.n ? drillEnd(D).fen : q.fens[k];
@@ -3456,6 +3494,13 @@ const STEP_ENG = {depth: 18, ms: 2500};
 function nearSteps(i, n){ const out = []; for (const d of [-1, 1, -2, 2, -3, -4]){ const k = i + d; if (k >= 0 && k <= n) out.push(k); } return out; }
 function drillEndTry(from, to){
   const D = S.drill, legal = legalFor(), k = drillAt(D).fen.split(' ')[1] === 'w' ? '1' : '8'; let u = from + to; D.sel = null;
+  if (stepAlt(D)){      // in the middle of a unit only the other side's pieces play on: here, what they could have played instead
+    const alt = stepInstead(D).find(x => x[0].slice(0, 4) === u.slice(0, 4)), at = drillAt(D), q = drillSeq(D), e = drillEnd(D);
+    if (!alt){ renderDrillBoard(); return; }
+    EngineUI.detach();
+    exploreFrom(q.fens[at.i - 1], {pre: D.kind === 'eg' ? [] : q.us.slice(0, at.i - 1), moves: [alt[1]], land: true, title: e.name || e.title, rel: D.kind === 'eg', back: Object.assign(backHere(), {as: 'the step'})});
+    return;
+  }
   if (!legal.includes(u)){
     if (from === 'e' + k && to === 'h' + k && legal.includes('e' + k + 'g' + k)) u = 'e' + k + 'g' + k;
     else if (from === 'e' + k && to === 'a' + k && legal.includes('e' + k + 'c' + k)) u = 'e' + k + 'c' + k;
@@ -3587,12 +3632,13 @@ function walkPanelHTML(D){
     <div class="progressbar" aria-hidden="true"><i style="width:${D.state === 'done' ? 100 : Math.round(done / Math.max(1, mine.length) * 100)}%"></i></div>`;
   const rule = `<p class="grule"><b>The step.</b> ${esc(s.rule)}</p>`;
   if (D.state === 'done'){
+    const eng = stepQuiet(D) ? '' : '<div id="deng"></div>';      // the line is over: the engine's card (earlier steps: only when it is asked, on the board with the engine)
     if (watch) return `<div class="dpanel wpanel">${head}<div class="donebox"><h4>Now you</h4><p class="egsub">The same moves, without the arrow.</p>
-      <div class="lesson-actions"><button class="btn primary" id="wTry">Your turn</button><button class="btn" id="wWatch">Watch it again</button></div></div>${rule}</div>`;
+      <div class="lesson-actions"><button class="btn primary" id="wTry">Your turn</button><button class="btn" id="wWatch">Watch it again</button></div>${eng}</div>${rule}</div>`;
     const nx = unitNext(U);
-    return `<div class="dpanel wpanel">${head}<div class="donebox ${D.mistakes ? 'bad' : ''}"><h4>${D.mistakes ? `${D.mistakes} ${D.mistakes === 1 ? 'slip' : 'slips'}` : 'Step done'}</h4>
+    return `<div class="dpanel wpanel">${head}<div id="pastwhy"></div><div class="donebox ${D.mistakes ? 'bad' : ''}"><h4>${D.mistakes ? `${D.mistakes} ${D.mistakes === 1 ? 'slip' : 'slips'}` : 'Step done'}</h4>
       <div class="lesson-actions">${D.mistakes ? '<button class="btn primary" id="wAgain">Again</button><button class="btn" id="wWatch">Watch it again</button>'
-        : `${nx ? `<button class="btn primary" id="wNext">${esc(nx.cta)}</button>` : ''}`}<button class="btn ${nx || D.mistakes ? '' : 'primary'}" data-unit="${U.id}">Back to the ${uword(U)}</button>${D.mistakes ? '' : '<button class="btn" id="wWatch">Watch it again</button>'}</div></div>${rule}</div>`;
+        : `${nx ? `<button class="btn primary" id="wNext">${esc(nx.cta)}</button>` : ''}`}<button class="btn ${nx || D.mistakes ? '' : 'primary'}" data-unit="${U.id}">Back to the ${uword(U)}</button>${D.mistakes ? '' : '<button class="btn" id="wWatch">Watch it again</button>'}</div>${eng}</div>${rule}</div>`;
   }
   if (!watch){
     // from memory: the line drill's own words on a slip (the coach's card, the arrow), and the step's rule under them
@@ -3681,7 +3727,7 @@ function renderDrill(){
     : D.guided && !D.tour ? upBtn('The lesson', `data-line="${D.id}"`) : '';
   view.innerHTML = `<div class="sgrid ${up ? 'hasup' : ''}">${up ? `<div class="upbar">${up}</div>` : ''}
     <div class="bcol"><div class="mat top"></div><div class="board ${D.state === 'play' || drillOver(D) ? 'input' : ''} ${D.guided ? 'guided' : ''}" id="db"></div><div class="mat bot"></div>
-      <div class="sbtool"><div id="dctl"></div><p class="evaltext" id="deval" ${drillOver(D) ? '' : 'hidden'}>Engine: thinking…</p></div></div>
+      <div class="sbtool"><div id="dctl"></div><p class="evaltext" id="deval" ${drillOver(D) && !stepQuiet(D) ? '' : 'hidden'}>Engine: thinking…</p></div></div>
     <div class="ccol"><div id="dpanel">${drillPanelHTML()}</div></div></div>`;
   renderDrillBoard();
   wireDrillPanel();
@@ -5473,7 +5519,7 @@ function renderExplore(){
   const plan = !X.plan ? null : X.plan.line ? planRef(X.plan.side, X.plan.line)
     : (L => L && L.plan ? {plan: L.plan, title: L.title} : null)(BOOKS[X.plan.side] && BOOKS[X.plan.side].lessons.find(l => l.id === X.plan.lesson));
   const B = X.base || 0, rows = words.map((w, k) => `<li><button class="trow ${w.white === (ME === 1) ? 'you' : 'blk'} ${k === X.i - 1 ? 'cur' : ''} ${k < B - 1 ? 'pre' : ''}" data-xi="${k + 1}"><span class="n">${w.no}${w.white ? '' : '…'}</span>${pieceIcon(w.pc, w.white)}<span class="lbl">${esc(w.label)}</span><span class="tg">${k === B - 1 ? '<span class="chip came">You came in here</span>' : ''}</span></button></li>`).join('');
-  const bw = X.back && EX_BACK[X.back.view], sub = (X.title || '').replace(/^Practice game · /, '');
+  const bw = X.back && (X.back.as || EX_BACK[X.back.view]), sub = (X.title || '').replace(/^Practice game · /, '');
   view.innerHTML = `<div class="sgrid hasup">
     <div class="upbar">${upBtn(bw ? `Back to ${bw}` : 'Back', 'id="exBack"', esc(sub))}</div>
     <div class="bcol">
@@ -5555,6 +5601,7 @@ function wireExInput(){
 /*__TRAIN_JS__*/
 /*__LINES_JS__*/
 /*__RATING_JS__*/
+/*__MINI_JS__*/
 
 /*__ENDINGS_JS__*/
 
@@ -5589,6 +5636,7 @@ function start(saved){
   else if (h.startsWith('egunit.') && EG.unit(h.slice(7))){ S.egUnit = h.slice(7); S.view = 'egunit'; }
   else if (h === 'egcourse'){ S.courseAt = 'end'; S.view = 'course'; }
   else if (h.startsWith('drill.') && Train.fromToken(h)){ S.view = 'drill'; }      // an opening's spot in Train
+  else if (h.startsWith('mini.') && Mini.game(h.slice(5))){ S.mini = h.slice(5); S.view = 'mini'; }      // a mini game, ready to play
   else if (h === 'explore' && exLoad()){ if (S.ex.side && BOOKS[S.ex.side] && S.ex.side !== SIDE){ loadBook(S.ex.side); S.chapter = savedChapter(SIDE); } S.view = 'explore'; }
   else if (VIEWS.includes(h) || h === 'learn' || h === 'book') S.view = h;   // #learn: the openings, now under Your games; #book: the switches
   else if (h === 'cheat'){ S.view = 'learn'; S.lview = 'glance'; }   // the old cheat sheet: an opening's page, at a glance

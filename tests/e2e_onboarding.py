@@ -213,7 +213,7 @@ with sync_playwright() as p:
         """The playbook opens, and no tab of it is locked or empty."""
         x.click('[data-open]'); x.wait_for_timeout(1500)
         assert x.evaluate('PERSONA') == 'ready' and x.evaluate("[...document.querySelectorAll('.tabs button.lock')].length") == 0, tag
-        for v in ('course', 'sandbox', 'endings', 'drill', 'games', 'social', 'shop'):
+        for v in ('course', 'sandbox', 'endings', 'drill', 'mini', 'games', 'social', 'shop'):
             x.evaluate(f"go('{v}')"); x.wait_for_timeout(450)
             assert x.locator('.plocked').count() == 0 and len(x.inner_text('#view')) > 40, (tag, v, x.inner_text('#view')[:200])
         for part in ('open', 'games'): x.evaluate(f"S.gseg = '{part}'; go('games')"); x.wait_for_timeout(250)

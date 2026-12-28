@@ -1,0 +1,85 @@
+/* ---- Mini games (app/mini.js): the tab's page of game cards, and a game's own page (a board and its panel). */
+.mnhub{display:grid;gap:20px}
+.mngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.mncard{display:grid;grid-template-rows:auto 1fr;gap:14px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:var(--r-3);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;transition:transform .12s ease,box-shadow .15s ease}
+.mncard:active{transform:scale(.985)}
+@media (hover:hover){ .mncard:hover{box-shadow:0 0 0 1.5px var(--accent),0 8px 22px var(--kn-sh)} .mncard:hover .mngo{filter:brightness(1.08)} }
+.mnpic{display:block}
+.mntx{display:grid;gap:8px;align-content:center;justify-items:start;min-width:0}
+.mnname{font-family:var(--f-display);font-size:32px;line-height:1.05;font-weight:700}
+.mnline{color:var(--muted);font-size:14.5px;line-height:1.4}
+.mntiles{display:flex;flex-wrap:wrap;gap:8px}
+.mnt{display:grid;gap:2px;min-width:74px;padding:8px 12px;border-radius:var(--r-2);background:var(--surface-2);text-align:left}
+.mnt b{font:700 22px/1.1 var(--f-body);font-variant-numeric:tabular-nums}
+.mnt i{font-style:normal;font-size:11.5px;font-weight:600;color:var(--muted)}
+.mngo{margin-top:6px;min-width:132px}
+/* a card alone is the page: its picture as tall as the screen allows, its words and its button beside it (under it on
+   a phone). With a second game the cards are a grid, a picture over its words each. */
+.mngrid > .mncard:only-child{grid-column:1 / -1;border-radius:var(--r-4)}
+@media (min-width:700px){
+  .mngrid > .mncard:only-child{grid-template-columns:minmax(0,min(40vw,calc(100dvh - 220px),560px)) minmax(0,1fr);grid-template-rows:auto;gap:clamp(20px,3vw,48px);align-items:center;padding:clamp(18px,2.2vw,32px)}
+  .mngrid > .mncard:only-child .mnname{font-size:clamp(36px,3.8vw,56px)}
+  .mngrid > .mncard:only-child .mnline{font-size:17px;max-width:40ch}
+  .mngrid > .mncard:only-child .mntx{gap:14px}
+  .mngrid > .mncard:only-child .mngo{min-width:180px;min-height:60px;font-size:19px}
+}
+
+/* ---- the board: blank (every square the tone between the two colours) until a square is answered or the run is over */
+.mnboard .q0,.mnboard .q{fill:var(--sq-dark)}
+@supports (color:color-mix(in srgb,red,blue)){ .mnboard .q0,.mnboard .q{fill:color-mix(in srgb,var(--sq-light) 52%,var(--sq-dark))} }
+.mnboard .q{transition:fill .28s ease}
+.mnboard .q.l.on,.mnboard.show .q.l{fill:var(--sq-light)}
+.mnboard .q.d.on,.mnboard.show .q.d{fill:var(--sq-dark)}
+.mnboard .grid{fill:none;stroke:var(--evb);stroke-opacity:.1;stroke-width:2;transition:stroke-opacity .28s ease}
+.mnboard.show .grid{stroke-opacity:0}
+.mnco{font:700 15px var(--f-body);fill:var(--evb);fill-opacity:.5}
+.mnm rect{fill:none;stroke-width:9}
+.mnm.ok rect{stroke:var(--arr-g)} .mnm.bad rect{stroke:var(--arr-r)}
+.mnm.ask rect{stroke:var(--evb);stroke-opacity:.55;stroke-dasharray:15 11}
+.mnm text{font:700 34px var(--f-body);fill:var(--evb)}
+
+/* ---- a game's page: the clock and the score, the square asked, the board, the two answers */
+.mnhud{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;height:28px;margin-bottom:2px}
+.mnclock{height:10px;border-radius:var(--r-1);background:var(--surface-2);overflow:hidden}
+.mnclock i{display:block;height:100%;border-radius:var(--r-1);background:var(--accent);transform-origin:0 50%;transition:transform .06s linear,background-color .2s ease}
+.mnclock.low i{background:var(--rosso)}
+.mnclock.hit{animation:mnshake .32s ease}
+.mnscore{min-width:2ch;text-align:right;font:700 22px/1 var(--f-body);font-variant-numeric:tabular-nums}
+.mngame[data-st="done"] .mnhud{visibility:hidden}
+.mnpen{position:absolute;right:44px;top:-2px;font:800 14px/1 var(--f-body);color:var(--rosso);pointer-events:none;animation:mnpen .8s ease-out forwards}
+.mnask{display:flex;align-items:baseline;justify-content:center;gap:12px;height:78px;margin-bottom:8px;position:relative}
+.mnask b{font:700 76px/78px var(--f-display);letter-spacing:.01em}
+.mnask b.pop{animation:mnpop .16s ease-out}
+.mnask span{font-size:17px;font-weight:650;color:var(--muted)}
+.mnact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;min-height:64px}
+.mngame[data-st="done"] .mnact{grid-template-columns:1fr}
+.mnact .btn.big{min-height:64px;font-size:19px}
+.mnans{display:flex;align-items:center;justify-content:center;gap:12px;min-height:64px;padding:8px 14px;border:1.5px solid var(--line);border-radius:var(--r-3);background:var(--surface);color:var(--ink);font:700 19px/1 var(--f-body);cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s ease,background-color .12s ease,border-color .12s ease}
+.mnans:active{transform:scale(.97)}
+@media (hover:hover){ .mnans:hover{border-color:var(--muted)} }
+.mnsw{flex:none;width:30px;height:30px;border-radius:var(--r-1);box-shadow:inset 0 0 0 1px var(--line)}
+.mnans.l .mnsw,.mnsq.l .mnsw{background:var(--sq-light)} .mnans.d .mnsw,.mnsq.d .mnsw{background:var(--sq-dark)}
+.mnans kbd{display:none;min-width:22px;height:22px;place-items:center;padding:0 5px;box-sizing:border-box;border:1px solid var(--line);border-bottom-width:2px;border-radius:var(--r-1);background:var(--surface-2);color:var(--muted);font:700 12px/1 var(--f-body)}
+@media (hover:hover) and (pointer:fine){ .mnans kbd{display:inline-grid} }
+.mnans.hit{background:var(--accent-soft);border-color:var(--accent)}
+.mnans.no{background:var(--rosso-soft);border-color:var(--rosso)}
+
+/* ---- the panel beside it */
+.mnpanel .bul{margin:0}
+.mnrow{min-height:20px;font-weight:700;font-size:14.5px;color:var(--accent)}
+.mnweak{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:13px;font-weight:600;color:var(--muted)}
+.mnsq{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 4px;border-radius:var(--r-1);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:700 13.5px/1.25 var(--f-body)}
+.mnsq .mnsw{width:18px;height:18px}
+.mnbest{font-size:14px;color:var(--muted)} .mnbest b{color:var(--ink)}
+.mnnext{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)} .mnnext b{color:var(--ink);font-weight:650}
+.mnmedal{flex:none;width:30px} .mnmedal svg{display:block;width:100%;height:auto}
+.mnpanel .donebox.plain{background:var(--surface-2)}
+.mnpanel .donebox .mnt{background:var(--surface)}
+.mnhow summary{cursor:pointer;font-weight:650;font-size:14px;padding:4px 0;color:var(--ink)}
+.mnhow .bul{margin-top:8px;color:var(--muted);font-size:14px}
+
+@keyframes mnpop{from{transform:scale(.86);opacity:.35} to{transform:none;opacity:1}}
+@keyframes mnshake{0%,100%{transform:none} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)}}
+@keyframes mnpen{from{transform:translateY(4px);opacity:0} 20%{opacity:1} to{transform:translateY(-14px);opacity:0}}

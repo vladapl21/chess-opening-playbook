@@ -398,7 +398,9 @@ try:
             st = play(pg, 'S.drill.hint', 60)
             assert st[1] == 'along' and not pg.evaluate(f"!!(EG.rd().u['eg-r'].a || {{}})[EG.unit('eg-r').along[{k}].id]"), 'a step does not count when it is watched'
             now = pg.evaluate("[document.querySelector('#dpanel .donebox h4').innerText, !!document.getElementById('egPrac'), drillOver(S.drill), !!(EngineUI.host && EngineUI.host.board === 'db'), document.querySelectorAll('#db .cagesq').length, EG.unitNext(EG.unit('eg-r')).cta]")
-            assert now[:5] == ['Now you', True, False, False, 0] and now[5].startswith('Your turn: '), ('the line is over: the step alone next, and no engine', now)
+            # (a step that is over is stepped through like any line; the engine comes on by itself only at the last one)
+            assert now[:5] == ['Now you', True, True, k == 2, 0] and now[5].startswith('Your turn: '), ('the line is over: the step alone next, and the engine only where the unit\'s line ends', now)
+            assert pg.evaluate("[stepQuiet(S.drill), document.getElementById('deval').hidden, !!document.getElementById('deng'), document.querySelectorAll('#dctl [data-dv]').length]") == [k < 2, k < 2, k == 2, 4]
             pg.click('#egPrac'); pg.wait_for_timeout(400)
             n = pg.evaluate('S.drill.P.asks.length')
             assert pg.evaluate("[S.drill.prac, S.drill.guided, S.drill.hint, document.querySelectorAll('#db .cagesq').length]") == [True, None, None, 0] and n >= 2, 'alone: no arrow, and the cage only when asked for'
@@ -439,6 +441,20 @@ try:
             print('   done:', d)
             assert d[0] == 'Step done' and d[1] and d[2] == ('Step 2: rook and king take turns', 'Step 3: mate on the edge', 'The whole mate, alone')[k] and d[3] == n, d
             if k == 0: pg.screenshot(path=out + 'eg_step_done.png'); clean(pg, 'a step done')
+            if k == 0:
+                # the step is over in the middle of its unit and it is your move: no engine, your pieces stay put, and their
+                # king goes where it could have gone instead of its last move, on the board with the engine
+                alt = pg.evaluate("stepInstead(S.drill)"); last = pg.evaluate("drillSeq(S.drill).us[drillAt(S.drill).i - 1]")
+                assert alt and pg.evaluate('legalFor()') == [a[0] for a in alt] and all(a[0][:2] == last[2:4] and a[1][:2] == last[:2] and a[1] != last for a in alt), (last, alt)
+                assert pg.evaluate("[stepQuiet(S.drill), EngineUI.host, fenArr(drillAt(S.drill).fen.split(' ')[0]).filter(x => pickable(x)).length]") == [True, None, 1]
+                a = alt[0]; pg.evaluate(f"tryMove('{a[0][:2]}', '{a[0][2:4]}')"); pg.wait_for_timeout(600)
+                ex = pg.evaluate("[S.view, S.ex.moves, document.getElementById('exBack').innerText.split('\\n')[0], !!EngineUI.host]"); print('   their king instead:', last, '->', ex)
+                assert ex == ['explore', [a[1]], 'Back to the step', True], ex
+                pg.click('#exBack'); pg.wait_for_timeout(400)
+                assert pg.evaluate("[S.view, S.drill.prac, S.drill.state]") == ['endings', True, 'done']
+            if k == 2:
+                e = pg.evaluate("[stepQuiet(S.drill), EngineUI.host && EngineUI.host.board, !!document.getElementById('deng'), document.getElementById('deval').hidden]")
+                assert e == [False, 'db', True, False], ('the last step done: the engine is on', e)
             pg.evaluate("EG.openUnit('eg-r')"); pg.wait_for_timeout(300)
         # the rook mate won from the tab earlier counts here too (each position won alone, wherever it was played); a
         # player new to the unit's endings from here on
