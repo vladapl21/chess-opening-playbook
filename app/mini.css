@@ -87,7 +87,8 @@
 .mnstreak{display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 10px 0 6px;border-radius:var(--r-3);background:var(--flame-soft);color:var(--flame);font:800 14px/1 var(--f-body)}
 .mnstreak svg{width:16px;height:16px;fill:currentColor}
 .mnfloat{position:absolute;right:0;top:-8px;font:800 15px/1 var(--f-body);pointer-events:none;animation:mnfloat .85s ease-out forwards}
-.mnfloat.pen{color:var(--rosso)} .mnfloat.up{color:var(--flame)}
+.mnfloat.up{color:var(--flame)}
+.mnstreak.lost{background:var(--surface-2);color:var(--muted);animation:mnlost .52s ease-in forwards}      /* a run of right answers a miss ends */
 .mnnew{padding:7px 12px;border-radius:var(--r-2);background:var(--accent);color:var(--accent-ink);font:700 14px/1 var(--f-body);white-space:nowrap}
 .mnwas{font-size:14px;font-weight:650;color:var(--muted);white-space:nowrap} .mnwas b{color:var(--ink);font-size:19px}
 
@@ -108,7 +109,21 @@
 .mnclock{height:8px;border-radius:var(--r-1) var(--r-1) 0 0;background:var(--surface-2);overflow:hidden}
 .mnclock i{display:block;height:100%;background:var(--accent);transform-origin:0 50%;transition:transform .06s linear,background-color .25s ease}
 .mnclock.mid i{background:var(--oro)} .mnclock.low i{background:var(--rosso)}
-.mnclock.hit{animation:mnflash .42s ease-out}
+.mnclock.hit{animation:mnflash .5s ease-out}
+/* ---- a miss, on the clock (Mini.hit). A layer of its own over the page, fixed to the screen, that takes no pointer: a
+   shot from the wrong answer to the rail, the seconds lost as a piece of the rail that breaks off in shards, a tag on the
+   rail that says what was lost, the board's edge in red and a jolt of the board. Nothing in the stage changes size */
+.mnfx{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+.mnfx > i{position:absolute;display:block;font-style:normal;will-change:transform,opacity}
+.mnshot{width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:radial-gradient(circle,var(--evw) 0 24%,var(--arr-r) 62%);box-shadow:0 0 14px 4px var(--arr-r)}
+.mnshot.tail{background:var(--arr-r);box-shadow:none}
+.mnshard{border-radius:1.5px;background:var(--arr-r);box-shadow:0 0 8px var(--arr-r);animation:mnhot .22s ease-out}
+.mnslice{background:var(--arr-r);animation:mngone .7s ease-out forwards}
+.mnboom{width:14px;height:14px;margin:-7px 0 0 -7px;box-sizing:border-box;border:3px solid var(--arr-r);border-radius:50%;animation:mnboom .44s ease-out forwards}
+.mntag{padding:5px 10px;border-radius:var(--r-2);background:var(--arr-r);color:var(--evw);font:800 17px/1 var(--f-body);white-space:nowrap;box-shadow:0 3px 0 var(--kn-sh),0 6px 16px var(--kn-sh);transform:translate(-50%,-50%);animation:mntag .9s cubic-bezier(.2,.9,.3,1) forwards}
+.mntag.still{animation:mngone .9s ease-in forwards}
+.mnvig{box-shadow:inset 0 0 0 4px var(--arr-r),inset 0 0 44px 2px var(--arr-r);opacity:0;animation:mnvig .54s ease-out}
+.mnboard.ouch svg{animation:mnjolt .32s cubic-bezier(.3,.7,.4,1)}
 .mngame[data-st="done"] .mnclock i{transform:scaleX(0)}
 .mngame .bcol > .mnboard{border-radius:0;box-shadow:0 0 0 1px var(--line)}
 .mnrail{height:10px;border-radius:0 0 var(--r-1) var(--r-1);background:var(--evw);box-shadow:0 0 0 1px var(--line),0 14px 22px -14px var(--kn-drop);transition:background-color .3s ease}
@@ -170,7 +185,14 @@
 @keyframes mnbump{35%{transform:scale(1.22)} to{transform:none}}
 @keyframes mnring{from{transform:scale(.72);opacity:.2} to{transform:none;opacity:1}}
 @keyframes mnshake{0%,100%{transform:none} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)}}
-@keyframes mnflash{0%,40%{background:var(--rosso-soft)} to{background:var(--surface-2)}}
+@keyframes mnflash{0%,40%{background:var(--rosso-soft);box-shadow:0 0 0 2px var(--arr-r)} to{background:var(--surface-2);box-shadow:0 0 0 0 transparent}}
+@keyframes mnhot{from{background:var(--evw)}}
+@keyframes mngone{0%,45%{opacity:1} to{opacity:0}}
+@keyframes mnboom{from{transform:scale(.4);opacity:1} to{transform:scale(5.5);opacity:0}}
+@keyframes mntag{0%{transform:translate(-50%,-50%) scale(.3);opacity:0} 16%{transform:translate(-50%,-50%) scale(1.32);opacity:1} 30%{transform:translate(-50%,-50%) scale(1)} 72%{transform:translate(-50%,-50%) scale(1);opacity:1} 100%{transform:translate(-50%,-160%) scale(.92);opacity:0}}
+@keyframes mnvig{from{opacity:.8} to{opacity:0}}
+@keyframes mnjolt{0%{transform:none} 18%{transform:translate(-7px,2px)} 38%{transform:translate(6px,-2px)} 58%{transform:translate(-4px,1px)} 78%{transform:translate(2px,0)} 100%{transform:none}}
+@keyframes mnlost{0%{transform:scale(1.16)} 22%{transform:rotate(-10deg) scale(1.06)} 100%{transform:translateY(22px) rotate(18deg) scale(.9);opacity:0}}
 @keyframes mnfloat{from{transform:translateY(6px);opacity:0} 20%{opacity:1} to{transform:translateY(-16px);opacity:0}}
 @keyframes mnfade{0%,70%{opacity:0} to{opacity:1}}
 @keyframes mnwave{from{fill:var(--mn-blank)}}

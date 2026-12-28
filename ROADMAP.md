@@ -104,6 +104,14 @@ Facts that shape the design:
 - **Next.** The house player's own question after the rook mate could be a short step of its own; a Train session could end with a position from its spot.
 
 
+## Phase 1.53: a miss you can see, and one press for one answer (done, December 28)
+
+- **What was wrong.** A miss in a mini game said *−3s* in small type beside the score and flashed the rail: better than before, not good enough. A key held a moment too long answered the next square as well, so a right answer was followed by a miss nobody made. And the easiest game was second on the page.
+- **A miss is a moment.** The seconds it costs are a piece of the clock's rail, and the miss is seen to take it: a shot from the wrong answer to the rail, the piece breaking off in shards, a red tag on the rail, the board's edge in red and a jolt, the run of right answers going out. Drawn over the page, so nothing under it moves; a red piece of rail and the tag with animations off. In all three games.
+- **One press, one answer.** A held key answers once and must come up before it answers again; the other key meanwhile is a press of its own. A new question takes no answer in its first 150 ms, from a key, a button or a tap, and what is dropped is never a miss.
+- **Find the square is first**, as the easiest: level one, Light or dark? level two, Follow the piece level three.
+- **Next.** A sound of its own for the piece breaking off; the same care for a right answer in the dark (the double points could land on the score the way a miss lands on the clock).
+
 ## Phase 1.52: three mini games, from both sides of the board (done, December 28)
 
 - **What was wrong.** The first mini game worked, but its look could be improved a lot: a plain board with a small clock and a count beside it. And one game, seen only from White's side, is not yet training for playing blindfold.
