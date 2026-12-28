@@ -1945,7 +1945,9 @@ button.bkname:active .bkt{transform:scale(.99)}
 @media (max-width:980.98px){ .mngear{display:inline-flex} }
 /* the sheet's rows: a picture, the setting and what it does, the switch */
 .mnsheet .setseg .pico{width:20px;height:20px;margin-right:6px} .mnsheet .setseg button{display:inline-flex;align-items:center;justify-content:center}
-.mnrow{min-height:56px;padding:8px 0;border-top:1px solid var(--line);gap:12px}
+.mnrow{min-height:56px;padding:8px 0;border-top:1px solid var(--line);gap:12px;-webkit-tap-highlight-color:transparent}
+.mnsheet .setseg button,.mnopt{-webkit-tap-highlight-color:transparent}
+.mnrow:active .mnric{transform:scale(.94)} .mnric{transition:transform .08s ease}
 .mnrow > span{flex:1;min-width:0}
 .mnric{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r-2);background:var(--surface-2);color:var(--ink)}
 .mnric svg{width:22px;height:22px}
@@ -1971,7 +1973,7 @@ button.bkname:active .bkt{transform:scale(.99)}
 .mngo{margin-top:auto;align-self:stretch;min-height:48px;font-size:16px}
 
 /* ---- the board. Blank: every square the tone between the board's two, until a square is answered or the run is over */
-.mnboard{--mn-blank:var(--sq-dark);background:var(--surface-2)}
+.mnboard{--mn-blank:var(--sq-dark);background:var(--surface-2);-webkit-tap-highlight-color:transparent}      /* (the board takes taps: without this a phone washes the whole of it blue at every one) */
 @supports (color:color-mix(in srgb,red,blue)){ .mnboard{--mn-blank:color-mix(in srgb,var(--sq-light) 52%,var(--sq-dark))} }
 .mnboard .q0{fill:var(--sq-dark)}
 .mnboard .q{transition:fill .25s ease}
