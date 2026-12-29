@@ -264,7 +264,11 @@ with sync_playwright() as p:
               ("useSide('w'); openLine('fried-liver', 4)", 'lesson'), ("openUnit(COURSE[0].id)", 'unit'), ("go('course'); document.getElementById('setBtn').click()", 'settings'), ("go('course'); Acct.open('me')", 'profile'),
               ("go('mini')", 'the mini games'), ("Mini.open('colours')", 'a mini game'), ("Mini.open('colours'); Mini.answer(Mini.dark(S.mg.sq) ? 'd' : 'l'); S.mg.end = performance.now() - 1; Mini.tick()", 'a mini game that is over'),
               ("Mini.open('find')", 'Find the square'), ("Mini.open('find'); Mini.answer(S.mg.sq); S.mg.end = performance.now() - 1; Mini.tick()", 'Find the square, over'),
-              ("Mini.open('follow')", 'Follow the piece'), ("Mini.open('follow'); Mini.answer(Mini.reach(S.mg.pc, S.mg.at).includes(S.mg.tg) ? 'y' : 'n'); S.mg.end = performance.now() - 1; Mini.tick()", 'Follow the piece, over')]
+              ("Mini.open('follow')", 'Follow the piece'), ("Mini.open('follow'); Mini.answer(Mini.reach(S.mg.pc, S.mg.at).includes(S.mg.tg) ? 'y' : 'n'); S.mg.end = performance.now() - 1; Mini.tick()", 'Follow the piece, over'),
+              ("setSetting('mp', 'find'); Mini.open('find')", 'Find the square in practice'), ("Mini.open('find'); Mini.answer(S.mg.sq); S.mg.end = performance.now() - 1; Mini.tick()", 'a practice run, over'),
+              ("setSetting('mp', ''); Mini.open('learn')", 'the board\'s trainer'), ("Mini.open('learn'); Squares.look.sq = 20; render()", 'a square\'s card'), ("Mini.open('learn'); Squares.begin('home')", 'a step of the trainer'),
+              ("Mini.open('learn'); Squares.begin('count'); Squares.start()", 'a drill of the trainer'), ("Mini.open('learn'); Squares.begin('white'); Squares.start(); S.ml.asked = 0; Squares.take((S.ml.q.sq + 9) % 32)", 'a miss in it'),
+              ("Mini.open('learn'); Squares.begin('colours'); Squares.start(); Squares.finish(S.ml)", 'a round of it, over')]
     for w, h in ((390, 844), (360, 740), (320, 568)):
         hc = b.new_context(viewport={'width': w, 'height': h}, is_mobile=True, has_touch=True); lp = hc.new_page(); hook(lp); lp.goto(URL + '#course'); lp.wait_for_timeout(800)
         lp.evaluate(SEED); lp.wait_for_timeout(300)

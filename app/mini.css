@@ -247,3 +247,23 @@
   25%{transform:rotate(151.9deg) scale(.739)} 30%{transform:rotate(141.1deg) scale(.711)} 35%{transform:rotate(129.3deg) scale(.707)} 50%{transform:rotate(90deg) scale(.707)} 65%{transform:rotate(50.7deg) scale(.707)}
   70%{transform:rotate(38.9deg) scale(.711)} 75%{transform:rotate(28.1deg) scale(.739)} 80%{transform:rotate(18.7deg) scale(.789)} 85%{transform:rotate(10.9deg) scale(.854)} 90%{transform:rotate(5deg) scale(.923)} 95%{transform:rotate(1.3deg) scale(.978)}
   100%{transform:rotate(0deg) scale(1)}}
+
+/* ---- Practice (a game's settings: the board shows everything and nothing is kept) and Follow the piece's piece.
+   Practice sits beside Play as in the dock; on the stage a tag on the plate says the run is one */
+.mndock .mnsws{display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr))}      /* four switches: two by two in a narrow pane, a row in a wide one */
+.mnprsw[aria-pressed="true"]{border-color:var(--oro)} .mnprsw[aria-pressed="true"] i{background:var(--oro)}
+.mnprt{position:absolute;left:-12px;top:-10px;display:grid;place-items:center;height:24px;padding:0 9px;box-sizing:border-box;border-radius:var(--r-2);background:var(--oro-soft);color:var(--oro);
+  font:800 11.5px/1 var(--f-body);font-style:normal;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 0 0 1.5px var(--oro)}
+.mnpnote{display:grid;gap:2px;margin:0;padding:10px 12px;border-radius:var(--r-2);background:var(--oro-soft);box-shadow:inset 3px 0 0 var(--oro);font-size:14px;line-height:1.4;color:var(--ink)}
+.mnpnote b{font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.mnprc{box-shadow:inset 3px 0 0 var(--oro);color:var(--ink)}
+.mngame.prac[data-st="done"] .mnact{grid-template-columns:1fr 1fr}
+.mnboard.prac .mnco{font-size:24px;fill-opacity:.72}
+.mnfp{align-self:start;justify-self:start;max-width:100%}
+.mnfp button{padding:4px 12px}
+.mngame[data-st="run"] .mnfp{opacity:.42;pointer-events:none}
+.mnpcs.yn li{grid-template-columns:62px minmax(0,1fr) 44px} .mnpcs.yn li > span:first-child{font-weight:650;color:var(--muted)}
+/* the trainer's pictures on the board: squares washed in a colour, pieces that only stand there, a name with no ring */
+.mnti{pointer-events:none} .mnti.g{fill:var(--arr-g);fill-opacity:.3}
+.mnp2{pointer-events:none}
+.mnm.lab rect{stroke:none}

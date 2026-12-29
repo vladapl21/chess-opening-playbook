@@ -18,7 +18,7 @@
    Follow the piece (`follow`). One piece on the board and a square named: can it go there in one move? If it can it
    goes, so the piece travels. Three right in a row and it goes dark: the piece is no longer drawn and has to be
    followed in the head, each answer worth two. A miss puts the lights back on, with the piece, its squares and the
-   square asked. A new piece comes every few questions, shown for its first one.
+   square asked. A new piece comes every few questions (with one piece picked, a new square), shown for its first one.
 
    Both sides. The setting `mv` (it follows the account like every setting): White, Black, or Both. With Both a run
    starts from the other side than the last one did and the board turns as it goes: every Mini.TURN squares, or with
@@ -36,11 +36,19 @@
    Restart (the game's bar, or R): the run on the board is dropped, nothing of it kept, and a new one stands ready at
    once. For a start that went wrong when a record is what is wanted.
 
+   Practice (the setting `mp`, per game): the board shows everything (its letters and numbers, in Light or dark? its
+   colours, in Follow the piece the piece, which never goes dark), the plate says so, and nothing of the run is kept.
+
+   Follow the piece's piece (the setting `fp`): the knight, the queen, or all four in the same order every run. Each
+   has a record of its own (Mini.key: `follow-n`, `follow-q`, and `follow` for all four).
+
+   The trainer, Learn the board, is app/squares.js: it shares the stage and the board (S.mini === 'learn').
+
    What is kept, with the progress so it follows the player (Prog.d.mg[id], merged by mgMerge): n the runs finished,
    ok those that scored Mini.OK or more (the points: XP.mini each), best the highest score, row the longest run of
    right answers, at when it was last played, and how often each thing asked was answered right and wrong (r, w: the
-   sixty-four squares, a1 first; for Follow the piece its four pieces, rook, bishop, knight, queen). Nothing of a run
-   is stored before it is over. */
+   sixty-four squares, a1 first; for Follow the piece its four pieces, rook, bishop, knight, queen, or with one piece
+   picked the squares it could go to and the squares it couldn't). Nothing of a run is stored before it is over. */
 const MINI = [
   {id: 'find', name: 'Find the square', skill: 'Squares', level: 1, secs: 30, unit: ['square', 'squares'],
     line: 'A square is named. Tap it on a board with no letters and no numbers.',
@@ -50,7 +58,9 @@ const MINI = [
     how: ['The corner square a1 is dark, and h1 is light', 'One step along a row or a file flips the colour', 'A diagonal keeps its colour all the way']},
   {id: 'follow', name: 'Follow the piece', skill: 'Pieces', level: 3, secs: 45, unit: ['point', 'points'],
     line: 'A piece goes from square to square. Say where it can go, then follow it in the dark.',
-    how: ['A rook keeps its letter or its number', 'A bishop keeps its colour: one letter and one number at a time', 'A knight lands on the other colour: two one way, one the other', 'A queen is a rook and a bishop in one']}
+    how: ['A rook keeps its letter or its number', 'A bishop keeps its colour: one letter and one number at a time', 'A knight lands on the other colour: two one way, one the other', 'A queen is a rook and a bishop in one'],
+    howp: {n: ['Two one way, then one the other: never a straight line', 'It always lands on the other colour', 'From the middle it has eight squares, from a corner only two'],
+      q: ['Same letter, same number, or the same diagonal', 'On a diagonal the letter and the number change by the same count', 'If neither matches, it can\'t go there']}}
 ];
 // points: a run that got far enough (computed from the record, like every other point)
 const mgXP = d => { let x = 0; for (const k in (d.mg || {})) x += ((d.mg[k] || {}).ok || 0) * XP.mini; return x; };
@@ -59,6 +69,10 @@ function mgMerge(o, r){
   if (!o.mg && !r.mg) return;
   const x = o.mg || {}, y = r.mg || {}, m = {};
   for (const id of new Set(Object.keys(x).concat(Object.keys(y)))){ const a = x[id] || {}, b = y[id] || {}, t = {};
+    // the trainer's record (app/squares.js): a step passed on either copy is passed; the squares' levels can go down
+    // as well as up (a miss starts a square again), so they are the copy's that was played last
+    if (id === 'learn'){ const s = Object.assign({}, a.s, b.s), late = (b.at || 0) > (a.at || 0) ? b : a, early = late === a ? b : a;
+      m[id] = {s, ok: Object.keys(s).length, at: Math.max(a.at || 0, b.at || 0), nm: ((late.nm || []).length ? late.nm : early.nm || []).slice(), cl: ((late.cl || []).length ? late.cl : early.cl || []).slice()}; continue; }
     for (const f of ['n', 'ok', 'best', 'row', 'at']) t[f] = Math.max(a[f] || 0, b[f] || 0);
     for (const f of ['r', 'w']){ const p = a[f] || [], q = b[f] || []; t[f] = Array.from({length: Math.max(p.length, q.length)}, (_, k) => Math.max(p[k] || 0, q[k] || 0)); }
     m[id] = t; }
@@ -72,8 +86,37 @@ const Mini = {
   rand: Math.random,      // (a test deals its own)
   flipNext: false,        // Both: the side the next run starts from
   game(id){ return MINI.find(g => g.id === id) || null; },
-  rd(id){ return (Prog.d.mg || {})[id] || {}; },
-  st(id){ const m = Prog.d.mg || (Prog.d.mg = {}); return m[id] || (m[id] = {n: 0, ok: 0, best: 0, row: 0, at: 0, r: [], w: []}); },
+  has(id){ return id === 'learn' || !!this.game(id); },      // a place under the tab: a game, or the trainer (app/squares.js)
+  // Follow the piece is played with one piece or with all four (the setting `fp`), and each has a record of its own:
+  // the knight's and the queen's under keys of their own, all four's under the game's id, where it has always been
+  FP: [['n', 'Knight'], ['q', 'Queen'], ['a', 'All four']],
+  fp(){ return SET.fp === 'n' || SET.fp === 'q' ? SET.fp : 'a'; },
+  key(id){ return id === 'follow' && this.fp() !== 'a' ? 'follow-' + this.fp() : id; },
+  setPiece(k){
+    if (this.playing() || !this.FP.some(p => p[0] === k) || k === this.fp()) return;
+    setSetting('fp', k);
+    // (another piece is another run, seen from the side the board already shows)
+    if (S.mini === 'follow' && S.mg){ const f = S.mg.flip; this.arm(); S.mg.flip = f; if (this.view() === 'x') this.flipNext = !f; }
+    render();
+  },
+  pieceHTML(){
+    const p = this.fp();
+    return `<div class="mnseg mnfp" role="group" aria-label="Piece">${this.FP.map(([k, lab]) => `<button type="button" data-mnfp="${k}" aria-pressed="${p === k}">${k === 'a' ? '' : pieceIcon(k, true)}${lab}</button>`).join('')}</div>`;
+  },
+  rd(id){ return (Prog.d.mg || {})[this.key(id)] || {}; },
+  st(id){ const m = Prog.d.mg || (Prog.d.mg = {}), k = this.key(id); return m[k] || (m[k] = {n: 0, ok: 0, best: 0, row: 0, at: 0, r: [], w: []}); },
+  // ---- Practice (the setting `mp`: the ids of the games it is on for). The board shows everything: its letters and
+  // numbers, in Light or dark? its colours too, and in Follow the piece the piece itself, which never goes dark. A run
+  // played that way is for learning, and nothing of it is kept: no record, no points, no badge
+  PRAC: {find: 'Letters and numbers on the board', colours: 'The board keeps its colours and its letters', follow: 'The piece stays in sight, with letters and numbers'},
+  PRSUB: 'The board shows everything. Nothing is kept',
+  prac(id){ return String(SET.mp || '').split(',').includes(id); },
+  setPrac(id, on){
+    if (this.playing() || !this.game(id) || !!on === this.prac(id)) return;
+    setSetting('mp', MINI.map(g => g.id).filter(x => x === id ? on : this.prac(x)).join(','));
+    if (S.mini === id && S.mg && S.mg.state === 'armed'){ S.mg.prac = !!on; S.mg.hid = false; }
+    render(); if (this.sheetIsOpen()) this.sheetRender();
+  },
   // a square by its number, a1 = 0, b1 = 1 … h8 = 63: a1 is dark, and each step along a row or a file flips the colour
   dark: i => ((i & 7) + (i >> 3)) % 2 === 0,
   name: i => 'abcdefgh'[i & 7] + ((i >> 3) + 1),
@@ -88,7 +131,7 @@ const Mini = {
     if (pc !== 'r') [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(d => ray(d[0], d[1]));
     return out;
   },
-  playing(){ return !!S.mg && S.mg.state === 'run'; },
+  playing(){ return (!!S.mg && S.mg.state === 'run') || (typeof Squares !== 'undefined' && Squares.busy()); },
 
   // ---- whose side the board is seen from
   view(){ return SET.mv === 'w' || SET.mv === 'b' ? SET.mv : 'x'; },
@@ -99,7 +142,7 @@ const Mini = {
     return `<div class="mnview"><span class="mnvl">Play as</span><div class="mnseg" role="group" aria-label="Play as">${b('w', 'White', pieceIcon('k', true))}${b('b', 'Black', pieceIcon('k', false))}${b('x', 'Both', '')}</div>${note ? `<small class="mnnote">${note}</small>` : ''}</div>`;
   },
   wireView(){ view.querySelectorAll('[data-mnview]').forEach(b => b.onclick = () => this.setView(b.dataset.mnview)); },
-  turnNote(id){ return this.view() !== 'x' ? '' : id === 'follow' ? 'The board turns with each new piece' : `The board turns every ${this.TURN} squares`; },
+  turnNote(id){ return this.view() !== 'x' ? '' : id === 'follow' ? (this.fp() === 'a' ? 'The board turns with each new piece' : 'The board turns with each new start') : `The board turns every ${this.TURN} squares`; },
 
   // ---- the settings a game has at its foot. Three switches beside Play as: each a setting like any other (it follows
   // the account), flipped here and nowhere while a run is on
@@ -109,7 +152,8 @@ const Mini = {
     gear: '<svg class="mnico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.5 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5z"/></svg>',
     mf: '<i class="mnric fl" aria-hidden="true"><i></i><i></i><i></i><i></i></i>',
     mx: '<i class="mnric" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M10 3.2l1.9 5.1 5.1 1.9-5.1 1.9L10 17.2l-1.9-5.1L3 10.2l5.1-1.9z"/><path d="M18.2 14.2l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"/></svg></i>',
-    snd: '<i class="mnric" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4zM16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg></i>'
+    snd: '<i class="mnric" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4zM16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg></i>',
+    mp: '<i class="mnric" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 12s3.4-6.4 9.4-6.4 9.4 6.4 9.4 6.4-3.4 6.4-9.4 6.4S2.6 12 2.6 12z"/><circle cx="12" cy="12" r="2.7"/></svg></i>'
   },
   calm(){ return reduced || !SET.anim || SET.mx === false; },      // no shot, no shards, no jolt: a miss is a red piece of the rail and its tag
   opt(k){
@@ -121,7 +165,8 @@ const Mini = {
   },
   // the dock at the foot of the panel, beside the board
   dockHTML(){
-    return `<div class="mndock" role="group" aria-label="Game settings">${this.viewHTML()}<div class="mnsws">${this.OPTS.map(([k, name, tip]) =>
+    const pr = `<button type="button" class="eswitch mnopt mnprsw" data-mnprac aria-pressed="${this.prac(S.mini)}" data-tip="${this.PRSUB}"><i aria-hidden="true"></i>Practice</button>`;
+    return `<div class="mndock" role="group" aria-label="Game settings">${this.viewHTML()}<div class="mnsws">${pr}${this.OPTS.map(([k, name, tip]) =>
       `<button type="button" class="eswitch mnopt" data-mnopt="${k}" aria-pressed="${!!SET[k]}" data-tip="${tip}"><i aria-hidden="true"></i>${name}</button>`).join('')}</div></div>`;
   },
   // the game's bar: Restart, and (where there is no dock: one column, a phone) the gear that opens the settings
@@ -145,13 +190,15 @@ const Mini = {
     P.innerHTML = `<button class="x" type="button" aria-label="Close" data-key="Esc" data-mnx>×</button>
       <div><h2 id="mnSetTitle">Game settings</h2></div>
       <div class="setrow"><b>Play as</b><div class="setseg" role="group" aria-label="Play as">${b('w', 'White', pieceIcon('k', true))}${b('b', 'Black', pieceIcon('k', false))}${b('x', 'Both', '')}</div>${note ? `<span>${note}</span>` : ''}</div>
+      <button type="button" class="switch mnrow mnprow" role="switch" aria-checked="${this.prac(g.id)}" data-mnprac>${this.PICS.mp}<span><b>Practice</b><span>${this.PRSUB}</span></span><i class="knob" aria-hidden="true"></i></button>
       ${this.OPTS.map(([k, name, sub]) => `<button type="button" class="switch mnrow" role="switch" aria-checked="${!!SET[k]}" data-mnopt="${k}">${this.PICS[k]}<span><b>${name}</b><span>${sub}</span></span><i class="knob" aria-hidden="true"></i></button>`).join('')}`;
   },
   sideHTML(G){ return `<span class="mnside" id="mnSide" data-tip="The board is seen from ${G.flip ? 'Black' : 'White'}'s side"><span class="mnkg">${pieceIcon('k', !G.flip)}</span><b>${G.flip ? 'Black' : 'White'}</b></span>`; },
 
   // ---- the board. o.flip: from Black's side; o.blank: the colours hidden; o.on: squares shown in their colour all the
   // same; o.coords: the letters and numbers; o.marks: [square, kind, label]; o.dots: squares dotted; o.piece: {pc, at,
-  // white, off}; o.wave: the colours come back in a wave (the end of a run)
+  // white, off}; o.wave: the colours come back in a wave (the end of a run); and for the trainer's pictures o.tints:
+  // [square, kind] squares washed in a colour, and o.pieces: [{pc, at, white}] pieces that only stand there
   mark(i, k, flip, label){ const [x, y] = this.sq(i, flip);
     return `<g class="mnm ${k}"><rect x="${x + 6}" y="${y + 6}" width="88" height="88" rx="12"/><text x="${x + 50}" y="${y + 62}" text-anchor="middle">${label || this.name(i)}</text></g>`; },
   board(o = {}){
@@ -161,7 +208,9 @@ const Mini = {
       s += `<rect class="q ${this.dark(i) ? 'd' : 'l'}${on.has(i) ? ' on' : ''}" data-q="${i}" x="${x}" y="${y}" width="100" height="100"${o.wave ? ` style="--k:${(x + y) / 100}"` : ''}/>`; }
     if (o.blank) s += `<path class="grid2" d="${[1, 2, 3, 4, 5, 6, 7].map(k => `M${k * 100 + 2} 0V800M0 ${k * 100 + 2}H800`).join('')}"/><path class="grid" d="${[1, 2, 3, 4, 5, 6, 7].map(k => `M${k * 100} 0V800M0 ${k * 100}H800`).join('')}"/>`;
     if (o.coords) for (let k = 0; k < 8; k++) s += `<text class="mnco" x="8" y="${k * 100 + 25}">${flip ? k + 1 : 8 - k}</text><text class="mnco" x="${k * 100 + 92}" y="790" text-anchor="end">${'abcdefgh'[flip ? 7 - k : k]}</text>`;
+    if (o.tints) s += o.tints.map(([i, k]) => { const [x, y] = this.sq(i, flip); return `<rect class="mnti ${k}" x="${x}" y="${y}" width="100" height="100"/>`; }).join('');
     s += `<rect class="night" width="800" height="800"/>${o.shade ? '<path class="mnshade" d="M470 0H800V800H250z"/>' : ''}<g class="mndots">${this.dotsSVG(o.dots, flip)}</g><g class="mnmk">${(o.marks || []).map(m => this.mark(m[0], m[1], flip, m[2])).join('')}</g><g class="mnfl"></g>`;
+    if (o.pieces) s += o.pieces.map(p => { const [x, y] = this.sq(p.at, flip); return `<use class="mnp2" href="#p-${p.white ? 'w' : 'b'}${p.pc}" x="${x}" y="${y}" width="100" height="100"/>`; }).join('');
     if (o.piece){ const p = o.piece, [x, y] = this.sq(p.at, flip); s += `<g class="mnpc${p.off ? ' off' : ''}" style="transform:translate(${x}px,${y}px)"><use href="#p-${p.white ? 'w' : 'b'}${p.pc}" width="100" height="100"/></g>`; }
     return s + '</svg>';
   },
@@ -179,18 +228,23 @@ const Mini = {
   tile: (v, l) => `<span class="mnt"><b class="tnum">${v}</b><i>${l}</i></span>`,
   tiles(R){ return R.n ? `<span class="mntiles">${this.tile(R.best || 0, 'Best')}${this.tile(R.row || 0, 'In a row')}${this.tile(R.n, R.n === 1 ? 'Run' : 'Runs')}</span>` : ''; },
   lvHTML(g, tag = 'p'){ return `<${tag} class="mnlv"><span class="mnpips" role="img" aria-label="Level ${g.level} of ${MINI.length}">${MINI.map((_, k) => `<i${k < g.level ? ' class="on"' : ''}></i>`).join('')}</span>${esc(g.skill)}</${tag}>`; },
-  cardHTML(g){ const R = this.rd(g.id);
+  cardHTML(g){ const R = this.rd(g.id), pc = g.id === 'follow' && this.fp() !== 'a' ? this.FP.find(p => p[0] === this.fp())[1] : '';
     return `<button class="mncard" type="button" data-mini="${g.id}"><span class="mnpic board mnboard${g.id === 'colours' ? ' blank' : ''}" aria-hidden="true">${this.pic(g.id)}</span>
-      <span class="mntx">${this.lvHTML(g, 'span')}<b class="mnname">${esc(g.name)}</b><span class="mnline">${esc(g.line)}</span>${R.n ? `<span class="mnbestc">Best <b class="tnum">${R.best || 0}</b></span>` : ''}<span class="btn primary mngo">Play</span></span></button>`; },
+      <span class="mntx">${this.lvHTML(g, 'span')}<b class="mnname">${esc(g.name)}</b><span class="mnline">${esc(g.line)}</span>${R.n || pc ? `<span class="mnbestc">${pc}${pc && R.n ? ' · ' : ''}${R.n ? `Best <b class="tnum">${R.best || 0}</b>` : ''}</span>` : ''}${this.prac(g.id) ? '<span class="mnbestc mnprc">Practice is on</span>' : ''}<span class="btn primary mngo">Play</span></span></button>`; },
   renderHub(){
-    view.innerHTML = `<div class="mnhub"><div class="mnbar">${this.viewHTML(this.view() === 'x' ? 'The board turns as you play' : '')}</div><div class="mngrid">${MINI.map(g => this.cardHTML(g)).join('')}</div></div>`;
+    view.innerHTML = `<div class="mnhub"><div class="mnbar">${this.viewHTML(this.view() === 'x' ? 'The board turns as you play' : '')}</div>${Squares.cardHTML()}<div class="mngrid">${MINI.map(g => this.cardHTML(g)).join('')}</div></div>`;
     view.querySelectorAll('[data-mini]').forEach(b => b.onclick = () => this.open(b.dataset.mini));
     this.wireView();
   },
-  render(){ if (S.mini && !this.game(S.mini)) S.mini = null; if (S.mini) this.renderGame(); else { this.halt(); S.mg = null; this.renderHub(); } },
+  render(){
+    if (S.mini && !this.has(S.mini)) S.mini = null;
+    if (S.mini === 'learn'){ this.halt(); S.mg = null; Squares.render(); }
+    else if (S.mini){ S.ml = null; this.renderGame(); }
+    else { this.halt(); Squares.halt(); S.mg = null; S.ml = null; this.renderHub(); }
+  },
 
   // ---- getting in and out
-  open(id){ if (!this.game(id)) return; S.mini = id; this.arm(); go('mini', {top: true}); },
+  open(id){ if (!this.has(id)) return; S.mini = id; S.ml = null; if (id === 'learn') S.mg = null; else this.arm(); go('mini', {top: true}); },
   again(){ if (!S.mini) return; this.arm(); render(); },
   // Restart: the run on the board is dropped (nothing of it is kept) and a new one stands ready, its clock waiting
   // for the first answer. Before a first answer there is nothing to restart (the button waits); once a run is over it
@@ -213,14 +267,14 @@ const Mini = {
     return true;
   },
   halt(){ clearInterval(this.T); this.T = 0; if (S.mg) clearTimeout(S.mg.lockT); },
-  drop(){ this.halt(); this.fxClear(); this.sheetClose(); S.mg = null; S.mini = null; },
+  drop(){ this.halt(); Squares.halt(); this.fxClear(); this.sheetClose(); S.mg = null; S.ml = null; S.mini = null; },
   leave(){ this.drop(); go('mini', {top: true}); },
   sync(){ if (S.view !== 'mini' && (S.mini || S.mg)) this.drop(); },
 
   // ---- a run. armed: the first question is up and the clock waits for the first answer; run; done
   arm(){
     this.halt(); const g = this.game(S.mini);
-    const G = S.mg = {id: g.id, state: 'armed', score: 0, right: 0, row: 0, best: 0, n: 0, miss: [], log: [], tape: [], yn: [], end: 0, lock: 0, asked: performance.now(), flip: this.startFlip(), last: null, hold: false, top: false, sq: null};
+    const G = S.mg = {id: g.id, state: 'armed', score: 0, right: 0, row: 0, best: 0, n: 0, miss: [], log: [], tape: [], yn: [], end: 0, lock: 0, asked: performance.now(), flip: this.startFlip(), last: null, hold: false, top: false, sq: null, prac: this.prac(g.id)};
     this.deal(G);
   },
   // the next thing to ask. True when the board turns for it (Both: every TURN squares, or with a new piece)
@@ -229,7 +283,7 @@ const Mini = {
     if (G.id === 'follow'){
       let turn = false;
       if (G.pc === undefined || G.life >= this.LIFE){ turn = both && G.pc !== undefined; this.piece(G); } else G.fresh = false;
-      G.hid = G.row >= this.DARK && !G.fresh;        // dark: after a run of right answers, but a new piece is seen once
+      G.hid = !G.prac && G.row >= this.DARK && !G.fresh;        // dark: after a run of right answers, but a new piece is seen once (never in practice)
       this.target(G); return turn;
     }
     G.sq = this.pick(); return both && G.n > 0 && G.n % this.TURN === 0;
@@ -240,15 +294,13 @@ const Mini = {
     for (let i = 0; i < 64; i++){ const a = r[i] || 0, b = w[i] || 0, x = i === G.sq ? 0 : recent.includes(i) ? .1 : 1 + 3 * b / (a + b + 2); ws.push(x); tot += x; }
     let t = this.rand() * tot; for (let i = 0; i < 64; i++){ t -= ws[i]; if (t <= 0) return i; } return 63;
   },
-  // a new piece on a new square: not the kind that just left, a rook or a bishop to start a run with, and more often a
-  // kind that has been missed
+  // a new piece on a new square. With one piece picked it is that piece again, from a new square. With all four the
+  // pieces come in the same order in every run (rook, bishop, knight, queen, and round again), so no run is dealt an
+  // easier hand than another: a run with three rooks once beat one with three knights, and that was luck
   piece(G){
-    const R = this.rd(G.id), r = R.r || [], w = R.w || [], first = G.pc === undefined;
-    const ws = [...this.PCS].map((p, k) => p === G.pc || (first && (p === 'n' || p === 'q')) ? 0 : 1 + 2 * (w[k] || 0) / ((r[k] || 0) + (w[k] || 0) + 2));
-    let t = this.rand() * ws.reduce((a, b) => a + b, 0), k = 0; for (; k < 3; k++){ t -= ws[k]; if (t <= 0 && ws[k]) break; }
-    if (!ws[k]) k = ws.findIndex(Boolean);
+    const fp = this.fp(), pc = fp === 'a' ? this.PCS[(G.pid || 0) % this.PCS.length] : fp;
     let at; do { at = Math.floor(this.rand() * 64); } while (at === G.at);
-    G.pc = this.PCS[k]; G.at = at; G.life = 0; G.fresh = true; G.tg = null; G.pid = (G.pid || 0) + 1;
+    G.pc = pc; G.at = at; G.life = 0; G.fresh = true; G.tg = null; G.pid = (G.pid || 0) + 1;
   },
   // the square to ask about: as often one it can go to as one it can't (never four of a kind running), and a square it
   // can't go to is mostly a near miss: beside one of its lines, and for a bishop on its own colour
@@ -282,14 +334,16 @@ const Mini = {
   take(x){ const G = S.mg; if (!G || performance.now() - (G.asked || 0) < this.GAP) return false; this.answer(x); return true; },
   // an answer: 'l' or 'd' (Light or dark?), a square's number (Find the square), 'y' or 'n' (Follow the piece)
   answer(x){
-    const G = S.mg, now = performance.now(); if (!G || G.state === 'done' || now < G.lock) return;
+    // (hold: a miss is up and the next question is not dealt yet. The miss's lock and the timer that deals run out
+    // together, and an answer that landed between the two would count for the old question a second time)
+    const G = S.mg, now = performance.now(); if (!G || G.state === 'done' || G.hold || now < G.lock) return;
     if (G.id === 'find' ? typeof x !== 'number' : typeof x !== 'string') return;
     const g = this.game(G.id), root = document.querySelector('#view .mngame');
     if (G.state === 'armed'){ G.state = 'run'; G.end = now + g.secs * 1000; this.T = setInterval(() => this.tick(), 50); if (typeof Coach !== 'undefined') Coach.hush(); if (root) root.dataset.st = 'run'; const re = document.getElementById('mnRe'); if (re) re.setAttribute('aria-disabled', 'false'); }
     let ok, pts = 1, L;
     if (G.id === 'follow'){
       const truth = this.reach(G.pc, G.at).includes(G.tg); ok = (x === 'y') === truth; pts = G.hid ? 2 : 1;
-      L = {ok, x, truth, pc: G.pc, from: G.at, tg: G.tg, hid: G.hid}; G.log.push([this.PCS.indexOf(G.pc), ok ? 1 : 0]); if (!ok) G.miss.push(G.pc);
+      L = {ok, x, truth, pc: G.pc, from: G.at, tg: G.tg, hid: G.hid}; G.log.push([this.fp() === 'a' ? this.PCS.indexOf(G.pc) : truth ? 0 : 1, ok ? 1 : 0]); if (!ok) G.miss.push(G.pc);      // (kept by piece, or with one piece by whether it could go there)
       if (truth) G.at = G.tg;         // it can go there: it goes
       G.life++;
     } else {
@@ -314,7 +368,8 @@ const Mini = {
   finish(){
     const G = S.mg; if (!G || G.state === 'done') return;
     this.halt(); G.state = 'done'; G.hold = false; G.hid = false;
-    const R = this.st(G.id), was = R.best || 0, len = G.id === 'follow' ? this.PCS.length : 64;
+    if (G.prac){ G.top = false; Sound.play('done'); render(); return; }       // practice: nothing of the run is kept
+    const R = this.st(G.id), was = R.best || 0, len = G.id !== 'follow' ? 64 : this.fp() === 'a' ? this.PCS.length : 2;
     R.n = (R.n || 0) + 1; if (G.score >= this.OK) R.ok = (R.ok || 0) + 1;
     G.top = G.score > was; R.best = Math.max(was, G.score); R.row = Math.max(R.row || 0, G.best); R.at = Date.now();
     for (const f of ['r', 'w']) R[f] = Array.from({length: len}, (_, k) => (R[f] || [])[k] || 0);
@@ -344,14 +399,14 @@ const Mini = {
   },
   boardOf(G){
     const done = G.state === 'done', L = G.last, lost = [...new Set(G.miss)];
-    if (G.id === 'colours') return this.board({flip: G.flip, blank: !done, coords: SET.coords, wave: done && !reduced, on: !done && L ? [L.i] : [], marks: done ? lost.map(i => [i, 'bad']) : this.marksOf(G), label: done ? 'The board' : 'The board, its colours hidden'});
-    if (G.id === 'find') return this.board({flip: G.flip, marks: done ? lost.map(i => [i, 'bad']) : this.marksOf(G), label: 'The board, with no letters and no numbers'});
+    if (G.id === 'colours') return this.board({flip: G.flip, blank: !done && !G.prac, coords: G.prac || SET.coords, wave: done && !reduced && !G.prac, on: !done && L ? [L.i] : [], marks: done ? lost.map(i => [i, 'bad']) : this.marksOf(G), label: done ? 'The board' : 'The board, its colours hidden'});
+    if (G.id === 'find') return this.board({flip: G.flip, coords: !!G.prac, marks: done ? lost.map(i => [i, 'bad']) : this.marksOf(G), label: G.prac ? 'The board' : 'The board, with no letters and no numbers'});
     const up = !done && G.hold && L && !L.ok;        // a miss being shown: the piece where it stood, and its squares
-    return this.board({flip: G.flip, marks: done ? [] : this.marksOf(G), dots: up ? this.reach(L.pc, L.from) : [], label: 'The board',
+    return this.board({flip: G.flip, coords: !!G.prac, marks: done ? [] : this.marksOf(G), dots: up ? this.reach(L.pc, L.from) : [], label: 'The board',
       piece: {pc: up ? L.pc : G.pc, at: up ? L.from : G.at, white: !G.flip, off: !done && !up && G.hid}});
   },
   boardCls(G){ const done = G.state === 'done';
-    return 'board mnboard' + (done ? ' show' : G.id === 'colours' ? ' blank' : G.id === 'find' ? ' tap' : G.hid && !G.hold ? ' dark' : '') + (!done && SET.mf ? ' fl' : ''); },
+    return 'board mnboard' + (done ? ' show' : G.id === 'colours' ? (G.prac ? '' : ' blank') : G.id === 'find' ? ' tap' : G.hid && !G.hold ? ' dark' : '') + (!done && SET.mf ? ' fl' : '') + (G.prac ? ' prac' : ''); },
   drawBoard(G, spin){
     const b = document.getElementById('mnb'); if (!b) return;
     b.className = this.boardCls(G); b.innerHTML = this.boardOf(G);
@@ -370,10 +425,10 @@ const Mini = {
     if (fresh){ p.dataset.pid = G.pid; void p.getBoundingClientRect(); p.classList.remove('jump'); }
   },
   askHTML(G){
-    const g = this.game(G.id);
-    if (G.state === 'done') return `<b class="tnum">${G.score}</b><span>${g.unit[G.score === 1 ? 0 : 1]}</span>`;
-    if (G.id === 'follow') return `${pieceIcon(G.pc, !G.flip)}<svg class="mnto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg><b class="pop">${this.name(G.tg)}</b>${G.hid ? '<i class="mnx2 tnum" aria-hidden="true">×2</i>' : ''}<span class="sr">${G.hid ? 'In the dark. ' : ''}Can the ${PIECE_NAME[G.pc]} go to ${this.name(G.tg)}?</span>`;
-    return `<b class="pop">${this.name(G.sq)}</b>`;
+    const g = this.game(G.id), tag = G.prac ? '<i class="mnprt">Practice</i>' : '';
+    if (G.state === 'done') return `<b class="tnum">${G.score}</b><span>${g.unit[G.score === 1 ? 0 : 1]}</span>${tag}`;
+    if (G.id === 'follow') return `${tag}${pieceIcon(G.pc, !G.flip)}<svg class="mnto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg><b class="pop">${this.name(G.tg)}</b>${G.hid ? '<i class="mnx2 tnum" aria-hidden="true">×2</i>' : ''}<span class="sr">${G.hid ? 'In the dark. ' : ''}Can the ${PIECE_NAME[G.pc]} go to ${this.name(G.tg)}?</span>`;
+    return `<b class="pop">${this.name(G.sq)}</b>${tag}`;
   },
   float(text, cls){
     const host = document.querySelector('#view .mnpts'); if (!host || reduced) return;
@@ -502,9 +557,10 @@ const Mini = {
   statsHTML(id){
     const R = this.rd(id), r = R.r || [], w = R.w || [];
     if (id === 'follow'){
-      const rows = [...this.PCS].map((p, k) => [p, r[k] || 0, w[k] || 0]).filter(x => x[1] + x[2] >= 3); if (!rows.length) return '';
-      return `<div class="mnstat col"><p class="mnsth">Your pieces</p><ul class="mnpcs">${rows.map(([p, a, b]) => { const pct = Math.round(a / (a + b) * 100);
-        return `<li>${pieceIcon(p, true)}<span class="mnbar2" aria-hidden="true"><i style="width:${pct}%"></i></span><b class="tnum">${pct}%</b><span class="sr"> of ${PIECE_NAME[p]} answers right</span></li>`; }).join('')}</ul></div>`;
+      // all four: a bar a piece; one piece: a bar for the squares it could go to and one for those it couldn't
+      const one = this.fp() !== 'a', rows = (one ? [['y', r[0] || 0, w[0] || 0], ['n', r[1] || 0, w[1] || 0]] : [...this.PCS].map((p, k) => [p, r[k] || 0, w[k] || 0])).filter(x => x[1] + x[2] >= 3); if (!rows.length) return '';
+      return `<div class="mnstat col"><p class="mnsth">${one ? 'Your answers' : 'Your pieces'}</p><ul class="mnpcs${one ? ' yn' : ''}">${rows.map(([p, a, b]) => { const pct = Math.round(a / (a + b) * 100);
+        return `<li>${one ? `<span>${p === 'y' ? 'It can' : 'It can\'t'}</span>` : pieceIcon(p, true)}<span class="mnbar2" aria-hidden="true"><i style="width:${pct}%"></i></span><b class="tnum">${pct}%</b><span class="sr"> ${one ? 'right' : `of ${PIECE_NAME[p]} answers right`}</span></li>`; }).join('')}</ul></div>`;
     }
     if (!w.some(Boolean)) return '';
     let s = '';
@@ -515,12 +571,13 @@ const Mini = {
       <div class="mnstx"><p class="mnsth">Where you miss</p>${wk.length ? `<p class="mnweak">${wk.map(i => this.sqChip(i)).join('')}</p>` : ''}</div></div>`;
   },
   // the next badge a run can earn, and the score it asks for
-  nextHTML(id){ const best = this.rd(id).best || 0, B = typeof BADGES !== 'undefined' ? BADGES.filter(x => x.mini === id && x.at > best)[0] : null;
+  nextHTML(id){ const best = this.rd(id).best || 0, B = typeof BADGES !== 'undefined' ? BADGES.filter(x => x.mini === this.key(id) && x.at > best)[0] : null;
     return B ? `<p class="mnnext"><span class="mnmedal" aria-hidden="true">${medalSVG(B.tier, B.glyph)}</span><span><b>${esc(B.name)}</b> at ${B.at} in one run</span></p>` : ''; },
-  howHTML(g){ return `<details class="mnhow"><summary>How to see it</summary>${bullets(g.how)}</details>`; },
+  howHTML(g){ return `<details class="mnhow"><summary>How to see it</summary>${bullets((g.howp || {})[this.fp()] || g.how)}</details>`; },
   rules(g){
     const a = `${g.secs} seconds, from your first ${g.id === 'find' ? 'tap' : 'answer'}`, m = `A miss costs ${this.MISS} seconds`;
-    return (g.id === 'follow' ? ['Can the piece go there in one move? If it can, it goes', `${g.secs} seconds. A miss costs ${this.MISS}`, 'Three right in a row and it goes dark: answers count double'] : [a, m]).concat(this.turnNote(g.id) || []);
+    return (g.id === 'follow' ? ['Can the piece go there in one move? If it can, it goes', `${g.secs} seconds. A miss costs ${this.MISS}`].concat(this.prac(g.id) ? [] : 'Three right in a row and it goes dark: answers count double',      // (in practice it never goes dark)
+      this.fp() === 'a' ? 'The pieces come in the same order every run' : `It starts from a new square every ${this.LIFE} questions`) : [a, m]).concat(this.turnNote(g.id) || []);
   },
   tapeHTML(G){ return `<div class="mntape" id="mnTape" aria-hidden="true">${G.tape.map(c => `<i class="${c}"></i>`).join('')}</div>`; },
   missedHTML(G){
@@ -530,15 +587,16 @@ const Mini = {
     return `<p class="mnweak"><span>Missed</span>${Object.keys(n).map(p => `<span class="mnsq">${pieceIcon(p, true)}${n[p] > 1 ? `×${n[p]}` : ''}<span class="sr"> ${PIECE_NAME[p]}</span></span>`).join('')}</p>`;
   },
   panelHTML(g, G, R){
-    const done = G.state === 'done';
+    const done = G.state === 'done', pick = g.id === 'follow' ? this.pieceHTML() : '';
     const head = done
-      ? `<p class="kicker">${esc(g.name)}</p><div class="donebox ${G.top ? '' : 'plain'}"><h4>${G.top ? 'New best' : 'Time\'s up'}</h4>
-          <span class="mntiles">${this.tile(G.score, g.id === 'follow' ? 'Points' : 'Right')}${this.tile(G.miss.length, 'Missed')}${this.tile(G.best, 'In a row')}</span>${this.tapeHTML(G)}${this.missedHTML(G)}</div>`
-      : `${this.lvHTML(g)}<h3>${esc(g.name)}</h3>${bullets(this.rules(g))}${this.tapeHTML(G)}${this.tiles(R)}`;
+      ? `<p class="kicker">${esc(g.name)}</p><div class="donebox ${G.top ? '' : 'plain'}"><h4>${G.prac ? 'Practice run' : G.top ? 'New best' : 'Time\'s up'}</h4>
+          <span class="mntiles">${this.tile(G.score, g.id === 'follow' ? 'Points' : 'Right')}${this.tile(G.miss.length, 'Missed')}${this.tile(G.best, 'In a row')}</span>${this.tapeHTML(G)}${this.missedHTML(G)}</div>${pick}`
+      : `${this.lvHTML(g)}<h3>${esc(g.name)}</h3>${pick}${G.prac ? `<p class="mnpnote"><b>Practice</b><span>${this.PRAC[g.id]}. Nothing is kept.</span></p>` : ''}${bullets(this.rules(g))}${this.tapeHTML(G)}${this.tiles(R)}`;
     return `${head}${this.statsHTML(g.id)}${this.nextHTML(g.id)}${this.howHTML(g)}`;
   },
   actHTML(g, G){
-    if (G.state === 'done') return '<button class="btn primary big" type="button" id="mnAgain">Play again</button>';
+    if (G.state === 'done') return G.prac ? '<button class="btn primary big" type="button" id="mnAgain">Practise again</button><button class="btn big" type="button" id="mnReal">Play for a record</button>'
+      : '<button class="btn primary big" type="button" id="mnAgain">Play again</button>';
     const ans = (k, word, key, pic) => `<button class="mnans ${k}" type="button" data-ans="${k}">${pic || ''}<span>${word}</span><kbd aria-hidden="true">${key}</kbd></button>`;
     const ic = d => `<svg class="mnyn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
     if (g.id === 'colours') return ans('l', 'Light', '←') + ans('d', 'Dark', '→');
@@ -548,9 +606,9 @@ const Mini = {
   renderGame(){
     const g = this.game(S.mini); if (!S.mg || S.mg.id !== g.id) this.arm();
     const G = S.mg, R = this.rd(g.id), done = G.state === 'done';
-    const pts = done ? (G.top ? '<span class="mnnew">New best</span>' : `<span class="mnwas">Best <b class="tnum">${R.best || 0}</b></span>`)
+    const pts = done ? (G.prac ? '<span class="mnwas">Not kept</span>' : G.top ? '<span class="mnnew">New best</span>' : `<span class="mnwas">Best <b class="tnum">${R.best || 0}</b></span>`)
       : `<span class="mnstreak tnum" id="mnRow" ${G.row >= 3 ? '' : 'hidden'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.2c.5 3-1 4.6-2.6 6.3C8.3 10.3 6.5 12.2 6.5 15.3 6.5 19 9 21.8 12 21.8s5.5-2.5 5.5-6.1c0-2.7-1.4-4.4-2.4-5.6-.2 1.4-.8 2.5-1.9 3 .6-3.6-.2-7.1-.6-10.9z"/></svg><b>${G.row}</b></span><b class="mnscore tnum" id="mnScore" aria-label="Score">${G.score}</b>`;
-    view.innerHTML = `<div class="sgrid hasup mngame g-${g.id}" data-st="${G.state}" data-side="${G.flip ? 'b' : 'w'}">
+    view.innerHTML = `<div class="sgrid hasup mngame g-${g.id}${G.prac ? ' prac' : ''}" data-st="${G.state}" data-side="${G.flip ? 'b' : 'w'}">
       <div class="upbar">${upBtn('Mini games', 'id="mnUp"', esc(g.name))}${this.toolsHTML(G)}</div>
       <div class="bcol">
         <div class="mnhud">${this.sideHTML(G)}<div class="mnask${G.hid && !done ? ' dark' : ''}" id="mnAsk">${this.askHTML(G)}</div><div class="mnpts">${pts}</div></div>
@@ -565,6 +623,9 @@ const Mini = {
     document.getElementById('mnRe').onclick = e => this.restart(e.detail === 0);
     document.getElementById('mnSet').onclick = () => this.sheetOpen();
     view.querySelectorAll('[data-mnopt]').forEach(b => b.onclick = () => this.opt(b.dataset.mnopt));
+    view.querySelectorAll('[data-mnprac]').forEach(b => b.onclick = () => this.setPrac(g.id, !this.prac(g.id)));
+    view.querySelectorAll('[data-mnfp]').forEach(b => b.onclick = () => this.setPiece(b.dataset.mnfp));
+    const real = document.getElementById('mnReal'); if (real) real.onclick = () => { this.setPrac(g.id, false); this.again(); };
     view.querySelectorAll('.mnans').forEach(b => b.onclick = () => this.take(b.dataset.ans));
     const ag = document.getElementById('mnAgain'); if (ag) ag.onclick = () => this.again();
     const p = document.querySelector('#mnb .mnpc'); if (p) p.dataset.pid = G.pid;
@@ -589,6 +650,7 @@ document.addEventListener('keydown', e => {
   const fresh = Mini.press(e), now = performance.now(), code = e.code || e.key;
   if (code !== 'KeyR' && fresh){ Mini.other = now; clearTimeout(Mini.reT); }
   if (e.key === 'Escape' && Mini.sheetIsOpen()){ e.preventDefault(); Mini.sheetClose(); return; }
+  if (S.view === 'mini' && S.mini === 'learn'){ if (!(e.metaKey || e.ctrlKey || e.altKey || Nav.sheet())) Squares.key(e, fresh); return; }      // the trainer has its own keys
   if (S.view !== 'mini' || !S.mini || !S.mg || e.metaKey || e.ctrlKey || e.altKey || Nav.sheet()) return;
   const t = e.target, tag = t && t.tagName ? t.tagName : '';
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
@@ -605,6 +667,7 @@ window.addEventListener('blur', () => { Mini.keys = {}; });
 document.getElementById('mnSheet').addEventListener('click', e => {
   if (e.target.id === 'mnSheet' || e.target.closest('[data-mnx]')){ Mini.sheetClose(); return; }
   const v = e.target.closest('[data-mnview]'); if (v){ Mini.setView(v.dataset.mnview); return; }
+  if (e.target.closest('[data-mnprac]')){ Mini.setPrac(S.mini, !Mini.prac(S.mini)); return; }
   const o = e.target.closest('[data-mnopt]'); if (o) Mini.opt(o.dataset.mnopt);
 });
 new MutationObserver(() => { if (Nav.on && !Nav.busy) setHash(); }).observe(document.getElementById('mnSheet'), {attributes: true, attributeFilter: ['hidden']});

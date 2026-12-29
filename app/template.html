@@ -964,6 +964,7 @@ footer.foot .fcopy{margin-left:auto}
 /*__LINES_CSS__*/
 /*__SOCIAL_CSS__*/
 /*__MINI_CSS__*/
+/*__SQUARES_CSS__*/
 /*__ENDINGS_CSS__*/
 /*__DESK_CSS__*/
 /*__PHONE_CSS__*/
@@ -2173,7 +2174,7 @@ function useSide(side){
 }
 /* ------------------------------------------------------------------ settings (kept on this device and with the progress) */
 const SET_KEY = 'playbook-settings', HOST_THEME = document.documentElement.dataset.theme || '';
-const SET_DEF = {theme: 'system', size: 'm', board: 'green', coords: true, coach: true, who: 'knight', nums: true, anim: true, animk: 'medium', snd: true, sndk: 'soft', egl: 0, lb: true, mv: 'x', mf: false, mx: true};
+const SET_DEF = {theme: 'system', size: 'm', board: 'green', coords: true, coach: true, who: 'knight', nums: true, anim: true, animk: 'medium', snd: true, sndk: 'soft', egl: 0, lb: true, mv: 'x', mf: false, mx: true, fp: 'a', mp: ''};
 const SET = Object.assign({}, SET_DEF);
 try { Object.assign(SET, JSON.parse(localStorage.getItem(SET_KEY) || '{}')); } catch(e){}
 const SIZES = {s: .92, m: 1, l: 1.08, xl: 1.16};
@@ -2239,7 +2240,7 @@ addEventListener('appinstalled', () => { Install.ev = null; if (!document.getEle
 // the phone never undoes a coach picked on the laptop. A choice made before times were kept counts as very old (time 1)
 // but still beats a device that never chose (time 0). d.set keeps the older one-time-for-all form for pages still open
 // on an earlier version.
-const SET_KEYS = ['theme', 'size', 'board', 'coords', 'coach', 'who', 'nums', 'anim', 'animk', 'snd', 'sndk', 'egl', 'lb', 'mv', 'mf', 'mx'];      // (the mini games': mv, Play as, White, Black or both: 'w', 'b', 'x'; mf, squares flash green or red; mx, the effects on a miss)
+const SET_KEYS = ['theme', 'size', 'board', 'coords', 'coach', 'who', 'nums', 'anim', 'animk', 'snd', 'sndk', 'egl', 'lb', 'mv', 'mf', 'mx', 'fp', 'mp'];      // (the mini games': mv, Play as, White, Black or both: 'w', 'b', 'x'; mf, squares flash green or red; mx, the effects on a miss; fp, Follow the piece's piece: 'n', 'q' or 'a', all four; mp, the games Practice is on for, their ids with commas between)
 const SET_BOOL = new Set(['coords', 'coach', 'anim', 'snd', 'lb', 'mf', 'mx']);
 SET.ts = SET.ts || {};
 for (const k of SET_KEYS) if (SET.ts[k] === undefined) SET.ts[k] = SET.t || (SET[k] !== SET_DEF[k] ? 1 : 0);
@@ -2338,7 +2339,7 @@ function setTab(v){
 function placeToken(){
   const bk = SIDE === 'b' ? 'b.' : '';      // only an opening's page and a lesson's line carry their colour: every tab holds both books
   return S.view === 'endings' ? 'endings' : S.view === 'egunit' ? 'egunit.' + S.egUnit : S.view === 'course' ? (S.deep ? 'deep.' + S.deep : S.coursePath && gradAt() ? 'course.path' : 'course') : S.view === 'grad' ? 'grad' : S.view === 'explore' ? 'explore' : (S.view === 'unit' || S.view === 'quiz') && S.unit ? 'unit.' + S.unit
-    : S.view === 'study' && S.line ? bk + 'line.' + S.line : S.view === 'learn' ? bk + (S.chapter !== DATA.chapters[0].id ? 'learn.' + S.chapter : 'learn') : S.view === 'drill' && !S.drill && S.tr ? Train.token() : S.view === 'mini' && S.mini ? 'mini.' + S.mini : S.view;
+    : S.view === 'study' && S.line ? bk + 'line.' + S.line : S.view === 'learn' ? bk + (S.chapter !== DATA.chapters[0].id ? 'learn.' + S.chapter : 'learn') : S.view === 'drill' && !S.drill && S.tr ? Train.token() : S.view === 'mini' && S.mini ? 'mini.' + S.mini + (S.mini === 'learn' && S.ml ? '.' + S.ml.step : '') : S.view;
 }
 function setHash(){ Nav.go(placeToken()); }
 /* ---- Tooltips: what a button that is only a picture does, the moment the pointer rests on it (a mouse: a finger has no
@@ -2385,7 +2386,7 @@ const Nav = {
   sheet: () => !document.getElementById('acctSheet').hidden || !document.getElementById('setSheet').hidden || !document.getElementById('helpSheet').hidden || !document.getElementById('mnSheet').hidden,
   bar: () => document.querySelector('#view > .crumbs, #view .upbar:not(:empty)'),
   crumb: () => document.querySelector('#view > .crumbs > button:first-child, #view .upbar > button'),
-  depth(){ return (this.crumb() ? 2 : S.view !== 'course' && VIEWS.includes(S.view) ? 1 : 0) + (this.sheet() ? 1 : 0); },
+  depth(){ return (this.crumb() ? 2 : S.view !== 'course' && VIEWS.includes(S.view) ? 1 : 0) + (S.view === 'mini' && S.mini === 'learn' && S.ml ? 1 : 0) + (this.sheet() ? 1 : 0); },      // (a step of the board's trainer is a place under its page)
   st(){ return {pb: this.d, pbb: this.base}; },
   boot(){ if (!this.on) return; try { history.scrollRestoration = 'manual'; } catch(e){}      // where a page lands is ours to say (see go): the browser would put its own guess back after a step in the history
     const h = history.state; if (h && typeof h.pb === 'number'){ this.d = h.pb; this.base = Math.min(h.pbb || 0, h.pb); } else this.d = this.base = -1; window.addEventListener('popstate', e => this.pop(e)); },
@@ -2481,7 +2482,7 @@ const Still = {
   y: null, sy: 0, key: null, sub: null, h: 0, pad: 0, own: null,
   board(){ const b = document.querySelector('#view .bcol .board'); return b && b.offsetParent !== null ? b : null; },
   subject(){ return S.view === 'explore' ? S.ex : S.view === 'study' ? ((typeof lessonOf === 'function' && lessonOf(S.line)) || {}).id || S.line
-    : ['drill', 'sandbox', 'endings', 'quiz'].includes(S.view) ? S.drill : S.view === 'mini' ? S.mg || null : null; },
+    : ['drill', 'sandbox', 'endings', 'quiz'].includes(S.view) ? S.drill : S.view === 'mini' ? S.mg || S.ml || S.mini || null : null; },
   reset(){ view.style.removeProperty('--keep'); view.style.removeProperty('--below'); this.h = 0; this.pad = 0; this.y = null; },
   mark(){ const b = this.board(); this.y = b ? b.getBoundingClientRect().top : null; this.sy = pageY(); },
   // a scroll: where the board is from now on, unless it is the scroll that put the board back (the place it was is kept,
@@ -5604,6 +5605,7 @@ function wireExInput(){
 /*__LINES_JS__*/
 /*__RATING_JS__*/
 /*__MINI_JS__*/
+/*__SQUARES_JS__*/
 
 /*__ENDINGS_JS__*/
 
@@ -5638,7 +5640,7 @@ function start(saved){
   else if (h.startsWith('egunit.') && EG.unit(h.slice(7))){ S.egUnit = h.slice(7); S.view = 'egunit'; }
   else if (h === 'egcourse'){ S.courseAt = 'end'; S.view = 'course'; }
   else if (h.startsWith('drill.') && Train.fromToken(h)){ S.view = 'drill'; }      // an opening's spot in Train
-  else if (h.startsWith('mini.')){ S.view = 'mini'; if (Mini.game(h.slice(5))) S.mini = h.slice(5); }      // a mini game, ready to play (one there is none of: the games)
+  else if (h.startsWith('mini.')){ S.view = 'mini'; const [m, st] = h.slice(5).split('.'); if (Mini.has(m)) S.mini = m; if (m === 'learn' && st) Squares.begin(st, true); }      // a mini game, ready to play (one there is none of: the games), or the trainer, at a step of it
   else if (h === 'explore' && exLoad()){ if (S.ex.side && BOOKS[S.ex.side] && S.ex.side !== SIDE){ loadBook(S.ex.side); S.chapter = savedChapter(SIDE); } S.view = 'explore'; }
   else if (VIEWS.includes(h) || h === 'learn' || h === 'book') S.view = h;   // #learn: the openings, now under Your games; #book: the switches
   else if (h === 'cheat'){ S.view = 'learn'; S.lview = 'glance'; }   // the old cheat sheet: an opening's page, at a glance

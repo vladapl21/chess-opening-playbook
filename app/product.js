@@ -747,6 +747,15 @@ const BADGES = [
     ({id: 'mf' + at, did: `${w} squares found in one run of Find the square.`, group: 'Mini games', name, need: `Find ${w.toLowerCase()} squares in one run of Find the square.`, tier, glyph: String(at), n: x => x.mfind, at, mini: 'find'})),
   ...[[12, 'bronze', 'Night watch', 'Twelve'], [20, 'silver', 'Night owl', 'Twenty'], [30, 'gold', 'Blindfold', 'Thirty']].map(([at, tier, name, w]) =>
     ({id: 'mp' + at, did: `${w} points in one run of Follow the piece.`, group: 'Mini games', name, need: `Score ${w.toLowerCase()} points in one run of Follow the piece.`, tier, glyph: String(at), n: x => x.mfol, at, mini: 'follow'})),
+  // Follow the piece with one piece picked: the knight's three and the queen's three, each from that piece's own best
+  ...[['n', 'knight', 'mk', ['Knight\'s hop', 'Knight\'s tour', 'Knight in the dark']], ['q', 'queen', 'mq', ['Queen\'s lines', 'Long reach', 'Queen in the dark']]].flatMap(([p, pn, pre, names]) =>
+    [[12, 'bronze', 'Twelve'], [20, 'silver', 'Twenty'], [30, 'gold', 'Thirty']].map(([at, tier, w], k) =>
+      ({id: pre + at, did: `${w} points in one run of Follow the piece with the ${pn}.`, group: 'Mini games', name: names[k], need: `Score ${w.toLowerCase()} points in one run of Follow the piece with the ${pn}.`, tier, glyph: String(at), n: x => x['mfol' + p], at, mini: 'follow-' + p}))),
+  // Learn the board: its steps, each of its two drills by heart, and both
+  {id: 'ml1', did: 'Every step of Learn the board passed.', group: 'Mini games', name: 'Board school', need: 'Pass every step of Learn the board.', tier: 'bronze', glyph: 'board', n: x => x.mls, at: x => x.mlsOf},
+  {id: 'mln', did: 'All 64 squares found by heart.', group: 'Mini games', name: 'Every square', need: 'Make all 64 squares solid in Every square.', tier: 'silver', glyph: '64', n: x => x.mln, at: 1},
+  {id: 'mlc', did: 'All 64 colours known by heart.', group: 'Mini games', name: 'Every colour', need: 'Make all 64 squares solid in Every colour.', tier: 'silver', glyph: '64', n: x => x.mlc, at: 1},
+  {id: 'mla', did: 'Every square and its colour by heart.', group: 'Mini games', name: 'The board by heart', need: 'Make all 64 squares solid in Every square and in Every colour.', tier: 'gold', glyph: 'crown', n: x => x.mln + x.mlc, at: 2},
   {id: 'rtop', did: 'Top of a leaderboard.', group: 'Leaderboard', name: 'Top of the board', need: 'Top a leaderboard on the Social tab.', tier: 'gold', glyph: 'crown', n: x => x.top, at: 1}
 ];
 const badgeNeed = (B, x) => typeof B.at === 'function' ? B.at(x) : B.at;
@@ -755,7 +764,8 @@ function badgeStats(){
   const open = COURSE.filter(U => !U.soon);
   const rt = typeof Rating !== 'undefined', top = rt && typeof Lead !== 'undefined' && ['o', 'e'].some(k => Lead.list(k)[0].you) ? 1 : 0, mbest = id => ((Prog.d.mg || {})[id] || {}).best || 0;
   return {clean, solid, best: Daily.best(), units: open.filter(unitPassed).length, open: Math.max(1, open.length), spar: (Prog.d.sb || {}).games || 0, deep: DEEP.filter(deepDone).length,
-    ro: rt ? Rating.best('o') : 0, re: rt ? Rating.best('e') : 0, top, mcol: mbest('colours'), mfind: mbest('find'), mfol: mbest('follow')};
+    ro: rt ? Rating.best('o') : 0, re: rt ? Rating.best('e') : 0, top, mcol: mbest('colours'), mfind: mbest('find'), mfol: mbest('follow'), mfoln: mbest('follow-n'), mfolq: mbest('follow-q'),
+    mls: Squares.TEACH.filter(id => Squares.passed(id)).length, mlsOf: Squares.TEACH.length, mln: Squares.passed('names') ? 1 : 0, mlc: Squares.passed('colours') ? 1 : 0};
 }
 // a medal: two ribbons and a struck disc; the glyph is a number or a small picture. Locked ones are drawn in grey.
 function medalSVG(tier, glyph){
@@ -1240,7 +1250,7 @@ const Coach = {
       study: ['Step through with the arrows', 'Move a piece to try something else'],
       explore: ['Move for either side', 'The engine answers'],
       social: ['Your ratings beside everyone else\'s', 'Clean lines move you up'],
-      mini: S.mini === 'find' ? ['As White, a1 is by your left hand', 'As Black the board is turned: a1 is the far corner on your right'] : S.mini === 'follow' ? ['Yes if the piece can go there in one move', 'Three right in a row and it goes dark: keep following it'] : S.mini ? ['The corner square a1 is dark', 'Each step along a row flips the colour'] : 'Short games that train you to see the board in your head.',
+      mini: S.mini === 'learn' ? ['A memory aid, then a drill, a step at a time', 'Tap any square to see how to remember it'] : S.mini === 'find' ? ['As White, a1 is by your left hand', 'As Black the board is turned: a1 is the far corner on your right'] : S.mini === 'follow' ? ['Yes if the piece can go there in one move', 'Three right in a row and it goes dark: keep following it'] : S.mini ? ['The corner square a1 is dark', 'Each step along a row flips the colour'] : 'Short games that train you to see the board in your head.',
       book: ['Switch off what you\'re not working on', 'Train and the practice games follow'],
       shop: Shop.isOpen() ? 'New pieces every midnight.' : 'Every line you play brings it closer.'};
     if (S.view === 'drill' && S.drill && S.drill.guided) return 'Play the green arrow\'s move.';
