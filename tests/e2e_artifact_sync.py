@@ -187,6 +187,15 @@ with sync_playwright() as p:
     bp.evaluate("(() => { const P = Mini.st('follow'); P.best = 12; P.w[2] = 1; P.w[3] = 2; Prog.save(); setSetting('mv', 'x'); setSetting('mf', false); })()"); bp.wait_for_timeout(1200)
     got = a.evaluate("(() => { const P = Mini.rd('follow'); return [P.best, P.w, SET.mv, SET.mf, SET.mx]; })()")
     assert got == [17, [1, 0, 3, 2], 'x', False, False] and stored()['mg']['follow']['best'] == 17, ('the higher count of each piece, the newer setting', got)
+    # ---- Follow the piece's piece with a record of its own, Practice, and the board's trainer (app/squares.js): the piece
+    # and Practice are settings; a step of the trainer passed on one device is passed on both, and its squares' levels
+    # are the copy's that was played last, lower or not
+    a.evaluate("(() => { setSetting('fp', 'n'); setSetting('mp', 'find,follow'); const K = Mini.st('follow'); K.n = 2; K.ok = 1; K.best = 13; K.row = 6; K.at = 1700000008000; K.r = [7, 5]; K.w = [1, 2]; const R = Squares.recW(); R.s = {files: 1, ranks: 1}; R.ok = 2; R.nm = Array(64).fill(2); R.cl = Array(64).fill(0); R.cl[3] = 3; R.at = Date.now() - 5000; Prog.save(); })()"); a.wait_for_timeout(1200)
+    got = bp.evaluate("(() => { const K = Mini.rd('follow'); return [SET.fp, Mini.key('follow'), K.best, K.r, Prog.d.mg.follow.best, SET.mp, Mini.prac('find'), Mini.prac('colours'), Mini.prac('follow'), Object.keys(Squares.rec().s).sort().join(), Squares.rec().nm[0], Squares.solid('cl'), Squares.rec().ok]; })()"); print('the piece, Practice and the trainer on the other device:', got)
+    assert got == ['n', 'follow-n', 13, [7, 5], 17, 'find,follow', True, False, True, 'files,ranks', 2, 1, 2], got
+    bp.evaluate("(() => { setSetting('fp', 'a'); setSetting('mp', ''); const R = Squares.recW(); R.s.centre = 1; R.ok = 3; R.nm = Array(64).fill(1); R.at = Date.now(); Prog.save(); })()"); bp.wait_for_timeout(1200)
+    got = a.evaluate("[SET.fp, Mini.rd('follow').best, SET.mp, Object.keys(Squares.rec().s).sort().join(), Squares.rec().ok, Squares.rec().nm[0], Squares.solid('cl'), Prog.d.mg['follow-n'].best]")
+    assert got == ['a', 17, '', 'centre,files,ranks', 3, 1, 1, 13], ('the newer settings; a step passed on either device; the levels of the copy played last', got)
     # ---- the Sandbox's run of clean games: the newest copy stands on both devices, and the best run is the higher
     bp.evaluate("Prog.d.sb = Object.assign({games: 0, clean: 0, slips: 0, seen: {}}, Prog.d.sb, {run: [4, 1700000004000], best: 4}); Prog.save()"); bp.wait_for_timeout(1200)
     assert a.evaluate("[Prog.d.sb.run, Prog.d.sb.best]") == [[4, 1700000004000], 4]

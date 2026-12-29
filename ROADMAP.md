@@ -104,6 +104,15 @@ Facts that shape the design:
 - **Next.** The house player's own question after the rook mate could be a short step of its own; a Train session could end with a position from its spot.
 
 
+## Phase 1.55: Practice, the piece picked, and Learn the board (done, December 28)
+
+- **What was asked.** A practice mode for the mini games, with help on the board and no record; Follow the piece without the luck of which piece comes, by picking the piece, with a record for each, perhaps only the queen and the knight; and one more thing to play: a training that teaches every square and its colour until they are bulletproof, with a memory aid for each.
+- **Practice** is a switch in each game's settings. On, the board shows everything (its letters and numbers, in Light or dark? its colours, in Follow the piece the piece itself, never dark), the plate says Practice, and nothing of the run is kept. The end offers Play for a record.
+- **The piece** is picked on Follow the piece's panel: Knight, Queen or All four. Each has its own record, its own three badges and its own tips. All four keeps the record the game had and deals its pieces in the same order every run.
+- **Learn the board** is the trainer, the first card on the tab's page and the one thing there with no clock: eleven steps (a memory aid on the board, then a drill on it passed by right answers in a row; a miss stops and gives the reason for that very square), then Every square and Every colour by heart, sixteen at a time, the least known first, three right in a row each. Every square has its own lines on how to remember it.
+- **Found on the way.** An answer that landed between a miss and the next question could count for the old square a second time; nothing is taken there now.
+- **Next.** The squares named aloud, for playing with the eyes shut; a diagonal and a knight's path asked for by name in the trainer; a practice run with no clock.
+
 ## Phase 1.54: a mini game's settings, Colour flash and Restart (done, December 28)
 
 - **What was asked.** Settings at the bottom of the mini games, with a version of their own for a phone; squares that flash green or red for the players who learn by them, off unless asked for; and a way to restart a run at once, for a start that went wrong when a record is the aim.

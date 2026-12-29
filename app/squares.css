@@ -1,0 +1,51 @@
+/* ---- Learn the board (app/squares.js): the mini games' trainer. It stands on the games' stage (mini.css): what is
+   here is its panel (a square's card, the steps, the maps), its card on the tab's page and the few things on the
+   stage that are its own. Every colour is a token. */
+
+/* the stage: the rail is how far a drill has got, the count beside the question says of how many */
+.g-learn .mnclock i{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.g-learn .mnact{grid-template-columns:1fr} .g-learn .mnact.two{grid-template-columns:1fr 1fr}
+.g-learn .mnact .btn.big{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.g-learn .mnpts{align-items:baseline;gap:6px}
+.lrnof{font-size:14px;font-weight:650;color:var(--muted);white-space:nowrap}
+.lrnfrom{opacity:.62;font-size:40px!important}
+.lrnshort{display:none;margin:0}
+.lrnflip{width:44px;min-height:44px;padding:0;justify-content:center;align-self:center} .lrnflip svg{width:22px;height:22px}
+.g-learn .mnco{font-size:24px;fill-opacity:.72}
+
+/* the panel */
+.lrnhint{margin:0;padding:12px 14px;border-radius:var(--r-2);background:var(--surface-2);font-size:14.5px;color:var(--muted)}
+.lrncard{display:grid;gap:8px;padding:12px 14px;border-radius:var(--r-2);background:var(--accent-soft)}
+.lrnhd{display:flex;align-items:center;gap:10px;margin:0;font-size:15px} .lrnhd b{font-weight:700}
+.lrncard .bul{margin:0;font-size:14.5px}
+.lrnneed{margin:0;font-size:13.5px;font-weight:650;color:var(--muted)}
+.lrnwhy{display:grid;gap:8px;padding:12px 14px;border-radius:var(--r-2);background:var(--rosso-soft);box-shadow:inset 3px 0 0 var(--arr-r);animation:mnpop .18s ease-out}
+.lrnwh{margin:0;font:700 17px/1.25 var(--f-body)}
+.lrnwhy .bul{margin:0;font-size:14.5px}
+.lrnpath{display:grid;gap:4px}
+.lrnpart{margin:10px 0 2px;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:650;color:var(--muted)} .lrnpart:first-child{margin-top:0}
+.lrnstep{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:44px;padding:5px 12px 5px 7px;border:0;border-radius:var(--r-2);background:var(--surface-2);color:var(--ink);font:inherit;text-align:left;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;transition:transform .08s ease,box-shadow .12s ease}
+.lrnstep:active{transform:scale(.985)}
+@media (hover:hover){ .lrnstep:hover{box-shadow:inset 0 0 0 1.5px var(--accent)} }
+.lrnstep b{font-weight:650;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrnstep span{font-size:13px;color:var(--muted);white-space:nowrap}
+.lrnn{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font:700 13.5px/1 var(--f-body);font-style:normal;color:var(--muted)}
+.lrnstep.done .lrnn{background:var(--accent);box-shadow:none;color:var(--accent-ink)}
+.lrnstep.cur{box-shadow:inset 0 0 0 2px var(--ink)}
+.lrnmaps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lrnmap{display:flex;align-items:center;gap:12px;min-width:0}
+.lrnmap svg{flex:none;width:84px;height:84px}
+.lrnmap .v0{fill:var(--surface-2)} .lrnmap .v1{fill:var(--arr-g);fill-opacity:.24} .lrnmap .v2{fill:var(--arr-g);fill-opacity:.52} .lrnmap .v3{fill:var(--arr-g)}
+.lrnmap p{display:grid;gap:2px;margin:0;min-width:0;font-size:13px;color:var(--muted)} .lrnmap p > b{font-size:14.5px;font-weight:650;color:var(--ink)} .lrnmap span b{color:var(--ink);font-weight:700}
+
+/* its card on the tab's page: over the games, as wide as the page */
+.mnlearn{display:grid;grid-template-columns:108px minmax(0,1fr) minmax(190px,270px) auto;grid-template-areas:"pic tx meters go";align-items:center;gap:8px 18px;padding:12px 18px 12px 12px}
+.mnlearn .mnpic{grid-area:pic} .mnlearn .mntx{grid-area:tx;gap:5px;padding:0} .mnlearn .lrnmeters{grid-area:meters} .mnlearn .mngo{grid-area:go;align-self:center;margin:0;min-width:128px}
+@media (min-width:641px){ .mnhub{max-width:min(1180px,calc(100% - 70px))} }      /* (the page is a card taller than it was: the coach has the lane beside it, so it stands on no card's button) */
+.mnlearn .mnname{font-size:27px}
+@media (max-width:899.98px){ .mnlearn{grid-template-columns:108px minmax(0,1fr) auto;grid-template-areas:"pic tx go" "pic meters meters"} }
+.lrnmeters{display:grid;gap:5px;min-width:0}
+.lrnm{display:grid;grid-template-columns:62px minmax(0,1fr) 68px;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.lrnm > i{font-style:normal;font-weight:650} .lrnm > b{text-align:right;font-weight:650;color:var(--ink)}
+.lrnbar{height:8px;border-radius:var(--r-1);background:var(--surface-2);overflow:hidden} .lrnbar i{display:block;height:100%;border-radius:var(--r-1);background:var(--accent)}

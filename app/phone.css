@@ -224,3 +224,22 @@
 @media (min-width:390px) and (max-width:640px){
   .g-follow .mnask{padding:0 12px;gap:6px} .g-follow .mnside{padding:0 8px 0 4px;gap:6px}
 }
+/* ---- the mini games' Practice, the piece of Follow the piece and the board's trainer (app/squares.js) */
+@media (max-width:640px){
+  .mnprt{left:-8px;top:-9px;height:20px;padding:0 7px;font-size:10px}
+  .mnfp{width:100%} .mnfp button{min-height:44px;padding:4px 6px}
+  .mngame.prac[data-st="done"] .mnact .btn.big{font-size:15.5px;padding:0 8px}
+  .mnlearn{grid-template-columns:96px minmax(0,1fr);grid-template-areas:"pic tx" "meters meters";gap:10px 14px;padding:10px 14px 12px 10px} .mnlearn .mnname{font-size:25px}
+  .lrnm{grid-template-columns:54px minmax(0,1fr) 62px;gap:8px;font-size:12.5px}
+  .g-learn .mnpts{flex-direction:row;align-items:baseline} .g-learn .mnact .btn.big{font-size:16.5px}
+  .lrnfrom{font-size:30px!important} .lrnof{font-size:12.5px}
+  .lrnstep{min-height:48px} .lrnmaps{grid-template-columns:minmax(0,1fr)}
+  .lrnflip{width:42px;min-height:42px}
+  /* a drill on a phone leads with what was just said: the bar over the board already names the step */
+  .g-learn:is([data-st="ask"],[data-st="miss"]) .lrnpanel > :is(.kicker,h3){display:none}
+}
+/* a short phone: the box with a miss's reason is under the screen, so its first line stands beside Next */
+@media (max-width:640px) and (max-height:640px){
+  .g-learn[data-st="miss"] .mnact{grid-template-columns:minmax(0,1fr) 92px;gap:10px;align-items:center}
+  .lrnshort{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:12.5px;line-height:1.3;font-weight:600;color:var(--ink)}
+}

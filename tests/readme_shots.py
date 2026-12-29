@@ -678,16 +678,21 @@ with sync_playwright() as p:
         # in it as it lands on the clock (mini-miss.png), Find the square from Black's side after a miss (mini-find.png),
         # Follow the piece in the dark (mini-follow.png), the end of a run (mini-end.png), a miss with Colour flash on and
         # the dock of settings at the foot of the panel (mini-settings.png), and the settings as a phone's sheet
-        # (mini-phone-settings.png). What is dealt comes from a seeded generator, and a miss is held still at one moment
+        # (mini-phone-settings.png); Find the square in Practice, its letters and numbers on (mini-practice.png); Follow the
+        # piece with the knight picked (mini-knight.png); the board's trainer: its page with a square's card
+        # (mini-learn.png), a step's picture (mini-learn-step.png), a miss with its reason (mini-learn-miss.png) and a round
+        # by heart on a phone (mini-learn-phone.png). What is dealt comes from a seeded generator, and a miss is held still at one moment
         # of it, so the pictures stay the same.
         c = b.new_context(viewport={'width': 1280, 'height': 800}, device_scale_factor=2); local_fonts(c)
         q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(app + '#mini'); q.wait_for_function("typeof Mini !== 'undefined' && typeof COURSE !== 'undefined'"); q.wait_for_timeout(900)
         q.evaluate("""(() => { const now = Date.now() - 864e5;
           Prog.d.mg = {colours: {n: 6, ok: 4, best: 14, row: 11, at: now, r: Array(64).fill(2), w: Array(64).fill(0)}, find: {n: 4, ok: 2, best: 13, row: 7, at: now, r: Array(64).fill(1), w: Array(64).fill(0)},
-            follow: {n: 3, ok: 1, best: 11, row: 6, at: now, r: [9, 7, 4, 6], w: [1, 3, 5, 2]}};
+            follow: {n: 3, ok: 1, best: 11, row: 6, at: now, r: [9, 7, 4, 6], w: [1, 3, 5, 2]},
+            learn: {s: {files: 1, ranks: 1, centre: 1, white: 1, black: 1, turned: 1, corner: 1}, ok: 7, at: now, nm: Array.from({length: 64}, (_, i) => i < 32 ? 3 : i < 46 ? 2 : i < 54 ? 1 : 0),
+              cl: Array.from({length: 64}, (_, i) => [27, 28, 35, 36, 0, 7, 56, 63, 9, 18, 45, 54, 14, 21, 42, 49].includes(i) ? 3 : (i * 5) % 7 < 2 ? 1 : 0)}};
           for (const [i, n] of [[9, 3], [50, 2], [38, 2], [14, 1], [57, 1]]) Prog.d.mg.colours.w[i] = n;
           for (const [i, n] of [[6, 3], [62, 2], [15, 2], [49, 1], [1, 1], [57, 2]]) Prog.d.mg.find.w[i] = n;
-          Prog.d.lvl = Level.n(); Prog.save(); Badges.queue = []; ['', '-colours', '-find', '-follow'].forEach(k => Coach.mark('tab-mini' + k));
+          Prog.d.lvl = Level.n(); Prog.save(); Badges.queue = []; ['', '-colours', '-find', '-follow', '-learn'].forEach(k => Coach.mark('tab-mini' + k));
           let a = 20261227; Mini.rand = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
           setSetting('mv', 'x'); Mini.flipNext = false; go('mini'); Coach.hush(); })()""")
 
@@ -741,14 +746,36 @@ with sync_playwright() as p:
         for _ in range(6): ans()
         q.wait_for_timeout(800)                            # (the right answers' flashes have gone: the miss's two squares stand alone)
         q.evaluate("S.mg.end = performance.now() + 19600"); miss(170); clean(); save(q.screenshot(), 'mini-settings.png')
+        q.evaluate("Mini.fxClear(); Mini.leave(); setSetting('mf', false); setSetting('mp', 'find')"); q.wait_for_timeout(300)
+        play('find')
+        for _ in range(5): ans()
+        q.evaluate("S.mg.end = performance.now() + 20500"); clean(); settle(q, 500); save(q.screenshot(), 'mini-practice.png')
+        q.evaluate("Mini.leave(); setSetting('mp', ''); setSetting('fp', 'n'); Prog.d.mg['follow-n'] = {n: 4, ok: 2, best: 14, row: 8, at: Date.now() - 864e5, r: [19, 14], w: [2, 6]}; Prog.save(); Badges.queue = []"); q.wait_for_timeout(300)
+        play('follow')
+        for _ in range(2): ans(); free()
+        q.evaluate("S.mg.end = performance.now() + 38000"); clean(); settle(q, 500); save(q.screenshot(), 'mini-knight.png')
+        q.evaluate("Mini.leave(); setSetting('fp', 'a'); Mini.open('learn'); Squares.look.sq = 38; render()"); q.wait_for_timeout(400)
+        clean(); settle(q, 400); save(q.screenshot(), 'mini-learn.png')
+        q.evaluate("Squares.begin('files')"); q.wait_for_timeout(350); clean(); settle(q, 300); save(q.screenshot(), 'mini-learn-step.png')
+        q.evaluate("Squares.begin('count'); Squares.start()"); q.wait_for_timeout(300)
+
+        def lans(pg, ok=True, tap=False):
+            pg.wait_for_function("S.ml && S.ml.ph === 'ask' && !S.ml.shown && performance.now() >= S.ml.lock && performance.now() - S.ml.asked >= Mini.GAP", timeout=6000)
+            sel = '.mnans.' + pg.evaluate("(ok) => (Mini.dark(S.ml.q.sq) === ok ? 'd' : 'l')", ok); (pg.tap if tap else pg.click)(sel); pg.wait_for_timeout(90)
+        for _ in range(4): lans(q)
+        lans(q, False); q.wait_for_function("S.ml.ph === 'miss'"); clean(); settle(q, 400); save(q.screenshot(), 'mini-learn-miss.png')
         c.close()
         c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=3, is_mobile=True, has_touch=True); local_fonts(c)
         q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(app + '#mini'); q.wait_for_function("typeof Mini !== 'undefined' && typeof COURSE !== 'undefined'"); q.wait_for_timeout(900)
-        q.evaluate("""(() => { ['', '-colours', '-find', '-follow'].forEach(k => Coach.mark('tab-mini' + k)); let a = 20261228; Mini.rand = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+        q.evaluate("""(() => { ['', '-colours', '-find', '-follow', '-learn'].forEach(k => Coach.mark('tab-mini' + k)); let a = 20261228; Mini.rand = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
           setSetting('mv', 'x'); setSetting('mf', true); Mini.flipNext = false; Mini.open('colours'); Coach.hush(); })()"""); q.wait_for_function("S.mg && S.mg.state === 'armed'"); q.wait_for_timeout(400)
         q.tap('#mnSet'); q.wait_for_timeout(400)
         q.evaluate("Coach.hush(); document.querySelector('#toast').hidden = true; for (const a of document.getAnimations()){ const el = a.effect && a.effect.target; if (el && el.closest('.mnric')){ a.pause(); a.currentTime = 560; } }")
         q.evaluate('document.fonts.ready'); q.wait_for_timeout(300); save(q.screenshot(), 'mini-phone-settings.png', width=780)
+        q.evaluate("""(() => { Mini.sheetClose(); setSetting('mf', false); const R = Squares.recW(); R.s = {files: 1, ranks: 1, centre: 1, white: 1, black: 1, turned: 1, corner: 1, count: 1, home: 1, near: 1, middle: 1, names: 1}; R.ok = 12; R.nm = Array(64).fill(3);
+          R.cl = Array.from({length: 64}, (_, i) => (i * 5) % 9 < 5 ? 3 : (i * 5) % 9 < 7 ? 2 : 1); R.at = Date.now(); Prog.save(); Badges.queue = []; Mini.open('learn'); Squares.begin('colours'); Squares.start(); Coach.hush(); })()"""); q.wait_for_timeout(400)
+        for _ in range(6): lans(q, True, True)
+        q.wait_for_timeout(500); q.evaluate("Coach.hush(); document.querySelectorAll('#lvup, .xpf, .burst').forEach(e => e.remove()); document.querySelector('#toast').hidden = true"); q.evaluate('document.fonts.ready'); q.wait_for_timeout(300); save(q.screenshot(), 'mini-learn-phone.png', width=780)
         c.close()
     finally:
         site.stop()

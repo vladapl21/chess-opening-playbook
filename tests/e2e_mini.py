@@ -102,7 +102,7 @@ try:
         pg.click('.tabs [data-view="mini"]'); pg.wait_for_timeout(500)
         tip = pg.evaluate("(document.querySelector('.coach .cbub') || {}).innerText || ''"); print('the coach on the tab, first visit:', tip.replace('\n', ' | '))
         assert tip and len(tip) < 90, tip
-        hub = pg.evaluate("""(() => { const R = e => e.getBoundingClientRect(), cs = [...document.querySelectorAll('.mncard')];
+        hub = pg.evaluate("""(() => { const R = e => e.getBoundingClientRect(), cs = [...document.querySelectorAll('.mngrid .mncard')];
           return {view: S.view, path: location.pathname, tab: document.querySelector('.tabs [aria-selected=true]').dataset.view, games: MINI.length, names: cs.map(c => c.querySelector('.mnname').innerText),
             levels: cs.map(c => c.querySelector('.mnpips').getAttribute('aria-label')), pips: cs.map(c => c.querySelectorAll('.mnpips i.on').length), pics: cs.map(c => c.querySelectorAll('.mnpic .q').length),
             pieces: cs.map(c => c.querySelectorAll('.mnpic .mnpc').length), tops: new Set(cs.map(c => Math.round(R(c).top))).size, go: cs.map(c => c.querySelector('.mngo').innerText), best: document.querySelectorAll('.mnbestc').length,
@@ -262,7 +262,7 @@ try:
         pg.click('#mnAgain'); pg.wait_for_timeout(250); right(pg, 4)
         pg.click('#mnUp'); pg.wait_for_timeout(400)
         assert pg.evaluate("[S.view, S.mini || null, S.mg || null, Mini.T, location.pathname, Mini.rd('colours').n]") == ['mini', None, None, 0, '/mini', 3], 'left: dropped'
-        card = pg.evaluate("[...document.querySelectorAll('.mncard')].map(c => (c.querySelector('.mnbestc') || {innerText: ''}).innerText.trim())"); print('the cards after three runs:', card)
+        card = pg.evaluate("[...document.querySelectorAll('.mngrid .mncard')].map(c => (c.querySelector('.mnbestc') || {innerText: ''}).innerText.trim())"); print('the cards after three runs:', card)
         assert card == ['', 'Best 15', ''], card
         hush(pg); pg.screenshot(path=str(out / 'mini_hub_played.png'))
         # another tab drops it too, and so does the browser's Back, which leads to the games
@@ -274,7 +274,7 @@ try:
         assert pg.evaluate("[S.view, S.mini || null, location.pathname, Mini.T, Mini.rd('colours').n]") == ['mini', None, '/mini', 0, 3], 'Back from a game: the games'
         # the tab itself, from inside a game, is the list of games
         pg.click('[data-mini="colours"]'); pg.wait_for_timeout(300); pg.click('.tabs [data-view="mini"]'); pg.wait_for_timeout(300)
-        assert pg.evaluate("[S.view, S.mini || null, document.querySelectorAll('.mncard').length]") == ['mini', None, 3]
+        assert pg.evaluate("[S.view, S.mini || null, document.querySelectorAll('.mngrid .mncard').length]") == ['mini', None, 3]
 
         # ---- both sides: a run starts from White's, and after six answers the board turns to Black's. The side is named
         # beside the question, the strip under the board is its colour, the letters and numbers are turned, and the square
@@ -451,8 +451,8 @@ try:
           act: Math.round(document.getElementById('mnAct').getBoundingClientRect().bottom), ih: innerHeight, page: document.documentElement.scrollHeight})""")
         print('Follow the piece opened:', g, o)
         assert g['path'] == '/mini/follow' and g['st'] == 'armed' and g['ans'] == ['Yes', 'No'] and g['keys'] == ['←', '→'] and g['kinds'] == 2 and g['co'] == 0 and g['lv'] == 'Level 3 of 3', g
-        assert o['pc'] in 'rb' and o['href'] == '#p-w' + o['pc'] and o['icon'] == o['href'] and o['where'] and not o['off'] and not o['dark'] and not o['hid'] and o['fresh'] and o['plate'] == pg.evaluate("Mini.name(S.mg.tg)") and not o['x2'], ('a rook or a bishop to start with, on the board, and a square named', o)
-        assert g['sr'] == f"Can the {'rook' if o['pc'] == 'r' else 'bishop'} go to {o['plate']}?" and len(g['rules']) == 3 and 'dark' in g['rules'][2] and g['next'] == 'Night watch at 12 in one run' and g['act'] <= g['ih'] and g['page'] <= g['ih'] + 1, g
+        assert o['pc'] == 'r' and o['href'] == '#p-w' + o['pc'] and o['icon'] == o['href'] and o['where'] and not o['off'] and not o['dark'] and not o['hid'] and o['fresh'] and o['plate'] == pg.evaluate("Mini.name(S.mg.tg)") and not o['x2'], ('all four: the rook first, on the board, and a square named', o)
+        assert g['sr'] == f"Can the {'rook' if o['pc'] == 'r' else 'bishop'} go to {o['plate']}?" and len(g['rules']) == 4 and 'dark' in g['rules'][2] and g['rules'][3] == 'The pieces come in the same order every run' and g['next'] == 'Night watch at 12 in one run' and g['act'] <= g['ih'] and g['page'] <= g['ih'] + 1, g
         hush(pg, 0); pg.screenshot(path=str(out / 'mini_follow_armed.png'))
         # a square it can go to: Yes is right, and the piece goes there
         tg = pg.evaluate("(() => { const G = S.mg; G.tg = Mini.reach(G.pc, G.at)[2]; Mini.ask(G); return G.tg; })()")
@@ -494,7 +494,7 @@ try:
         # the sixth question is this piece's last: a new one comes, of another kind, and is seen for its first question
         right(pg); pg.wait_for_timeout(200)
         o7 = pg.evaluate(PC); print('a new piece:', o7)
-        assert o7['pid'] == o['pid'] + 1 and o7['pc'] != o['pc'] and o7['life'] == 0 and o7['fresh'] and not o7['hid'] and o7['href'] == '#p-w' + o7['pc'] and o7['where'] and o7['icon'] == o7['href'] and o7['flip'] is False, ('another kind, on the board', o7)
+        assert o7['pid'] == o['pid'] + 1 and o7['pc'] == 'b' and o7['life'] == 0 and o7['fresh'] and not o7['hid'] and o7['href'] == '#p-w' + o7['pc'] and o7['where'] and o7['icon'] == o7['href'] and o7['flip'] is False, ('the bishop next, on the board', o7)
         # ... seen once even when the run of right answers says dark: three right, then a piece's last answer in the dark
         right(pg, 5); pg.wait_for_timeout(150)
         assert pg.evaluate("[S.mg.life, S.mg.row, S.mg.hid]") == [5, 6, True], 'this piece: three lit, then dark'
@@ -535,7 +535,7 @@ try:
         st = pg.evaluate("({chips: [...document.querySelectorAll('.mnpanel .mnweak .mnsq')].map(x => x.innerText.trim().split(/\\s/)[0]), head: document.querySelector('.mnpanel .mnsth').innerText, red: document.querySelectorAll('.mnpanel .mnheat .m').length, cells: document.querySelectorAll('.mnpanel .mnheat .k, .mnpanel .mnheat .u').length})")
         assert st == {'chips': ['e3'], 'head': 'Where you miss', 'red': 1, 'cells': 64}, ('the panel shows where the misses are: the board in small, and the squares named', st)
         pg.evaluate("Mini.leave()"); pg.wait_for_timeout(200)
-        # Pieces and the squares asked of them: a rook or a bishop to start a run, never the same kind twice running, yes as
+        # Pieces and the squares asked of them: with all four the same order in every run (rook, bishop, knight, queen), yes as
         # often as no and never four of a kind in a row, never the square it stands on, and a no that is mostly a near miss
         pcs = pg.evaluate("""(() => { Mini.open('follow'); const first = {}, G = S.mg; for (let k = 0; k < 300; k++){ const X = {id: 'follow', log: [], yn: []}; Mini.piece(X); first[X.pc] = (first[X.pc] || 0) + 1; }
           let same = 0, yes = 0, n = 0, own = 0, four = 0, near = 0, no = 0, run = 0, lastYes = null; const kinds = {};
@@ -544,7 +544,7 @@ try:
               if (!y){ no++; if (R.some(t => Math.max(Math.abs((t & 7) - (G.tg & 7)), Math.abs((t >> 3) - (G.tg >> 3))) === 1)) near++; } if (y) G.at = G.tg; } }
           Mini.leave(); return {first, same, kinds, yes: yes / n, own, four, near: near / no}; })()""")
         print('pieces and targets dealt:', pcs)
-        assert set(pcs['first']) == {'r', 'b'} and pcs['same'] == 0 and set(pcs['kinds']) == set('rbnq') and .42 < pcs['yes'] < .58 and pcs['own'] == 0 and pcs['four'] == 0 and pcs['near'] > .7, pcs
+        assert set(pcs['first']) == {'r'} and pcs['same'] == 0 and pcs['kinds'] == {'r': 100, 'b': 100, 'n': 100, 'q': 100} and .42 < pcs['yes'] < .58 and pcs['own'] == 0 and pcs['four'] == 0 and pcs['near'] > .7, pcs
         pg.wait_for_timeout(300)
         # the panel of Follow the piece: each piece with the share of its answers that were right
         pg.evaluate("(() => { const R = Mini.st('follow'); R.r = [9, 7, 4, 6]; R.w = [1, 3, 5, 2]; Prog.save(); })()"); pg.click('[data-mini="follow"]'); pg.wait_for_timeout(300)
@@ -567,7 +567,7 @@ try:
         assert pg.evaluate("[Mini.rd('colours').best, Mini.rd('find').best, Mini.rd('follow').best >= 12, SET.mv]") == [15, 12, True, 'w']
         hush(pg); pg.click('#mnUp'); pg.wait_for_timeout(400)
         assert pg.evaluate("[S.view, S.mini || null, location.pathname, [...document.querySelectorAll('.mnbestc')].length]") == ['mini', None, '/mini', 3]
-        pg.goto(URL + 'mini/nothing'); pg.wait_for_timeout(1000); assert pg.evaluate("[S.mini || null, document.querySelectorAll('.mncard').length]") == [None, 3], 'a game there is none of: the games'
+        pg.goto(URL + 'mini/nothing'); pg.wait_for_timeout(1000); assert pg.evaluate("[S.mini || null, document.querySelectorAll('.mngrid .mncard').length]") == [None, 3], 'a game there is none of: the games'
 
         # ---- the board and everything round it are one screen at other sizes too, nothing over anything else
         for w, h in ((1024, 768), (1440, 900), (1920, 1080), (900, 700)):
@@ -750,12 +750,101 @@ try:
         pg.evaluate("setSetting('mf', false); setSetting('mv', 'w'); go('mini')"); pg.wait_for_timeout(300)
         pg.set_viewport_size({'width': 1280, 'height': 800}); pg.wait_for_timeout(300)
 
+        # ---- an answer that lands between a miss's lock running out and the next question being dealt is dropped: it would
+        # have counted for the square just missed a second time
+        pg.evaluate("Mini.open('colours')"); pg.wait_for_timeout(400); hush(pg, 0); right(pg); wrong(pg)
+        assert pg.evaluate("(() => { const G = S.mg, n = G.n; G.lock = 0; Mini.answer(Mini.dark(G.sq) ? 'd' : 'l'); return [G.hold, G.n - n]; })()") == [True, 0], 'one question, one answer'
+        free(pg); right(pg); assert pg.evaluate("[S.mg.n, S.mg.score]") == [3, 2]
+        pg.evaluate("Mini.leave()"); pg.wait_for_timeout(250)
+
+        # ---- Practice: a switch in a game's settings. The board shows everything, the plate says Practice, and nothing of
+        # the run is kept: no record, no points. The end offers to play for a record
+        K0, xp0 = pg.evaluate("[JSON.stringify(Prog.d.mg), Level.xp()]")
+        pg.evaluate("Mini.open('find')"); pg.wait_for_timeout(450); hush(pg, 0)
+        PR = """(() => { const G = S.mg, b = document.getElementById('mnb'), d = document.querySelector('.mndock [data-mnprac]');
+          return {on: Mini.prac(G.id), g: !!G.prac, sw: d ? d.getAttribute('aria-pressed') : null, co: [...b.querySelectorAll('.mnco')].map(t => t.textContent).join(''), blank: b.classList.contains('blank'), cls: b.classList.contains('prac'),
+            kinds: new Set([...b.querySelectorAll('.q')].map(e => getComputedStyle(e).fill)).size, tag: (document.querySelector('#mnAsk .mnprt') || {}).innerText || '', note: (document.querySelector('.mnpanel .mnpnote') || {}).innerText || '',
+            root: document.querySelector('.mngame').classList.contains('prac'), mp: SET.mp, st: G.state, flip: G.flip, dock: [...document.querySelectorAll('.mndock .eswitch')].map(x => x.innerText.trim()), foot: Math.round(document.querySelector('.mngame .ccol').getBoundingClientRect().bottom - document.querySelector('.mndock').getBoundingClientRect().bottom)}; })()"""
+        p0 = pg.evaluate(PR); print('Practice off:', p0)
+        assert not p0['on'] and p0['sw'] == 'false' and p0['co'] == '' and not p0['tag'] and not p0['note'] and p0['mp'] == '' and not p0['root'] and p0['dock'] == ['Practice', 'Colour flash', 'Miss effects', 'Sound'] and p0['foot'] == 16, p0
+        pg.click('.mndock [data-mnprac]'); pg.wait_for_timeout(250); p1 = pg.evaluate(PR); print('Practice on, Find the square:', p1)
+        assert p1['on'] and p1['g'] and p1['sw'] == 'true' and p1['co'] == '8a7b6c5d4e3f2g1h' and p1['cls'] and p1['root'] and p1['tag'].lower() == 'practice' and p1['mp'] == 'find' and p1['st'] == 'armed' and p1['flip'] == p0['flip'] and p1['foot'] == 16, p1
+        assert 'Letters and numbers on the board' in p1['note'] and 'Nothing is kept' in p1['note'], p1
+        right(pg, 3); wrong(pg); free(pg)
+        assert pg.evaluate("[getComputedStyle(document.querySelector('.mndock')).pointerEvents, (Mini.setPrac('find', false), Mini.prac('find')), document.querySelectorAll('#mnb .mnco').length, !!document.querySelector('#mnAsk .mnprt')]") == ['none', True, 16, True], 'not changed under a run; the letters and the tag stay through it'
+        end_run(pg)
+        dn = pg.evaluate("""({st: S.mg.state, h: document.querySelector('.mnpanel .donebox h4').innerText, pts: document.querySelector('.mnpts').innerText.trim(), acts: [...document.querySelectorAll('#mnAct button')].map(b => b.innerText.trim()),
+          same: JSON.stringify(Prog.d.mg), xp: Level.xp(), tag: !!document.querySelector('#mnAsk .mnprt'), score: S.mg.score, two: getComputedStyle(document.getElementById('mnAct')).gridTemplateColumns.split(' ').length, burst: !!document.querySelector('.mnnew')})""")
+        print('a practice run over:', {k: v for k, v in dn.items() if k != 'same'})
+        assert dn['st'] == 'done' and dn['h'] == 'Practice run' and dn['pts'] == 'Not kept' and dn['acts'] == ['Practise again', 'Play for a record'] and dn['two'] == 2 and dn['score'] == 3 and dn['tag'] and not dn['burst'], dn
+        assert dn['same'] == K0 and dn['xp'] == xp0, 'nothing of a practice run is kept: no record, no points'
+        pg.keyboard.press('Enter'); pg.wait_for_timeout(250); assert pg.evaluate("[S.mg.state, S.mg.prac]") == ['armed', True], 'Enter practises again'
+        right(pg, 2); end_run(pg); hush(pg, 0); pg.click('#mnReal'); pg.wait_for_timeout(250)
+        assert pg.evaluate("[S.mg.state, S.mg.prac, Mini.prac('find'), SET.mp, document.querySelectorAll('#mnb .mnco').length, JSON.stringify(Prog.d.mg)]") == ['armed', False, False, '', 0, K0], 'Play for a record: practice off, a run ready'
+        # from Black's side the letters and numbers are that side's own
+        pg.evaluate("Mini.setView('b'); Mini.setPrac('find', true)"); pg.wait_for_timeout(250)
+        assert pg.evaluate("[S.mg.flip, [...document.querySelectorAll('#mnb .mnco')].map(t => t.textContent).join('')]") == [True, '1h2g3f4e5d6c7b8a']
+        pg.evaluate("Mini.setView('w'); Mini.leave()"); pg.wait_for_timeout(300)
+        assert pg.evaluate("[...document.querySelectorAll('.mngrid .mncard')].map(c => [...c.querySelectorAll('.mnprc')].map(x => x.innerText).join())") == ['Practice is on', '', ''], 'the card says so'
+        # Light or dark?: the board keeps its colours. Follow the piece: the piece never goes dark, and an answer is worth one
+        pg.evaluate("Mini.open('colours'); Mini.setPrac('colours', true)"); pg.wait_for_timeout(350); hush(pg, 0); pc = pg.evaluate(PR); print('Practice on, Light or dark?:', pc)
+        assert pc['g'] and not pc['blank'] and pc['kinds'] == 2 and len(pc['co']) == 16 and pc['mp'] == 'find,colours' and 'keeps its colours' in pc['note'], pc
+        right(pg, 2); end_run(pg); assert pg.evaluate("[S.mg.state, JSON.stringify(Prog.d.mg)]") == ['done', K0]
+        pg.evaluate("Mini.leave(); Mini.open('follow'); Mini.setPrac('follow', true)"); pg.wait_for_timeout(350); hush(pg, 0)
+        rules = pg.evaluate("[...document.querySelectorAll('.mnpanel > .bul li')].map(l => l.innerText)")
+        assert not any('dark' in r for r in rules) and 'stays in sight' in pg.evaluate("document.querySelector('.mnpanel .mnpnote').innerText"), rules
+        right(pg, 5); free(pg)
+        fo = pg.evaluate("[S.mg.row, S.mg.hid, S.mg.score, document.getElementById('mnb').classList.contains('dark'), !!document.querySelector('#mnAsk .mnx2'), document.querySelectorAll('#mnb .mnco').length, document.querySelector('#mnb .mnpc').classList.contains('off')]"); print('five right in practice:', fo)
+        assert fo == [5, False, 5, False, False, 16, False], ('in practice the piece stays in sight', fo)
+        end_run(pg); assert pg.evaluate("JSON.stringify(Prog.d.mg)") == K0
+        # one column: Practice is a row of the settings' sheet
+        pg.evaluate("Mini.again()"); pg.set_viewport_size({'width': 900, 'height': 700}); pg.wait_for_timeout(350); pg.click('#mnSet'); pg.wait_for_timeout(250)
+        rows = pg.evaluate("[...document.querySelectorAll('#mnSetPanel [role=switch]')].map(b => b.querySelector('b').innerText + ':' + b.getAttribute('aria-checked'))"); print('the sheet:', rows)
+        assert rows[0] == 'Practice:true' and len(rows) == 4 and 'Nothing is kept' in pg.evaluate("document.querySelector('#mnSetPanel [data-mnprac]').innerText"), rows
+        pg.click('#mnSetPanel [data-mnprac]'); pg.wait_for_timeout(250)
+        assert pg.evaluate("[Mini.prac('follow'), S.mg.prac, document.querySelector('#mnSetPanel [data-mnprac]').getAttribute('aria-checked'), document.querySelectorAll('#mnb .mnco').length]") == [False, False, 'false', 0]
+        pg.keyboard.press('Escape'); pg.set_viewport_size({'width': 1280, 'height': 800}); pg.wait_for_timeout(300)
+        pg.evaluate("setSetting('mp', ''); Mini.leave()"); pg.wait_for_timeout(250)
+
+        # ---- Follow the piece with one piece: Knight, Queen or All four, picked on the game's panel. Each has a record
+        # of its own, its own next badge and its own tips; all four keeps the game's record where it was
+        pg.evaluate("Mini.open('follow')"); pg.wait_for_timeout(450); hush(pg, 0)
+        FPQ = """(() => { const G = S.mg, R = Mini.rd('follow'); return {fp: SET.fp, key: Mini.key('follow'), pc: G.pc, seg: [...document.querySelectorAll('.mnpanel .mnfp button')].map(b => b.innerText.trim() + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')),
+          best: R.best || 0, n: R.n || 0, next: ((document.querySelector('.mnnext') || {}).innerText || '').replace(/\\s+/g, ' '), rules: [...document.querySelectorAll('.mnpanel > .bul li')].map(l => l.innerText), how: [...document.querySelectorAll('.mnhow li')].map(l => l.textContent),
+          st: G.state, icon: document.querySelector('#mnAsk .pico use').getAttribute('href'), flip: G.flip}; })()"""
+        a0 = pg.evaluate(FPQ); print('all four:', a0)
+        assert a0['fp'] == 'a' and a0['key'] == 'follow' and a0['seg'] == ['Knight', 'Queen', 'All four*'] and a0['pc'] == 'r' and len(a0['how']) == 4, a0
+        allrec = pg.evaluate("JSON.stringify(Prog.d.mg.follow)")
+        pg.click('.mnfp [data-mnfp="n"]'); pg.wait_for_timeout(250); hush(pg, 0); n0 = pg.evaluate(FPQ); print('the knight picked:', n0)
+        assert n0['fp'] == 'n' and n0['key'] == 'follow-n' and n0['pc'] == 'n' and n0['seg'] == ['Knight*', 'Queen', 'All four'] and n0['best'] == 0 and n0['n'] == 0 and n0['st'] == 'armed' and n0['icon'] == '#p-wn' and n0['flip'] == a0['flip'], n0
+        assert "Knight's hop at 12 in one run" in n0['next'] and 'It starts from a new square every 6 questions' in n0['rules'] and len(n0['how']) == 3 and 'other colour' in ' '.join(n0['how']), n0
+        seq = []
+        for _ in range(8): right(pg); free(pg); seq.append(pg.evaluate("[S.mg.pc, S.mg.pid, S.mg.life, S.mg.fresh]"))
+        print('eight answers with the knight:', seq)
+        assert all(x[0] == 'n' for x in seq) and seq[4][1] == 1 and seq[5][1:] == [2, 0, True] and seq[7][1] == 2, ('a knight all the way: after six questions it starts again from a new square, shown once', seq)
+        assert pg.evaluate("[getComputedStyle(document.querySelector('.mnfp')).pointerEvents, (Mini.setPiece('q'), SET.fp)]") == ['none', 'n'], 'the piece is not changed under a run'
+        end_run(pg)
+        kr = pg.evaluate("(() => { const R = Prog.d.mg['follow-n']; return [JSON.stringify(Prog.d.mg.follow), R.n, R.best === S.mg.score, R.r.length, R.r.concat(R.w).reduce((a, b) => a + b, 0), document.querySelectorAll('.mnpanel .mnfp button').length]; })()")
+        assert kr == [allrec, 1, True, 2, 8, 3], ('the knight\'s run is the knight\'s record: all four\'s is as it was', kr)
+        pg.evaluate("(() => { const R = Prog.d.mg['follow-n']; R.r = [9, 6]; R.w = [1, 4]; R.best = 12; Prog.save(); Mini.again(); })()"); pg.wait_for_timeout(300)
+        assert pg.evaluate("[document.querySelector('.mnpanel .mnsth').innerText, [...document.querySelectorAll('.mnpanel .mnpcs li')].map(l => l.querySelector('span').innerText + ' ' + l.querySelector('b').innerText).join(), !!(Prog.d.badges || {}).mk12, !!(Prog.d.badges || {}).mk20, !!(Prog.d.badges || {}).mq12]") \
+            == ['Your answers', "It can 90%,It can't 60%", True, False, False], 'the knight\'s answers, and its own first badge'
+        pg.evaluate("Mini.leave()"); pg.wait_for_timeout(300)
+        assert pg.evaluate("document.querySelector('.mngrid .mncard:nth-child(3) .mnbestc').innerText.replace(/\\s+/g, ' ').trim()") == 'Knight · Best 12', 'the card names the piece'
+        pg.evaluate("Mini.open('follow')"); pg.wait_for_timeout(350); hush(pg, 0); pg.click('.mnfp [data-mnfp="q"]'); pg.wait_for_timeout(250); q0 = pg.evaluate(FPQ); print('the queen picked:', q0)
+        assert q0['fp'] == 'q' and q0['key'] == 'follow-q' and q0['pc'] == 'q' and q0['best'] == 0 and "Queen's lines at 12 in one run" in q0['next'] and 'diagonal' in ' '.join(q0['how']), q0
+        pg.reload(); pg.wait_for_timeout(1200); hush(pg, 0)
+        assert pg.evaluate("[SET.fp, S.mini, S.mg.pc, Mini.rd('follow').best || 0]") == ['q', 'follow', 'q', 0], 'the piece is a setting: kept across a reload'
+        pg.click('.mnfp [data-mnfp="a"]'); pg.wait_for_timeout(250); a1 = pg.evaluate(FPQ)
+        assert a1['fp'] == 'a' and a1['key'] == 'follow' and a1['pc'] == 'r' and a1['best'] == a0['best'] and a1['n'] == a0['n'] and pg.evaluate("JSON.stringify(Prog.d.mg.follow)") == allrec, a1
+        pg.evaluate("Mini.leave()"); pg.wait_for_timeout(250)
+
         # ---- Help: its questions, and the keys
         pg.keyboard.press('?'); pg.wait_for_timeout(300)
         hp = pg.evaluate("(() => { const s = document.querySelector('#helpPanel [data-hsec=\"mini\"]'); return s ? [s.querySelector('.kicker').innerText, s.querySelectorAll('details, .hq').length] : null; })()"); print('Help:', hp)
-        assert hp and hp[0].lower() == 'mini games' and hp[1] == 7, hp
+        assert hp and hp[0].lower() == 'mini games' and hp[1] == 9, hp
         qs = pg.evaluate("[...document.querySelectorAll('#helpPanel [data-hsec=\"mini\"] summary')].map(x => x.innerText.trim())")
-        assert 'Can I restart a run?' in qs and 'What can I set in a mini game?' in qs, qs
+        assert 'Can I restart a run?' in qs and 'What can I set in a mini game?' in qs and 'How do I learn the squares and their colours?' in qs and 'Can I practise a mini game with help on the board?' in qs, qs
         keys = pg.evaluate("Help.KEYS.map(k => k.join(' '))")
         assert all(any(x in k for k in keys) for x in ('Light (Light or dark?)', 'Dark (Light or dark?)', 'Yes (Follow the piece)', 'No (Follow the piece)', "R Restart a mini game's run")), keys
         pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
@@ -797,7 +886,7 @@ try:
             m = ph.new_page(); hook(m, f'phone {w}'); m.goto(URL + 'mini'); m.wait_for_timeout(1200); hush(m)
             bar = m.evaluate("(() => { const t = [...document.querySelectorAll('.tabs button:not([hidden])')]; return [t.length, t[4].innerText.trim(), getComputedStyle(document.querySelector('.tabs')).position, document.documentElement.scrollWidth, Math.round(Math.min(...t.map(x => x.getBoundingClientRect().width)))]; })()")
             assert bar[:4] == [8, 'Minis', 'fixed', w] and bar[4] >= 40, (w, bar)
-            H = m.evaluate("""(() => { const R = e => e.getBoundingClientRect(), cs = [...document.querySelectorAll('.mncard')], seg = [...document.querySelectorAll('.mnbar [data-mnview]')].map(R);
+            H = m.evaluate("""(() => { const R = e => e.getBoundingClientRect(), cs = [...document.querySelectorAll('.mngrid .mncard')], seg = [...document.querySelectorAll('.mnbar [data-mnview]')].map(R);
               return {rows: cs.map(c => [Math.round(R(c).left), Math.round(R(c).width), Math.round(R(c).height)]), pic: Math.round(R(cs[0].querySelector('.mnpic')).width), go: getComputedStyle(cs[0].querySelector('.mngo')).display,
                 seg: seg.map(r => [Math.round(r.width), Math.round(r.height)]), apart: seg.every((r, k) => !k || r.left >= seg[k - 1].right - .5), wide: Math.max(document.documentElement.scrollWidth, document.getElementById('app').scrollWidth)}; })()""")
             assert len(H['rows']) == 3 and all(r[0] == H['rows'][0][0] and r[1] >= w - 40 and r[2] >= 96 for r in H['rows']) and H['pic'] == 96 and H['go'] == 'none', (w, 'a row a game: its picture, its name, its line', H)
@@ -876,7 +965,7 @@ try:
         lk = v.evaluate("[PERSONA, document.querySelectorAll('.tabs button.lock').length, document.querySelector('.tabs [data-view=\"mini\"]').classList.contains('lock'), [...document.querySelectorAll('.tabs button:not([hidden])')].length]"); print('a new visitor:', lk)
         assert lk == ['new', 5, False, 7], lk
         v.click('.tabs [data-view="mini"]'); v.wait_for_timeout(400)
-        assert v.evaluate("[S.view, document.querySelectorAll('.plocked').length, document.querySelectorAll('.mncard').length, SET.mv]") == ['mini', 0, 3, 'x']
+        assert v.evaluate("[S.view, document.querySelectorAll('.plocked').length, document.querySelectorAll('.mngrid .mncard').length, SET.mv]") == ['mini', 0, 3, 'x']
         for gid in ('colours', 'find', 'follow'):
             v.click(f'[data-mini="{gid}"]'); v.wait_for_timeout(400); hush(v, 0); right(v, 3); end_run(v)
             assert v.evaluate(f"[S.mg.state, Mini.rd('{gid}').best, PERSONA]") == ['done', 3, 'new'], gid
