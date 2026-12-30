@@ -21864,7 +21864,76 @@
 "d6",
 "Bc3"
 ],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4 Bxb4 Nxb4":[],
 "w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4 Qd2 Bxc3 Qxc3 Qc1#":[],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Bxc3 Rxb2 Bxb2 Qb1":[],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Kd8 Qg5+ f6 Qxg7":[
+"Qa5+",
+"Nd2"
+],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Nge7 Nxc7+":[
+"Kd8",
+"Nxa8",
+"Qxa2",
+"Rd1"
+],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qa5 Qxa5 Nxa5 Nxc7+":[
+"Kd8",
+"Nxa8",
+"b6",
+"Nxb6",
+"axb6",
+"Rxb6"
+],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Ke8 Nxc7+":[
+"Kd8",
+"Nxa8",
+"Nxe5",
+"f4"
+],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nh6 e6 f6 exd7":[
+"Bxd7",
+"Nb4"
+],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nh6 e6 fxe6 Nxe6+ Ke8 Ndxc7+":[],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nh6 e6 fxe6 Nxe6+ dxe6 Nc3+ Bd7 Qxd7#":[],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nh6 e6 fxe6 Nxe6+ dxe6 Nc3+ Ke7 Nxa2":[],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nxe5 Qc3 Nc6 Nxf7+":[
+"Ke8",
+"Nxh8"
+],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nxe5 Qc3 c6 Qxe5":[
+"cxd5",
+"Nxf7#"
+],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nxe5 Qc3 d6 Qxc7+":[
+"Ke8",
+"Qxd6"
+],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nxe5 Qc3 f6 Ne6+ Ke8 Nexc7+":[],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nxe5 Qc3 f6 Ne6+ dxe6 Qxc7+ Ke8 Nxf6+ Nxf6 Rd8#":[],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 f6 Nf7+":[
+"Ke8",
+"Nxh8",
+"Nxe5",
+"Nxc7+"
+],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Nge7 Nxc7+":[
+"Kd8",
+"Nxa8",
+"Qa5",
+"Qxa5+",
+"Nxa5",
+"e6"
+],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Qa5 Qxa5":[
+"Nxa5",
+"Nxc7+",
+"Kd8",
+"Nxa8",
+"b6",
+"e3"
+],
 "w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Rb3 Qa5 a3":[
 "Bxc3",
 "Bxc3",
@@ -21879,27 +21948,85 @@
 "Kg8",
 "Qh5"
 ],
-"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 Qb4+ Nc3 Qxb2 Bd2 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1":[
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 Bc5 Rb1":[
+"Qa3",
+"Ndb5",
 "Qa5",
-"Qxa5",
-"Nxa5",
+"e3",
+"a6",
+"a3",
+"axb5",
+"axb4",
+"Bxb4",
+"Rxb4",
+"Qxb4",
+"Nd5",
+"Qc5",
+"Bb4",
+"Qc6",
+"Bxb5",
+"Qxb5",
+"Nxc7+"
+],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 Nxc2+ Nxc2 Bb4 Nxb4 Qxb4 e3":[],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 c5 Rb1 Nxc2+ Nxc2 Qxb1 Qxb1":[
+"d6",
+"exd6",
+"Bxd6",
+"e4"
+],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 c5 Rb1 Qa3 Ndb5 Qa5 a3 Na6 Nd5":[
+"Qd8",
+"e4"
+],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 c5 Rb1 Qa3 Ndb5 Qa5 a3 Nc6 Nd5":[
+"Qd8",
+"Nbc7+",
+"Qxc7",
+"Nxc7+",
+"Kd8",
+"Nxa8"
+],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 c5 Rb1 Qa3 Ndb5 Qa5 a3 Nxc2+ Qxc2":[
+"a6",
+"Nd6+",
+"Bxd6",
+"exd6",
+"Nf6",
+"Ne4"
+],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 c5 Rb1 Qa3 Ndb5 Qa5 a3 a6 axb4 Qb6 bxc5":[
+"Bxc5",
+"Nd6+",
+"Bxd6",
+"Rxb6"
+],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 c5 Rb1 Qa3 Ndb5 Qa5 a3 a6 axb4 axb5 bxa5":[
+"Rxa5",
+"Nxb5",
+"Ra8",
+"Nc7+"
+],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 c5 Rb1 Qa3 Ndb5 Qa5 a3 a6 axb4 cxb4 Ra1 Qb6 Nd5":[],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 c5 Rb1 Qa3 Ndb5 Qa5 a3 a6 axb4 cxb4 Ra1 Qd8 Nd5":[],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 d6 Rb1":[],
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Qb6 Nd5":[
+"Qc5",
 "Nxc7+",
 "Kd8",
 "Nxa8",
-"b6",
+"Nxe5",
+"Nxe5",
+"Qxe5",
 "e3"
 ],
-"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 f6 exf6 Nxf6 Nc3 h6 Nd5 Qd6 Nxf6+ gxf6 Qxd6 Bxd6 Bxf6":[
-"Rf8",
-"Bg7"
-],
-"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 f6 exf6 gxf6 Bh4 d6 e3 Bg4 Be2":[
+"w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 f6 exf6 Nxf6 e3 d6 Bb5 Bd7 O-O":[
 "O-O-O",
-"O-O",
-"h5",
 "Nc3",
-"Nh6",
-"Nd5"
+"a6",
+"Bxc6",
+"Bxc6",
+"Nd4"
 ],
 "w|18.26.350.70.nat4.k32.14.c8.p9|d4 e5 dxe5 Nc6 Nf3 d6 Bf4 dxe5 Qxd8+":[
 "Nxd8",
@@ -26969,8 +27096,6 @@
 "Bxb3",
 "axb3",
 "Kg8",
-"Ng6",
-"hxg6",
 "O-O"
 ],
 "w|18.26.350.70.nat4.k32.14.c8.p9|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5 Bxf7+ Kf8 Bb3 h6 Nf7":[
@@ -27008,27 +27133,17 @@
 "Nxb3",
 "axb3",
 "d6",
-"dxe5",
-"dxe5",
-"Nf3",
-"Bg4",
-"O-O"
+"O-O",
+"h6",
+"Nf3"
 ],
 "w|18.26.350.70.nat4.k32.14.c8.p9|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Na5 Bxf7+ Ke7 Bb3 d5 exd5":[
 "Nxd5",
-"Qf3",
+"O-O",
 "Nxb3",
 "axb3",
-"Nf6",
-"Ra5",
-"Bg4",
-"Qxb7",
-"Rb8",
-"Qxa7",
 "h6",
-"Rxe5+",
-"Kd6",
-"Nf7+"
+"Nf3"
 ],
 "w|18.26.350.70.nat4.k32.14.c8.p9|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Na5 Bxf7+ Ke7 Bb3 h6 Nf7":[],
 "w|18.26.350.70.nat4.k32.14.c8.p9|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Nxe4 Bxf7+ Ke7 d4":[
@@ -27063,15 +27178,7 @@
 "Ke8",
 "Nxh8",
 "Nxe4",
-"Qh5+",
-"g6",
-"Nxg6",
-"hxg6",
-"Qxg6+",
-"Kd8",
-"Qxe4",
-"d6",
-"c3"
+"O-O"
 ],
 "w|18.26.350.70.nat4.k32.14.c8.p9|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Qe7 Bxf7+ Kd8 Bb3 d5 exd5":[
 "Nd4",
@@ -27111,17 +27218,15 @@
 ],
 "w|18.26.350.70.nat4.k32.14.c8.p9|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ Bd7 Qe2 Bd6 Bxd7+":[
 "Qxd7",
-"Nc3",
 "O-O",
-"d3",
-"Rfe8",
-"Nge4",
+"O-O",
+"c4",
+"h6",
+"Ne4",
 "Nxe4",
-"dxe4",
-"c6",
-"O-O",
-"cxd5",
-"Nxd5"
+"Qxe4",
+"f5",
+"Qc2"
 ],
 "w|18.26.350.70.nat4.k32.14.c8.p9|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ Bd7 Qe2 Nxd5 Qxe5+":[
 "Ne7",
@@ -27267,31 +27372,21 @@
 "fxe6",
 "a3",
 "Nbd5",
-"dxc7",
-"Qxc7",
 "O-O",
-"O-O-O",
-"Nxe6",
-"Qd6",
-"Nxd8",
-"Kxd8",
-"d3"
+"Qxd6",
+"d4",
+"exd4",
+"Re1"
 ],
 "w|18.26.350.70.nat4.k32.14.c8.p9|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nb4 d6 Bxd6 Bxf7+":[
 "Kf8",
-"Bb3",
+"O-O",
 "h6",
-"Nf7",
-"Qe7",
-"Nxh8",
-"Be6",
-"Ng6+",
-"Kf7",
-"Nxe7",
-"Kxe7",
+"Ne6+",
 "Bxe6",
-"Kxe6",
-"O-O"
+"Bxe6",
+"Qe7",
+"Bb3"
 ],
 "w|18.26.350.70.nat4.k32.14.c8.p9|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nd4 c3":[
 "Nf5",
@@ -27327,19 +27422,11 @@
 ],
 "w|18.26.350.70.nat4.k32.14.c8.p9|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nd4 c3 b5 cxd4":[
 "bxc4",
-"dxe5",
-"Nxd5",
-"Qf3",
-"Qxg5",
-"Qxd5",
-"Rb8",
 "O-O",
-"Bb7",
-"Qb5+",
-"c6",
-"Qxc4",
-"c5",
-"Qb5+"
+"Qxd5",
+"dxe5",
+"Qxe5",
+"Re1"
 ],
 "w|18.26.350.70.nat4.k32.14.c8.p9|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3 Nb4 O-O Nxc2 Bxd5+":[
 "Kd6",
@@ -27450,7 +27537,7 @@
 "Bb7",
 "Bg5+",
 "Ke6",
-"Nd2"
+"Be3"
 ],
 "w|18.26.350.70.nat4.k32.14.c8.p9|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Qf6 Nxh8":[
 "Bc5",
@@ -27474,21 +27561,23 @@
 "Bd7",
 "Bxd7+",
 "Qxd7",
-"c4",
-"Bc5",
-"O-O"
+"O-O",
+"Qxd5",
+"Qa4+",
+"c6",
+"d4",
+"exd4",
+"Re1+",
+"Be7",
+"Nf3"
 ],
 "w|18.26.350.70.nat4.k32.14.c8.p9|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 b5 Bf1 Qxd5 Nc3":[
 "Qd8",
 "Bxb5",
 "Bd7",
-"Qf3",
-"Nd4",
-"Bxd7+",
-"Qxd7",
-"Qxa8+",
-"Ke7",
-"O-O"
+"O-O",
+"h6",
+"Nf3"
 ],
 "w|18.26.350.70.nat4.k32.14.c8.p9|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d6 Nxf7":[
 "Qe7",
@@ -28108,17 +28197,13 @@
 "Nxd8",
 "Nxe5",
 "Be6",
-"Bxe6",
-"Nxe6",
-"Nc3",
-"O-O-O",
-"Nxf7",
-"Bb4",
-"Nxh8",
-"Bxc3+",
-"bxc3",
+"Bb5+",
+"c6",
+"Bd3",
+"Bd6",
+"Nf3",
 "Nf6",
-"Nf7"
+"e5"
 ],
 "w|18.26.350.70.nat4.k32.14.c8.p9|e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4":[
 "Nxd4",
@@ -28164,21 +28249,13 @@
 ],
 "w|18.26.350.70.nat4.k32.14.c8.p9|e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4 Nf6 Nxc6":[
 "bxc6",
-"e5",
-"Nd5",
-"Bxd5",
-"cxd5",
-"Qxd5",
-"c6",
-"Qf3",
-"Qa5+",
-"Bd2",
-"Qxe5+",
-"Kd1",
-"Qxb2",
-"Re1+",
-"Be7",
-"Bc3"
+"O-O",
+"Nxe4",
+"Re1",
+"d5",
+"Nd2",
+"Bf5",
+"Bd3"
 ],
 "w|18.26.350.70.nat4.k32.14.c8.p9|e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4 Nxd4 Qxd4 Nf6 e5":[
 "Qe7",

@@ -168,7 +168,13 @@
   .mncard{flex-direction:row;align-items:center;gap:14px;padding:10px 14px 10px 10px} .mnpic{flex:none;width:96px}
   .mntx{gap:5px;padding:0} .mnname{font-size:25px} .mnline{font-size:13.5px;line-height:1.35} .mngo{display:none}
   .mnview{display:grid;grid-template-columns:auto minmax(0,1fr);width:100%} .mnview .mnnote{grid-column:1 / -1} .mnseg button{min-height:42px;padding:4px 8px}
-  .mngame .bcol > .board,.mngame .bcol > .mnclock,.mngame .bcol > .mnrail{position:relative;left:50%;transform:translateX(-50%);width:min(100vw,calc(100dvh - 282px));margin:0;max-width:none;border-radius:0}
+  /* the board is never wider than its column and never taller than the screen leaves it: its size is measured (Mini.fit sets --mn-bd),
+     a whole number of pixels a square, and it stands a gutter in from each edge of the screen with its own corners. (It was as wide
+     as the screen, sized with viewport units: on a phone whose browser reports those differently its edges were cut.) */
+  .mngame .bcol{display:flex;flex-direction:column;align-items:center}
+  .mngame .bcol > *{width:100%;box-sizing:border-box}
+  .mngame .bcol > .board,.mngame .bcol > .mnclock,.mngame .bcol > .mnrail{position:static;transform:none;flex:none;width:var(--mn-bd,100%);max-width:100%;margin:0}
+  .mngame .bcol > .board{border-radius:0;box-shadow:none} .mngame .bcol > .mnclock{border-radius:10px 10px 0 0} .mngame .bcol > .mnrail{border-radius:0 0 10px 10px}
   .mnhud{height:60px;margin-bottom:8px;gap:6px}
   .mnask{height:60px;min-width:104px;padding:0 16px;gap:8px} .mnask b{font-size:48px} .mnask > span:not(.sr){padding-bottom:13px;font-size:14px}
   .mnask .pico{width:40px;height:40px;padding:3px} .mnask .mnto{width:20px;height:20px} .mnx2{right:-8px;top:-9px;min-width:30px;height:22px;font-size:12.5px}
@@ -177,9 +183,7 @@
   .mnrail{height:8px}
   .mnact{margin-top:10px;height:60px} .mnans{font-size:19px}
   /* Find the square is played on the board: no row under it until the run is over, so its squares are a thumb wide on a short phone too */
-  .g-find:not([data-st="done"]) .mnact{display:none}
-  .g-find[data-st="done"] .mnact{position:sticky;bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:3}      /* (Play again stays on a short screen, over the board's foot if it must) */
-  .mngame.g-find .bcol > .board,.mngame.g-find .bcol > .mnclock,.mngame.g-find .bcol > .mnrail{width:min(100vw,calc(100dvh - 212px))}
+  .g-find:not([data-st="done"]) .mnact{align-content:center}
   .mnhow summary{display:flex;align-items:center;min-height:40px}
   /* a game's bar: Restart and the gear are a thumb each beside the way back; its settings are a sheet of rows */
   .mngame .upbar{gap:6px} .mntools{gap:6px}
@@ -243,3 +247,54 @@
   .g-learn[data-st="miss"] .mnact{grid-template-columns:minmax(0,1fr) 92px;gap:10px;align-items:center}
   .lrnshort{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:12.5px;line-height:1.3;font-weight:600;color:var(--ink)}
 }
+
+/* ---- A mini game on a phone is the screen (html.mnstage: Mini.stageSync). Nothing scrolls: the game's bar, the
+   question, the board, the answers and the row under them are the rows of one column as tall as the screen, so nothing
+   can be under the fold and no change of state (a run starting, a run over) can move the page. The board is as large as
+   those rows leave it. What a wider screen keeps beside the board is a sheet, Stats and tips. */
+@media (max-width:640px){
+  html.mnstage .app{overflow:hidden;padding:max(8px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
+  html.mnstage footer.foot,html.mnstage .coach{display:none}
+  html.mnstage main#view{flex:1 1 0;min-height:0;display:flex;flex-direction:column;animation:none}
+  html.mnstage .mngame{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:8px;min-width:0}
+  html.mnstage .mngame > .upbar{flex:none;position:static;margin:0;width:auto;padding:0;background:none;box-shadow:none}
+  html.mnstage .mngame > .bcol{flex:1 1 0;min-height:0;gap:0;position:static}
+  html.mnstage .mnhud{flex:none;height:60px;margin:0 0 8px}
+  html.mnstage .mnact{flex:none;height:var(--mn-act,72px);min-height:64px;margin:10px 0 0}
+  html.mnstage .mnhud + .mnclock{margin-top:0}
+  html.mnstage .g-find .mnact{min-height:56px}
+  /* Find the square has no answers under its board: while a run is on, the run so far stands straight under the board and
+     the room under it is for the word on a miss (the sizes the board is measured against stay as they are) */
+  html.mnstage .g-find[data-st="run"] .mnact{order:1;flex:1 1 0;height:auto;margin-top:0;align-content:start} html.mnstage .g-find[data-st="run"] .mnact .mncap{height:44px}
+  html.mnstage .g-find[data-st="run"] .mnfoot{flex:none}
+  html.mnstage .mnfoot{display:flex;flex-direction:column;justify-content:center;gap:8px;flex:1 1 0;min-height:52px;padding-top:8px}
+  html.mnstage .g-follow:not(.tight) .mnfoot{min-height:104px}
+  html.mnstage .g-follow.tight .mnfoot .mnfp{display:none} html.mnstage .g-follow.tight .mnpanel .mnfp{display:flex}
+  .mnextra{display:none} html.mnstage .mngame.roomy:not([data-st="run"]) .mnextra{display:grid;gap:10px;justify-items:start;padding:10px 2px 0;border-top:1px solid var(--line)}
+  html.mnstage .mngame.roomy .mnfoot{justify-content:flex-start}
+  .mnextra .mnnext{margin:0} .mnextra ul{margin:0}
+  html.mnstage .mnbrief{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+  html.mnstage .mngame[data-st="run"] .mnbrief:not(.run),html.mnstage .mngame:not([data-st="run"]) .mnbrief.run{display:none}
+  .mnbrief.run{justify-content:center} .mnbrief .mntape{margin:0;justify-content:center;max-height:44px;overflow:hidden}
+  .mnrec{display:flex;align-items:center;gap:8px;margin:0;min-width:0;font-size:14px;font-weight:650;color:var(--muted);white-space:nowrap}
+  .mnrec b{color:var(--ink);font-size:19px} .mnrec b.new{padding:6px 10px;border-radius:var(--r-2);background:var(--accent);color:var(--accent-ink);font-size:14px}
+  .mnmeds{display:inline-flex;gap:5px;margin-left:2px}
+  .mnmeds i{display:grid;place-items:center;min-width:26px;height:26px;padding:0 4px;box-sizing:border-box;border-radius:13px;font:700 11.5px/1 var(--f-body);font-style:normal;font-variant-numeric:tabular-nums;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line)}
+  .mnmeds i.on{box-shadow:none;color:var(--medal-ink,#231a08)} .mnmeds i.on.t-bronze{background:var(--bronze)} .mnmeds i.on.t-silver{background:var(--silver)} .mnmeds i.on.t-gold{background:var(--gold)}
+  .mninfob{flex:none;min-height:44px;padding:0 12px;gap:7px;font-size:14px} .mninfob .mnico{width:17px;height:17px}
+  html.mnstage .mnfoot .mnfp{flex:none} html.mnstage .mnpanel .mnfp{display:none}
+  html.mnstage .mngame[data-st="run"] .mnfoot .mnfp{opacity:.45;pointer-events:none}
+  /* the sheet */
+  html.mnstage .mngame > .ccol{position:fixed;left:0;right:0;bottom:0;z-index:72;display:block;max-height:86%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:0;box-sizing:border-box;
+    padding:0 14px calc(16px + env(safe-area-inset-bottom,0px));background:var(--bg);border-radius:var(--r-4) var(--r-4) 0 0;box-shadow:0 -18px 44px -18px var(--kn-drop);transform:translateY(103%);visibility:hidden;transition:transform .26s cubic-bezier(.3,.85,.3,1),visibility 0s .26s}
+  html.mnstage .mngame.info > .ccol{transform:none;visibility:visible;transition:transform .26s cubic-bezier(.3,.85,.3,1)}
+  html.mnstage .mngame.info > .mninfoback{display:block;position:fixed;inset:0;z-index:71;border:0;padding:0;background:var(--scrim,rgba(0,0,0,.42))}
+  html.mnstage .mninfohd{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2;margin:0 -14px 6px;padding:10px 8px 6px 16px;background:var(--bg);font:700 17px/1 var(--f-body)}
+  html.mnstage .mninfohd .x{position:static;width:44px;height:44px}
+  html.mnstage .mngame > .ccol .mndock{display:none}
+  /* Play again a moment after a run is over (Mini.WAIT): it fills as it comes to life */
+  .mnact .btn.arming{position:relative;overflow:hidden;pointer-events:none;filter:saturate(.55) brightness(.94)}
+  .mnact .btn.arming::after{content:"";position:absolute;inset:0;background:var(--kn-hi,rgba(255,255,255,.28));transform-origin:0 50%;animation:mnarm .7s linear forwards}
+}
+@keyframes mnarm{from{transform:scaleX(0)}to{transform:scaleX(1);opacity:0}}
+@media (max-width:640px) and (prefers-reduced-motion:reduce){ html.mnstage .mngame > .ccol{transition:none} .mnact .btn.arming::after{animation:none;opacity:0} }

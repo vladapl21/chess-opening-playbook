@@ -278,7 +278,7 @@ const Squares = (() => {
     paint(L){
       const b = document.getElementById('mnb'), a = document.getElementById('mnAsk'), pts = document.querySelector('#view .mnpts'), c = document.querySelector('#mnClock i'); if (!b || !a || !pts) return render();
       b.className = this.boardCls(L); b.innerHTML = Mini.board(this.boardOpts(L)); this.flash(L);
-      if (!L.shown){ a.innerHTML = this.plateHTML(L); const cap = document.getElementById('mnCap'); if (cap && L.q.line) cap.textContent = L.q.say.replace(/\.$/, ''); }
+      if (!L.shown){ a.innerHTML = this.plateHTML(L); Mini.cap(); const cap = document.getElementById('mnCap'); if (cap && L.q.line) cap.textContent = L.q.say.replace(/\.$/, ''); }
       pts.innerHTML = this.ptsHTML(L); if (L.shown && !reduced){ const sc = document.getElementById('mnScore'); if (sc) sc.classList.add('bump'); }
       if (c) c.style.transform = `scaleX(${this.frac(L).toFixed(4)})`;
       const tape = document.getElementById('mnTape'); if (tape && L.shown) tape.insertAdjacentHTML('beforeend', `<i class="${L.tape[L.tape.length - 1]}"></i>`);

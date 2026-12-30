@@ -118,6 +118,10 @@
 .mnask{justify-self:center;position:relative;display:flex;align-items:center;justify-content:center;gap:12px;min-width:136px;height:76px;padding:0 26px;box-sizing:border-box;border-radius:var(--r-4);background:var(--ink);color:var(--bg);
   box-shadow:0 12px 24px -14px var(--kn-drop);white-space:nowrap}
 .mnask b{font:700 62px/1 var(--f-display);letter-spacing:.01em}
+/* the question's letters and the score's numbers stand on the middle of their row: a font's own box leaves them low or
+   high by an amount each font has its own (Mini.cap measures it for whichever font has loaded) */
+.mnask b{position:relative;top:var(--cap-d,0px)} .mnscore{position:relative;top:var(--cap-b,0px)}
+.mnfoot,.mninfoback,.mninfohd{display:none}
 .mnask b.pop{animation:mnpop .16s ease-out}
 .mnask > span:not(.sr){align-self:flex-end;padding-bottom:17px;font-size:16px;font-weight:650;opacity:.74}
 .mnask .pico{flex:none;width:50px;height:50px;padding:4px;box-sizing:border-box;border-radius:var(--r-2);background:var(--sq-light)}

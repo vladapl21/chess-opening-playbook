@@ -128,6 +128,7 @@ header.top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-a
 .tabs button[aria-selected="true"]{color:var(--ink)}
 .tabs button[aria-selected="true"]::before{content:"";position:absolute;left:10px;right:10px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--accent)}
 .tabs button .sm,.tabs button .ti{display:none}
+.tabs .more,.navscrim{display:none}
 .tabs button .todo{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--flame);color:var(--flame-ink);font:800 11.5px/1 var(--f-body);margin-left:6px;vertical-align:1px}
 @media (max-width:900px){ .lvw,.acct .acctx{display:none} .corner .acct.out{padding:6px 14px} .corner .lvbtn{padding:4px;gap:0} .corner .mebtn{padding:4px 11px 4px 8px} }      /* under .corner: the chips' own rules come later in this sheet, and without it these never applied (a ring with room kept for a hidden word) */
 /* eight tabs in a row: below 860px their short names (Games, Minis) and less room round each */
@@ -171,9 +172,25 @@ header.top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-a
   .tabs button .todo{position:absolute;top:1px;left:calc(50% + 7px);width:15px;height:15px;font-size:10.5px;margin:0;box-shadow:0 0 0 2px var(--surface)}
   .tabs button .tl{max-width:100%;overflow:hidden;text-overflow:clip}
   /* eight names under eight pictures on the narrowest phones: the bar gives its side padding to the tabs (40px each at 320) */
-  @media (max-width:374.98px){ .tabs{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)} .tabs button{font-size:9.6px;letter-spacing:-.01em} .tabs button .ti{width:38px} }
-  @media (max-width:339.98px){ .tabs button{font-size:9px} }
   body:has(textarea:focus,input:is([type=text],[type=email],[type=password],[type=search],[type=url],[type=number],:not([type])):focus) .tabs{display:none}
+  /* A phone's bar holds four tabs and More. Nine names under nine pictures were too many for a thumb: the bar keeps the
+     four used most there (Home, Sandbox, Train, Mini games), and More opens the same bar out into a menu of every tab,
+     three to a row, each with its whole name. The tab on the page lights More when it is one of the menu's. */
+  .tabs > button[role="tab"]:not(.pri){display:none}
+  .tabs .more{display:grid}
+  .tabs button{font-size:11px;min-height:50px} .tabs button .ti{width:52px;height:28px;border-radius:14px} .tabs button .ti svg{width:23px;height:23px}
+  .tabs .more.cur{color:var(--ink)} .tabs .more.cur .ti{background:var(--accent-soft);color:var(--accent)}
+  .tabs.open{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:16px max(14px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));
+    border-radius:var(--r-4) var(--r-4) 0 0;border-top:0;background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 -18px 44px -18px var(--kn-drop);animation:navup .2s cubic-bezier(.3,.85,.3,1)}
+  .tabs.open > button[role="tab"]{display:grid;gap:6px;min-height:78px;padding:8px 4px;border-radius:var(--r-3);background:var(--surface-2);font-size:13px;color:var(--ink)}
+  .tabs.open > button[role="tab"][hidden]{display:none}
+  .tabs.open > button[role="tab"] .ti{width:44px;height:30px;background:none} .tabs.open > button[role="tab"] .ti svg{width:26px;height:26px}
+  .tabs.open > button[role="tab"][aria-selected="true"]{background:var(--accent-soft);color:var(--accent)} .tabs.open > button[role="tab"][aria-selected="true"] .ti{background:none}
+  .tabs.open button .lg{display:inline} .tabs.open button .sm{display:none}
+  .tabs.open button .todo{top:6px;left:calc(50% + 12px)}
+  .tabs.open .more{grid-column:1 / -1;grid-auto-flow:column;justify-content:center;align-items:center;gap:8px;min-height:46px;font-size:14px;color:var(--muted)} .tabs.open .more .ti{display:none}
+  .navscrim:not([hidden]){display:block;position:fixed;inset:0;z-index:44;border:0;padding:0;background:var(--scrim,rgba(0,0,0,.42));-webkit-tap-highlight-color:transparent}
+  @media (prefers-reduced-motion:reduce){ .tabs.open{animation:none} }
   @media (prefers-reduced-motion:reduce){ .tabs button .ti{transition:none} .tabs button:active .ti{transform:none} }
 }
 header.top.nameoff .wordmark{display:none}      /* the name gives way when it would meet the player's things (fitBrand measures: it depends on which of them are there) */
@@ -337,6 +354,7 @@ g.udraw{pointer-events:none} .usq.o{fill:var(--dr-sq-o)} .usq.g{fill:var(--dr-sq
   .sgrid.hasup{grid-template-rows:auto 1fr} .sgrid.hasup > .upbar{grid-column:2;grid-row:1} .sgrid.hasup > .bcol{grid-column:1;grid-row:1 / span 2} .sgrid.hasup > .ccol{grid-column:2;grid-row:2}
 }
 /* a new place fades in: quick enough to read as an answer to the tap */
+@keyframes navup{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
 @keyframes vin{from{opacity:.35}to{opacity:1}} #view.vin{animation:vin .16s ease-out}
 .crumbs .spacer{display:none}
 .sgrid{display:grid;grid-template-columns:minmax(0,540px) minmax(0,1fr);gap:32px;align-items:start}
@@ -965,6 +983,7 @@ footer.foot .fcopy{margin-left:auto}
 /*__SOCIAL_CSS__*/
 /*__MINI_CSS__*/
 /*__SQUARES_CSS__*/
+/*__LAB_CSS__*/
 /*__ENDINGS_CSS__*/
 /*__DESK_CSS__*/
 /*__PHONE_CSS__*/
@@ -987,16 +1006,19 @@ footer.foot .fcopy{margin-left:auto}
       <button class="gear helpbtn" id="helpBtn" type="button" aria-haspopup="dialog" aria-label="Help" data-key="?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.4a2.6 2.6 0 0 1 5.1.8c0 1.9-2.6 2.3-2.6 4.1"/><circle cx="12" cy="17.4" r=".7" fill="currentColor" stroke="none"/></svg><span class="gearw">Help</span></button>
       <button class="acct out" id="acctBtn" type="button" aria-haspopup="dialog" hidden>Sign in</button>
     </div>
-    <nav class="tabs" role="tablist" aria-label="Sections">
-      <button role="tab" data-view="course" aria-selected="true"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 11.2 12 4.2l8.2 7"/><path d="M5.8 9.8v8.6a1.2 1.2 0 0 0 1.2 1.2h10a1.2 1.2 0 0 0 1.2-1.2V9.8"/><path d="M9.9 19.6v-5.2h4.2v5.2"/></svg></span><span class="tl">Home</span></button>
-      <button role="tab" data-view="sandbox" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.6"/><path d="M12 3.5v17M3.5 12h17"/><path d="M3.5 6.1a2.6 2.6 0 0 1 2.6-2.6H12V12H3.5zM12 12h8.5v5.9a2.6 2.6 0 0 1-2.6 2.6H12z" fill="currentColor" fill-opacity=".3" stroke="none"/></svg></span><span class="tl">Sandbox</span></button>
+    <nav class="tabs" id="tabsNav" role="tablist" aria-label="Sections">
+      <button role="tab" class="pri" data-view="course" aria-selected="true"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 11.2 12 4.2l8.2 7"/><path d="M5.8 9.8v8.6a1.2 1.2 0 0 0 1.2 1.2h10a1.2 1.2 0 0 0 1.2-1.2V9.8"/><path d="M9.9 19.6v-5.2h4.2v5.2"/></svg></span><span class="tl">Home</span></button>
+      <button role="tab" class="pri" data-view="sandbox" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.6"/><path d="M12 3.5v17M3.5 12h17"/><path d="M3.5 6.1a2.6 2.6 0 0 1 2.6-2.6H12V12H3.5zM12 12h8.5v5.9a2.6 2.6 0 0 1-2.6 2.6H12z" fill="currentColor" fill-opacity=".3" stroke="none"/></svg></span><span class="tl">Sandbox</span></button>
       <button role="tab" data-view="endings" aria-selected="false" hidden><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19.5h14M5.6 15.8 4 7.6l4.7 3.5L12 4.8l3.3 6.3L20 7.6l-1.6 8.2z"/></svg></span><span class="tl">Endings</span></button>
-      <button role="tab" data-view="drill" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/></svg></span><span class="tl">Train</span><span class="todo" id="drillDot" hidden data-tip="Today's five lines are not done yet">!</span></button>
-      <button role="tab" data-view="mini" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6.3" r="2.8"/><path d="M12 9.1v5.1"/><rect x="4.4" y="14.2" width="15.2" height="6.2" rx="2.2"/><path d="M16.3 17.3h.01"/></svg></span><span class="tl"><span class="lg">Mini games</span><span class="sm">Minis</span></span></button>
+      <button role="tab" class="pri" data-view="drill" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/></svg></span><span class="tl">Train</span><span class="todo" id="drillDot" hidden data-tip="Today's five lines are not done yet">!</span></button>
+      <button role="tab" class="pri" data-view="mini" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6.3" r="2.8"/><path d="M12 9.1v5.1"/><rect x="4.4" y="14.2" width="15.2" height="6.2" rx="2.2"/><path d="M16.3 17.3h.01"/></svg></span><span class="tl"><span class="lg">Mini games</span><span class="sm">Minis</span></span></button>
       <button role="tab" data-view="games" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="11" width="4.2" height="9.4" rx="1.1"/><rect x="9.9" y="3.6" width="4.2" height="16.8" rx="1.1"/><rect x="16.2" y="13.6" width="4.2" height="6.8" rx="1.1"/></svg></span><span class="tl"><span class="lg">Your games</span><span class="sm">Games</span></span></button>
+      <button role="tab" data-view="analysis" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.3"/><circle cx="17.6" cy="5.6" r="2.3"/><circle cx="17.6" cy="12" r="2.3"/><circle cx="17.6" cy="18.4" r="2.3"/><path d="M8.3 12h7M8 10.9l7.5-4.3M8 13.1l7.5 4.3"/></svg></span><span class="tl">Analysis</span></button>
       <button role="tab" data-view="social" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20.2V18a3.4 3.4 0 0 1 3.4-3.4h3.2A3.4 3.4 0 0 1 17 18v2.2"/><circle cx="12" cy="8.6" r="3.4"/><path d="M3.2 18.6v-1.2a2.8 2.8 0 0 1 2.4-2.8M20.8 18.6v-1.2a2.8 2.8 0 0 0-2.4-2.8M6.4 11.6a2.6 2.6 0 0 1 0-5M17.6 11.6a2.6 2.6 0 0 0 0-5"/></svg></span><span class="tl">Social</span></button>
       <button role="tab" data-view="shop" aria-selected="false"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 8.6h12.8l1 11h-14.8zM8.8 8.6V7.2a3.2 3.2 0 0 1 6.4 0v1.4"/></svg></span><span class="tl">Shop</span></button>
+      <button type="button" class="more" id="moreBtn" aria-haspopup="true" aria-expanded="false" aria-controls="tabsNav"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="6.4" height="6.4" rx="1.8"/><rect x="13.6" y="4" width="6.4" height="6.4" rx="1.8"/><rect x="4" y="13.6" width="6.4" height="6.4" rx="1.8"/><rect x="13.6" y="13.6" width="6.4" height="6.4" rx="1.8"/></svg></span><span class="tl">More</span></button>
     </nav>
+    <button type="button" class="navscrim" id="navScrim" aria-label="Close the menu" tabindex="-1" hidden></button>
   </header>
   <main id="view" aria-live="polite"></main>
   <footer class="foot" id="foot"></footer>
@@ -1203,8 +1225,8 @@ function doneBar(){
   if (bar.dataset.k !== k){ bar.dataset.k = k; bar.innerHTML = `<b>${esc(h.textContent.trim())}</b><button class="btn primary" type="button" data-donego>${esc(pb.textContent.trim())}</button>`; }
 }
 // (only with a way back on the page: the tabs are gone meanwhile, so the bar is how a player leaves)
-function syncPlay(){ document.documentElement.classList.toggle('inplay', inPlay() && !!Nav.bar()); doneBar(); Cue.sync(); }
-PHONE.addEventListener('change', () => { if (S.view === 'sandbox' && !S.drill) renderSbSide(); else if (S.view === 'study') render(); syncPlay(); });
+function syncPlay(){ document.documentElement.classList.toggle('inplay', inPlay() && !!Nav.bar()); if (typeof Mini !== 'undefined') Mini.stageSync(); doneBar(); Cue.sync(); }
+PHONE.addEventListener('change', () => { More.close(true); if (S.view === 'sandbox' && !S.drill) renderSbSide(); else if (S.view === 'study') render(); syncPlay(); });
 function stickTop(){
   const c = Nav.bar(); if (!c) return 0;
   const r = c.getBoundingClientRect(), b = c.classList.contains('upbar') && document.querySelector('#view .bcol');
@@ -2174,7 +2196,7 @@ function useSide(side){
 }
 /* ------------------------------------------------------------------ settings (kept on this device and with the progress) */
 const SET_KEY = 'playbook-settings', HOST_THEME = document.documentElement.dataset.theme || '';
-const SET_DEF = {theme: 'system', size: 'm', board: 'green', coords: true, coach: true, who: 'knight', nums: true, anim: true, animk: 'medium', snd: true, sndk: 'soft', egl: 0, lb: true, mv: 'x', mf: false, mx: true, fp: 'a', mp: ''};
+const SET_DEF = {theme: 'system', size: 'm', board: 'green', coords: true, coach: true, who: 'knight', nums: true, anim: true, animk: 'medium', snd: true, sndk: 'soft', egl: 0, lb: true, mv: 'x', mf: false, mx: true, fp: 'a', mp: '', hv: true};
 const SET = Object.assign({}, SET_DEF);
 try { Object.assign(SET, JSON.parse(localStorage.getItem(SET_KEY) || '{}')); } catch(e){}
 const SIZES = {s: .92, m: 1, l: 1.08, xl: 1.16};
@@ -2240,8 +2262,8 @@ addEventListener('appinstalled', () => { Install.ev = null; if (!document.getEle
 // the phone never undoes a coach picked on the laptop. A choice made before times were kept counts as very old (time 1)
 // but still beats a device that never chose (time 0). d.set keeps the older one-time-for-all form for pages still open
 // on an earlier version.
-const SET_KEYS = ['theme', 'size', 'board', 'coords', 'coach', 'who', 'nums', 'anim', 'animk', 'snd', 'sndk', 'egl', 'lb', 'mv', 'mf', 'mx', 'fp', 'mp'];      // (the mini games': mv, Play as, White, Black or both: 'w', 'b', 'x'; mf, squares flash green or red; mx, the effects on a miss; fp, Follow the piece's piece: 'n', 'q' or 'a', all four; mp, the games Practice is on for, their ids with commas between)
-const SET_BOOL = new Set(['coords', 'coach', 'anim', 'snd', 'lb', 'mf', 'mx']);
+const SET_KEYS = ['theme', 'size', 'board', 'coords', 'coach', 'who', 'nums', 'anim', 'animk', 'snd', 'sndk', 'egl', 'lb', 'mv', 'mf', 'mx', 'fp', 'mp', 'hv'];      // (the mini games': mv, Play as, White, Black or both: 'w', 'b', 'x'; mf, squares flash green or red; mx, the effects on a miss; fp, Follow the piece's piece: 'n', 'q' or 'a', all four; mp, the games Practice is on for, their ids with commas between)
+const SET_BOOL = new Set(['coords', 'coach', 'anim', 'snd', 'lb', 'mf', 'mx', 'hv']);      // (hv: a phone buzzes at an answer in a mini game)
 SET.ts = SET.ts || {};
 for (const k of SET_KEYS) if (SET.ts[k] === undefined) SET.ts[k] = SET.t || (SET[k] !== SET_DEF[k] ? 1 : 0);
 const setLocal = () => { try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch(e){} };
@@ -2326,19 +2348,35 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.
 applySettings();
 
 const view = document.getElementById('view');
-const VIEWS = ['sandbox', 'endings', 'course', 'drill', 'mini', 'games', 'social', 'shop'];
+const VIEWS = ['sandbox', 'endings', 'course', 'drill', 'mini', 'games', 'analysis', 'social', 'shop'];
 const CVIEWS = ['course', 'unit', 'quiz', 'grad', 'egunit'];
 const tabOf = (v, from) => CVIEWS.includes(v) || (v === 'study' && from === 'unit') ? 'course' : v === 'study' ? tabOf(from || 'learn') : v === 'learn' ? 'games' : v === 'book' ? (S.bookFrom === 'sandbox' ? 'sandbox' : 'drill') : VIEWS.includes(v) ? v : 'course';      // (Your book, the switches, is Train's, or the Sandbox's when it was opened from there)
 function setTab(v){
+  if (v === 'explore' && S.ex && S.ex.tab) v = 'analysis';
   const b = v === 'explore' && S.ex && S.ex.back; if (b){ v = b.view === 'explore' ? 'course' : b.view; }
   const from = b ? b.studyFrom : S.studyFrom;
   const eg = S.egFrom === 'tab';      // an endings unit opened from the Endings tab's Learn part stays under that tab, with its games and steps
   const t = (v === 'drill' || v === 'endings') && S.drill && (S.drill.unit || (S.drill.guided && !S.drill.show && !S.drill.tr)) ? (v === 'endings' && eg ? 'endings' : 'course') : v === 'egunit' && eg ? 'endings' : tabOf(v, from);   // a course's drills and play-alongs stay under Course (an ending's Show me how and Train's Learn are their tabs' own)
-  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === t)));
+  document.querySelectorAll('.tabs button[data-view]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === t)));
+  More.mark();
 }
+// A phone's menu of every tab: the bar opened out (More). Open, it is a place deeper, so the browser's Back closes it.
+const More = {
+  on: false,
+  open(){ if (this.on || !PHONE.matches) return; this.on = true; this.sync(); if (Nav.on && !Nav.busy) setHash(); },
+  close(quiet){ if (!this.on) return; this.on = false; this.sync(); if (!quiet && Nav.on && !Nav.busy) setHash(); const b = document.getElementById('moreBtn'); if (b && b.offsetParent && !quiet) b.focus({preventScroll: true}); },
+  sync(){ const n = document.querySelector('nav.tabs'), b = document.getElementById('moreBtn'), s = document.getElementById('navScrim'); if (!n || !b) return;
+    n.classList.toggle('open', this.on); b.setAttribute('aria-expanded', String(this.on)); b.querySelector('.tl').textContent = this.on ? 'Close' : 'More'; if (s) s.hidden = !this.on; },
+  // More is lit while the tab on the page is one of the menu's
+  mark(){ const b = document.getElementById('moreBtn'), c = document.querySelector('.tabs button[role="tab"][aria-selected="true"]'); if (b) b.classList.toggle('cur', !!c && !c.classList.contains('pri')); }
+};
+document.getElementById('moreBtn').addEventListener('click', () => { if (More.on) More.close(); else More.open(); });
+document.getElementById('navScrim').addEventListener('click', () => More.close());
+document.querySelector('nav.tabs').addEventListener('click', e => { if (More.on && e.target.closest('[data-view]')) More.close(true); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && More.on){ e.preventDefault(); More.close(); } });
 function placeToken(){
   const bk = SIDE === 'b' ? 'b.' : '';      // only an opening's page and a lesson's line carry their colour: every tab holds both books
-  return S.view === 'endings' ? 'endings' : S.view === 'egunit' ? 'egunit.' + S.egUnit : S.view === 'course' ? (S.deep ? 'deep.' + S.deep : S.coursePath && gradAt() ? 'course.path' : 'course') : S.view === 'grad' ? 'grad' : S.view === 'explore' ? 'explore' : (S.view === 'unit' || S.view === 'quiz') && S.unit ? 'unit.' + S.unit
+  return S.view === 'endings' ? 'endings' : S.view === 'egunit' ? 'egunit.' + S.egUnit : S.view === 'course' ? (S.deep ? 'deep.' + S.deep : S.coursePath && gradAt() ? 'course.path' : 'course') : S.view === 'grad' ? 'grad' : S.view === 'explore' ? (S.ex && S.ex.tab ? 'analysis' : 'explore') : (S.view === 'unit' || S.view === 'quiz') && S.unit ? 'unit.' + S.unit
     : S.view === 'study' && S.line ? bk + 'line.' + S.line : S.view === 'learn' ? bk + (S.chapter !== DATA.chapters[0].id ? 'learn.' + S.chapter : 'learn') : S.view === 'drill' && !S.drill && S.tr ? Train.token() : S.view === 'mini' && S.mini ? 'mini.' + S.mini + (S.mini === 'learn' && S.ml ? '.' + S.ml.step : '') : S.view;
 }
 function setHash(){ Nav.go(placeToken()); }
@@ -2383,10 +2421,10 @@ new MutationObserver(() => { if (Tip.at && !Tip.at.isConnected) Tip.hide(); }).o
    Where a page lands: a new place opens at its top, at once; the way back returns to where that page was left. */
 const Nav = {
   on: Route.paths, d: 0, base: 0, busy: 0, t: null, pos: {}, back: 0,
-  sheet: () => !document.getElementById('acctSheet').hidden || !document.getElementById('setSheet').hidden || !document.getElementById('helpSheet').hidden || !document.getElementById('mnSheet').hidden,
+  sheet: () => !document.getElementById('acctSheet').hidden || !document.getElementById('setSheet').hidden || !document.getElementById('helpSheet').hidden || !document.getElementById('mnSheet').hidden || (typeof Mini !== 'undefined' && !!Mini.infoOn) || (typeof More !== 'undefined' && More.on),
   bar: () => document.querySelector('#view > .crumbs, #view .upbar:not(:empty)'),
   crumb: () => document.querySelector('#view > .crumbs > button:first-child, #view .upbar > button'),
-  depth(){ return (this.crumb() ? 2 : S.view !== 'course' && VIEWS.includes(S.view) ? 1 : 0) + (S.view === 'mini' && S.mini === 'learn' && S.ml ? 1 : 0) + (this.sheet() ? 1 : 0); },      // (a step of the board's trainer is a place under its page)
+  depth(){ return (this.crumb() ? 2 : (S.view !== 'course' && VIEWS.includes(S.view)) || Lab.on() ? 1 : 0) + (S.view === 'mini' && S.mini === 'learn' && S.ml ? 1 : 0) + (this.sheet() ? 1 : 0); },      // (a step of the board's trainer is a place under its page)
   st(){ return {pb: this.d, pbb: this.base}; },
   boot(){ if (!this.on) return; try { history.scrollRestoration = 'manual'; } catch(e){}      // where a page lands is ours to say (see go): the browser would put its own guess back after a step in the history
     const h = history.state; if (h && typeof h.pb === 'number'){ this.d = h.pb; this.base = Math.min(h.pbb || 0, h.pb); } else this.d = this.base = -1; window.addEventListener('popstate', e => this.pop(e)); },
@@ -2418,10 +2456,12 @@ const Nav = {
     if (!document.getElementById('setSheet').hidden) return Settings.close();
     if (!document.getElementById('helpSheet').hidden) return Help.close();
     if (!document.getElementById('mnSheet').hidden) return Mini.sheetClose();
+    if (Mini.infoOn) return Mini.infoClose();
+    if (More.on) return More.close();
     if (!document.getElementById('acctSheet').hidden) return Acct.close();
     this.back = performance.now();
     const c = this.crumb(); if (c) return c.click();
-    if (S.view !== 'course' && VIEWS.includes(S.view)){ S.deep = null; S.coursePath = false; go('course'); }
+    if (Lab.on() || (S.view !== 'course' && VIEWS.includes(S.view))){ S.deep = null; S.coursePath = false; go('course'); }      // (the Analysis tab is the explore board: its view is not a tab's name)
   },
   pop(e){
     const at = e.state && typeof e.state.pb === 'number' ? e.state.pb : 0;
@@ -2629,6 +2669,7 @@ window.addEventListener('resize', () => { document.documentElement.classList.rem
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => Fit.soon());
 new MutationObserver(() => { Fit.run(); Stage.hold(); }).observe(view, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['open', 'hidden', 'class']});
 function go(v, opts = {}){
+  if (v === 'analysis' && !(typeof PERSONA !== 'undefined' && PERSONA === 'new')) return Lab.open();      // the Analysis tab is the board with the engine, opened over the book (a visitor with no book yet finds it locked)
   stopPlay();
   const prevView = S.view;
   if (v === 'study'){ S.view = 'study'; if (opts.from) S.studyFrom = opts.from; }
@@ -3074,7 +3115,7 @@ document.addEventListener('keydown', e => {
   else if (S.view === 'explore' && S.ex){
     const k = {ArrowRight: 1, ArrowLeft: -1, Home: -999, End: 999}[e.key];
     if (k){ e.preventDefault(); exStopAuto(); exStep(k); }
-    else if ((e.key === 'f' || e.key === 'F') && !e.metaKey && !e.ctrlKey && !e.altKey){ e.preventDefault(); S.ex.flip = !S.ex.flip; exSave(); renderExplore(); }
+    else if ((e.key === 'f' || e.key === 'F') && !e.metaKey && !e.ctrlKey && !e.altKey){ e.preventDefault(); if (S.ex.tab) Lab.flip(); else { S.ex.flip = !S.ex.flip; exSave(); renderExplore(); } }
   }
 });
 
@@ -5436,7 +5477,7 @@ function exploreFrom(fen, o = {}){
   exSave(); S.view = 'explore'; render(); setHash(); pageTo(0, reduced ? 'auto' : 'smooth');
   if (o.auto) exAutoPlay();
 }
-function exSave(){ const X = S.ex; if (!X) return; try { sessionStorage.setItem(EXK, JSON.stringify({start: X.start, base: X.base || 0, moves: X.moves, i: X.i, flip: X.flip, side: X.side, back: X.back, title: X.title, plan: X.plan, rel: X.rel})); } catch(e){} }
+function exSave(){ const X = S.ex; if (!X) return; try { sessionStorage.setItem(EXK, JSON.stringify({start: X.start, base: X.base || 0, moves: X.moves, i: X.i, flip: X.flip, side: X.side, back: X.back, title: X.title, plan: X.plan, rel: X.rel, tab: !!X.tab})); } catch(e){} }
 function exLoad(){ try { const v = JSON.parse(sessionStorage.getItem(EXK) || 'null'); if (v && v.start && new Chess().validate_fen(v.start).valid){ S.ex = Object.assign({answer: false, sel: null, busy: false, auto: null, anim: null, base: 0}, v); return true; } } catch(e){} return false; }
 function exChess(upto){ const X = S.ex, ch = new Chess(X.start); for (const u of X.moves.slice(0, upto === undefined ? X.i : upto)) if (!ch.move(uciObj(u))) break; return ch; }
 const _exw = {key: '', words: []};
@@ -5499,7 +5540,8 @@ function exAutoPlay(){
 }
 function exBoard(){
   const X = S.ex, el = document.getElementById('xb'); if (!el || !X) return;
-  const ch = exChess(), last = X.i > 0 ? X.moves[X.i - 1] : null, o = {coords: true, flip: X.flip, aria: 'Explore board'};
+  const ch = exChess(), last = X.i > 0 ? X.moves[X.i - 1] : null, o = {coords: true, flip: X.flip, aria: X.tab ? 'Analysis board' : 'Explore board'};
+  if (X.tab && !X.sel) o.arrows = Lab.arrows(ch);
   if (last) o.last = [last.slice(0, 2), last.slice(2, 4)];
   if (X.sel){ o.sel = X.sel; o.dots = ch.moves({square: X.sel, verbose: true}).map(m => m.to); }
   el.innerHTML = boardSVG(ch.fen().split(' ')[0], o); matUpdate(el, ch.fen(), !!X.flip, !!X.rel);
@@ -5523,8 +5565,8 @@ function renderExplore(){
     : (L => L && L.plan ? {plan: L.plan, title: L.title} : null)(BOOKS[X.plan.side] && BOOKS[X.plan.side].lessons.find(l => l.id === X.plan.lesson));
   const B = X.base || 0, rows = words.map((w, k) => `<li><button class="trow ${w.white === (ME === 1) ? 'you' : 'blk'} ${k === X.i - 1 ? 'cur' : ''} ${k < B - 1 ? 'pre' : ''}" data-xi="${k + 1}"><span class="n">${w.no}${w.white ? '' : '…'}</span>${pieceIcon(w.pc, w.white)}<span class="lbl">${esc(w.label)}</span><span class="tg">${k === B - 1 ? '<span class="chip came">You came in here</span>' : ''}</span></button></li>`).join('');
   const bw = X.back && (X.back.as || EX_BACK[X.back.view]), sub = (X.title || '').replace(/^Practice game · /, '');
-  view.innerHTML = `<div class="sgrid hasup">
-    <div class="upbar">${upBtn(bw ? `Back to ${bw}` : 'Back', 'id="exBack"', esc(sub))}</div>
+  view.innerHTML = `<div class="sgrid ${X.tab ? 'lab' : 'hasup'}">
+    ${X.tab ? '' : `<div class="upbar">${upBtn(bw ? `Back to ${bw}` : 'Back', 'id="exBack"', esc(sub))}</div>`}
     <div class="bcol">
       <div class="mat top in"></div><div class="board-wrap"><div class="evalbar ${X.flip ? 'flip' : ''}" id="xbar" aria-hidden="true"><div class="fill" style="height:${EngineUI.barAt('xbar', X.flip)}%"></div><div class="mid"></div></div><div class="board ${X.busy || X.auto ? '' : 'input'}" id="xb"></div></div><div class="mat bot in"></div>
       <div class="controls">
@@ -5543,28 +5585,30 @@ function renderExplore(){
         <div class="status ${X.busy || X.auto ? 'wait' : ''}"><span class="tomove ${turnW ? 'w' : 'b'}" aria-hidden="true"></span>${esc(status)}</div>
         ${(() => { if (!X.i || !words[X.i - 1]) return ''; let xs = []; try { xs = Ideas.of(exChess(X.i - 1).fen(), X.moves[X.i - 1], {me: X.side || SIDE}).lines; } catch(e){}
           return `<p class="xlast"><b>${words[X.i - 1].white ? 'White' : 'Black'}: ${esc(lc(words[X.i - 1].label))}.</b>${xs.length ? ' ' + esc(xs[0]) + '.' : ''}</p>`; })()}
-        <label class="xans"><input type="checkbox" id="exAns" ${X.answer ? 'checked' : ''}> <span>The engine answers my moves</span></label>
+        ${X.tab ? (X.i ? '<button class="btn small" type="button" id="labNew">Start again from move one</button>' : '') : `<label class="xans"><input type="checkbox" id="exAns" ${X.answer ? 'checked' : ''}> <span>The engine answers my moves</span></label>`}
       </div>
-      <div id="engcard"></div>
+      ${X.tab ? Lab.cardHTML(X, ch) : ''}
+      <div id="engcard"${X.tab && !Lab.eng ? ' hidden' : ''}></div>
       ${planCardHTML(plan && plan.plan, plan ? `Plan from the end of “${plan.title}”` : '')}
       ${n ? `<div><ol class="timeline" aria-label="Explored moves">${rows}</ol></div>` : ''}
     </div></div>`;
   exBoard();
   if (X.anim){ const u = X.anim; X.anim = null; exAnimate(u, false); }
-  document.getElementById('exBack').onclick = exBack;
+  if (X.tab) Lab.wire(X); else document.getElementById('exBack').onclick = exBack;
   document.getElementById('xFirst').onclick = () => { exStopAuto(); exStep(-999); };
   document.getElementById('xPrev').onclick = () => { exStopAuto(); exStep(-1); };
   document.getElementById('xNext').onclick = () => { exStopAuto(); exStep(1); };
   document.getElementById('xLast').onclick = () => { exStopAuto(); exStep(999); };
   document.getElementById('xPlay').onclick = () => { if (X.auto){ exStopAuto(); renderExplore(); } else exAutoPlay(); };
-  document.getElementById('xFlip').onclick = () => { X.flip = !X.flip; exSave(); renderExplore(); };
+  document.getElementById('xFlip').onclick = () => { if (X.tab) return Lab.flip(); X.flip = !X.flip; exSave(); renderExplore(); };
   const xc = document.getElementById('xCame'); if (xc) xc.onclick = () => { exStopAuto(); exStep(B - X.i); };
-  document.getElementById('exAns').onchange = e => { X.answer = e.target.checked; if (X.answer && !over && !X.busy && turnW !== (ME === 1)){ X.busy = true; renderExplore(); exReply(); } };
+  if (!X.tab) document.getElementById('exAns').onchange = e => { X.answer = e.target.checked; if (X.answer && !over && !X.busy && turnW !== (ME === 1)){ X.busy = true; renderExplore(); exReply(); } };
   view.querySelectorAll('[data-xi]').forEach(b => b.onclick = () => { exStopAuto(); const k = +b.dataset.xi; exStep(k - X.i); });
   const tl = view.querySelector('.timeline'), cur = view.querySelector('.timeline .trow.cur');
   if (tl && cur && tl.scrollHeight > tl.clientHeight + 4){ const li = cur.parentElement; tl.scrollTop = Math.max(0, li.offsetTop - tl.clientHeight / 2); }
   wireExInput();
   if (X.busy) return; // the engine is busy choosing a reply; analysis resumes after it
+  if (X.tab && !Lab.eng){ EngineUI.detach(); const t = document.getElementById('xeval'); if (t) t.innerHTML = '&nbsp;'; return; }      // the Analysis tab's engine is a switch
   EngineUI.attach({fen, card: 'engcard', board: 'xb', bar: 'xbar', text: 'xeval', flip: X.flip,
     ahead: [X.i - 1, X.i + 1, X.i - 2, X.i + 2].filter(k => k >= 0 && k <= X.moves.length).map(k => exChess(k).fen()),
     pick: u => { exStopAuto(); exPush(u, true); },
@@ -5606,6 +5650,7 @@ function wireExInput(){
 /*__RATING_JS__*/
 /*__MINI_JS__*/
 /*__SQUARES_JS__*/
+/*__LAB_JS__*/
 
 /*__ENDINGS_JS__*/
 
@@ -5641,6 +5686,7 @@ function start(saved){
   else if (h === 'egcourse'){ S.courseAt = 'end'; S.view = 'course'; }
   else if (h.startsWith('drill.') && Train.fromToken(h)){ S.view = 'drill'; }      // an opening's spot in Train
   else if (h.startsWith('mini.')){ S.view = 'mini'; const [m, st] = h.slice(5).split('.'); if (Mini.has(m)) S.mini = m; if (m === 'learn' && st) Squares.begin(st, true); }      // a mini game, ready to play (one there is none of: the games), or the trainer, at a step of it
+  else if (h === 'analysis'){ if (typeof PERSONA !== 'undefined' && PERSONA === 'new') S.view = 'analysis'; else { exLoad(); if (!(S.ex && S.ex.tab)) S.ex = null; Lab.open(true); } }
   else if (h === 'explore' && exLoad()){ if (S.ex.side && BOOKS[S.ex.side] && S.ex.side !== SIDE){ loadBook(S.ex.side); S.chapter = savedChapter(SIDE); } S.view = 'explore'; }
   else if (VIEWS.includes(h) || h === 'learn' || h === 'book') S.view = h;   // #learn: the openings, now under Your games; #book: the switches
   else if (h === 'cheat'){ S.view = 'learn'; S.lview = 'glance'; }   // the old cheat sheet: an opening's page, at a glance

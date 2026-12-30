@@ -40,9 +40,30 @@ fixed['d4 d5 c4 dxc4 e3 b5 a4 bxa4 Bxc4 Bd7 Qf3 Bc6 Qxf7+ Kd7'] = 'Qf5+'
 fixed['d4 d5 c4 e6 Nc3 dxc4 e4 Nc6 Nf3 Bb4 Bxc4 Bxc3+ bxc3 Nf6'] = 'Bd3'
 # the Albin: the fianchetto is how the king gets castled here (the bishop has no other way out past Black's d-pawn)
 fixed['d4 d5 c4 e5 dxe5 d4 Nf3 Nc6'] = 'g3'
-# the Englund: the knight jump that turns the trap around by force (the rook, or the queen, is won); the quiet rook
-# move most players make keeps an edge and wins nothing
-fixed['d4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 Qb4+ Nc3 Qxb2 Bd2 Bb4 Rb1 Qa3'] = 'Nd5'
+# The Englund Gambit, move for move as a grandmaster's video lesson gives it (Remote Chess Academy, "Beat the Englund
+# Gambit as White", youtu.be/YF1qv3UYIRQ: the player asked for these lines by name). The knight guards the pawn, the
+# bishop guards it again, and when the queen has taken the b-pawn the knight comes out, never the bishop. Then the
+# lesson's two defences: the bishop that pins (rook at the queen, knight into the middle, the rook to the middle file,
+# the second knight at f7, and the two finishes) and the knight that raids (knight guards the c-pawn, and the rook
+# hits the queen before anything is taken, twice). Kept as given, like the coach's lines.
+EG = 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3'
+EB = EG + ' Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5'
+EK = EG + ' Nb4 Nd4 c5 Rb1 Qa3 Ndb5 Qa5 a3'
+VIDEO = [
+  EB + ' Nh6 e6 fxe6 Nxe6+ dxe6 Nc3+ Ke7 Nxa2',
+  EB + ' Nxe5 Qc3 f6 Ne6+ dxe6 Qxc7+ Ke8 Nxf6+ Nxf6 Rd8#',
+  EK + ' a6 axb4 cxb4 Ra1 Qb6 Nd5',        # the lesson ends on the rook move and asks for the win: the knight is the answer
+  EK + ' Na6 Nd5',
+  EK + ' Nc6 Nd5',
+]
+# beside the lesson's lines: what four players in ten do when the knight drops back with check (the bishop blocks, and it is mate)
+MORE = [EB + ' Nh6 e6 fxe6 Nxe6+ dxe6 Nc3+ Bd7 Qxd7#']
+for ln in VIDEO + MORE:
+    t = ln.split()
+    for k in range(0, len(t), 2): fixed[' '.join(t[:k])] = t[k]
+# the mistake the lesson starts from, shown as a mistake (never drilled): the bishop instead of the knight
+ET = 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4'
+TRAPS = [ET + ' Bxb4 Nxb4', ET + ' Qd2 Bxc3 Qxc3 Qc1#']
 # the Marshall with Black castled behind the pinning bishop: the e-pawn drives the knight off and the bishop goes in
 # on h7, the oldest attack there is. Castling first is nearly as good by the numbers and teaches nothing
 fixed['d4 d5 c4 Nf6 cxd5 Nxd5 Nf3 e6 e4 Nf6 Nc3 Bb4 Bd3 O-O'] = 'e5'
@@ -135,9 +156,27 @@ W = draft.Walk('w', system, fixed, known=draft.known_from('white', skip_chapters
 # the coach's lines first, then the lines club players seldom play but a book has to hold (a gambit, a named defense),
 # then everything from move one by the odds
 RARE = ['d4 d5 c4 e5', 'd4 d5 c4 Nc6', 'd4 d5 c4 Bf5', 'd4 d5 c4 c5', 'd4 Nf6 c4 c5 d5 b5', 'd4 Nf6 c4 g6 Nc3 d5', 'd4 Nc6']
-leaves = W.run([(' '.join(ln.split()[:-1]), None) for ln in COACH] + [(r, max(W.reach_of(r), 0.012)) for r in RARE] + [('d4', 1.0)])
+# The Englund in full: at every point of the lesson's lines, each reply one player in sixteen makes gets a line of its
+# own, as if one game in fifty reached that point (by the real odds the gambit is too rare for any of them to count).
+# Deepest first, so a walk from higher up stops where a lower one has been.
+E_THR = 0.06; E_REACH = 0.02
+EROOTS = []
+for ln, back in zip(VIDEO, (4, 4, 2, 2, 2)):          # not the last capture of a line that ends by force
+    t = ln.split()
+    for k in range(len(t) - back, 6, -2):
+        q = ' '.join(t[:k])
+        if q not in EROOTS: EROOTS.append(q)
+EROOTS.sort(key=lambda q: -len(q.split()))
+_rep = W.replies
+def _replies(path, reach, n):
+    if path in EROOTS: return [(s_, p_) for s_, p_ in draft.X.human(path) if p_ >= E_THR and reach * p_ >= W.min_reach]
+    return _rep(path, reach, n)
+W.replies = _replies
+leaves = W.run([(' '.join(ln.split()[:-1]), None) for ln in COACH + VIDEO + MORE] + [(q, E_REACH) for q in EROOTS] +
+               [(r, max(W.reach_of(r), 0.012)) for r in RARE] + [('d4', 1.0)])
 _ps = [x['path'] for x in leaves]                      # a line that only leads to another's start is no line of its own
 leaves = [x for x in leaves if not any(q != x['path'] and (q + ' ').startswith(x['path'] + ' ') for q in _ps)]
+leaves += [dict(path=t, reach=W.reach_of(ET) * 0.3, v=0) for t in TRAPS]
 NAT.save(); dump('walk.json', dict(leaves=leaves, picks=PICKS, why=W.why, flags=W.flags))
 print(len(leaves), 'leaves;', len(PICKS), 'positions weighed')
 if '--walk' in sys.argv: draft.done(); sys.exit(0)
@@ -240,14 +279,37 @@ LESSONS = [
        why='Black hits the d-pawn on move one. Push past and back the pawn up. The middle is closed, so nothing hurries: the pieces come out and the king castles before any pawn goes forward on the wings.', outcome='More room, and a safe king'),
   dict(id='gr-b6', part='gr-setup', root='d4 b6', title='Owen Defense', sub='E-pawn two squares, bishop in front of the queen', pri='rare',
        why='Black aims a bishop at your e-pawn\'s square. Take the middle with both pawns and guard the e-pawn with the bishop.', outcome='A big center'),
-  dict(id='gr-e5', part='gr-gambit', root='d4 e5', title='Englund Gambit', sub='Take the pawn, knight out; the bishop meets the queen', pri='common',
-       why='A pawn for a trap: the queen checks and takes your b-pawn. One bishop move beforehand turns the trap around.', outcome='A pawn up, often much more'),
+  dict(id='gr-e5', part='gr-gambit', root='d4 e5', main=VIDEO[0], title='Englund Gambit', sub='Guard the pawn twice; when the queen grabs, the knight comes out, never the bishop', pri='common',
+       why='A pawn for a trap: the queen checks, takes your b-pawn and hits the rook. The bishop that hits her back walks into a pin. The knight guards the rook instead, and then your rook and both knights go after her and the king.', outcome='The queen is won'),
+  dict(id='gr-e5m', part='gr-gambit', root=EB + ' Nxe5', main=VIDEO[1], title='Englund Gambit: the knight takes your pawn', sub='Queen at the knight, then two knight sacrifices open the rook\'s file', pri='common',
+       why='Black wins the pawn back and guards f7 with one move. The knight is tied to that job, so the queen hits it, and when a pawn comes to help, two knight checks clear the file to the king.', outcome='Mate on the back row'),
+  dict(id='gr-e5n', part='gr-gambit', root=EG + ' Nb4', main=VIDEO[2], title='Englund Gambit: the knight raid', sub='Knight guards the c-pawn; the rook hits the queen before you take anything', pri='common',
+       why='Black\'s knight jumps in beside the queen and threatens a check that wins your rook. Guard the pawn, then use the same in-between rook move twice: each time it sends the queen away first.', outcome='A piece up'),
   dict(id='gr-f5', part='gr-gambit', root='d4 f5', title='Dutch Defense: the bishop comes out', sub='The bishop goes at the knight\'s square; two mates wait on the diagonal', pri='common',
        why='The f-pawn opens the diagonal to Black\'s king. Your bishop comes out at once, and the two most natural ways to chase it lose to a queen check.', outcome='Often a mate in nine moves'),
   dict(id='gr-nc6', part='gr-gambit', root='d4 Nc6', title='Mikenas Defense', sub='Push the d-pawn at the knight', pri='rare',
        why='The knight comes out in front of the c-pawn. Push at it, and your pawns keep chasing.', outcome='More room'),
 ]
 text, table = draft.emit(leaves, LESSONS, 'w')
+# A side line keeps its id while its moves stay the same (queens_gambit_ids.json: the moves of every side line the pack
+# has had, with its id). A player's progress is kept under that id, so a new line beside it must not push it to another.
+_idf = pathlib.Path(__file__).with_name('queens_gambit_ids.json'); IDS = json.load(open(_idf)) if _idf.exists() else {}
+_mains = {L_['id'] for L_ in LESSONS}; _now = {lid: path for lid, _, path, _ in table}
+_ren = {lid: IDS[path] for lid, path in _now.items() if lid not in _mains and path in IDS and IDS[path] != lid and IDS[path] not in _mains}
+if _ren:
+    _taken = set(_now) | set(IDS.values())
+    for lid in list(_now):                               # a line that holds an id another line gets back takes a new one
+        if lid in _ren.values() and lid not in _ren:
+            base_ = re.sub(r'v\d+$', '', lid); n_ = 2
+            while f'{base_}v{n_}' in _taken: n_ += 1
+            _ren[lid] = f'{base_}v{n_}'; _taken.add(_ren[lid])
+    for a_ in _ren: text = text.replace("('" + a_ + "', ", "('\0" + _ren[a_] + "', ")
+    text = text.replace('\0', '')
+    table = [(_ren.get(lid, lid), title, path, reach) for lid, title, path, reach in table]
+    print('ids kept:', _ren)
+assert len({t[0] for t in table}) == len(table), 'two lines with one id'
+IDS.update({path: lid for lid, _, path, _ in table if lid not in _mains})
+json.dump(dict(sorted(IDS.items())), open(_idf, 'w'), indent=0)
 for lid, title, path, reach in table: print(f"{reach*100:5.2f} {lid:28s} {title:60s} {' '.join(path.split()[:14])}")
 print(len(leaves), 'leaves')
 dump('table.json', table)
@@ -428,17 +490,40 @@ NOTES = {
   'd4 f5 Bg5 Nf6 Bxf6': ('Take the knight', 'Whichever pawn takes back, the pawns in front of Black\'s king are loosened.'),
   'd4 f5 Bg5 Nf6 Bxf6 gxf6 e4': ('E-pawn two squares', 'It offers a pawn. If the f-pawn takes it, the queen gives mate on the diagonal it opened.', ['key'], dict(arrows=['d1h5r'])),
   'd4 f5 Bg5 Nf6 Bxf6 gxf6 e4 fxe4 Qh5#': ('Mate', 'The king has no square, and nothing can block.', ['key']),
-  'd4 e5 dxe5 Nc6 Nf3 Qe7 Bg5': ('Bishop hits the queen', 'She has to move again. If she checks and takes your b-pawn, she is walking into a net.', ['key']),
-  'd4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 Qb4+ Nc3': ('Block with the knight', 'Let the b-pawn go: the queen that takes it will be short of squares.', ['key']),
-  'd4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 Qb4+ Nc3 Qxb2 Bd2': ('Bishop steps back', 'It guards the knight, and your rook is about to hit the queen.', ['key']),
-  'd4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 Qb4+ Nc3 Qxb2 Bd2 Bb4 Rb1': ('Rook hits the queen', 'She has one square.'),
-  'd4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 Qb4+ Nc3 Qxb2 Bd2 Bb4 Rb1 Qa3 Nd5': ('Knight into the middle', 'It hits the bishop, and it threatens to take the c-pawn with a check that also hits the rook.', ['key'], dict(arrows=['d5b4r', 'd5c7r'])),
-  'd4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 Qb4+ Nc3 Qxb2 Bd2 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2': ('Queen takes back', 'The knight\'s threat is still there.'),
-  'd4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 Qb4+ Nc3 Qxb2 Bd2 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1': ('Rook steps aside', 'Out of the queen\'s reach. The knight\'s check is still coming.'),
-  'd4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 Qb4+ Nc3 Qxb2 Bd2 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Qa5 Qxa5': ('Trade queens', 'With the queens off, nothing stops the knight.'),
-  'd4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 Qb4+ Nc3 Qxb2 Bd2 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Qa5 Qxa5 Nxa5 Nxc7+': ('Knight takes with check', 'King and rook at once.', ['key']),
-  'd4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 Qb4+ Nc3 Qxb2 Bd2 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Qa5 Qxa5 Nxa5 Nxc7+ Kd8 Nxa8': ('Take the rook', 'A rook up.'),
-  'd4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 Qb4+ Nc3 Qxb2 Bd2 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Qa5 Qxa5 Nxa5 Nxc7+ Kd8 Nxa8 b6 e3': ('E-pawn one square', 'Develop and castle. You are far ahead.'),
+  # ---- the Englund Gambit (the first six moves have the London's notes: the same moves, the same reasons)
+  EG + ' Bb4 Rb1 Qa3 Nd5': ('Knight into the middle', 'It hits the bishop, and it threatens to take the c-pawn with a check that also hits the rook.', ['key'], dict(arrows=['d5b4r', 'd5c7r'])),
+  EG + ' Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2': ('Queen takes back', 'The knight\'s threat is still there.'),
+  EG + ' Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2': ('Queen takes the a-pawn', 'The last grab. She hits your rook once more.'),
+  EG + ' Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1': ('Rook to the middle file', 'Out of the queen\'s reach, and behind your queen on the file Black\'s king is about to step onto. The knight\'s check is still coming.', ['key'], dict(arrows=['d5c7r'])),
+  EG + ' Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8': ('King guards the c-pawn', 'It stops the knight\'s check, and it stands on the file of your queen and rook.'),
+  EB: ('Second knight, second fork', 'This one aims at f7, where it would hit king and rook again. Black can\'t cover everything.', ['key'], dict(arrows=['g5f7r'], circles=['f7r'])),
+  EB + ' Nh6': ('Knight guards f7', 'From the edge of the board. The file in front of the king is still shut by Black\'s own pawn.'),
+  EB + ' Nh6 e6': ('E-pawn offers itself', 'It hits two pawns at once to pull one of them off its file. Whichever takes, a knight sacrifice opens the file to the king.', ['key'], dict(arrows=['e6d7r', 'e6f7r'])),
+  EB + ' Nh6 e6 fxe6 Nxe6+': ('Knight takes with check', 'A knight for the open file. The pawn in front of the king has to take it.', ['key']),
+  EB + ' Nh6 e6 fxe6 Nxe6+ dxe6 Nc3+': ('Knight drops back with check', 'It steps off the file, so your queen gives check, and it lands on Black\'s queen. The king has to move and the queen is yours.', ['key'], dict(arrows=['d2d8r', 'c3a2r'])),
+  EB + ' Nh6 e6 fxe6 Nxe6+ dxe6 Nc3+ Ke7 Nxa2': ('Take the queen', 'A queen for a knight and a pawn.'),
+  EB + ' Nh6 e6 fxe6 Nxe6+ dxe6 Nc3+ Bd7 Qxd7#': ('Mate', 'The bishop blocked the check. The queen takes it with the rook behind her.', ['key']),
+  EB + ' Nxe5': ('Knight takes the pawn', 'It wins the pawn back and guards f7 from there.'),
+  EB + ' Nxe5 Qc3': ('Queen hits the knight', 'The knight can\'t leave: it is all that guards f7. And the queen threatens to take the c-pawn with check.', ['key'], dict(arrows=['c3e5r', 'c3c7r'])),
+  EB + ' Nxe5 Qc3 f6': ('F-pawn guards the knight', 'It also hits your knight. Don\'t move it away.'),
+  EB + ' Nxe5 Qc3 f6 Ne6+': ('Knight check', 'A sacrifice to open the file your rook stands on. The pawn has to take.', ['key']),
+  EB + ' Nxe5 Qc3 f6 Ne6+ dxe6 Qxc7+': ('Queen takes with check', 'The king has one square.', ['key']),
+  EB + ' Nxe5 Qc3 f6 Ne6+ dxe6 Qxc7+ Ke8 Nxf6+': ('Knight takes with check', 'Your own knight stood in the rook\'s way. It leaves with a check, so Black has no time to cover the back row.', ['key'], dict(arrows=['d1d8r'])),
+  EB + ' Nxe5 Qc3 f6 Ne6+ dxe6 Qxc7+ Ke8 Nxf6+ Nxf6 Rd8#': ('Mate', 'The rook lands beside the king with the queen guarding it.', ['key']),
+  EG + ' Nb4': ('Knight raids', 'It threatens to take your c-pawn with a check that hits the rook.'),
+  EG + ' Nb4 Nd4': ('Knight guards the c-pawn', 'The fork is covered. From here the knight can jump at the queen.', ['key'], dict(arrows=['d4c2g'])),
+  EG + ' Nb4 Nd4 c5': ('C-pawn hits your knight', 'If the knight leaves, the fork on your c-pawn is back.'),
+  EG + ' Nb4 Nd4 c5 Rb1': ('Rook hits the queen first', 'An in-between move. The queen has to go, and then your rook is no longer hanging when the knight moves.', ['key'], dict(arrows=['b1b2r'])),
+  EG + ' Nb4 Nd4 c5 Rb1 Qa3 Ndb5': ('Knight hits the queen', 'Out of the pawn\'s reach and onto the queen. Now it is your knight that threatens the check on the c-pawn, king and rook at once.', ['key'], dict(arrows=['b5a3r', 'b5c7r'])),
+  EK: ('A-pawn hits the knight', 'It has no good way back: if it retreats, your other knight jumps into the middle and uncovers the bishop on the queen.', ['key']),
+  EK + ' Na6 Nd5': ('Knight into the middle', 'It uncovers your bishop on the queen, and two knights now aim at the same check.', ['key'], dict(arrows=['d2a5r', 'd5c7r', 'b5c7r'])),
+  EK + ' Nc6 Nd5': ('Knight into the middle', 'It uncovers your bishop on the queen, and two knights now aim at the same check.', ['key'], dict(arrows=['d2a5r', 'd5c7r', 'b5c7r'])),
+  EK + ' a6': ('A-pawn hits your knight', 'The last trick: after the trade on the b-file both your knights will be attacked.'),
+  EK + ' a6 axb4': ('Take the knight', 'A piece up. Black takes back and hits your second knight as well.'),
+  EK + ' a6 axb4 cxb4 Ra1': ('Rook hits the queen again', 'The same in-between move. She has to leave, and then the a-pawn can\'t take your knight: your rook would take the rook behind it.', ['key'], dict(arrows=['a1a5r', 'a1a8g'])),
+  EK + ' a6 axb4 cxb4 Ra1 Qb6 Nd5': ('Knight hits the queen', 'It gets away from the pawn with a threat, and both knights aim at the check on the c-pawn.', ['key'], dict(arrows=['d5b6r', 'd5c7r', 'b5c7r'])),
+  ET + ' Bxb4': ('Bishop takes?', 'It gets out of the pin. Black\'s knight takes back with a new threat.', ['warn']),
+  ET + ' Bxb4 Nxb4': ('Knight takes back', 'The rook in the corner still hangs, and the knight threatens a check on the c-pawn that hits king and rook. The game is lost in seven moves.'),
 }
 allp = set()
 for _, _, path, _ in table:

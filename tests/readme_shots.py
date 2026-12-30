@@ -777,6 +777,36 @@ with sync_playwright() as p:
         for _ in range(6): lans(q, True, True)
         q.wait_for_timeout(500); q.evaluate("Coach.hush(); document.querySelectorAll('#lvup, .xpf, .burst').forEach(e => e.remove()); document.querySelector('#toast').hidden = true"); q.evaluate('document.fonts.ready'); q.wait_for_timeout(300); save(q.screenshot(), 'mini-learn-phone.png', width=780)
         c.close()
+        # A mini game on a phone is the screen (mini-phone.png): Find the square under way, a miss as it lands, and the
+        # end of a run, none with a header or a bar. Then the bar of four tabs and More, shut and open (phone-more.png).
+        c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True); local_fonts(c)
+        q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(app + '#mini'); q.wait_for_function("typeof Mini !== 'undefined' && typeof COURSE !== 'undefined'"); q.wait_for_timeout(900)
+        q.evaluate("""(() => { ['', '-colours', '-find', '-follow', '-learn'].forEach(k => Coach.mark('tab-mini' + k)); let a = 20261229; Mini.rand = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+          Prog.d.mg = {find: {n: 4, ok: 2, best: 13, row: 7, at: Date.now() - 864e5, r: Array(64).fill(1), w: Array(64).fill(0)}}; Prog.d.lvl = Level.n(); Prog.save(); Badges.queue = [];
+          setSetting('mv', 'w'); setSetting('mf', false); setSetting('hv', false); Mini.flipNext = false; Coach.hush(); })()""")
+        pclean = lambda: (q.evaluate("Coach.hush(); Badges.queue = []; document.querySelectorAll('#lvup, .xpf, .burst').forEach(e => e.remove()); document.querySelector('#toast').hidden = true"), q.evaluate('document.fonts.ready'), q.wait_for_timeout(250))
+        three = []
+        play('find')
+        for _ in range(6): ans()
+        q.evaluate("S.mg.end = performance.now() + 19300"); q.wait_for_timeout(700); pclean(); three.append(snap(q))
+        q.evaluate("S.mg.end = performance.now() + 19300"); miss(170); pclean(); three.append(snap(q))
+        q.evaluate("Mini.fxClear(); Mini.leave()"); q.wait_for_timeout(300)
+        play('find')
+        for k in range(15): ans(k not in (6, 11))
+        q.evaluate("S.mg.end = performance.now() + 50"); q.wait_for_function("S.mg && S.mg.state === 'done'", timeout=4000); q.wait_for_timeout(1900); pclean(); three.append(snap(q))
+        phones_png(three, 'mini-phone.png', 1600)
+        q.evaluate("Mini.leave(); Coach.mark('tab-course'); go('course'); Coach.hush()"); q.wait_for_timeout(500); pclean()
+        two = [snap(q)]; q.tap('#moreBtn'); q.wait_for_timeout(450); two.append(snap(q)); phones_png(two, 'phone-more.png', 1200)
+        c.close()
+        # The Analysis tab (analysis.png): the Englund Gambit as the Queen's Gambit holds it, after the knight that shuts
+        # the queen in: what Black plays there, likeliest first, as rows and as blue arrows, and the lines from the position
+        c = b.new_context(viewport={'width': 1280, 'height': 800}, device_scale_factor=2); local_fonts(c)
+        q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(app + '#course'); q.wait_for_function("typeof Lab !== 'undefined' && typeof COURSE !== 'undefined'"); q.wait_for_timeout(700)
+        q.evaluate("setPack('whiteQG', 'qg')"); q.wait_for_timeout(1200); q.wait_for_function("typeof Lab !== 'undefined' && typeof COURSE !== 'undefined' && typeof go === 'function'"); q.wait_for_timeout(700)
+        q.evaluate("Coach.mark('tab-analysis'); Coach.mark('tab-course'); go('analysis')"); q.wait_for_timeout(500)
+        for u in 'd2d4 e7e5 d4e5 b8c6 g1f3 d8e7 c1f4 e7b4 f4d2 b4b2 b1c3'.split(): q.evaluate(f"exPush('{u}', true)"); q.wait_for_timeout(110)
+        q.wait_for_timeout(500); clean(); settle(q, 400); save(q.screenshot(), 'analysis.png')
+        c.close()
     finally:
         site.stop()
     b.close()

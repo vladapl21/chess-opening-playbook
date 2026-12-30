@@ -97,8 +97,8 @@ try:
         pg = c.new_page(); hook(pg, 'desk'); pg.goto(URL); pg.wait_for_timeout(1200)
 
         # ---- the tab: the fifth, after Train; its page is Play as and a card a game, each a level harder
-        tabs = [t.split('\n')[0].strip() for t in pg.locator('.tabs button').all_inner_texts()]
-        assert tabs[4] == 'Mini games' and len(tabs) == 8, tabs
+        tabs = [t.split('\n')[0].strip() for t in pg.locator('.tabs button[data-view]').all_inner_texts()]
+        assert tabs[4] == 'Mini games' and len(tabs) == 9, tabs
         pg.click('.tabs [data-view="mini"]'); pg.wait_for_timeout(500)
         tip = pg.evaluate("(document.querySelector('.coach .cbub') || {}).innerText || ''"); print('the coach on the tab, first visit:', tip.replace('\n', ' | '))
         assert tip and len(tip) < 90, tip
@@ -815,14 +815,14 @@ try:
         a0 = pg.evaluate(FPQ); print('all four:', a0)
         assert a0['fp'] == 'a' and a0['key'] == 'follow' and a0['seg'] == ['Knight', 'Queen', 'All four*'] and a0['pc'] == 'r' and len(a0['how']) == 4, a0
         allrec = pg.evaluate("JSON.stringify(Prog.d.mg.follow)")
-        pg.click('.mnfp [data-mnfp="n"]'); pg.wait_for_timeout(250); hush(pg, 0); n0 = pg.evaluate(FPQ); print('the knight picked:', n0)
+        pg.click('.mnpanel .mnfp [data-mnfp="n"]'); pg.wait_for_timeout(250); hush(pg, 0); n0 = pg.evaluate(FPQ); print('the knight picked:', n0)
         assert n0['fp'] == 'n' and n0['key'] == 'follow-n' and n0['pc'] == 'n' and n0['seg'] == ['Knight*', 'Queen', 'All four'] and n0['best'] == 0 and n0['n'] == 0 and n0['st'] == 'armed' and n0['icon'] == '#p-wn' and n0['flip'] == a0['flip'], n0
         assert "Knight's hop at 12 in one run" in n0['next'] and 'It starts from a new square every 6 questions' in n0['rules'] and len(n0['how']) == 3 and 'other colour' in ' '.join(n0['how']), n0
         seq = []
         for _ in range(8): right(pg); free(pg); seq.append(pg.evaluate("[S.mg.pc, S.mg.pid, S.mg.life, S.mg.fresh]"))
         print('eight answers with the knight:', seq)
         assert all(x[0] == 'n' for x in seq) and seq[4][1] == 1 and seq[5][1:] == [2, 0, True] and seq[7][1] == 2, ('a knight all the way: after six questions it starts again from a new square, shown once', seq)
-        assert pg.evaluate("[getComputedStyle(document.querySelector('.mnfp')).pointerEvents, (Mini.setPiece('q'), SET.fp)]") == ['none', 'n'], 'the piece is not changed under a run'
+        assert pg.evaluate("[getComputedStyle(document.querySelector('.mnpanel .mnfp')).pointerEvents, (Mini.setPiece('q'), SET.fp)]") == ['none', 'n'], 'the piece is not changed under a run'
         end_run(pg)
         kr = pg.evaluate("(() => { const R = Prog.d.mg['follow-n']; return [JSON.stringify(Prog.d.mg.follow), R.n, R.best === S.mg.score, R.r.length, R.r.concat(R.w).reduce((a, b) => a + b, 0), document.querySelectorAll('.mnpanel .mnfp button').length]; })()")
         assert kr == [allrec, 1, True, 2, 8, 3], ('the knight\'s run is the knight\'s record: all four\'s is as it was', kr)
@@ -831,18 +831,18 @@ try:
             == ['Your answers', "It can 90%,It can't 60%", True, False, False], 'the knight\'s answers, and its own first badge'
         pg.evaluate("Mini.leave()"); pg.wait_for_timeout(300)
         assert pg.evaluate("document.querySelector('.mngrid .mncard:nth-child(3) .mnbestc').innerText.replace(/\\s+/g, ' ').trim()") == 'Knight · Best 12', 'the card names the piece'
-        pg.evaluate("Mini.open('follow')"); pg.wait_for_timeout(350); hush(pg, 0); pg.click('.mnfp [data-mnfp="q"]'); pg.wait_for_timeout(250); q0 = pg.evaluate(FPQ); print('the queen picked:', q0)
+        pg.evaluate("Mini.open('follow')"); pg.wait_for_timeout(350); hush(pg, 0); pg.click('.mnpanel .mnfp [data-mnfp="q"]'); pg.wait_for_timeout(250); q0 = pg.evaluate(FPQ); print('the queen picked:', q0)
         assert q0['fp'] == 'q' and q0['key'] == 'follow-q' and q0['pc'] == 'q' and q0['best'] == 0 and "Queen's lines at 12 in one run" in q0['next'] and 'diagonal' in ' '.join(q0['how']), q0
         pg.reload(); pg.wait_for_timeout(1200); hush(pg, 0)
         assert pg.evaluate("[SET.fp, S.mini, S.mg.pc, Mini.rd('follow').best || 0]") == ['q', 'follow', 'q', 0], 'the piece is a setting: kept across a reload'
-        pg.click('.mnfp [data-mnfp="a"]'); pg.wait_for_timeout(250); a1 = pg.evaluate(FPQ)
+        pg.click('.mnpanel .mnfp [data-mnfp="a"]'); pg.wait_for_timeout(250); a1 = pg.evaluate(FPQ)
         assert a1['fp'] == 'a' and a1['key'] == 'follow' and a1['pc'] == 'r' and a1['best'] == a0['best'] and a1['n'] == a0['n'] and pg.evaluate("JSON.stringify(Prog.d.mg.follow)") == allrec, a1
         pg.evaluate("Mini.leave()"); pg.wait_for_timeout(250)
 
         # ---- Help: its questions, and the keys
         pg.keyboard.press('?'); pg.wait_for_timeout(300)
         hp = pg.evaluate("(() => { const s = document.querySelector('#helpPanel [data-hsec=\"mini\"]'); return s ? [s.querySelector('.kicker').innerText, s.querySelectorAll('details, .hq').length] : null; })()"); print('Help:', hp)
-        assert hp and hp[0].lower() == 'mini games' and hp[1] == 9, hp
+        assert hp and hp[0].lower() == 'mini games' and hp[1] == 10, hp
         qs = pg.evaluate("[...document.querySelectorAll('#helpPanel [data-hsec=\"mini\"] summary')].map(x => x.innerText.trim())")
         assert 'Can I restart a run?' in qs and 'What can I set in a mini game?' in qs and 'How do I learn the squares and their colours?' in qs and 'Can I practise a mini game with help on the board?' in qs, qs
         keys = pg.evaluate("Help.KEYS.map(k => k.join(' '))")
@@ -884,8 +884,8 @@ try:
         for w, h in ((390, 844), (360, 560), (320, 568)):
             ph = b.new_context(viewport={'width': w, 'height': h}, is_mobile=True, has_touch=True); ph.add_init_script(PATHS)
             m = ph.new_page(); hook(m, f'phone {w}'); m.goto(URL + 'mini'); m.wait_for_timeout(1200); hush(m)
-            bar = m.evaluate("(() => { const t = [...document.querySelectorAll('.tabs button:not([hidden])')]; return [t.length, t[4].innerText.trim(), getComputedStyle(document.querySelector('.tabs')).position, document.documentElement.scrollWidth, Math.round(Math.min(...t.map(x => x.getBoundingClientRect().width)))]; })()")
-            assert bar[:4] == [8, 'Minis', 'fixed', w] and bar[4] >= 40, (w, bar)
+            bar = m.evaluate("(() => { const t = [...document.querySelectorAll('.tabs button')].filter(x => x.offsetParent); return [t.length, t[3].innerText.trim(), getComputedStyle(document.querySelector('.tabs')).position, document.documentElement.scrollWidth, Math.round(Math.min(...t.map(x => x.getBoundingClientRect().width)))]; })()")
+            assert bar[:4] == [5, 'Minis', 'fixed', w] and bar[4] >= 56, (w, 'the bar: four tabs and More', bar)
             H = m.evaluate("""(() => { const R = e => e.getBoundingClientRect(), cs = [...document.querySelectorAll('.mngrid .mncard')], seg = [...document.querySelectorAll('.mnbar [data-mnview]')].map(R);
               return {rows: cs.map(c => [Math.round(R(c).left), Math.round(R(c).width), Math.round(R(c).height)]), pic: Math.round(R(cs[0].querySelector('.mnpic')).width), go: getComputedStyle(cs[0].querySelector('.mngo')).display,
                 seg: seg.map(r => [Math.round(r.width), Math.round(r.height)]), apart: seg.every((r, k) => !k || r.left >= seg[k - 1].right - .5), wide: Math.max(document.documentElement.scrollWidth, document.getElementById('app').scrollWidth)}; })()""")
@@ -920,7 +920,7 @@ try:
                       small: [...P.querySelectorAll('button')].filter(b => R(b).width < 40 || R(b).height < 40).length, wide: Math.max(document.documentElement.scrollWidth, P.scrollWidth), y: pageY()}; })()""")
                     assert Sh['open'] and Sh['depth'] == 3 and Sh['box'] == [16, w - 32, 0] and Sh['top'] >= 0 and Sh['small'] == 0 and Sh['wide'] <= w and Sh['y'] == 0, (w, 'the sheet: from the foot of the screen, like the app\'s other sheets', Sh)
                     assert m.evaluate("[...document.querySelectorAll('#mnSetPanel [data-mnopt], #mnSetPanel [data-mnview]')].every(b => getComputedStyle(b).getPropertyValue('-webkit-tap-highlight-color').replace(/ /g, '') === 'rgba(0,0,0,0)')"), (w, 'nor a row of the sheet')
-                    assert all(a[0] >= 56 and a[1] >= 44 for a in Sh['seg']) and [r[:2] for r in Sh['rows']] == [['Colour flash', 'false'], ['Miss effects', 'true'], ['Sound', 'true']] and all(r[2] >= w - 80 and r[3] >= 56 for r in Sh['rows']), (w, 'a row a setting', Sh)
+                    assert all(a[0] >= 56 and a[1] >= 44 for a in Sh['seg']) and [r[:2] for r in Sh['rows']] == [['Colour flash', 'false'], ['Miss effects', 'true'], ['Sound', 'true'], ['Vibration', 'true']] and all(r[2] >= w - 80 and r[3] >= 56 for r in Sh['rows']), (w, 'a row a setting', Sh)
                     m.tap('#mnSetPanel [data-mnopt="mf"]'); m.wait_for_timeout(200); m.tap('#mnSetPanel [data-mnview="b"]'); m.wait_for_timeout(300)
                     assert m.evaluate("[SET.mf, SET.mv, S.mg.flip, !document.getElementById('mnSheet').hidden, document.querySelector('#mnSetPanel [data-mnopt=\"mf\"]').getAttribute('aria-checked'), document.querySelector('#mnSetPanel [data-mnview=\"b\"]').getAttribute('aria-pressed'), document.getElementById('mnb').classList.contains('fl')]") == [True, 'b', True, True, 'true', 'true', True], (w, 'set on a phone')
                     if w == 390: m.screenshot(path=str(out / 'mini_phone_sheet.png'))
@@ -931,7 +931,7 @@ try:
                     m.evaluate("setSetting('mf', false); Mini.setView('w')"); m.wait_for_timeout(300)
                     assert m.evaluate("[SET.mf, SET.mv, S.mg.flip, S.mg.state, document.getElementById('mnb').classList.contains('fl')]") == [False, 'w', False, 'armed', False]
                 if gid == 'find':
-                    assert L['actH'] == 0 and L['board'][1] == min(w, h - 212) and L['board'][1] / 8 >= 40 and L['board'][3] <= L['ih'], (w, 'Find the square: the board is as wide as the screen lets it be, a square a thumb wide, and nothing under it', L)
+                    assert L['actH'] >= 56 and L['board'][1] % 8 == 0 and L['board'][1] >= min(w - 28, 280) and L['board'][0] >= 8 and L['board'][3] <= L['ih'], (w, 'Find the square: the board is as wide as the screen lets it be with a gutter each side, whole pixels a square', L)
                     right(m, 2, touch=True); i = wrong(m, touch=True)
                     assert m.evaluate("[S.mg.state, S.mg.score, S.mg.miss.length, S.mg.last.x]") == ['run', 2, 1, i], (w, 'a finger on the board is the answer')
                 else:
@@ -963,7 +963,7 @@ try:
         n = nb.new_context(viewport={'width': 1280, 'height': 800}); n.add_init_script(PATHS)
         v = n.new_page(); hook(v, 'new'); v.goto(URL); v.wait_for_timeout(1200)
         lk = v.evaluate("[PERSONA, document.querySelectorAll('.tabs button.lock').length, document.querySelector('.tabs [data-view=\"mini\"]').classList.contains('lock'), [...document.querySelectorAll('.tabs button:not([hidden])')].length]"); print('a new visitor:', lk)
-        assert lk == ['new', 5, False, 7], lk
+        assert lk == ['new', 6, False, 9], lk      # (Analysis is locked too; the ninth button is More, a phone's)
         v.click('.tabs [data-view="mini"]'); v.wait_for_timeout(400)
         assert v.evaluate("[S.view, document.querySelectorAll('.plocked').length, document.querySelectorAll('.mngrid .mncard').length, SET.mv]") == ['mini', 0, 3, 'x']
         for gid in ('colours', 'find', 'follow'):

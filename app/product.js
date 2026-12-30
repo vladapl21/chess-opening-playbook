@@ -476,7 +476,7 @@ const Product = {
     if (PERSONA !== 'house') depersonalise();
     if (PERSONA === 'ready' && this.me().P) applyProfile(this.me());
     if (!Prog.d.badges && PERSONA !== 'new'){ Badges.check(); Prog.saveLocal(); }
-    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('lock', PERSONA === 'new' && b.dataset.view !== 'sandbox' && b.dataset.view !== 'mini' && b.dataset.view !== 'endings'));   // Endings is hidden for them; the mini games need no playbook
+    document.querySelectorAll('.tabs button[data-view]').forEach(b => b.classList.toggle('lock', PERSONA === 'new' && b.dataset.view !== 'sandbox' && b.dataset.view !== 'mini' && b.dataset.view !== 'endings'));   // Endings is hidden for them; the mini games need no playbook
     syncPacks();
   },
   landing(h){ if (PERSONA === 'ready' && (this.me().picks || {}).depth === 'core' && S.dfilter){ DF_PRI = 'core'; S.dfilter.pri = 'core'; }   // drills start with the core lines
@@ -522,7 +522,7 @@ const Product = {
       <ol class="steps3">${li(1, 'Make an account')}${li(2, 'Connect your chess account')}${li(3, 'Pick your lines')}</ol>`;
   },
   locked(tab){
-    const T = {course: ['Your course'], drill: ['Train'], games: ['Your games'], social: ['Social'], shop: ['Shop']}[tab] || ['This section'];
+    const T = {course: ['Your course'], drill: ['Train'], games: ['Your games'], analysis: ['Analysis'], social: ['Social'], shop: ['Shop']}[tab] || ['This section'];
     const out = this.signedOut(), idx = [LINES[DATA.lessons[0].lines[0]].n.slice(-1)[0], LINES[DATA.lessons[1].lines[0]].n.slice(-1)[0], LINES[DATA.lessons[2].lines[0]].n.slice(-1)[0]];
     // the button is the step this player is on: an account, the games, or the lines still to pick
     const next = this.nextStep(), cta = out ? `<button class="btn primary" data-acct="signup">Create your account</button>` : next === 'setup' ? `<button class="btn primary" data-pgo="setup">Connect your account</button>` : `<button class="btn primary" data-pgo="${next}">Pick your lines</button>`;
@@ -1249,10 +1249,12 @@ const Coach = {
       games: ['Every game you have played, in numbers', 'My read is on top'],
       study: ['Step through with the arrows', 'Move a piece to try something else'],
       explore: ['Move for either side', 'The engine answers'],
+      analysis: ['Your book, move by move', 'Green: your move. Blue: theirs'],
       social: ['Your ratings beside everyone else\'s', 'Clean lines move you up'],
       mini: S.mini === 'learn' ? ['A memory aid, then a drill, a step at a time', 'Tap any square to see how to remember it'] : S.mini === 'find' ? ['As White, a1 is by your left hand', 'As Black the board is turned: a1 is the far corner on your right'] : S.mini === 'follow' ? ['Yes if the piece can go there in one move', 'Three right in a row and it goes dark: keep following it'] : S.mini ? ['The corner square a1 is dark', 'Each step along a row flips the colour'] : 'Short games that train you to see the board in your head.',
       book: ['Switch off what you\'re not working on', 'Train and the practice games follow'],
       shop: Shop.isOpen() ? 'New pieces every midnight.' : 'Every line you play brings it closer.'};
+    if (typeof Lab !== 'undefined' && Lab.on()) return T.analysis;
     if (S.view === 'drill' && S.drill && S.drill.guided) return 'Play the green arrow\'s move.';
     if (S.view === 'games' && S.gseg === 'games') return 'Your newest games, and where each left your book.';
     if (S.view === 'games' && S.gseg === 'open') return 'Your record in each opening. Tap one to open it.';
@@ -1297,7 +1299,7 @@ const Coach = {
     if (v !== 'games' && !(v === 'drill' && !S.drill) && Review.announce()) return;     // a game that left the book: the line to drill (Train's page has it as a card)
     const tab = ['course', 'learn', 'drill', 'games', 'sandbox', 'endings', 'shop', 'study', 'explore', 'book', 'mini'].includes(v) ? v : null;
     // a part of Your games has its own first word
-    const part = v === 'games' && S.gseg === 'games' ? 'games-last' : v === 'games' && (S.gseg === 'recap' || S.gseg === 'open') ? 'games-' + S.gseg : v === 'drill' && !S.drill ? (S.tr ? 'train-tree' : 'train') : v === 'mini' && S.mini ? 'mini-' + S.mini : tab;      // (Train's page, an opening's tree and a mini game are places of their own)
+    const part = v === 'games' && S.gseg === 'games' ? 'games-last' : v === 'games' && (S.gseg === 'recap' || S.gseg === 'open') ? 'games-' + S.gseg : v === 'drill' && !S.drill ? (S.tr ? 'train-tree' : 'train') : v === 'mini' && S.mini ? 'mini-' + S.mini : typeof Lab !== 'undefined' && Lab.on() ? 'analysis' : tab;      // (Train's page, an opening's tree and a mini game are places of their own)
     if (part && this.once('tab-' + part, this.tip())) return;
     const n = tab && this.news(tab); if (n && this.today('news-' + tab, n)) return;
     this.hush();

@@ -113,7 +113,7 @@ def make(n=20, seed=7, today=None, vary=0):
             d = 1 + i % days; elo = base + i // 3 + rng.randint(-9, 9); x = rng.random(); acc = 0; made = None
             rapid = random.Random(seed * 100003 + k * 211 + i).random() < 0.25
             if rapid: elo += 150
-            mins = hour[d] * 60 + 12 * (i // days); at = f'{mins // 60 % 24:02d}:{mins % 60:02d}:00'     # a day's games twelve minutes apart: a session
+            mins = hour[(d - 1) % 28 + 1] * 60 + 12 * (i // days); at = f'{mins // 60 % 24:02d}:{mins % 60:02d}:00'     # a day's games twelve minutes apart: a session (the 29th to the 31st of the month under way take an earlier day's hour: no new draw, so the history is as it was)
             pace = (rng.choice([0.8, 1, 1, 1.3, 2.4]), rng.choice([0.8, 1, 1, 1.3, 2.4]))
             for j, (side, lines, share, score) in enumerate(PLAN):
                 acc += share
