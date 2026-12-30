@@ -424,3 +424,5 @@ import frenchx  # noqa: E402,F401  the Exchange against the French (its own pack
 import queensgambit  # noqa: E402,F401  the Queen's Gambit (its own pack, beside the e-pawn repertoire)
 import odd  # noqa: E402,F401  odd first, second and third moves, in the house chapters
 import wfill  # noqa: E402,F401  replies that came up often and had no line, and named gambits (side lines of the lessons above)
+import qgfill  # noqa: E402,F401  the same for the Queen's Gambit, from a pass of its own with a finer net (pipeline/fill.py white qg)
+import qgfill2  # noqa: E402,F401  and a second round inside those: the bishop that steps back when the pawn asks it (pipeline/fill.py white qg2)

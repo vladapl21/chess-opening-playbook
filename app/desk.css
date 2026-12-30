@@ -12,13 +12,8 @@
 :root{--side-w:0px}
 .gearw,.mew,.colh{display:none}
 
-/* between a tablet and the sidebar the tabs stay in the header, each with its picture beside its name where the row has
-   the room for nine of them (1020px of it; from 950px, which was enough for eight, the row ran past the header's end) */
-@media (min-width:1060px) and (max-width:1179.98px){
-  .tabs button{display:inline-flex;align-items:center;gap:7px}
-  .tabs button .ti{display:grid;place-items:center} .tabs button .ti svg{width:18px;height:18px}
-  .tabs button .todo{margin-left:0}
-}
+/* between a tablet and the sidebar the tabs stay in the header as names alone: ten of them with a picture each need
+   1133px of row, which the header has only in its last few pixels before the sidebar takes over (nine fitted from 1060px) */
 /* A board beside its panel with the header over the page (981px up to the sidebar): as tall as the screen allows once the
    header (--hdr, measured by fitBrand) is taken off, so the buttons under it and the engine's line are on the screen
    with it. A board as wide as its column ran the engine's line off the foot of a laptop's screen. --fit (measured by
@@ -159,14 +154,16 @@
   #view:has(> ol.path):has(> .egsec) > .chero h3{font-size:clamp(26px,2.5vw,40px)}
 }
 
-/* a laptop's screen: the sidebar's rows a little tighter, so the foot never needs scrolling to. Nine tabs and the
-   player's five rows at their full size need 833px; the tighter rows 667px (it was 700px and under, for eight tabs) */
-@media (min-width:1180px) and (max-height:840px){
+/* a laptop's screen: the sidebar's rows a little tighter, so the foot never needs scrolling to. Ten tabs and the
+   player's five rows at their full size need 876px; the tighter rows 706px (it was 840px and under, for nine tabs) */
+@media (min-width:1180px) and (max-height:880px){
   header.top{padding-top:12px} .brandrow{padding-bottom:10px}
   .tabs button{padding-block:4px} .tabs button .ti{width:32px;height:32px}
   .corner{padding-top:6px;gap:0} .corner .lvbtn,.corner .mebtn,.corner .gear,.corner .acct{min-height:40px;padding-block:4px} .cpic,.corner .gear svg,.corner .acct .av{width:32px;height:32px} .corner .gear svg{padding:7px}
 }
-/* shorter still: nine tabs and the player's five rows on a 600px screen */
-@media (min-width:1180px) and (max-height:650px){
-  .tabs{gap:1px} .tabs button{padding-block:2px} .tabs button .ti{width:30px;height:30px} .tabs button .ti svg{width:19px;height:19px}
+/* shorter still: ten tabs and the player's five rows on a 600px screen */
+@media (min-width:1180px) and (max-height:712px){
+  header.top{padding-top:8px} .brandrow{padding-bottom:6px}
+  .tabs{gap:0} .tabs button{padding-block:1px} .tabs button .ti{width:30px;height:30px} .tabs button .ti svg{width:19px;height:19px}
+  .corner{padding-top:4px} .corner .lvbtn,.corner .mebtn,.corner .gear,.corner .acct{min-height:36px;padding-block:2px} .cpic,.corner .gear svg,.corner .acct .av{width:30px;height:30px}
 }

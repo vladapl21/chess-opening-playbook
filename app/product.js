@@ -522,7 +522,7 @@ const Product = {
       <ol class="steps3">${li(1, 'Make an account')}${li(2, 'Connect your chess account')}${li(3, 'Pick your lines')}</ol>`;
   },
   locked(tab){
-    const T = {course: ['Your course'], drill: ['Train'], games: ['Your games'], analysis: ['Analysis'], social: ['Social'], shop: ['Shop']}[tab] || ['This section'];
+    const T = {course: ['Your course'], drill: ['Train'], quizzes: ['Quizzes'], games: ['Your games'], analysis: ['Analysis'], social: ['Social'], shop: ['Shop']}[tab] || ['This section'];
     const out = this.signedOut(), idx = [LINES[DATA.lessons[0].lines[0]].n.slice(-1)[0], LINES[DATA.lessons[1].lines[0]].n.slice(-1)[0], LINES[DATA.lessons[2].lines[0]].n.slice(-1)[0]];
     // the button is the step this player is on: an account, the games, or the lines still to pick
     const next = this.nextStep(), cta = out ? `<button class="btn primary" data-acct="signup">Create your account</button>` : next === 'setup' ? `<button class="btn primary" data-pgo="setup">Connect your account</button>` : `<button class="btn primary" data-pgo="${next}">Pick your lines</button>`;
@@ -756,16 +756,22 @@ const BADGES = [
   {id: 'mln', did: 'All 64 squares found by heart.', group: 'Mini games', name: 'Every square', need: 'Make all 64 squares solid in Every square.', tier: 'silver', glyph: '64', n: x => x.mln, at: 1},
   {id: 'mlc', did: 'All 64 colours known by heart.', group: 'Mini games', name: 'Every colour', need: 'Make all 64 squares solid in Every colour.', tier: 'silver', glyph: '64', n: x => x.mlc, at: 1},
   {id: 'mla', did: 'Every square and its colour by heart.', group: 'Mini games', name: 'The board by heart', need: 'Make all 64 squares solid in Every square and in Every colour.', tier: 'gold', glyph: 'crown', n: x => x.mln + x.mlc, at: 2},
+  {id: 'qz1', did: 'Your first quiz passed.', group: 'Quizzes', name: 'First quiz', need: 'Pass a quiz.', tier: 'bronze', glyph: '1', n: x => x.qzp, at: 1},
+  {id: 'qz10', did: 'Ten quizzes passed.', group: 'Quizzes', name: 'Ten quizzes', need: 'Pass ten quizzes.', tier: 'silver', glyph: '10', n: x => x.qzp, at: 10},
+  {id: 'qz25', did: 'Twenty-five quizzes passed.', group: 'Quizzes', name: 'Honour roll', need: 'Pass twenty-five quizzes.', tier: 'gold', glyph: '25', n: x => x.qzp, at: 25},
+  {id: 'qzx', did: 'A final exam passed.', group: 'Quizzes', name: 'Finals', need: 'Pass a final exam.', tier: 'silver', glyph: 'flag', n: x => x.qzx, at: 1},
+  {id: 'qza', did: 'A quiz without one slip.', group: 'Quizzes', name: 'Full marks', need: 'Finish a quiz without a slip.', tier: 'gold', glyph: 'star', n: x => x.qz100, at: 1},
   {id: 'rtop', did: 'Top of a leaderboard.', group: 'Leaderboard', name: 'Top of the board', need: 'Top a leaderboard on the Social tab.', tier: 'gold', glyph: 'crown', n: x => x.top, at: 1}
 ];
 const badgeNeed = (B, x) => typeof B.at === 'function' ? B.at(x) : B.at;
 function badgeStats(){
   let clean = 0, solid = 0; for (const id in (Prog.d.lines || {})){ const r = Prog.rec(id); if (!r) continue; if (r.clean) clean++; if ((r.box || 0) >= 4) solid++; }
   const open = COURSE.filter(U => !U.soon);
+  let qzp = 0, qzx = 0, qz100 = 0; for (const k in (Prog.d.qz || {})){ const b = (Prog.d.qz[k] || [])[0] || 0; if (k[0] === 'q'){ if (b >= 70) qzp++; if (b >= 100) qz100++; } else if (b >= 80) qzx++; }
   const rt = typeof Rating !== 'undefined', top = rt && typeof Lead !== 'undefined' && ['o', 'e'].some(k => Lead.list(k)[0].you) ? 1 : 0, mbest = id => ((Prog.d.mg || {})[id] || {}).best || 0;
   return {clean, solid, best: Daily.best(), units: open.filter(unitPassed).length, open: Math.max(1, open.length), spar: (Prog.d.sb || {}).games || 0, deep: DEEP.filter(deepDone).length,
     ro: rt ? Rating.best('o') : 0, re: rt ? Rating.best('e') : 0, top, mcol: mbest('colours'), mfind: mbest('find'), mfol: mbest('follow'), mfoln: mbest('follow-n'), mfolq: mbest('follow-q'),
-    mls: Squares.TEACH.filter(id => Squares.passed(id)).length, mlsOf: Squares.TEACH.length, mln: Squares.passed('names') ? 1 : 0, mlc: Squares.passed('colours') ? 1 : 0};
+    mls: Squares.TEACH.filter(id => Squares.passed(id)).length, mlsOf: Squares.TEACH.length, mln: Squares.passed('names') ? 1 : 0, mlc: Squares.passed('colours') ? 1 : 0, qzp, qzx, qz100};
 }
 // a medal: two ribbons and a struck disc; the glyph is a number or a small picture. Locked ones are drawn in grey.
 function medalSVG(tier, glyph){
@@ -789,7 +795,7 @@ const Badges = {
     if (!got.length && !first) return false;
     Prog.d.badges = have;
     const loud = got.filter(B => !(B.id === 'uall' && S.gradNow));
-    if (!first && loud.length && PERSONA !== 'new'){ this.n++; this.queue.push(...loud); if (!(S.drill && S.drill.state === 'play')) this.show(); }
+    if (!first && loud.length && PERSONA !== 'new'){ this.n++; this.queue.push(...loud); if (!(S.drill && S.drill.state === 'play') && !Qz.cardOn) this.show(); }
     return true;
   },
   show(){
@@ -1251,6 +1257,7 @@ const Coach = {
       explore: ['Move for either side', 'The engine answers'],
       analysis: ['Your book, move by move', 'Green: your move. Blue: theirs'],
       social: ['Your ratings beside everyone else\'s', 'Clean lines move you up'],
+      quizzes: ['Your book as tests, a variation at a time', 'Every slip costs marks'],
       mini: S.mini === 'learn' ? ['A memory aid, then a drill, a step at a time', 'Tap any square to see how to remember it'] : S.mini === 'find' ? ['As White, a1 is by your left hand', 'As Black the board is turned: a1 is the far corner on your right'] : S.mini === 'follow' ? ['Yes if the piece can go there in one move', 'Three right in a row and it goes dark: keep following it'] : S.mini ? ['The corner square a1 is dark', 'Each step along a row flips the colour'] : 'Short games that train you to see the board in your head.',
       book: ['Switch off what you\'re not working on', 'Train and the practice games follow'],
       shop: Shop.isOpen() ? 'New pieces every midnight.' : 'Every line you play brings it closer.'};
@@ -1275,7 +1282,7 @@ const Coach = {
   onView(){
     const v = S.view, e = this.el(), at = v === 'games' ? 'games:' + (S.gseg || 'over') : v === 'mini' && S.mini ? 'mini:' + S.mini : v;   // a part of Your games is a place of its own, and so is a mini game
     if (typeof Tour !== 'undefined' && Tour.on){ this.lastView = at; return this.hush(); }   // the tour does the talking
-    if (S.drill && S.drill.state === 'play'){ this.lastView = at; return this.hush(); } // never while a drill, a practice game or a practice set is being played
+    if ((S.drill && S.drill.state === 'play') || Qz.cardOn){ this.lastView = at; return this.hush(); } // never while a drill, a practice game or a practice set is being played, nor over a quiz's report card
     if (v === 'mini' && Mini.playing()){ this.lastView = at; return this.hush(); }      // nor during a run of a mini game
     if (v === 'grad' || libOn()){ this.lastView = at; return this.hush(); }            // the coach is part of those pages
     if (Badges.queue.length && PERSONA !== 'new') return Badges.show();
@@ -1297,7 +1304,8 @@ const Coach = {
     // (not on Your games: the dots on its Recap and Games parts say both, and a bubble there would cover the numbers)
     if (v !== 'games' && Recap.announce()) return;                                     // a finished month's recap that hasn't been opened yet
     if (v !== 'games' && !(v === 'drill' && !S.drill) && Review.announce()) return;     // a game that left the book: the line to drill (Train's page has it as a card)
-    const tab = ['course', 'learn', 'drill', 'games', 'sandbox', 'endings', 'shop', 'study', 'explore', 'book', 'mini'].includes(v) ? v : null;
+    if (v === 'quizzes' && !(S.qz && S.qz.s)) return this.hush();      // the two colours are the whole of that page: its first word waits for the colour's own page
+    const tab = ['course', 'learn', 'drill', 'games', 'sandbox', 'endings', 'shop', 'study', 'explore', 'book', 'mini', 'quizzes'].includes(v) ? v : null;
     // a part of Your games has its own first word
     const part = v === 'games' && S.gseg === 'games' ? 'games-last' : v === 'games' && (S.gseg === 'recap' || S.gseg === 'open') ? 'games-' + S.gseg : v === 'drill' && !S.drill ? (S.tr ? 'train-tree' : 'train') : v === 'mini' && S.mini ? 'mini-' + S.mini : typeof Lab !== 'undefined' && Lab.on() ? 'analysis' : tab;      // (Train's page, an opening's tree and a mini game are places of their own)
     if (part && this.once('tab-' + part, this.tip())) return;
@@ -1964,7 +1972,7 @@ const Lv = {
     if (gain > 0 && !quiet) this.float(gain);
     if (L.n <= Prog.d.lvl) return false;
     const was = Prog.d.lvl; Prog.d.lvl = L.n;
-    if (!quiet){ this.shop = this.shop || (was < SHOP_AT && L.n >= SHOP_AT); if (S.drill && S.drill.state === 'play') this.pending = L.n; else this.up(L.n); }
+    if (!quiet){ this.shop = this.shop || (was < SHOP_AT && L.n >= SHOP_AT); if ((S.drill && S.drill.state === 'play') || Qz.cardOn) this.pending = L.n; else this.up(L.n); }      // (a quiz's report card is read first)
     return true;
   },
   float(n){

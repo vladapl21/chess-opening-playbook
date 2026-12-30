@@ -85,6 +85,19 @@ try:
         assert off['off'] and 'Not in your book' in off['out'] and not off['rows'] and not off['arrows'], off
         pg.click('#labBack'); pg.wait_for_timeout(300); back = pg.evaluate("[S.ex.i, document.querySelector('.labcard').classList.contains('off'), document.querySelector('.labrow.me').dataset.labu]"); assert back == [2, False, 'g1f3'], back
 
+        # ---- quick on any device: a move never replays a position's whole tree to name it. The name each move starts is on
+        #      its node (the build's marks), and what it gives is what replaying the moves gives. (A phone stood still for
+        #      seconds at every move; turning the board to Black's book took most of a minute.)
+        nm = pg.evaluate("""(() => { const out = {}; for (const s of ['w', 'b']){ useSide(s); let bad = 0, n = 0; for (let i = 1; i < N.length; i += 23){ n++; if (Openings.ofMoves(nodeUcis(i)) !== Openings.ofNode(i)) bad++; } out[s] = [DATA.onames, n, bad, N.filter(x => x.o).length]; } useSide('w'); return out; })()""")
+        print('names from the build:', nm); assert all(v[0] == 1 and v[1] > 500 and v[2] == 0 and v[3] > 300 for v in nm.values()), nm
+        sp = pg.evaluate("""(() => { const i0 = S.ex.i, m0 = S.ex.moves.slice(); if (S.ex.i) exStep(-999); let calls = 0; const om = Openings.ofMoves; Openings.ofMoves = function(){ calls++; return om.apply(this, arguments); };
+          const t = {}; const T = (k, f) => { const t0 = performance.now(); f(); t[k] = Math.round(performance.now() - t0); };
+          T('e4', () => exPush('e2e4', true)); T('e5', () => exPush('e7e5', true)); T('back', () => exStep(-999)); T('flip', () => Lab.flip()); T('flip back', () => Lab.flip());
+          Openings.ofMoves = om; S.ex.moves = m0; S.ex.i = i0; exSave(); renderExplore(); return {t, calls}; })()""")
+        print('a move, a step and a turn of the board (ms), and the games replayed for names:', sp)
+        assert sp['calls'] <= 12 and max(sp['t'].values()) < 900, ('five drawings of the card replay the game on the board a handful of times, never the tree under it', sp)
+        pg.wait_for_timeout(200)
+
         # ---- the engine is a switch: on, its card; off, gone
         pg.click('#labEng'); pg.wait_for_timeout(1200)
         assert pg.evaluate("[Lab.eng, document.getElementById('engcard').hidden, !!EngineUI.host, document.getElementById('labEng').getAttribute('aria-pressed')]") == [True, False, True, 'true']

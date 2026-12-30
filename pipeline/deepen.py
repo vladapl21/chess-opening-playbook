@@ -220,7 +220,7 @@ def apply(lessons, me, parts, packs, quiet=False):
     # the Queen's Gambit has a line from the same moves. (Between the older packs the rule stays as it was: their lines
     # were played on under it.)
     addon = lambda c: any(not (packs[s_]['packs'].get(packs[s_]['default']) or []) for s_ in (c or {}))
-    cx = sorted({(p, les) for les, lid, p, _ in lines if '-f-' not in lid}); paths_ = [p for p, _ in cx]
+    cx = sorted({(p, les) for les, lid, p, _ in lines if '-f-' not in lid and '-f2-' not in lid}); paths_ = [p for p, _ in cx]      # (-f2-: a second round, off the first round's lines)
     def goes_on(i):
         p, c = paths_[i], ctx[cx[i][1]]; j = i + 1
         while j < len(paths_) and paths_[j].startswith(p):

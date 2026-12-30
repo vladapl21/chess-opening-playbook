@@ -98,7 +98,7 @@ try:
 
         # ---- the tab: the fifth, after Train; its page is Play as and a card a game, each a level harder
         tabs = [t.split('\n')[0].strip() for t in pg.locator('.tabs button[data-view]').all_inner_texts()]
-        assert tabs[4] == 'Mini games' and len(tabs) == 9, tabs
+        assert tabs[5] == 'Mini games' and len(tabs) == 10, tabs
         pg.click('.tabs [data-view="mini"]'); pg.wait_for_timeout(500)
         tip = pg.evaluate("(document.querySelector('.coach .cbub') || {}).innerText || ''"); print('the coach on the tab, first visit:', tip.replace('\n', ' | '))
         assert tip and len(tip) < 90, tip
@@ -963,7 +963,7 @@ try:
         n = nb.new_context(viewport={'width': 1280, 'height': 800}); n.add_init_script(PATHS)
         v = n.new_page(); hook(v, 'new'); v.goto(URL); v.wait_for_timeout(1200)
         lk = v.evaluate("[PERSONA, document.querySelectorAll('.tabs button.lock').length, document.querySelector('.tabs [data-view=\"mini\"]').classList.contains('lock'), [...document.querySelectorAll('.tabs button:not([hidden])')].length]"); print('a new visitor:', lk)
-        assert lk == ['new', 6, False, 9], lk      # (Analysis is locked too; the ninth button is More, a phone's)
+        assert lk == ['new', 7, False, 10], lk      # (Quizzes and Analysis are locked too; the tenth button is More, a phone's)
         v.click('.tabs [data-view="mini"]'); v.wait_for_timeout(400)
         assert v.evaluate("[S.view, document.querySelectorAll('.plocked').length, document.querySelectorAll('.mngrid .mncard').length, SET.mv]") == ['mini', 0, 3, 'x']
         for gid in ('colours', 'find', 'follow'):
