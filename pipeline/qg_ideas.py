@@ -9,19 +9,24 @@ note, by rule, so the same thing is said the same way in every line it comes up 
   the b-pawn follows it when it steps back;
   the e-pawn goes to the centre when it steps back and the knight covers that square again.
 
+The bishop's own step back is named by how far it goes (to the edge, one, two or three squares back, home): its three
+ways back come side by side wherever the other side's moves are listed, and "Bishop slides" three times told nothing.
+
 A note written by hand for the same move stands. Called by build_white.py once the lines have been played on, so a move
 the build added gets its note too. Plain words, no notation, and nothing the board does not show."""
 import chess
 
 LESSON = ('gs-', 'ga-', 'gd-', 'gx-', 'gi-', 'gr-')
 HOME = {chess.A5, chess.C5, chess.D6, chess.E7, chess.F8}
+BACK = {chess.A5: 'Bishop slides to the edge', chess.C5: 'Bishop steps back one square', chess.D6: 'Bishop drops back two squares',
+        chess.E7: 'Bishop drops back three squares', chess.F8: 'Bishop goes home'}
 
 
 def _note(label, text, tags=None): return dict(label=label, text=text, tags=tags or [], arrows=[], circles=[])
 
 
 def apply(lessons, notes):
-    n = 0
+    n = named = 0
     for les in lessons:
         if not les['id'].startswith(LESSON): continue
         for path in [les['path']] + [a[2] for a in les['alts']]:
@@ -43,5 +48,9 @@ def apply(lessons, notes):
                     elif stepped and s == 'e4' and kn and kn.piece_type == chess.KNIGHT and kn.color == chess.WHITE:
                         notes[key] = _note('E-pawn takes the centre', 'The bishop no longer bears on your knight, so the knight covers the e-pawn\'s square again. Push it: two pawns side by side in the middle is what the gambit was played for.'
                                            if b.piece_at(chess.D4) and b.piece_at(chess.D4).piece_type == chess.PAWN else 'The bishop no longer bears on your knight, so the knight covers the e-pawn\'s square again. Push it and take the middle.'); n += 1
+                elif b.turn == chess.BLACK and key not in notes and mv.from_square == chess.B4 and mv.to_square in BACK:
+                    bb = b.piece_at(chess.B4); kn = b.piece_at(chess.C3)
+                    if bb and bb.piece_type == chess.BISHOP and bb.color == chess.BLACK and kn and kn.piece_type == chess.KNIGHT and kn.color == chess.WHITE:
+                        notes[key] = _note(BACK[mv.to_square], None); named += 1
                 b.push(mv); prev = mv if b.turn == chess.WHITE else None      # (the other side's last move, read on your turn)
-    return n
+    return n, named

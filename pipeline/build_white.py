@@ -50,7 +50,7 @@ CUT, CUT_LES, CUT_AT = natural_fix.apply(content.LESSONS, content.NOTES, 'w')
 DEEPER = deepen.apply(content.LESSONS, 'w', content.PARTS, CM.PACKS)
 # the Queen's Gambit: what to do about the bishop that stays, said the same way wherever it comes up (pipeline/qg_ideas.py)
 import qg_ideas
-print('qg ideas:', qg_ideas.apply(content.LESSONS, content.NOTES), 'notes by rule')
+print('qg ideas: %d notes by rule, %d of the bishop\'s steps back named' % qg_ideas.apply(content.LESSONS, content.NOTES))
 
 # ---------------- repertoire tree
 T = Tree()
