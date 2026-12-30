@@ -153,11 +153,17 @@ const Mini = {
     mf: '<i class="mnric fl" aria-hidden="true"><i></i><i></i><i></i><i></i></i>',
     mx: '<i class="mnric" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M10 3.2l1.9 5.1 5.1 1.9-5.1 1.9L10 17.2l-1.9-5.1L3 10.2l5.1-1.9z"/><path d="M18.2 14.2l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"/></svg></i>',
     snd: '<i class="mnric" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4zM16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg></i>',
-    mp: '<i class="mnric" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 12s3.4-6.4 9.4-6.4 9.4 6.4 9.4 6.4-3.4 6.4-9.4 6.4S2.6 12 2.6 12z"/><circle cx="12" cy="12" r="2.7"/></svg></i>'
+    mp: '<i class="mnric" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 12s3.4-6.4 9.4-6.4 9.4 6.4 9.4 6.4-3.4 6.4-9.4 6.4S2.6 12 2.6 12z"/><circle cx="12" cy="12" r="2.7"/></svg></i>',
+    hv: '<i class="mnric" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3.5" width="8" height="17" rx="2"/><path d="M4.2 9v6M1.6 10.5v3M19.8 9v6M22.4 10.5v3"/></svg></i>',
+    info: '<svg class="mnico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19.5V11M12 19.5V4.5M19 19.5v-6"/></svg>'
   },
-  calm(){ return reduced || !SET.anim || SET.mx === false; },      // no shot, no shards, no jolt: a miss is a red piece of the rail and its tag
+  calm(){ return reduced || !SET.anim || SET.mx === false; },
+  // a phone that can buzz does, a little, at an answer, a miss and the end (the sheet's last row; never on a desktop)
+  HV: ['hv', 'Vibration', 'A short buzz at an answer and a miss'],
+  canBuzz(){ return typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function' && window.matchMedia && matchMedia('(pointer:coarse)').matches; },
+  buzz(p){ if (SET.hv === false || !this.canBuzz()) return; try { navigator.vibrate(p); } catch(e){} },      // no shot, no shards, no jolt: a miss is a red piece of the rail and its tag
   opt(k){
-    if (this.playing() || !this.OPTS.some(o => o[0] === k)) return;
+    if (this.playing() || !(this.OPTS.some(o => o[0] === k) || k === 'hv')) return;
     setSetting(k, !SET[k]);
     if (k === 'snd' && SET.snd) Sound.play('move');
     document.querySelectorAll(`[data-mnopt="${k}"]`).forEach(b => b.setAttribute(b.getAttribute('role') === 'switch' ? 'aria-checked' : 'aria-pressed', !!SET[k]));
@@ -191,7 +197,80 @@ const Mini = {
       <div><h2 id="mnSetTitle">Game settings</h2></div>
       <div class="setrow"><b>Play as</b><div class="setseg" role="group" aria-label="Play as">${b('w', 'White', pieceIcon('k', true))}${b('b', 'Black', pieceIcon('k', false))}${b('x', 'Both', '')}</div>${note ? `<span>${note}</span>` : ''}</div>
       <button type="button" class="switch mnrow mnprow" role="switch" aria-checked="${this.prac(g.id)}" data-mnprac>${this.PICS.mp}<span><b>Practice</b><span>${this.PRSUB}</span></span><i class="knob" aria-hidden="true"></i></button>
-      ${this.OPTS.map(([k, name, sub]) => `<button type="button" class="switch mnrow" role="switch" aria-checked="${!!SET[k]}" data-mnopt="${k}">${this.PICS[k]}<span><b>${name}</b><span>${sub}</span></span><i class="knob" aria-hidden="true"></i></button>`).join('')}`;
+      ${this.OPTS.concat(this.canBuzz() ? [this.HV] : []).map(([k, name, sub]) => `<button type="button" class="switch mnrow" role="switch" aria-checked="${SET[k] !== false && !!SET[k]}" data-mnopt="${k}">${this.PICS[k]}<span><b>${name}</b><span>${sub}</span></span><i class="knob" aria-hidden="true"></i></button>`).join('')}`;
+  },
+  // ---- a phone: a game is the screen. Nothing scrolls there; the board is as large as the rows round it leave (fit), a
+  // gutter in from each edge, and what a wider screen keeps beside the board is a sheet (Stats and tips) opened from the
+  // row under the answers. The trainer's pages still scroll (they are lists), with the board sized the same way
+  staged(){ return PHONE.matches && S.view === 'mini' && !!S.mini && S.mini !== 'learn' && !!S.mg; },
+  stageSync(){
+    const on = this.staged(), root = document.documentElement, was = root.classList.contains('mnstage');
+    root.classList.toggle('mnstage', on); if (on && !was && pageY()) pageTo(0);
+    if (!on && this.infoOn) this.infoOn = false;
+    this.cap(); this.fit();
+  },
+  fit(){
+    const g = document.querySelector('#view .mngame'); if (!g) return;
+    const col = g.querySelector('.bcol'), bd = col && col.querySelector('.mnboard'); if (!bd) return;
+    if (!PHONE.matches){ g.style.removeProperty('--mn-bd'); g.style.removeProperty('--mn-act'); return; }
+    const cs = getComputedStyle(col), W = col.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); let size;
+    if (this.staged()){
+      const act = col.querySelector('.mnact'), foot = col.querySelector('.mnfoot'), need = k => k ? parseFloat(getComputedStyle(k).minHeight) || 0 : 0;
+      const room = () => { let rest = 0;
+        for (const c of col.children){ const k = getComputedStyle(c); if (k.display === 'none' || k.position === 'absolute') continue;
+          rest += (parseFloat(k.marginTop) || 0) + (parseFloat(k.marginBottom) || 0) + (c === bd ? 0 : c === act || c === foot ? need(c) : c.getBoundingClientRect().height); }
+        return col.clientHeight - rest; };
+      // a short screen: the piece's picker moves from under the answers into the sheet, so the board keeps its width
+      g.classList.remove('tight'); let r = room(); if (r < W && g.classList.contains('g-follow')){ g.classList.add('tight'); r = room(); }
+      size = Math.min(W, r);
+      // what the board leaves goes to the answers first (a taller target for a thumb), then to the row under them
+      const over = Math.max(0, r - size); g.style.setProperty('--mn-act', Math.round(need(act) + Math.min(over, 30)) + 'px');
+      g.classList.toggle('roomy', over - Math.min(over, 30) + need(foot) >= 176);
+    } else { const app = document.getElementById('app'); size = Math.min(W, (app ? app.clientHeight : innerHeight) - 268); g.style.removeProperty('--mn-act'); }
+    g.style.setProperty('--mn-bd', Math.max(168, Math.floor(size / 8) * 8) + 'px');      // (a whole number of pixels a square)
+  },
+  // The question's letters stand on the middle of the plate. A font's own box (its ascent and descent) leaves capitals
+  // and numbers low or high in their line, each font by its own amount, and a browser rounds that to whole pixels at
+  // each size: so it is measured for the type as it stands (the font that has loaded, at the size on the page), and
+  // the question and the score are moved by that many pixels (--cap-d, --cap-b on the game)
+  caps: {},
+  cap(){
+    const g = document.querySelector('#view .mngame'); if (!g) return;
+    for (const [v, sel] of [['--cap-d', '#mnAsk b'], ['--cap-b', '#mnScore']]){
+      const t = g.querySelector(sel); if (!t) continue;
+      const cs = getComputedStyle(t), font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; let ok = true; try { ok = !document.fonts || document.fonts.check(font); } catch(e){}
+      const key = font + '|' + ok; let px = this.caps[key];
+      if (px === undefined){
+        const el = document.createElement('span'); el.style.cssText = `position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;font:${font};line-height:1;letter-spacing:0`;
+        el.innerHTML = '8<i style="display:inline-block;width:1px;height:0;vertical-align:baseline"></i>'; g.appendChild(el);
+        const r = el.getBoundingClientRect(), base = el.lastChild.getBoundingClientRect().bottom - r.top; let up = r.height * .7, down = 0;
+        try { const c = document.createElement('canvas').getContext('2d'); c.font = font; const m = c.measureText('8'); if (m.actualBoundingBoxAscent){ up = m.actualBoundingBoxAscent; down = m.actualBoundingBoxDescent || 0; } } catch(e){}
+        el.remove(); px = this.caps[key] = r.height ? Math.round((r.height / 2 - (base - (up - down) / 2)) * 2) / 2 : 0;       // (to the half pixel)
+      }
+      g.style.setProperty(v, px + 'px');
+      // and across: a name's ink is not the middle of its letters' boxes (an h starts at its stem, a 1 has air beside
+      // it), so a name alone on its plate is moved by the half pixel that puts its ink on the middle; beside a piece and
+      // an arrow the three are centred as one, so there the air after the name's last letter is taken off its box
+      if (v === '--cap-d'){ const txt = t.textContent, solo = ![...t.parentElement.children].some(x => x !== t && !x.classList.contains('sr') && !/mnprt|mnx2/.test(x.className)), k2 = key + '|' + solo + '|' + txt; let dx = this.caps[k2];
+        if (dx === undefined){ dx = 0; try { const c = document.createElement('canvas').getContext('2d'); c.font = font; const m = c.measureText(txt), ls = parseFloat(cs.letterSpacing) || 0;
+          dx = solo ? Math.round(((m.width + ls * txt.length) / 2 - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft + ls * (txt.length - 1)) / 2) * 2) / 2 : Math.round((m.width - m.actualBoundingBoxRight + ls) * 2) / 2; } catch(e){} this.caps[k2] = dx; }
+        t.style.left = solo && dx ? dx + 'px' : ''; t.style.marginRight = !solo && dx ? -dx + 'px' : ''; }
+    }
+  },
+  // Stats and tips: the panel as a sheet
+  infoOpen(){ if (this.playing() || !this.staged()) return; this.infoOn = true; const g = document.querySelector('#view .mngame'); if (g) g.classList.add('info'); const x = document.querySelector('#view .mninfohd .x'); if (x) x.focus({preventScroll: true}); setHash(); },
+  infoClose(){ if (!this.infoOn) return; this.infoOn = false; const g = document.querySelector('#view .mngame'); if (g) g.classList.remove('info'); const b = document.querySelector('#view [data-mninfo]'); if (b) b.focus({preventScroll: true}); setHash(); },
+  medalsHTML(id){
+    const best = this.rd(id).best || 0, B = typeof BADGES !== 'undefined' ? BADGES.filter(x => x.mini === this.key(id)) : [];
+    return B.length ? `<span class="mnmeds" role="img" aria-label="${B.filter(b => best >= b.at).length} of ${B.length} badges">${B.map(b => `<i class="${best >= b.at ? 'on ' : ''}t-${b.tier}">${b.at}</i>`).join('')}</span>` : '';
+  },
+  footHTML(g, G){
+    const R = this.rd(g.id), done = G.state === 'done', info = `<button class="btn small mninfob" type="button" data-mninfo aria-haspopup="dialog">${this.PICS.info}<span>Stats and tips</span></button>`;
+    const pick = g.id === 'follow' ? this.pieceHTML() : '';
+    const word = G.prac ? '<b>Practice</b><span>Nothing is kept</span>' : done && G.top ? `<b class="new">New best</b>${this.medalsHTML(g.id)}` : R.n ? `<span>Best</span><b class="tnum">${R.best || 0}</b>${this.medalsHTML(g.id)}` : `<span>${g.secs} seconds</span>${this.medalsHTML(g.id)}`;
+    // (a tall phone has room under them for what the sheet leads with: the tiles and the next badge)
+    const extra = R.n || done ? `<div class="mnextra">${done ? `<span class="mntiles">${this.tile(G.score, g.id === 'follow' ? 'Points' : 'Right')}${this.tile(G.miss.length, 'Missed')}${this.tile(G.best, 'In a row')}</span>` : this.tiles(R)}${this.nextHTML(g.id)}</div>` : `<div class="mnextra">${bullets(this.rules(g).slice(0, 2))}</div>`;
+    return `${pick}<div class="mnbrief"><p class="mnrec">${word}</p>${info}</div><div class="mnbrief run">${this.tapeHTML(G).replace('id="mnTape"', 'id="mnTape2"')}</div>${extra}`;
   },
   sideHTML(G){ return `<span class="mnside" id="mnSide" data-tip="The board is seen from ${G.flip ? 'Black' : 'White'}'s side"><span class="mnkg">${pieceIcon('k', !G.flip)}</span><b>${G.flip ? 'Black' : 'White'}</b></span>`; },
 
@@ -245,7 +324,9 @@ const Mini = {
 
   // ---- getting in and out
   open(id){ if (!this.has(id)) return; S.mini = id; S.ml = null; if (id === 'learn') S.mg = null; else this.arm(); go('mini', {top: true}); },
-  again(){ if (!S.mini) return; this.arm(); render(); },
+  WAIT: 700,      // a run just over takes no tap for this long: the answers stood where Play again now stands
+  fresh(){ const G = S.mg; return !!G && G.state === 'done' && performance.now() - (G.overAt || 0) < this.WAIT; },
+  again(){ if (!S.mini || this.fresh()) return; this.infoOn = false; this.arm(); render(); },
   // Restart: the run on the board is dropped (nothing of it is kept) and a new one stands ready, its clock waiting
   // for the first answer. Before a first answer there is nothing to restart (the button waits); once a run is over it
   // is Play again
@@ -267,7 +348,7 @@ const Mini = {
     return true;
   },
   halt(){ clearInterval(this.T); this.T = 0; if (S.mg) clearTimeout(S.mg.lockT); },
-  drop(){ this.halt(); Squares.halt(); this.fxClear(); this.sheetClose(); S.mg = null; S.ml = null; S.mini = null; },
+  drop(){ this.halt(); Squares.halt(); this.fxClear(); this.sheetClose(); this.infoOn = false; S.mg = null; S.ml = null; S.mini = null; },
   leave(){ this.drop(); go('mini', {top: true}); },
   sync(){ if (S.view !== 'mini' && (S.mini || S.mg)) this.drop(); },
 
@@ -367,14 +448,14 @@ const Mini = {
   },
   finish(){
     const G = S.mg; if (!G || G.state === 'done') return;
-    this.halt(); G.state = 'done'; G.hold = false; G.hid = false;
+    this.halt(); G.state = 'done'; G.hold = false; G.hid = false; G.overAt = performance.now();
     if (G.prac){ G.top = false; Sound.play('done'); render(); return; }       // practice: nothing of the run is kept
     const R = this.st(G.id), was = R.best || 0, len = G.id !== 'follow' ? 64 : this.fp() === 'a' ? this.PCS.length : 2;
     R.n = (R.n || 0) + 1; if (G.score >= this.OK) R.ok = (R.ok || 0) + 1;
     G.top = G.score > was; R.best = Math.max(was, G.score); R.row = Math.max(R.row || 0, G.best); R.at = Date.now();
     for (const f of ['r', 'w']) R[f] = Array.from({length: len}, (_, k) => (R[f] || [])[k] || 0);
     for (const [i, ok] of G.log) (ok ? R.r : R.w)[i]++;
-    Sound.play(G.top ? 'win' : 'done');
+    Sound.play(G.top ? 'win' : 'done'); this.buzz(G.top ? [14, 50, 14, 50, 40] : 30);
     Prog.save(); render();
     if (G.top && typeof burst === 'function') burst(document.getElementById('mnAsk'), 18);
   },
@@ -515,7 +596,8 @@ const Mini = {
       if (!L.ok && L.lost >= 3 && !this.calm()){ row.hidden = false; row.lastElementChild.textContent = L.lost; void row.offsetWidth; row.classList.add('lost');
         this.rt = setTimeout(() => { const r = document.getElementById('mnRow'); if (r){ r.classList.remove('lost'); r.hidden = !S.mg || S.mg.row < 3; if (S.mg) r.lastElementChild.textContent = S.mg.row; } }, 540); }
       else { row.hidden = G.row < 3; row.lastElementChild.textContent = G.row; } }
-    const tape = document.getElementById('mnTape'); if (tape) tape.insertAdjacentHTML('beforeend', `<i class="${G.tape[G.tape.length - 1]}"></i>`);
+    for (const id of ['mnTape', 'mnTape2']){ const tape = document.getElementById(id); if (tape) tape.insertAdjacentHTML('beforeend', `<i class="${G.tape[G.tape.length - 1]}"></i>`); }
+    this.buzz(L.ok ? 8 : [22, 40, 22]);
     if (L.pts === 2) this.float('+2', 'up');
     if (!L.ok) this.hit(G, L);
     if (G.id === 'colours'){ b.querySelectorAll('.q.on').forEach(q => q.classList.remove('on')); const q = b.querySelector(`.q[data-q="${L.i}"]`); if (q) q.classList.add('on'); }
@@ -538,7 +620,7 @@ const Mini = {
   ask(G, turned){
     const a = document.getElementById('mnAsk'), b = document.getElementById('mnb');
     G.asked = performance.now();
-    if (a){ a.innerHTML = this.askHTML(G); a.classList.toggle('dark', !!G.hid); }
+    if (a){ a.innerHTML = this.askHTML(G); a.classList.toggle('dark', !!G.hid); this.cap(); }
     if (b && !turned){
       if (G.id === 'follow'){ b.querySelector('.mndots').innerHTML = ''; if (!G.last || !G.last.ok) b.querySelector('.mnmk').innerHTML = ''; this.drawPiece(G); b.classList.toggle('dark', !!G.hid); }
       else if (G.last && !G.last.ok) b.querySelector('.mnmk').innerHTML = this.marksOf(G).map(m => this.mark(m[0], m[1], G.flip, m[2])).join('');
@@ -595,8 +677,9 @@ const Mini = {
     return `${head}${this.statsHTML(g.id)}${this.nextHTML(g.id)}${this.howHTML(g)}`;
   },
   actHTML(g, G){
-    if (G.state === 'done') return G.prac ? '<button class="btn primary big" type="button" id="mnAgain">Practise again</button><button class="btn big" type="button" id="mnReal">Play for a record</button>'
-      : '<button class="btn primary big" type="button" id="mnAgain">Play again</button>';
+    const arm = this.fresh() ? ' arming' : '';
+    if (G.state === 'done') return G.prac ? `<button class="btn primary big${arm}" type="button" id="mnAgain">Practise again</button><button class="btn big" type="button" id="mnReal">Play for a record</button>`
+      : `<button class="btn primary big${arm}" type="button" id="mnAgain">Play again</button>`;
     const ans = (k, word, key, pic) => `<button class="mnans ${k}" type="button" data-ans="${k}">${pic || ''}<span>${word}</span><kbd aria-hidden="true">${key}</kbd></button>`;
     const ic = d => `<svg class="mnyn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
     if (g.id === 'colours') return ans('l', 'Light', '←') + ans('d', 'Dark', '→');
@@ -608,7 +691,7 @@ const Mini = {
     const G = S.mg, R = this.rd(g.id), done = G.state === 'done';
     const pts = done ? (G.prac ? '<span class="mnwas">Not kept</span>' : G.top ? '<span class="mnnew">New best</span>' : `<span class="mnwas">Best <b class="tnum">${R.best || 0}</b></span>`)
       : `<span class="mnstreak tnum" id="mnRow" ${G.row >= 3 ? '' : 'hidden'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.2c.5 3-1 4.6-2.6 6.3C8.3 10.3 6.5 12.2 6.5 15.3 6.5 19 9 21.8 12 21.8s5.5-2.5 5.5-6.1c0-2.7-1.4-4.4-2.4-5.6-.2 1.4-.8 2.5-1.9 3 .6-3.6-.2-7.1-.6-10.9z"/></svg><b>${G.row}</b></span><b class="mnscore tnum" id="mnScore" aria-label="Score">${G.score}</b>`;
-    view.innerHTML = `<div class="sgrid hasup mngame g-${g.id}${G.prac ? ' prac' : ''}" data-st="${G.state}" data-side="${G.flip ? 'b' : 'w'}">
+    view.innerHTML = `<div class="sgrid hasup mngame g-${g.id}${G.prac ? ' prac' : ''}${this.infoOn && this.staged() ? ' info' : ''}" data-st="${G.state}" data-side="${G.flip ? 'b' : 'w'}">
       <div class="upbar">${upBtn('Mini games', 'id="mnUp"', esc(g.name))}${this.toolsHTML(G)}</div>
       <div class="bcol">
         <div class="mnhud">${this.sideHTML(G)}<div class="mnask${G.hid && !done ? ' dark' : ''}" id="mnAsk">${this.askHTML(G)}</div><div class="mnpts">${pts}</div></div>
@@ -616,18 +699,23 @@ const Mini = {
         <div class="${this.boardCls(G)}" id="mnb">${this.boardOf(G)}</div>
         <div class="mnrail" aria-hidden="true"></div>
         <div class="mnact" id="mnAct">${this.actHTML(g, G)}</div>
+        <div class="mnfoot" id="mnFoot">${this.footHTML(g, G)}</div>
         <p class="sr" id="mnSay" role="status" aria-live="polite">${done ? `${G.score} ${g.unit[G.score === 1 ? 0 : 1]}.` : ''}</p>
       </div>
-      <div class="ccol"><div class="dpanel mnpanel">${this.panelHTML(g, G, R)}</div>${this.dockHTML()}</div></div>`;
+      <button class="mninfoback" type="button" data-mninfox aria-label="Close" tabindex="-1"></button>
+      <div class="ccol"><div class="mninfohd"><b>Stats and tips</b><button class="x" type="button" aria-label="Close" data-mninfox>×</button></div><div class="dpanel mnpanel">${this.panelHTML(g, G, R)}</div>${this.dockHTML()}</div></div>`;
     document.getElementById('mnUp').onclick = () => this.leave();
     document.getElementById('mnRe').onclick = e => this.restart(e.detail === 0);
     document.getElementById('mnSet').onclick = () => this.sheetOpen();
     view.querySelectorAll('[data-mnopt]').forEach(b => b.onclick = () => this.opt(b.dataset.mnopt));
     view.querySelectorAll('[data-mnprac]').forEach(b => b.onclick = () => this.setPrac(g.id, !this.prac(g.id)));
     view.querySelectorAll('[data-mnfp]').forEach(b => b.onclick = () => this.setPiece(b.dataset.mnfp));
-    const real = document.getElementById('mnReal'); if (real) real.onclick = () => { this.setPrac(g.id, false); this.again(); };
+    const real = document.getElementById('mnReal'); if (real) real.onclick = () => { if (this.fresh()) return; this.setPrac(g.id, false); this.again(); };
     view.querySelectorAll('.mnans').forEach(b => b.onclick = () => this.take(b.dataset.ans));
     const ag = document.getElementById('mnAgain'); if (ag) ag.onclick = () => this.again();
+    view.querySelectorAll('[data-mninfo]').forEach(b => b.onclick = () => this.infoOpen());
+    view.querySelectorAll('[data-mninfox]').forEach(b => b.onclick = () => this.infoClose());
+    if (ag && this.fresh()) setTimeout(() => { const a = document.getElementById('mnAgain'); if (a) a.classList.remove('arming'); }, this.WAIT);
     const p = document.querySelector('#mnb .mnpc'); if (p) p.dataset.pid = G.pid;
     // Find the square: a tap on the board is the answer, read from where it lands (a mouse answers as its button goes
     // down, a finger as it lifts, so a finger that only scrolls the page answers nothing)
@@ -650,6 +738,7 @@ document.addEventListener('keydown', e => {
   const fresh = Mini.press(e), now = performance.now(), code = e.code || e.key;
   if (code !== 'KeyR' && fresh){ Mini.other = now; clearTimeout(Mini.reT); }
   if (e.key === 'Escape' && Mini.sheetIsOpen()){ e.preventDefault(); Mini.sheetClose(); return; }
+  if (e.key === 'Escape' && Mini.infoOn){ e.preventDefault(); Mini.infoClose(); return; }
   if (S.view === 'mini' && S.mini === 'learn'){ if (!(e.metaKey || e.ctrlKey || e.altKey || Nav.sheet())) Squares.key(e, fresh); return; }      // the trainer has its own keys
   if (S.view !== 'mini' || !S.mini || !S.mg || e.metaKey || e.ctrlKey || e.altKey || Nav.sheet()) return;
   const t = e.target, tag = t && t.tagName ? t.tagName : '';
@@ -662,6 +751,13 @@ document.addEventListener('keydown', e => {
   if (c){ e.preventDefault(); Mini.take(c); }
 }, true);
 document.addEventListener('keyup', e => Mini.release(e), true);
+// the stage is measured again whenever the screen changes (a phone turned, the browser's bars, the keyboard), and the
+// plate's type whenever a font arrives
+(() => { const again = () => { if (S.view === 'mini' && S.mini) Mini.fit(); };
+  addEventListener('resize', again); addEventListener('orientationchange', again); if (window.visualViewport) visualViewport.addEventListener('resize', again);
+  PHONE.addEventListener('change', () => { if (S.view === 'mini' && S.mini) render(); });
+  const cap = () => { Mini.caps = {}; Mini.cap(); again(); };
+  if (document.fonts){ if (document.fonts.ready) document.fonts.ready.then(cap); if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', cap); } })();
 window.addEventListener('blur', () => { Mini.keys = {}; });
 // the settings' sheet: a tap outside it or on its cross closes it; its rows are the dock's own controls
 document.getElementById('mnSheet').addEventListener('click', e => {

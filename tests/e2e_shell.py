@@ -19,9 +19,10 @@ with sync_playwright() as p:
     b = launch(p)
     ctx = b.new_context(viewport={'width': 1280, 'height': 900})
     pg = ctx.new_page(); hook(pg); pg.goto(URL); pg.wait_for_timeout(1000)
-    tabs = [t.split('\n')[0].strip() for t in pg.locator('.tabs button').all_inner_texts()]
-    # the house player's: eight, Endings beside the Sandbox, the mini games after Train, Social before the Shop
-    print('tabs:', tabs); assert tabs[:3] == ['Home', 'Sandbox', 'Endings'] and tabs[3].startswith('Train') and tabs[4:] == ['Mini games', 'Your games', 'Social', 'Shop']      # Home (the course) comes first
+    tabs = [t.split('\n')[0].strip() for t in pg.locator('.tabs button[data-view]').all_inner_texts()]
+    # the house player's: nine, Endings beside the Sandbox, the mini games after Train, Analysis after Your games, Social before the Shop
+    print('tabs:', tabs); assert tabs[:3] == ['Home', 'Sandbox', 'Endings'] and tabs[3].startswith('Train') and tabs[4:] == ['Mini games', 'Your games', 'Analysis', 'Social', 'Shop']      # Home (the course) comes first
+    assert not pg.locator('#moreBtn').is_visible(), 'More is a phone\'s'
 
     # no colour switch: the header is the brand and the player's corner, and every tab holds both books
     assert pg.locator('.top .sidesw, #brandKick, [data-side]').count() == 0, 'no White/Black switch'
@@ -162,7 +163,7 @@ with sync_playwright() as p:
             words: [...document.querySelectorAll('.gearw,.mew')].filter(vis).map(e => e.textContent), pageW: Math.round(mr.width), var: getComputedStyle(document.documentElement).getPropertyValue('--side-w').trim()}; })(),
         topPics: tabs.filter(vis).every(b => vis(b.querySelector('.ti'))),
         ring: getComputedStyle(lv).backgroundImage.includes('conic-gradient'), num: getComputedStyle(lv).color, ink: getComputedStyle(document.body).color}; })()"""
-    for w in (320, 360, 390, 430, 480, 521, 600, 641, 700, 761, 1000, 1179, 1180, 1280, 1536, 1920):   # phone, tablet, desktop
+    for w in (320, 360, 390, 430, 480, 521, 600, 641, 700, 761, 861, 1000, 1060, 1179, 1180, 1280, 1536, 1920):   # phone, tablet, desktop
         wide = w >= 1180      # the header is a sidebar
         hc = b.new_context(viewport={'width': w, 'height': 800}); lp = hc.new_page(); hook(lp); lp.goto(URL + '#b.drill'); lp.wait_for_timeout(800)
         lp.evaluate(SEED); lp.wait_for_timeout(400); lp.evaluate("document.querySelectorAll('#lvup,.lvfloat').forEach(e => e.remove())")
@@ -176,12 +177,13 @@ with sync_playwright() as p:
             print('  sidebar:', sd)
             assert sd['fixed'] and sd['tall'] == 800 and 200 <= sd['w'] <= 260 and sd['var'] == f"{sd['w']}px" and sd['order'] and sd['inside'] and sd['clear'] and sd['noScroll'] and sd['column'] and sd['pics'], (w, sd)
             assert sd['words'] == ['Day streak', 'Settings', 'Help'] and (sd['pageW'] >= w - sd['w'] - 100 or sd['pageW'] >= 1500), (w, 'the page takes the rest of the screen', sd)
-            lp.set_viewport_size({'width': w, 'height': 620}); lp.wait_for_timeout(250)      # a short laptop screen: still nothing to scroll to
-            sh = lp.evaluate(LAYOUT)['side']; assert sh['noScroll'] and sh['inside'] and sh['order'] and not lp.evaluate(LAYOUT)['over'], (w, 'at 620 tall', sh)
+            for tall in (900, 768, 700, 620):      # a tall screen, a laptop's, a short one: still nothing to scroll to
+                lp.set_viewport_size({'width': w, 'height': tall}); lp.wait_for_timeout(250)
+                sh = lp.evaluate(LAYOUT)['side']; assert sh['noScroll'] and sh['inside'] and sh['order'] and not lp.evaluate(LAYOUT)['over'], (w, f'at {tall} tall', sh)
             lp.set_viewport_size({'width': w, 'height': 800}); lp.wait_for_timeout(200)
         else:
             assert m['gearAboveTabs'] and not sd['fixed'] and sd['var'] == '0px' and not sd['words'], (w, m)
-            assert m['topPics'] == (w >= 950 or w <= 640), (w, 'between a tablet and the sidebar a tab has its picture beside its name; narrower, the names alone, and on a phone the bar\'s pictures')
+            assert m['topPics'] == (w >= 1060 or w <= 640), (w, 'between a tablet and the sidebar a tab has its picture beside its name; narrower, the names alone, and on a phone the bar\'s pictures')
         # a wide screen has all five of the player's things; a phone that is signed in has four (the account's picture
         # stands in for the gear, and Settings is a button in the sheet it opens), which leaves room for the name. Help
         # stands beside them wherever it fits; where it doesn't, it is a button in Settings
@@ -227,26 +229,26 @@ with sync_playwright() as p:
         # on a phone the sections are a bar along the bottom of the screen: a picture and a name each, big enough for a
         # thumb, no name cut short, the coach and the end of the page clear of it; wider, they are in the header
         lp.evaluate("go('course')"); lp.wait_for_timeout(250)    # a page long enough to scroll (the Drill page with nothing on the board is one screen on a phone)
-        bar = lp.evaluate("""(() => { pageTo(0); const R = e => e.getBoundingClientRect(), t = document.querySelector('.tabs'), tr = R(t), hr = R(document.querySelector('.top')), items = [...t.querySelectorAll('button:not([hidden])')];
+        bar = lp.evaluate("""(() => { pageTo(0); const R = e => e.getBoundingClientRect(), t = document.querySelector('.tabs'), tr = R(t), hr = R(document.querySelector('.top')), items = [...t.querySelectorAll('button:not([hidden])')].filter(x => R(x).width > 0);
           Coach.say('A word from the coach.'); const co = R(document.getElementById('coach') || document.querySelector('.coach'));
           pageTo(pager().scrollHeight); const foot = R(document.getElementById('foot')), tr2 = R(t);
           return {fixed: getComputedStyle(t).position === 'fixed', atBottom: Math.abs(tr.bottom - innerHeight) <= 1, inHeader: tr.bottom <= hr.bottom + 2 && tr.top >= hr.top,
             // the phone's shell: the document never scrolls (the page scrolls inside .app), so the bar is where it was after a scroll to the end
             still: tr2.top === tr.top && tr2.left === tr.left && tr2.width === tr.width && tr2.height === tr.height, scrolled: pageY() > 0, docFixed: document.documentElement.scrollHeight <= innerHeight + 1 && scrollY === 0,
             barW: tr.width, zoom: document.querySelector('meta[name=viewport]').content, touch: getComputedStyle(document.documentElement).touchAction,
-            w: Math.min(...items.map(x => R(x).width)), h: Math.min(...items.map(x => R(x).height)), pics: items.every(x => R(x.querySelector('.ti')).width > 0),
+            w: Math.min(...items.map(x => R(x).width)), h: Math.min(...items.map(x => R(x).height)), pics: items.every(x => R(x.querySelector('.ti')).width > 0), n: items.length, more: !!items.find(x => x.id === 'moreBtn'),
             cut: items.filter(x => x.querySelector('.tl').scrollWidth > x.clientWidth + 1).length, sel: items.filter(x => x.getAttribute('aria-selected') === 'true').length,
             dot: (() => { const d = document.getElementById('drillDot'); if (d.hidden) return true; const r = R(d), b = R(d.parentElement); return r.left >= b.left && r.right <= b.right && r.top >= tr.top - 1; })(),
             coachClear: co.bottom <= tr.top + 1, footClear: foot.bottom <= tr.top + 1}; })()""")
         if w <= 640:
-            # (eight tabs: 44 wide each from 360px, and the house's least, 40, on the narrowest phones)
-            assert bar['fixed'] and bar['atBottom'] and not bar['inHeader'] and bar['w'] >= (44 if w >= 360 else 40) and bar['h'] >= 44 and bar['pics'] and not bar['cut'] and bar['sel'] == 1 and bar['dot'], (w, bar)
+            # (four tabs and More: nine names under nine pictures were sent back as too congested; a fifth of the screen each)
+            assert bar['fixed'] and bar['atBottom'] and not bar['inHeader'] and bar['n'] == 5 and bar['more'] and bar['w'] >= 56 and bar['h'] >= 44 and bar['pics'] and not bar['cut'] and bar['sel'] == 1 and bar['dot'], (w, bar)
             assert bar['coachClear'] and bar['footClear'], (w, 'the coach and the end of the page stay clear of the bar', bar)
             assert bar['docFixed'] and bar['scrolled'] and bar['still'] and bar['barW'] == w, (w, 'the page scrolls inside the app, the document and the bar stay put, and the bar is as wide as the screen', bar)
             assert 'user-scalable=no' in bar['zoom'] and 'maximum-scale=1' in bar['zoom'] and bar['touch'] == 'pan-x pan-y', (w, 'no zoom on a touch screen', bar)
             if w == 390: lp.screenshot(path=out + 's_bar_390.png')
         else:
-            assert not bar['fixed'] and bar['inHeader'] and bar['pics'] == (w >= 950) and bar['sel'] == 1 and bar['dot'], (w, 'wider than a phone the tabs are in the header (a sidebar from 1180px), with their pictures from 950px', bar)
+            assert not bar['fixed'] and bar['inHeader'] and not bar['more'] and bar['pics'] == (w >= 1060) and bar['sel'] == 1 and bar['dot'], (w, 'wider than a phone the tabs are in the header (a sidebar from 1180px), with their pictures from 1060px', bar)
         hc.close()
 
     # ---- three coaches: the face and the name change, the words do not

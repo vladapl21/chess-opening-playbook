@@ -181,12 +181,12 @@ with sync_playwright() as p:
     assert got == [4, 21, 2, 3], ('the higher count of each stands', got)
     # the other two games keep theirs the same way (Follow the piece counts its four pieces), and Play as, Colour flash and
     # Miss effects are settings
-    a.evaluate("(() => { const F = Mini.st('find'); F.n = 2; F.ok = 1; F.best = 13; F.row = 7; F.at = 1700000006000; F.r = Array(64).fill(0); F.w = Array(64).fill(0); F.w[63] = 2; const P = Mini.st('follow'); P.n = 5; P.ok = 3; P.best = 17; P.row = 9; P.at = 1700000007000; P.r = [6, 4, 2, 5]; P.w = [1, 0, 3, 0]; Prog.save(); setSetting('mv', 'b'); setSetting('mf', true); setSetting('mx', false); })()"); a.wait_for_timeout(1200)
-    got = bp.evaluate("(() => { const F = Mini.rd('find'), P = Mini.rd('follow'); return [F.best, F.w[63], P.best, P.r, P.w, SET.mv, Mini.view(), mgXP(Prog.d), SET.mf, SET.mx, Mini.calm()]; })()"); print('the other mini games and their settings on the other device:', got)
-    assert got == [13, 2, 17, [6, 4, 2, 5], [1, 0, 3, 0], 'b', 'b', 6 * bp.evaluate('XP.mini'), True, False, True], ('the records, Play as, Colour flash on and Miss effects off', got)
+    a.evaluate("(() => { const F = Mini.st('find'); F.n = 2; F.ok = 1; F.best = 13; F.row = 7; F.at = 1700000006000; F.r = Array(64).fill(0); F.w = Array(64).fill(0); F.w[63] = 2; const P = Mini.st('follow'); P.n = 5; P.ok = 3; P.best = 17; P.row = 9; P.at = 1700000007000; P.r = [6, 4, 2, 5]; P.w = [1, 0, 3, 0]; Prog.save(); setSetting('mv', 'b'); setSetting('mf', true); setSetting('mx', false); setSetting('hv', false); })()"); a.wait_for_timeout(1200)
+    got = bp.evaluate("(() => { const F = Mini.rd('find'), P = Mini.rd('follow'); return [F.best, F.w[63], P.best, P.r, P.w, SET.mv, Mini.view(), mgXP(Prog.d), SET.mf, SET.mx, Mini.calm(), SET.hv]; })()"); print('the other mini games and their settings on the other device:', got)
+    assert got == [13, 2, 17, [6, 4, 2, 5], [1, 0, 3, 0], 'b', 'b', 6 * bp.evaluate('XP.mini'), True, False, True, False], ('the records, Play as, Colour flash on, Miss effects off and Vibration off', got)
     bp.evaluate("(() => { const P = Mini.st('follow'); P.best = 12; P.w[2] = 1; P.w[3] = 2; Prog.save(); setSetting('mv', 'x'); setSetting('mf', false); })()"); bp.wait_for_timeout(1200)
-    got = a.evaluate("(() => { const P = Mini.rd('follow'); return [P.best, P.w, SET.mv, SET.mf, SET.mx]; })()")
-    assert got == [17, [1, 0, 3, 2], 'x', False, False] and stored()['mg']['follow']['best'] == 17, ('the higher count of each piece, the newer setting', got)
+    got = a.evaluate("(() => { const P = Mini.rd('follow'); return [P.best, P.w, SET.mv, SET.mf, SET.mx, SET.hv]; })()")
+    assert got == [17, [1, 0, 3, 2], 'x', False, False, False] and stored()['mg']['follow']['best'] == 17, ('the higher count of each piece, the newer setting', got)
     # ---- Follow the piece's piece with a record of its own, Practice, and the board's trainer (app/squares.js): the piece
     # and Practice are settings; a step of the trainer passed on one device is passed on both, and its squares' levels
     # are the copy's that was played last, lower or not

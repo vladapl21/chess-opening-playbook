@@ -380,19 +380,52 @@ L('gr-b6', 'gr-setup', 'Owen Defense', 'E-pawn two squares, bishop in front of t
         ('gr-b6-d5', 'D-pawn two squares', 'd4 b6 e4 Bb7 Bd3 d5 e5 e6 c3 c5 Nf3 c4 Bc2 b5 O-O'),
         ('gr-b6-d6', 'Small d-pawn move', 'd4 b6 e4 Bb7 Bd3 d6 c4 Nd7 Nc3 e6 Nf3 Be7 O-O Ngf6 Re1')],
   why='Black aims a bishop at your e-pawn\'s square. Take the middle with both pawns and guard the e-pawn with the bishop.', outcome='A big center')
-L('gr-e5', 'gr-gambit', 'Englund Gambit', 'Take the pawn, knight out; the bishop meets the queen', 'common',
-  'd4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 Qb4+ Nc3 Qxb2 Bd2 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1',
-  alts=[('gr-e5-d6', 'Hartlaub-Charlick Gambit', 'd4 e5 dxe5 d6 Nf3 Nc6 Bg5'),
+L('gr-e5', 'gr-gambit', 'Englund Gambit', 'Guard the pawn twice; when the queen grabs, the knight comes out, never the bishop', 'common',
+  'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nh6 e6 fxe6 Nxe6+ dxe6 Nc3+ Ke7 Nxa2',
+  alts=[('gr-e5-ke8', 'King steps out of check', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nh6 e6 fxe6 Nxe6+ Ke8 Ndxc7+'),
+        ('gr-e5-qa5', 'Queen steps back', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Qa5 Qxa5'),
+        ('gr-e5-nge7', 'King\'s knight tucked in', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Nge7 Nxc7+'),
+        ('gr-e5-qa5v2', 'Queen steps back on move 9', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qa5 Qxa5 Nxa5 Nxc7+'),
+        ('gr-e5-f6v6', 'Small f-pawn move', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nh6 e6 f6 exd7'),
+        ('gr-e5-d6', 'Hartlaub-Charlick Gambit', 'd4 e5 dxe5 d6 Nf3 Nc6 Bg5'),
+        ('gr-e5-bxc3', 'Bishop takes the knight', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Bxc3 Rxb2 Bxb2 Qb1'),
+        ('gr-e5-ke8v2', 'King steps aside', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Ke8 Nxc7+'),
+        ('gr-e5-qb6', 'Queen steps back on move 6', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Qb6 Nd5'),
+        ('gr-e5-f6v7', 'Small f-pawn move on move 11', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 f6 Nf7+'),
+        ('gr-e5-nge7v2', 'King\'s knight tucked in on move 9', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Nge7 Nxc7+'),
+        ('gr-e5-kd8', 'King steps aside on move 9', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Kd8 Qg5+ f6 Qxg7'),
+        ('gr-e5-bc3', 'Bishop slides over', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4 Bxb4 Nxb4'),
+        ('gr-e5-bc3qd2', 'Bishop slides over, then queen comes out', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4 Qd2 Bxc3 Qxc3 Qc1#'),
         ('gr-e5-f6', 'Soller Gambit', 'd4 e5 dxe5 f6 e4 fxe5 Qh5+ g6 Qxe5+ Qe7 Qxh8 Qxe4+ Ne2'),
         ('gr-e5-d6v2', 'Small d-pawn move', 'd4 e5 dxe5 Nc6 Nf3 d6 Bg5 Be7 Bxe7 Qxe7 exd6 cxd6 Nc3 Nf6 e3'),
-        ('gr-e5-f6gxf6', 'Small f-pawn move, then pawn takes back', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 f6 exf6 gxf6 Bh4 d6 e3 Bg4 Be2'),
-        ('gr-e5-f6nxf6', 'Small f-pawn move, then knight takes back', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 f6 exf6 Nxf6 Nc3 h6 Nd5 Qd6 Nxf6+ gxf6 Qxd6 Bxd6 Bxf6'),
+        ('gr-e5-f6v4', 'Small f-pawn move on move 4', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 f6 exf6 Nxf6 e3 d6 Bb5 Bd7 O-O'),
         ('gr-e5-f6v2', 'Soller Gambit Deferred', 'd4 e5 dxe5 Nc6 Nf3 f6 Bf4 fxe5 Nxe5 Nxe5 Bxe5 d6 Bg3 Nf6 e3'),
         ('gr-e5-d5', 'D-pawn two squares', 'd4 e5 dxe5 d5 e4 d4 Nf3 Nc6 Bb5 Bd7 O-O a6 Bxc6 Bxc6 Re1'),
         ('gr-e5-bc5', 'Felbecker Gambit', 'd4 e5 dxe5 Nc6 Nf3 Bc5 Nc3 d6 Bf4 Bg4 e3 Bxf3 Qxf3 dxe5 Bb5'),
         ('gr-e5-qe7', 'Queen comes out', 'd4 e5 dxe5 Qe7 Nc3 Qxe5 Nf3 Qf6 Bg5 Qg6 e4 h6 Bh4 Bb4 Bd3'),
-        ('gr-e5-bc5v2', 'Bishop aims at f2', 'd4 e5 dxe5 Bc5 Nc3 Nc6 Bf4 Nge7 e3 Ng6 Bg3 Ngxe5 f4 Ng6 Nf3')],
-  why='A pawn for a trap: the queen checks and takes your b-pawn. One bishop move beforehand turns the trap around.', outcome='A pawn up, often much more')
+        ('gr-e5-bc5v2', 'Bishop aims at f2', 'd4 e5 dxe5 Bc5 Nc3 Nc6 Bf4 Nge7 e3 Ng6 Bg3 Ngxe5 f4 Ng6 Nf3'),
+        ('gr-e5-bd7', 'Bishop beside the queen', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nh6 e6 fxe6 Nxe6+ dxe6 Nc3+ Bd7 Qxd7#')],
+  why='A pawn for a trap: the queen checks, takes your b-pawn and hits the rook. The bishop that hits her back walks into a pin. The knight guards the rook instead, and then your rook and both knights go after her and the king.', outcome='The queen is won')
+L('gr-e5m', 'gr-gambit', 'Englund Gambit: the knight takes your pawn', 'Queen at the knight, then two knight sacrifices open the rook\'s file', 'common',
+  'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nxe5 Qc3 f6 Ne6+ dxe6 Qxc7+ Ke8 Nxf6+ Nxf6 Rd8#',
+  alts=[('gr-e5m-ke8', 'King steps out of check', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nxe5 Qc3 f6 Ne6+ Ke8 Nexc7+'),
+        ('gr-e5m-d6', 'Small d-pawn move', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nxe5 Qc3 d6 Qxc7+'),
+        ('gr-e5m-c6', 'Small c-pawn move', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nxe5 Qc3 c6 Qxe5'),
+        ('gr-e5m-nc6', 'Knight steps back', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nxe5 Qc3 Nc6 Nxf7+')],
+  why='Black wins the pawn back and guards f7 with one move. The knight is tied to that job, so the queen hits it, and when a pawn comes to help, two knight checks clear the file to the king.', outcome='Mate on the back row')
+L('gr-e5n', 'gr-gambit', 'Englund Gambit: the knight raid', 'Knight guards the c-pawn; the rook hits the queen before you take anything', 'common',
+  'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 c5 Rb1 Qa3 Ndb5 Qa5 a3 a6 axb4 cxb4 Ra1 Qb6 Nd5',
+  alts=[('gr-e5n-bc5', 'Bishop aims at f2', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 Bc5 Rb1'),
+        ('gr-e5n-axb5', 'Pawn takes the knight', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 c5 Rb1 Qa3 Ndb5 Qa5 a3 a6 axb4 axb5 bxa5'),
+        ('gr-e5n-d6', 'Small d-pawn move', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 d6 Rb1'),
+        ('gr-e5n-qd8', 'Queen steps back', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 c5 Rb1 Qa3 Ndb5 Qa5 a3 a6 axb4 cxb4 Ra1 Qd8 Nd5'),
+        ('gr-e5n-nxc2', 'Knight takes the pawn with check', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 Nxc2+ Nxc2 Bb4 Nxb4 Qxb4 e3'),
+        ('gr-e5n-qb6', 'Queen steps back on move 11', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 c5 Rb1 Qa3 Ndb5 Qa5 a3 a6 axb4 Qb6 bxc5'),
+        ('gr-e5n-nxc2v2', 'Knight takes the pawn with check on move 10', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 c5 Rb1 Qa3 Ndb5 Qa5 a3 Nxc2+ Qxc2'),
+        ('gr-e5n-nxc2v3', 'Knight takes the pawn with check on move 8', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 c5 Rb1 Nxc2+ Nxc2 Qxb1 Qxb1'),
+        ('gr-e5n-nc6', 'Knight steps back', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 c5 Rb1 Qa3 Ndb5 Qa5 a3 Nc6 Nd5'),
+        ('gr-e5n-na6', 'Knight steps back on move 10', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 c5 Rb1 Qa3 Ndb5 Qa5 a3 Na6 Nd5')],
+  why='Black\'s knight jumps in beside the queen and threatens a check that wins your rook. Guard the pawn, then use the same in-between rook move twice: each time it sends the queen away first.', outcome='A piece up')
 L('gr-f5', 'gr-gambit', 'Dutch Defense: the bishop comes out', 'The bishop goes at the knight\'s square; two mates wait on the diagonal', 'common',
   'd4 f5 Bg5 h6 Bh4 g5 e3 gxh4 Qh5#',
   alts=[('gr-f5-nf6', 'King\'s knight out', 'd4 f5 Bg5 Nf6 Bxf6 gxf6 e4 fxe4 Qh5#'),
@@ -540,17 +573,39 @@ n('d4 f5 Bg5 h6 Bh4 g5 e3 gxh4 Qh5#', 'Mate', 'The f-pawn and the g-pawn both le
 n('d4 f5 Bg5 Nf6 Bxf6', 'Take the knight', 'Whichever pawn takes back, the pawns in front of Black\'s king are loosened.')
 n('d4 f5 Bg5 Nf6 Bxf6 gxf6 e4', 'E-pawn two squares', 'It offers a pawn. If the f-pawn takes it, the queen gives mate on the diagonal it opened.', ['key'], arrows=['d1h5r'])
 n('d4 f5 Bg5 Nf6 Bxf6 gxf6 e4 fxe4 Qh5#', 'Mate', 'The king has no square, and nothing can block.', ['key'])
-n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bg5', 'Bishop hits the queen', 'She has to move again. If she checks and takes your b-pawn, she is walking into a net.', ['key'])
-n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 Qb4+ Nc3', 'Block with the knight', 'Let the b-pawn go: the queen that takes it will be short of squares.', ['key'])
-n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 Qb4+ Nc3 Qxb2 Bd2', 'Bishop steps back', 'It guards the knight, and your rook is about to hit the queen.', ['key'])
-n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 Qb4+ Nc3 Qxb2 Bd2 Bb4 Rb1', 'Rook hits the queen', 'She has one square.')
-n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 Qb4+ Nc3 Qxb2 Bd2 Bb4 Rb1 Qa3 Nd5', 'Knight into the middle', 'It hits the bishop, and it threatens to take the c-pawn with a check that also hits the rook.', ['key'], arrows=['d5b4r', 'd5c7r'])
-n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 Qb4+ Nc3 Qxb2 Bd2 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2', 'Queen takes back', 'The knight\'s threat is still there.')
-n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 Qb4+ Nc3 Qxb2 Bd2 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1', 'Rook steps aside', 'Out of the queen\'s reach. The knight\'s check is still coming.')
-n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 Qb4+ Nc3 Qxb2 Bd2 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Qa5 Qxa5', 'Trade queens', 'With the queens off, nothing stops the knight.')
-n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 Qb4+ Nc3 Qxb2 Bd2 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Qa5 Qxa5 Nxa5 Nxc7+', 'Knight takes with check', 'King and rook at once.', ['key'])
-n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 Qb4+ Nc3 Qxb2 Bd2 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Qa5 Qxa5 Nxa5 Nxc7+ Kd8 Nxa8', 'Take the rook', 'A rook up.')
-n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bg5 Qb4+ Nc3 Qxb2 Bd2 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Qa5 Qxa5 Nxa5 Nxc7+ Kd8 Nxa8 b6 e3', 'E-pawn one square', 'Develop and castle. You are far ahead.')
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5', 'Knight into the middle', 'It hits the bishop, and it threatens to take the c-pawn with a check that also hits the rook.', ['key'], arrows=['d5b4r', 'd5c7r'])
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2', 'Queen takes back', 'The knight\'s threat is still there.')
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2', 'Queen takes the a-pawn', 'The last grab. She hits your rook once more.')
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1', 'Rook to the middle file', 'Out of the queen\'s reach, and behind your queen on the file Black\'s king is about to step onto. The knight\'s check is still coming.', ['key'], arrows=['d5c7r'])
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8', 'King guards the c-pawn', 'It stops the knight\'s check, and it stands on the file of your queen and rook.')
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5', 'Second knight, second fork', 'This one aims at f7, where it would hit king and rook again. Black can\'t cover everything.', ['key'], arrows=['g5f7r'], circles=['f7r'])
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nh6', 'Knight guards f7', 'From the edge of the board. The file in front of the king is still shut by Black\'s own pawn.')
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nh6 e6', 'E-pawn offers itself', 'It hits two pawns at once to pull one of them off its file. Whichever takes, a knight sacrifice opens the file to the king.', ['key'], arrows=['e6d7r', 'e6f7r'])
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nh6 e6 fxe6 Nxe6+', 'Knight takes with check', 'A knight for the open file. The pawn in front of the king has to take it.', ['key'])
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nh6 e6 fxe6 Nxe6+ dxe6 Nc3+', 'Knight drops back with check', 'It steps off the file, so your queen gives check, and it lands on Black\'s queen. The king has to move and the queen is yours.', ['key'], arrows=['d2d8r', 'c3a2r'])
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nh6 e6 fxe6 Nxe6+ dxe6 Nc3+ Ke7 Nxa2', 'Take the queen', 'A queen for a knight and a pawn.')
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nh6 e6 fxe6 Nxe6+ dxe6 Nc3+ Bd7 Qxd7#', 'Mate', 'The bishop blocked the check. The queen takes it with the rook behind her.', ['key'])
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nxe5', 'Knight takes the pawn', 'It wins the pawn back and guards f7 from there.')
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nxe5 Qc3', 'Queen hits the knight', 'The knight can\'t leave: it is all that guards f7. And the queen threatens to take the c-pawn with check.', ['key'], arrows=['c3e5r', 'c3c7r'])
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nxe5 Qc3 f6', 'F-pawn guards the knight', 'It also hits your knight. Don\'t move it away.')
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nxe5 Qc3 f6 Ne6+', 'Knight check', 'A sacrifice to open the file your rook stands on. The pawn has to take.', ['key'])
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nxe5 Qc3 f6 Ne6+ dxe6 Qxc7+', 'Queen takes with check', 'The king has one square.', ['key'])
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nxe5 Qc3 f6 Ne6+ dxe6 Qxc7+ Ke8 Nxf6+', 'Knight takes with check', 'Your own knight stood in the rook\'s way. It leaves with a check, so Black has no time to cover the back row.', ['key'], arrows=['d1d8r'])
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Bxd2+ Qxd2 Qxa2 Rd1 Kd8 Ng5 Nxe5 Qc3 f6 Ne6+ dxe6 Qxc7+ Ke8 Nxf6+ Nxf6 Rd8#', 'Mate', 'The rook lands beside the king with the queen guarding it.', ['key'])
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4', 'Knight raids', 'It threatens to take your c-pawn with a check that hits the rook.')
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4', 'Knight guards the c-pawn', 'The fork is covered. From here the knight can jump at the queen.', ['key'], arrows=['d4c2g'])
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 c5', 'C-pawn hits your knight', 'If the knight leaves, the fork on your c-pawn is back.')
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 c5 Rb1', 'Rook hits the queen first', 'An in-between move. The queen has to go, and then your rook is no longer hanging when the knight moves.', ['key'], arrows=['b1b2r'])
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 c5 Rb1 Qa3 Ndb5', 'Knight hits the queen', 'Out of the pawn\'s reach and onto the queen. Now it is your knight that threatens the check on the c-pawn, king and rook at once.', ['key'], arrows=['b5a3r', 'b5c7r'])
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 c5 Rb1 Qa3 Ndb5 Qa5 a3', 'A-pawn hits the knight', 'It has no good way back: if it retreats, your other knight jumps into the middle and uncovers the bishop on the queen.', ['key'])
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 c5 Rb1 Qa3 Ndb5 Qa5 a3 Na6 Nd5', 'Knight into the middle', 'It uncovers your bishop on the queen, and two knights now aim at the same check.', ['key'], arrows=['d2a5r', 'd5c7r', 'b5c7r'])
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 c5 Rb1 Qa3 Ndb5 Qa5 a3 Nc6 Nd5', 'Knight into the middle', 'It uncovers your bishop on the queen, and two knights now aim at the same check.', ['key'], arrows=['d2a5r', 'd5c7r', 'b5c7r'])
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 c5 Rb1 Qa3 Ndb5 Qa5 a3 a6', 'A-pawn hits your knight', 'The last trick: after the trade on the b-file both your knights will be attacked.')
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 c5 Rb1 Qa3 Ndb5 Qa5 a3 a6 axb4', 'Take the knight', 'A piece up. Black takes back and hits your second knight as well.')
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 c5 Rb1 Qa3 Ndb5 Qa5 a3 a6 axb4 cxb4 Ra1', 'Rook hits the queen again', 'The same in-between move. She has to leave, and then the a-pawn can\'t take your knight: your rook would take the rook behind it.', ['key'], arrows=['a1a5r', 'a1a8g'])
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Nd4 c5 Rb1 Qa3 Ndb5 Qa5 a3 a6 axb4 cxb4 Ra1 Qb6 Nd5', 'Knight hits the queen', 'It gets away from the pawn with a threat, and both knights aim at the check on the c-pawn.', ['key'], arrows=['d5b6r', 'd5c7r', 'b5c7r'])
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4 Bxb4', 'Bishop takes?', 'It gets out of the pin. Black\'s knight takes back with a new threat.', ['warn'])
+n('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4 Bxb4 Nxb4', 'Knight takes back', 'The rook in the corner still hangs, and the knight threatens a check on the c-pawn that hits king and rook. The game is lost in seven moves.')
 # the other side's moves that start a named line
 n('d4 Nc6', 'Mikenas Defense')
 n('d4 b6', 'English Defense')

@@ -244,7 +244,7 @@ CH_META = {
     headline='Rare first moves, <em>ready answers</em>.',
     lede='A pawn offered for a trap, the f-pawn pushed in front of the king, a fianchetto before anything else. Each has one idea to know, and two of them end in a mate before move ten.',
     facts=[dict(big='1 in 4', text='who play the Dutch chase your bishop with the h-pawn, and three in four of those are mated two moves later', alert=True),
-           dict(big='half', text='of Englund Gambit players bring the queen out to check and grab your b-pawn. One bishop move first turns that around.'),
+           dict(big='half', text='of Englund Gambit players bring the queen out to check and grab your b-pawn. The knight comes out, never the bishop, and she is chased across the board.'),
            dict(big='3', text='pawns in the middle against the fianchetto')],
     notes=[]),
 }

@@ -1,0 +1,35 @@
+/* The Analysis tab's card (app/lab.js): the book at the position on the board. Rows in Train's own look: a piece, the
+   move in words with the name it starts, how often it is played, how many lines go on from it and how well they are known. */
+.labcard{display:grid;gap:8px;padding:14px 14px 12px}
+.labhd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:2px}
+.labside{display:inline-flex;align-items:center;gap:8px;font-size:14.5px} .labside .pico{width:26px;height:26px;padding:2px;border-radius:var(--r-1);background:var(--surface-2)}
+.labh{display:flex;align-items:baseline;gap:8px;margin:8px 0 0;font:700 12px/1.2 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.labh small{font:600 12px/1 var(--f-body);letter-spacing:0;text-transform:none;opacity:.8}
+.labrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto auto;align-items:center;gap:10px;width:100%;min-height:46px;padding:6px 8px 6px 10px;box-sizing:border-box;border:0;border-radius:var(--r-2);background:var(--surface-2);
+  color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.labrow:active{transform:translateY(1px)}
+@media (hover:hover){ .labrow:hover{background:var(--accent-soft)} }
+.labrow.me{background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--arr-g)}
+.labrow .pico{width:28px;height:28px}
+.labrow:is(.var,.line){grid-template-columns:minmax(0,1fr) auto auto auto} .labrow.out{grid-template-columns:minmax(0,1fr) auto}
+.labl{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0;font-weight:650;font-size:14.5px;line-height:1.25}
+.labl .ntag{max-width:100%;margin-left:0;white-space:normal;overflow-wrap:anywhere;font-style:normal;font-weight:600;font-size:12.5px;color:var(--accent)} .labl .named{color:var(--accent)}
+.labl > *{min-width:0;max-width:100%}
+.labrow.out{background:none;box-shadow:inset 0 0 0 1px var(--line)}
+.labq{min-width:38px;text-align:right;font-weight:700;font-size:14px}
+.labn{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.labrow .trnmeter{width:54px}
+.labst{width:10px;height:10px;border-radius:50%;background:var(--line)} .labst.s-solid{background:var(--arr-g)} .labst.s-learn{background:var(--oro)} .labst.s-slip{background:var(--arr-r)}
+.labwhy{margin:0 0 2px;padding-left:44px;font-size:13.5px;color:var(--muted)}
+.labmore{display:grid;gap:8px} .labmore summary{display:flex;align-items:center;min-height:40px;padding:0 10px;font-weight:650;font-size:13.5px;color:var(--accent);cursor:pointer;list-style:none}
+.labmore summary::-webkit-details-marker{display:none} .labmore[open] summary{color:var(--muted)}
+.labmore > .labrow{margin-top:8px}
+.labout{margin:4px 0;font-size:14.5px;line-height:1.4}
+.labcard.off{box-shadow:inset 0 0 0 1.5px var(--oro)}
+.sgrid.lab #engcard[hidden]{display:none}
+@media (max-width:640px){
+  .labrow{grid-template-columns:auto minmax(0,1fr) auto auto;min-height:50px} .labrow .labn,.labrow .trnmeter{display:none}
+  .labrow.var{grid-template-columns:minmax(0,1fr) auto auto auto} .labrow.line{grid-template-columns:minmax(0,1fr) auto auto auto} .labrow.out{grid-template-columns:minmax(0,1fr) auto} .labrow:is(.var,.line) .labn{display:inline}
+  .labwhy{padding-left:12px}
+}
+.labnote{margin:4px 10px;font-size:12.5px;color:var(--muted)}

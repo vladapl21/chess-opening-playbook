@@ -333,7 +333,7 @@ try:
             assert row == [True, True, 'none', True, True], (w, row)
             ph.tap('.mnlearn'); ph.wait_for_timeout(500); hush(ph, 0)
             SMALL = "[...document.querySelectorAll('#view button')].filter(e => e.offsetParent && (e.getBoundingClientRect().width < 40 || e.getBoundingClientRect().height < 40)).map(e => e.id || e.className)"
-            assert ph.evaluate("[getComputedStyle(document.querySelector('header.top')).display, document.documentElement.classList.contains('inplay'), document.documentElement.scrollWidth <= innerWidth, Math.round(document.getElementById('mnb').getBoundingClientRect().width)]") == ['none', True, True, min(w, h - 282)], w
+            assert ph.evaluate("[getComputedStyle(document.querySelector('header.top')).display, document.documentElement.classList.contains('inplay'), document.documentElement.scrollWidth <= innerWidth, Math.round(document.getElementById('mnb').getBoundingClientRect().width)]") == ['none', True, True, min(w - 32, h - 268) // 8 * 8], w      # (the board is measured: a gutter each side, whole pixels a square)
             assert ph.evaluate(SMALL) == [], (w, ph.evaluate(SMALL))
             x, y = ph.evaluate(XY, 9); ph.touchscreen.tap(x, y); ph.wait_for_timeout(250); assert ph.evaluate("[Squares.look.sq, !!document.querySelector('.lrncard')]") == [9, True], 'a tap shows a square\'s card'
             ph.tap('#lrnGo'); ph.wait_for_timeout(350); assert ph.evaluate(ST)['ph'] == 'idea' and ph.evaluate(SMALL) == []
