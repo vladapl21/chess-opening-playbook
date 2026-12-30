@@ -196,6 +196,11 @@ with sync_playwright() as p:
     bp.evaluate("(() => { setSetting('fp', 'a'); setSetting('mp', ''); const R = Squares.recW(); R.s.centre = 1; R.ok = 3; R.nm = Array(64).fill(1); R.at = Date.now(); Prog.save(); })()"); bp.wait_for_timeout(1200)
     got = a.evaluate("[SET.fp, Mini.rd('follow').best, SET.mp, Object.keys(Squares.rec().s).sort().join(), Squares.rec().ok, Squares.rec().nm[0], Squares.solid('cl'), Prog.d.mg['follow-n'].best]")
     assert got == ['a', 17, '', 'centre,files,ranks', 3, 1, 1, 13], ('the newer settings; a step passed on either device; the levels of the copy played last', got)
+    # ---- the quizzes' marks: the better mark of the two copies, the higher count of sittings, the newer sitting
+    a.evaluate("Prog.d.qz = {'q:w:x:1': [80, 2, 1700000009000, 80], 'o:w:x': [85, 1, 1700000009000, 85]}; Prog.save()"); a.wait_for_timeout(1200)
+    got = bp.evaluate("[Prog.d.qz['q:w:x:1'], Prog.d.qz['o:w:x'], qzXP(Prog.d)]"); print('quiz marks on the other device:', got); assert got == [[80, 2, 1700000009000, 80], [85, 1, 1700000009000, 85], 26], got
+    bp.evaluate("Prog.d.qz['q:w:x:1'] = [92, 1, 1700000010000, 92]; Prog.d.qz['q:w:y:1'] = [60, 1, 1700000010000, 60]; Prog.save()"); bp.wait_for_timeout(1200)
+    got = a.evaluate("[Prog.d.qz['q:w:x:1'], Prog.d.qz['q:w:y:1'], Object.keys(Prog.d.qz).length]"); assert got == [[92, 2, 1700000010000, 92], [60, 1, 1700000010000, 60], 3] and stored()['qz']['q:w:x:1'][0] == 92, ('the better mark, the higher count, the newer sitting', got)
     # ---- the Sandbox's run of clean games: the newest copy stands on both devices, and the best run is the higher
     bp.evaluate("Prog.d.sb = Object.assign({games: 0, clean: 0, slips: 0, seen: {}}, Prog.d.sb, {run: [4, 1700000004000], best: 4}); Prog.save()"); bp.wait_for_timeout(1200)
     assert a.evaluate("[Prog.d.sb.run, Prog.d.sb.best]") == [[4, 1700000004000], 4]

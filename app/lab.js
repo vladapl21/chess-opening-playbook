@@ -53,9 +53,11 @@ const Lab = {
   },
   // a legal move here that starts a named opening and has no line in the book
   strangers(ch, ucis, have){
-    const out = [];
+    // (the name before is read once and each move is made and taken back on the one board: it was two replays of the
+    // whole game for every legal move, which a phone felt at every step)
+    const out = [], base = Openings.ofMoves(ucis);
     for (const m of ch.moves({verbose: true})){ const u = m.from + m.to + (m.promotion || ''); if (have.has(u)) continue;
-      const nm = Openings.startedBy(ucis.concat([u]), ucis.length); if (nm) out.push({u, name: nm, label: moveWords(ch, m)}); }
+      ch.move(m); const nm = Openings.here(ch); ch.undo(); if (nm && nm !== base) out.push({u, name: nm, label: moveWords(ch, m)}); }
     return out;
   },
   rowHTML(k, mine){

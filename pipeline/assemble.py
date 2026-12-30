@@ -132,6 +132,9 @@ def main():
     syms = ''.join(f'<symbol id="p-{c}{k}" viewBox="0 0 45 45">{piece_svg_inner(c, k)}</symbol>' for c in 'wb' for k in 'kqrbnp')
     W = json.load(open(paths.BUILD / 'data_white.json'))
     B = json.load(open(paths.BUILD / 'data_black.json'))
+    # the opening name each move starts, on its node (names.marks): worked out here once, so the page never replays a node's moves to name it
+    import names as _NM
+    for _D in (W, B): _NM.marks(_D)
     C = json.load(open(paths.BUILD / 'data_course.json'))
     # White book extras (the White data was built before the Black book existed)
     W['side'] = 'w'; W['oddsRoot'] = W['e4']
@@ -229,7 +232,7 @@ def main():
     assert body.count("/*__OPENINGS__*/''") == 1
     body = body.replace("/*__OPENINGS__*/''", dump(NAMES.page_table()))
     # the game analysis, the move explainer and the product shell (welcome, games in, choices, the coach, the tour) live in their own files
-    for mark, name in (('/*__INSIGHT__*/', 'insight.js'), ('/*__ANALYZE__*/', 'analyze.js'), ('/*__IDEAS__*/', 'ideas.js'), ('/*__WHY_JS__*/', 'why.js'), ('/*__PRODUCT_JS__*/', 'product.js'), ('/*__PRODUCT_CSS__*/', 'product.css'), ('/*__DASH_JS__*/', 'dash.js'), ('/*__DASH_CSS__*/', 'dash.css'), ('/*__HELP_JS__*/', 'help.js'), ('/*__HELP_CSS__*/', 'help.css'), ('/*__TRAIN_JS__*/', 'train.js'), ('/*__TRAIN_CSS__*/', 'train.css'), ('/*__LINES_JS__*/', 'lines.js'), ('/*__LINES_CSS__*/', 'lines.css'), ('/*__RATING_JS__*/', 'rating.js'), ('/*__SOCIAL_CSS__*/', 'social.css'), ('/*__MINI_JS__*/', 'mini.js'), ('/*__MINI_CSS__*/', 'mini.css'), ('/*__SQUARES_JS__*/', 'squares.js'), ('/*__SQUARES_CSS__*/', 'squares.css'), ('/*__LAB_JS__*/', 'lab.js'), ('/*__LAB_CSS__*/', 'lab.css'),
+    for mark, name in (('/*__INSIGHT__*/', 'insight.js'), ('/*__ANALYZE__*/', 'analyze.js'), ('/*__IDEAS__*/', 'ideas.js'), ('/*__WHY_JS__*/', 'why.js'), ('/*__PRODUCT_JS__*/', 'product.js'), ('/*__PRODUCT_CSS__*/', 'product.css'), ('/*__DASH_JS__*/', 'dash.js'), ('/*__DASH_CSS__*/', 'dash.css'), ('/*__HELP_JS__*/', 'help.js'), ('/*__HELP_CSS__*/', 'help.css'), ('/*__TRAIN_JS__*/', 'train.js'), ('/*__TRAIN_CSS__*/', 'train.css'), ('/*__LINES_JS__*/', 'lines.js'), ('/*__LINES_CSS__*/', 'lines.css'), ('/*__RATING_JS__*/', 'rating.js'), ('/*__SOCIAL_CSS__*/', 'social.css'), ('/*__MINI_JS__*/', 'mini.js'), ('/*__MINI_CSS__*/', 'mini.css'), ('/*__SQUARES_JS__*/', 'squares.js'), ('/*__SQUARES_CSS__*/', 'squares.css'), ('/*__LAB_JS__*/', 'lab.js'), ('/*__LAB_CSS__*/', 'lab.css'), ('/*__QUIZ_JS__*/', 'quizzes.js'), ('/*__QUIZ_CSS__*/', 'quizzes.css'),
                        ('/*__ENDINGS_JS__*/', 'endings.js'), ('/*__ENDINGS_CSS__*/', 'endings.css'), ('/*__DESK_CSS__*/', 'desk.css'), ('/*__PHONE_CSS__*/', 'phone.css')):
         assert body.count(mark) == 1, mark
         src = (paths.APP / name).read_text()

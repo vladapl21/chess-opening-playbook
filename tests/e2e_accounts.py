@@ -337,6 +337,14 @@ with sync_playwright() as p:
     a.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); a.wait_for_timeout(900)
     got = a.evaluate("[SET.fp, Mini.rd('follow').best, SET.mp, Object.keys(Squares.rec().s).sort().join(), Squares.rec().ok, Squares.rec().nm[0], Squares.solid('cl'), Prog.d.mg['follow-n'].best]")
     assert got == ['a', 17, '', 'centre,files,ranks', 3, 1, 1, 13], ('the newer settings; a step passed on either device; the levels of the copy played last', got)
+    # ---- the quizzes' marks (app/quizzes.js): a quiz sat on one device has its best mark on the other; the better of the
+    # two stands, the sittings are the higher count and the last sitting is the newer copy's
+    a.evaluate("Prog.d.qz = {'q:w:x:1': [80, 2, 1700000009000, 80], 'o:w:x': [85, 1, 1700000009000, 85]}; Prog.save()"); a.wait_for_timeout(1800)
+    bp.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); bp.wait_for_timeout(900)
+    got = bp.evaluate("[Prog.d.qz['q:w:x:1'], Prog.d.qz['o:w:x'], qzXP(Prog.d)]"); print('quiz marks on the other device:', got); assert got == [[80, 2, 1700000009000, 80], [85, 1, 1700000009000, 85], 26], got
+    bp.evaluate("Prog.d.qz['q:w:x:1'] = [92, 1, 1700000010000, 92]; Prog.d.qz['q:w:y:1'] = [60, 1, 1700000010000, 60]; Prog.save()"); bp.wait_for_timeout(1800)
+    a.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); a.wait_for_timeout(900)
+    got = a.evaluate("[Prog.d.qz['q:w:x:1'], Prog.d.qz['q:w:y:1'], Object.keys(Prog.d.qz).length]"); assert got == [[92, 2, 1700000010000, 92], [60, 1, 1700000010000, 60], 3] and S.rows[uid]['data']['qz']['q:w:x:1'][0] == 92, ('the better mark, the higher count, the newer sitting', got)
     # ---- what is switched on (Your book: app/lines.js) follows the account: an opening switched off on one device is
     # off on the other, a line switched back on there afterwards stays on here, and an older word never undoes a newer one
     key = a.evaluate("Lines.tree('w').T[0].key"); ln = a.evaluate("Lines.linesOf(Lines.tree('w').T[0])[1].id"); n0 = a.evaluate("Lines.count('w')[1]"); nk = a.evaluate("Lines.linesOf(Lines.tree('w').T[0]).length")

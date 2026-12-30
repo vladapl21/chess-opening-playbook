@@ -807,6 +807,44 @@ with sync_playwright() as p:
         for u in 'd2d4 e7e5 d4e5 b8c6 g1f3 d8e7 c1f4 e7b4 f4d2 b4b2 b1c3'.split(): q.evaluate(f"exPush('{u}', true)"); q.wait_for_timeout(110)
         q.wait_for_timeout(500); clean(); settle(q, 400); save(q.screenshot(), 'analysis.png')
         c.close()
+        # Quizzes (quizzes.png: pick a side; quiz-opening.png: an opening's variations, their quizzes with the best marks,
+        # and Final exam at the foot; quiz-card.png: the report card of a sitting with two slips; quiz-phone.png: the two
+        # colours, a line being played and the card on a phone)
+        MARKS = """(() => { const now = Date.now(), put = (k, p, n) => { Prog.d.qz[k] = [p, n || 1, now, p]; }; Prog.d.qz = {};
+          const W = Qz.cat('w'), it = W.ops[0], ks = it.vars.flatMap(v => v.quizzes.map(q => q.key)), ps = [100, 96, 91, 88, 84, 93, 78, 97, 71, 86, 90, 64];
+          ks.slice(0, 12).forEach((k, i) => put(k, ps[i % ps.length], 1 + i % 3)); it.vars.filter(v => v.exam).slice(0, 2).forEach((v, i) => put(v.exam.key, [92, 76][i], 2)); put(it.exam.key, 88, 1);
+          W.ops.slice(1, 4).forEach((o, j) => o.vars.flatMap(v => v.quizzes).slice(0, 3 - j).forEach((x, i) => put(x.key, [94, 85, 73][(i + j) % 3])));
+          Qz.cat('b').ops.slice(0, 2).forEach((o, j) => o.vars.flatMap(v => v.quizzes).slice(0, 4 - 2 * j).forEach((x, i) => put(x.key, [89, 100, 81, 95][i])));
+          Prog.d.lvl = Level.n(); Prog.save(); Badges.queue = []; ['quizzes', 'course', 'drill'].forEach(k => Coach.mark('tab-' + k)); Coach.hush(); })()"""
+        CARD = """(() => { const k = Qz.cat('w').ops[0].vars.find(v => v.quizzes.length > 1).quizzes[1].key, f = Qz.find(k), ids = f.ids.slice(), res = ids.map((id, i) => ({id, n: 4 + (i * 3) % 5, slips: i === 2 || i === 6 ? 1 : 0, c: i === 2 ? .9 : i === 6 ? 1.6 : 0, twice: i === 6, mark: i === 2 ? .7 : i === 6 ? .33 : 1}));
+          const T = {key: k, s: 'w', ch: f.ch, kind: 'quiz', name: f.name, sub: f.sub, ids, k: ids.length, res}, sc = Qz.score(T), old = Prog.d.qz[k] ? Prog.d.qz[k][0] : null;
+          T.done = Object.assign(sc, {g: Qz.letter(sc.pct), old: 84, first: false, best: sc.pct > 84, exam: false, pass: true}); Prog.d.qz[k] = [Math.max(sc.pct, 84), 2, Date.now(), sc.pct]; Prog.save(); Badges.queue = [];
+          S.qz = {s: 'w', ch: f.ch}; S.view = 'quizzes'; Qz.cardOn = true; Qz.fresh = k; render(); Qz.card(T); })()"""
+        c = b.new_context(viewport={'width': 1280, 'height': 800}, device_scale_factor=2); local_fonts(c)
+        q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(app + '#course'); q.wait_for_function("typeof Qz !== 'undefined' && typeof COURSE !== 'undefined'"); q.wait_for_timeout(700)
+        q.evaluate(MARKS); q.evaluate("go('quizzes')"); q.wait_for_selector('.qzduel'); q.wait_for_timeout(5200); clean(); settle(q, 300); save(q.screenshot(), 'quizzes.png')
+        q.evaluate("Qz.go('w', Qz.cat('w').ops[0].id)"); q.wait_for_selector('.qztiles'); q.wait_for_timeout(700); clean(); settle(q, 300); save(q.screenshot(full_page=True), 'quiz-opening.png')
+        q.evaluate(CARD); q.wait_for_function("document.getElementById('qzcard').classList.contains('graded')", timeout=8000)
+        q.evaluate("document.getElementById('qzPaper').dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}))"); q.wait_for_timeout(1900); q.evaluate('document.fonts.ready'); save(q.screenshot(), 'quiz-card.png')
+        c.close()
+        c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True); local_fonts(c)
+        q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(app + '#course'); q.wait_for_function("typeof Qz !== 'undefined' && typeof COURSE !== 'undefined'"); q.wait_for_timeout(700)
+        pclean = lambda: (q.evaluate("Coach.hush(); Badges.queue = []; document.querySelectorAll('#lvup, .xpf').forEach(e => e.remove()); document.querySelector('#toast').hidden = true"), q.evaluate('document.fonts.ready'), q.wait_for_timeout(250))
+        q.evaluate(MARKS); q.evaluate("go('quizzes')"); q.wait_for_selector('.qzduel'); q.wait_for_timeout(5200); pclean(); three = [snap(q)]
+        q.evaluate("(() => { let x = 7; Qz.rand = () => (x = (x * 16807) % 2147483647) / 2147483647; const k = Qz.cat('w').ops[0].vars.find(v => v.quizzes.length > 1).quizzes[1].key; Qz.open(k); })()"); q.wait_for_function("S.qzs && S.drill && S.drill.qz")
+        for line in range(3):
+            for _ in range(400):
+                st = q.evaluate("(() => { const D = S.drill; return !D || !D.qz ? 'gone' : D.qzEnd ? 'end' : (D.busy || D.intro || D.pv !== undefined) ? 'wait' : 'go'; })()")
+                if st in ('gone', 'end'): break
+                if st == 'wait': q.wait_for_timeout(60); continue
+                if line == 2 and q.evaluate("S.drill.i - S.drill.s0") >= 2: break
+                u = q.evaluate("expectedMove()[0]"); q.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); q.wait_for_timeout(130)
+            if line < 2: q.wait_for_function("S.qzs && S.drill && S.drill.qz && !S.drill.qzEnd && !S.drill.busy && !S.drill.intro", timeout=9000)
+        q.wait_for_timeout(700); pclean(); three.append(snap(q))
+        q.evaluate("Qz.drop()"); q.evaluate(CARD); q.wait_for_function("document.getElementById('qzcard').classList.contains('graded')", timeout=8000)
+        q.evaluate("document.getElementById('qzPaper').dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}))"); q.wait_for_timeout(1900); q.evaluate('document.fonts.ready'); three.append(snap(q))
+        phones_png(three, 'quiz-phone.png', 1600)
+        c.close()
     finally:
         site.stop()
     b.close()

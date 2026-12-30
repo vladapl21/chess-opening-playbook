@@ -14,6 +14,8 @@ and up and down (the 64 names in each game on two phones, a sample on the rest),
 The bar: four tabs and More, each a thumb; More opens every tab, a tap goes there, Back closes it; no bar in a game.
 Every page with a board: the board whole on the screen, nothing wider than the screen, every target a thumb.
 The board's trainer and the Analysis tab: the page stays where it is through an answer, a miss and a move.
+The quizzes: both colours on the screen over the bar; a colour's and an opening's page with every target a thumb; a
+sitting with the board whole and in one place from its first move to its report card; the card whole on the screen.
 Over local HTTP, the website's own page with the places as paths."""
 import io, sys
 from pathlib import Path
@@ -183,7 +185,7 @@ try:
             assert all(r[2] - r[0] >= 56 and r[3] - r[1] >= 46 and fits for _, r, fits in bar), (w, 'each a thumb, its name whole', bar)
             pg.tap('#moreBtn'); pg.wait_for_timeout(350); pg.screenshot(path=str(OUT / f'{w}x{h}_more.png'))
             menu = pg.evaluate("(() => { " + R + " return {on: More.on, d: Nav.depth(), tabs: [...document.querySelectorAll('nav.tabs.open > button[role=tab]')].filter(e => e.offsetParent).map(e => [e.dataset.view, R(e), e.innerText.trim().replace(/\\s+/g, ' ')]), nav: R(document.querySelector('nav.tabs'))}; })()")
-            assert menu['on'] and menu['d'] == 1 and [t[0] for t in menu['tabs']] == ['course', 'sandbox', 'endings', 'drill', 'mini', 'games', 'analysis', 'social', 'shop'], (w, 'More opens every tab', menu)
+            assert menu['on'] and menu['d'] == 1 and [t[0] for t in menu['tabs']] == ['course', 'sandbox', 'endings', 'drill', 'quizzes', 'mini', 'games', 'analysis', 'social', 'shop'], (w, 'More opens every tab', menu)
             assert all(r[2] - r[0] >= 80 and r[3] - r[1] >= 64 for _, r, _ in menu['tabs']) and inside(menu['nav'], w, h) and 'Mini games' in [t[2] for t in menu['tabs']] and 'Your games' in [t[2] for t in menu['tabs']], (w, 'each tab a big target with its whole name', menu)
             pg.go_back(); pg.wait_for_timeout(400); assert pg.evaluate("[More.on, S.view]") == [False, 'course'], (w, 'Back closes the menu')
             pg.tap('#moreBtn'); pg.wait_for_timeout(300); pg.tap('nav.tabs [data-view="games"]'); pg.wait_for_timeout(500)
@@ -191,7 +193,7 @@ try:
             pg.tap('#moreBtn'); pg.wait_for_timeout(300); pg.tap('#navScrim', position={'x': w / 2, 'y': 40}); pg.wait_for_timeout(300); assert not pg.evaluate("More.on"), (w, 'a tap beside the menu closes it')
             pg.tap('nav.tabs [data-view="mini"]'); pg.wait_for_timeout(400); assert pg.evaluate("[S.view, document.getElementById('moreBtn').classList.contains('cur')]") == ['mini', False]
             c.close()
-        print('   Home, Sandbox, Train, Minis, More; nine tabs in the menu')
+        print('   Home, Sandbox, Train, Minis, More; ten tabs in the menu')
 
         # ------------------------------------------------------------------ 4. every page with a board
         print('4. every board whole on the screen')
@@ -229,6 +231,49 @@ try:
             assert seen['ys'] == [0] and len(seen['ts']) == 1, (w, 'the Analysis tab: moves and a step back, and the board never moved', seen)
             c.close()
         print('   the trainer and the Analysis tab on two phones')
+
+        # ------------------------------------------------------------------ 6. the quizzes: the catalogue, a sitting, the report card
+        print('6. the quizzes')
+        for w, h in [(320, 568), (360, 640), (390, 664), (430, 932)]:
+            c, pg = phone(b, w, h, 'quizzes'); pg.evaluate("Coach.mark('tab-quizzes'); Coach.hush()"); pg.wait_for_timeout(400)
+            d = pg.evaluate("(() => { " + R + """ const at = (x, y) => ((document.elementFromPoint(x, y) || document.body).closest('.qzside') || {className: ''}).className.split(' ').pop(), r = R(document.querySelector('.qzduel'));
+              return {duel: r, bar: document.querySelector('nav.tabs').getBoundingClientRect().top, top: at((r[0] + r[2]) / 2, r[1] + (r[3] - r[1]) * .2), bottom: at((r[0] + r[2]) / 2, r[1] + (r[3] - r[1]) * .8), wide: pager().scrollWidth <= innerWidth + 1, y: pageY(),
+                words: [...document.querySelectorAll('.qzsidetx > b')].map(R), boards: [...document.querySelectorAll('.qzstage')].map(e => e.getBoundingClientRect().width)}; })()""")
+            assert d['top'] == 'w' and d['bottom'] == 'b' and d['wide'] and d['y'] == 0, (w, 'pick a side: White over Black, nothing wider than the screen', d)
+            assert d['duel'][0] >= 8 and d['duel'][2] <= w - 8 and d['duel'][3] <= d['bar'] + 0.6, (w, 'both colours on the screen, over the bar, with nothing to scroll to', d)
+            assert all(r[0] >= d['duel'][0] and r[2] <= d['duel'][2] for r in d['words']) and all(x >= 100 for x in d['boards']), (w, d)
+            shots = [pg.screenshot()]
+            pg.touchscreen.tap((d['duel'][0] + d['duel'][2]) / 2, d['duel'][1] + (d['duel'][3] - d['duel'][1]) * .2); pg.wait_for_selector('.qzgrid'); pg.wait_for_timeout(500)
+            small = pg.evaluate(SMALL); assert not small and pg.evaluate("pager().scrollWidth <= innerWidth + 1 && SIDE === 'w'"), (w, 'a colour\'s page', small); shots.append(pg.screenshot())
+            pg.tap('.qzop'); pg.wait_for_selector('.qztiles'); pg.wait_for_timeout(350)
+            small = pg.evaluate(SMALL); assert not small and pg.evaluate("pager().scrollWidth <= innerWidth + 1"), (w, 'an opening\'s page', small); shots.append(pg.screenshot())
+            # a sitting of three lines, one of them with a slip: the board whole on the screen and in one place from the first move to the card
+            pg.evaluate("(() => { const q = Qz.cat('w').ops.find(o => o.id === S.qz.ch).vars.flatMap(v => v.quizzes).find(x => x.ids.length >= 6), f = Qz.find(q.key); Qz.begin({key: q.key, s: 'w', ch: S.qz.ch, kind: 'quiz', name: f.name, sub: f.sub, ids: f.ids.slice(0, 3)}); })()")
+            pg.wait_for_function("S.qzs && S.drill && S.drill.qz && !S.drill.busy && !S.drill.intro"); pg.wait_for_timeout(200)
+            g = pg.evaluate("(() => { " + R + " return {board: R(document.getElementById('db')), up: R(document.querySelector('.upbar .btn.up')), hdr: getComputedStyle(document.querySelector('header.top')).display, y: pageY(), wide: pager().scrollWidth <= innerWidth + 1}; })()")
+            assert inside(g['board'], w, h) and g['hdr'] == 'none' and g['up'][3] - g['up'][1] >= 44 and g['y'] == 0 and g['wide'], (w, 'a sitting: the way out and the whole board on the screen', g)
+            pg.evaluate(WATCH); k = 0; slipped = False
+            while pg.evaluate("!!S.qzs"):
+                st = pg.evaluate("(() => { const D = S.drill; return !D || !D.qz ? 'gone' : D.qzEnd ? 'end' : (D.busy || D.intro || D.pv !== undefined) ? 'wait' : 'go'; })()")
+                if st == 'go':
+                    if pg.evaluate("S.qzs.k") == 1 and not slipped:
+                        bad = pg.evaluate("(() => { const ex = expectedMove()[0]; return legalFor().find(u => u !== ex && u.slice(0, 2) !== ex.slice(0, 2)); })()"); pg.evaluate(f"tryMove('{bad[:2]}', '{bad[2:4]}')"); slipped = True; pg.wait_for_timeout(350)
+                        if len(shots) == 3: shots.append(pg.screenshot())
+                    u = pg.evaluate("expectedMove()[0]"); pg.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); pg.wait_for_timeout(110)
+                else: pg.wait_for_timeout(60)
+                k += 1; assert k < 900
+            seen = pg.evaluate(SEEN); tops = [t for t in seen['ts'] if t != -1]      # (-1: a sample taken once the sitting was over and the catalogue, which has no board, was back under the card)
+            assert seen['ys'] == [0] and len(tops) == 1, (w, 'three lines, a slip and its reasons, and the board never moved', seen)
+            pg.wait_for_function("document.getElementById('qzcard') && document.getElementById('qzcard').classList.contains('graded')", timeout=8000)
+            pg.evaluate("document.getElementById('qzPaper').dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}))"); pg.wait_for_timeout(1700)
+            cd = pg.evaluate("(() => { " + R + " return {paper: R(document.getElementById('qzPaper')), btns: [...document.querySelectorAll('.qzacts .btn')].map(R), stamp: R(document.getElementById('qzStamp')), sum: R(document.querySelector('.qzsum')), acts: R(document.querySelector('.qzacts')), rows: document.querySelectorAll('#qzRows li').length}; })()")
+            assert cd['paper'][0] >= 0 and cd['paper'][2] <= w and cd['paper'][1] >= 0 and cd['paper'][3] <= h, (w, 'the report card is on the screen whole', cd)
+            assert all(inside(r, w, h) and r[3] - r[1] >= 44 for r in cd['btns']) and cd['rows'] == 3, (w, 'its buttons are a thumb and on the screen', cd)
+            assert cd['stamp'][3] <= cd['acts'][1] + 12 and cd['stamp'][2] <= w + 0.6 and cd['stamp'][2] - cd['stamp'][0] >= 90, (w, 'the grade stands clear of the buttons', cd)
+            shots.append(pg.screenshot()); pg.tap('#qzGo'); pg.wait_for_function("!document.getElementById('qzcard') && !document.querySelector('.qzfly')", timeout=4000)
+            assert pg.evaluate("!!document.querySelector('.qzq.fresh') && pager().scrollWidth <= innerWidth + 1"), (w, 'back in the catalogue with the grade on its tile')
+            shots.append(pg.screenshot()); sheet(f'quiz_{w}x{h}', [io.BytesIO(x) for x in shots]); c.close()
+        print('   pick a side, a colour, an opening, a sitting and its report card on four phones')
         b.close()
     assert not errors, errors
     print('OK: the phone audit')

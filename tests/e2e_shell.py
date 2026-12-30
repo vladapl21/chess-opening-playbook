@@ -21,7 +21,7 @@ with sync_playwright() as p:
     pg = ctx.new_page(); hook(pg); pg.goto(URL); pg.wait_for_timeout(1000)
     tabs = [t.split('\n')[0].strip() for t in pg.locator('.tabs button[data-view]').all_inner_texts()]
     # the house player's: nine, Endings beside the Sandbox, the mini games after Train, Analysis after Your games, Social before the Shop
-    print('tabs:', tabs); assert tabs[:3] == ['Home', 'Sandbox', 'Endings'] and tabs[3].startswith('Train') and tabs[4:] == ['Mini games', 'Your games', 'Analysis', 'Social', 'Shop']      # Home (the course) comes first
+    print('tabs:', tabs); assert tabs[:3] == ['Home', 'Sandbox', 'Endings'] and tabs[3].startswith('Train') and tabs[4:] == ['Quizzes', 'Mini games', 'Your games', 'Analysis', 'Social', 'Shop']      # Home (the course) comes first
     assert not pg.locator('#moreBtn').is_visible(), 'More is a phone\'s'
 
     # no colour switch: the header is the brand and the player's corner, and every tab holds both books
@@ -183,7 +183,7 @@ with sync_playwright() as p:
             lp.set_viewport_size({'width': w, 'height': 800}); lp.wait_for_timeout(200)
         else:
             assert m['gearAboveTabs'] and not sd['fixed'] and sd['var'] == '0px' and not sd['words'], (w, m)
-            assert m['topPics'] == (w >= 1060 or w <= 640), (w, 'between a tablet and the sidebar a tab has its picture beside its name; narrower, the names alone, and on a phone the bar\'s pictures')
+            assert m['topPics'] == (w >= 1180 or w <= 640), (w, 'between a phone and the sidebar the tabs are their names alone (ten with a picture each do not fit the header); the sidebar and a phone\'s bar have the pictures')
         # a wide screen has all five of the player's things; a phone that is signed in has four (the account's picture
         # stands in for the gear, and Settings is a button in the sheet it opens), which leaves room for the name. Help
         # stands beside them wherever it fits; where it doesn't, it is a button in Settings
@@ -248,7 +248,7 @@ with sync_playwright() as p:
             assert 'user-scalable=no' in bar['zoom'] and 'maximum-scale=1' in bar['zoom'] and bar['touch'] == 'pan-x pan-y', (w, 'no zoom on a touch screen', bar)
             if w == 390: lp.screenshot(path=out + 's_bar_390.png')
         else:
-            assert not bar['fixed'] and bar['inHeader'] and not bar['more'] and bar['pics'] == (w >= 1060) and bar['sel'] == 1 and bar['dot'], (w, 'wider than a phone the tabs are in the header (a sidebar from 1180px), with their pictures from 1060px', bar)
+            assert not bar['fixed'] and bar['inHeader'] and not bar['more'] and bar['pics'] == (w >= 1180) and bar['sel'] == 1 and bar['dot'], (w, 'wider than a phone the tabs are in the header (a sidebar from 1180px), with their pictures from 1060px', bar)
         hc.close()
 
     # ---- three coaches: the face and the name change, the words do not

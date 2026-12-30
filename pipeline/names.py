@@ -52,6 +52,28 @@ def in_force(D):
     return out
 
 
+def marks(D):
+    """Put on every node the opening name its move starts (`o`), and say the book has them (`onames`): the name in
+    force at a node is then the nearest one up its line, and the page never has to replay a node's moves to name it (it
+    did, for every node under a position, and the Analysis tab stood still for seconds on a phone). The same reading as
+    the page's own (Openings.ofMoves): the last named position on the way there, from each root of the tree."""
+    T = table(); N = D['nodes']; n = 0
+    for n_ in N: n_.pop('o', None)
+    for r in [i for i, x in enumerate(N) if x.get('p') is None]:
+        b = chess.Board(); stack = [(r, None, iter(N[r].get('k', [])))]
+        while stack:
+            i, nm, it = stack[-1]; c = next(it, None)
+            if c is None:
+                stack.pop()
+                if stack: b.pop()
+                continue
+            b.push(chess.Move.from_uci(N[c]['u'])); own = T.get(b.epd()); cn = own or nm
+            if cn and cn != nm: N[c]['o'] = cn; n += 1
+            stack.append((c, cn, iter(N[c].get('k', []))))
+    D['onames'] = 1
+    return n
+
+
 def san_path(D, i):
     """'1.e4 c5 2.c3' for a node: how content/opening_names.py names a position."""
     N = D['nodes']; path = []

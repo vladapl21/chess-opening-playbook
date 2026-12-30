@@ -12,7 +12,7 @@ const Help = {
       ['start', 'Getting started', [
         ['What is mychessprep.com?', ['It teaches you a set of openings to play with White and with Black: your book.', 'The lines are the ones players at your level really meet, so what you learn comes up in your games.']],
         ['Where do I start?', ['Home. Each unit teaches one opening a step at a time: watch a step, then play it from memory.', 'Then win a game down each of the unit\'s lines, without a slip. That passes the unit and opens the next.']],
-        ['Where are the other tabs on a phone?', ['The bar at the bottom holds Home, Sandbox, Train and Mini games.', '<b>More</b> opens the rest: Endings, Your games, Analysis, Social and the Shop.']],
+        ['Where are the other tabs on a phone?', ['The bar at the bottom holds Home, Sandbox, Train and Mini games.', '<b>More</b> opens the rest: Endings, Quizzes, Your games, Analysis, Social and the Shop.']],
         ['How does a unit end?', ['With games, not a quiz: the other side picks one of the unit\'s lines the way players do, and a game won without a slip wins that line.', 'Win every line and the unit is passed. An endings unit ends the same way: its whole line alone, with no arrow, then new positions of the same kind.']],
         ['What is each tab for?', ['<b>Home</b>: the course, unit by unit, with the endings under it.', '<b>Train</b>: pick any spot in your book and learn every branch from it, or let the coach pick the spots you slip on.',
           '<b>Sandbox</b>: practice games where the other side plays what real players choose.', '<b>Endings</b>: learn the endings every player needs a step at a time, then practise them.', '<b>Your games</b>: how you score, and where your games leave your book.', '<b>Social</b>: your ratings on the leaderboard.', '<b>Shop</b>: outfits for your coach, paid for with tokens.']]
@@ -45,6 +45,12 @@ const Help = {
         ['What are today\'s five?', ['Five lines a day, picked for you: what you slipped on, what is due, then new lines from lessons you have studied.', 'Five lines on a day keep your streak going.']],
         ['What is the Sandbox for?', ['Practice games. The other side plays the moves real players choose; you play your book.', 'A game ends where your book does. Clean games in a row make your run.']]
       ]],
+      ['quizzes', 'Quizzes', [
+        ['What is a quiz?', ['About ten lines of one variation, from memory, in one sitting.', 'The first line starts at move one. Each of the others starts where it leaves the lines already played, so no move is asked twice.']],
+        ['How is a quiz marked?', ['Each line is marked by itself: a clean line is full marks, and a slip costs more the more it gave away and the shorter the line.', 'A move missed twice costs more again. Longer lines weigh more in the total.', 'A+ is 97% and up, A 93%, B 83%, C 73%, D 60%.']],
+        ['What is a final exam?', ['Lines drawn from a whole variation, a whole opening or every opening of a colour: a different paper each time.', 'A quiz is passed at C−, an exam at B−.']],
+        ['Does a quiz count for anything else?', ['Every line played in one counts as a line played from memory always does: its review date, your opening rating, your points.', 'The catalogue keeps your best mark for each quiz and exam.']],
+        ['What if I leave in the middle?', ['The sitting is dropped: no mark is kept. The lines already played still count as lines.']]]],
       ['endings', 'Endings', [
         ['How are the endings taught?', ['On the Endings tab, under Learn: eight endings, each a step at a time. Watch a step, then play it yourself with no arrow.', 'A move as good as the step\'s is fine: the step\'s own move is played in its place. Then win the ending alone, from the start, and new positions of it.']],
         ['What do the rings and tinted squares mean?', ['In the bishop and knight mate, a red ring is a square your move takes from their king, and a blue arrow is the move it prepares.', 'The tinted squares are the ones their king can step to now. The line over your move says why their king went where it went.']],
