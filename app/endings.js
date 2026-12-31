@@ -15,7 +15,7 @@
    the board shows). Progress is Prog.d.end (merged in mergeProg by egMerge): p, each position played as [runs, clean,
    last time, best stars]; u, each unit: l when its pictures were seen, a the steps done (time each), and q, from the
    time the course had checkpoints, the best [score, of, time] (a checkpoint passed still passes its unit). */
-const EGD = /*__DATA_E__*/null, EGT = /*__TABLES_E__*/null;
+const EGD = dataOf('d-e'), EGT = dataOf('d-t');      // (the page's data blocks: template.html)
 const EG_MATE = 99000;
 const EG_HOUSE = 1160;      // the house player's chess.com blitz rating (their main account): the level their endings start from
 function egOn(){ return !!EGD && typeof PERSONA !== 'undefined' && (PERSONA === 'house' || PERSONA === 'ready'); }
@@ -28,7 +28,7 @@ const EGTB = {
   t: null, wait: null,
   load(){
     if (this.wait) return this.wait;
-    const un = async b64 => { const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const un = async b64 => { const raw = atob(b64), bin = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) bin[i] = raw.charCodeAt(i);      // (a plain loop: Uint8Array.from with a function for every character was many times slower)
       return new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()); };
     const go = EGT && typeof DecompressionStream === 'function' ? Promise.all(['kqk', 'krk', 'kpk'].map(k => un(EGT[k]))) : Promise.reject(new Error('no tables'));
     this.wait = go.then(([q, r, p]) => { this.t = {kqk: q, krk: r, kpk: p}; }, () => { this.t = null; });
@@ -884,7 +884,7 @@ const EG = {
   },
   render(){
     if (!egOn()){ S.view = 'course'; return render(); }
-    EGTB.load();
+    if (!EGTB.wait) setTimeout(() => EGTB.load(), 60);      // (the tables are unpacked once the page is on the screen, not before it)
     const D = S.drill, U = D && D.unit && this.unit(D.unit);
     if (!D && this.tab() === 'learn') return this.renderLearn();
     // the way back is the bar over the panel, so the board's column starts at the top and fits the screen whole

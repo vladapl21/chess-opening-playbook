@@ -33,7 +33,8 @@ const Lines = {
   apply(){
     const d = this.rd(), any = Object.keys(d).length > 0;
     for (const s of ['w', 'b']){ const B = BOOKS[s]; B.drillable = any ? B.drillAll.filter(id => this.on(s, id, d)) : B.drillAll; B.drillSet = new Set(B.drillable); B._dl = null; }
-    DRILLABLE = DATA.drillable; DRILLSET = new Set(DRILLABLE); _sbl.clear(); this.v++;
+    for (const s of ['w', 'b']) if (BOOKS[s]._ix) BOOKS[s]._ix.sbl.clear();      // (each book keeps its own: loadBook)
+    DRILLABLE = DATA.drillable; DRILLSET = new Set(DRILLABLE); if (DATA._ix){ DATA._ix.dl = DRILLABLE; DATA._ix.ds = DRILLSET; } this.v++;
   },
   // set switches (one, or a colour's openings: `sets` is [[key, on]]). `undo`: the words of a notice that can take it
   // back, for a change that carries other choices away (a whole colour, an opening or a lesson with choices inside it)

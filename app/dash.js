@@ -277,7 +277,9 @@ const Dash = {
   auto(){ this.compact(); if (!Recap.can()) return; Recap.auto(); if (!Recap.busy && !Recap.err && Recap.st().chk){ this.fill(); if (!this.filling && this.full()) this.rfill(); } },
   paint(soft){
     if (S.view !== 'games' || !['over', 'open'].includes(this.seg())) return;
-    if (soft){ const w = document.getElementById('dWhen'); if (w) w.textContent = this.whenText(); return; }
+    // (soft: the line that says what is being read, and its button; the page is drawn again only when its numbers changed)
+    if (soft){ const w = document.getElementById('dWhen'), b = document.getElementById('dGo'), busy = Recap.busy || this.filling; if (w) w.textContent = this.whenText();
+      if (b){ b.disabled = !!busy; b.textContent = busy ? 'Reading…' : 'Check now'; } return; }
     renderGames();
   },
 
@@ -629,7 +631,7 @@ const Dash = {
     view.querySelectorAll('[data-gfold]').forEach(d => d.addEventListener('toggle', () => { (S.gfold = S.gfold || {})[d.dataset.gfold] = d.open; }));
     view.querySelectorAll('[data-xsec]').forEach(d => d.addEventListener('toggle', () => { (S.xsec = S.xsec || {})[d.dataset.xsec] = d.open; }));
     view.querySelectorAll('[data-pgo]').forEach(b => b.onclick = () => { Product.msg = null; go(b.dataset.pgo); });
-    const g = view.querySelector('#dGo'); if (g) g.onclick = () => { this.ferr = ''; Recap.check(); };
+    const g = view.querySelector('#dGo'); if (g) g.onclick = () => { this.ferr = ''; Recap.reread(); Recap.check(); };
     if (seg === 'recap') Recap.wire(view); else this.tips(view);
     if (seg === 'games' && Review.on()) Review.wire(view);
   },

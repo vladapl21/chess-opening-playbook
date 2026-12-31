@@ -108,7 +108,7 @@ const Rating = {
   // the last runs (three at most) as one score: the newest counts three times, the one before twice, the one before that once
   blend(gs){ let w = 0, t = 0; for (let k = 0; k < gs.length; k++){ const x = 3 - (gs.length - 1 - k); w += x; t += x * gs[k]; } return w ? t / w : 0; },
   // one slip nothing more is known of, in a line of this many moves of yours (a run from before runs were graded)
-  unknown(n){ return this.result(n, [.9]).g; },
+  unknown(n){ const c = this._unk || (this._unk = {}); return c[n] !== undefined ? c[n] : (c[n] = this.result(n, [.9]).g); },      // (the same for every line of a length: kept)
   mineOf(s, id){
     const B = BOOKS[s], c = B._mine || (B._mine = new Map()); if (c.has(id)) return c.get(id);
     const l = (B.lineMap || (B.lineMap = Object.fromEntries(B.lines.map(x => [x.id, x]))))[id], me = s === 'w' ? 1 : 0; let m = 0;

@@ -73,11 +73,14 @@ CAT = """s => { const c = Qz.cat(s), B = BOOKS[s], all = new Set(B.drillAll), se
       if (q !== want) bad.push(['count', v.id, n, q]); if (Math.max(...sz) - Math.min(...sz) > 1) bad.push(['uneven', v.id, sz]); if (sz.reduce((a, b) => a + b, 0) !== n) bad.push(['sum', v.id]);
       if (!!v.exam !== (q >= 2)) bad.push(['vexam', v.id]); if (v.exam && !(v.exam.n >= 8 && v.exam.n <= 20 && v.exam.n <= n)) bad.push(['vexam n', v.id, v.exam.n, n]);
       for (const x of v.quizzes) for (const id of x.ids){ if (seen.has(id)) bad.push(['twice', id]); seen.set(id, x.key); if (!all.has(id)) bad.push(['not drillable', id]);
-        const L = B.lessons.find(l => l.id === B.lines.find(y => y.id === id).lesson); if (L.part !== v.id) bad.push(['part', id]); } }
+        const L = B.lessons.find(l => l.id === B.lines.find(y => y.id === id).lesson); if (L.part !== v.id && !v.also.includes(L.part)) bad.push(['part', id]); }
+      // a variation of one line is folded into the one beside it: none is left alone where there is another, and what was folded in was one line each
+      if (n === 1 && o.vars.length > 1) bad.push(['one line', v.id]);
+      for (const pid of v.also){ const m = v.ids.filter(id => B.lessons.find(l => l.id === B.lines.find(y => y.id === id).lesson).part === pid).length; if (m !== 1) bad.push(['folded', pid, m]); } }
     if (!!o.exam !== (o.nq >= 2)) bad.push(['oexam', o.id]); }
   for (const id of all) if (!seen.has(id)) bad.push(['left out', id]);
   const sizes = c.ops.flatMap(o => o.vars.flatMap(v => v.quizzes.map(x => x.ids.length)));
-  return {bad, ops: c.ops.length, chapters: B.chapters.length, nq: c.nq, lines: all.size, min: Math.min(...sizes), max: Math.max(...sizes), mean: sizes.reduce((a, b) => a + b, 0) / sizes.length, exam: c.exam && c.exam.n,
+  return {bad, ops: c.ops.length, chapters: B.chapters.length, nq: c.nq, lines: all.size, folded: c.ops.flatMap(o => o.vars).reduce((a, v) => a + v.also.length, 0), min: Math.min(...sizes), max: Math.max(...sizes), mean: sizes.reduce((a, b) => a + b, 0) / sizes.length, exam: c.exam && c.exam.n,
     big: c.ops.flatMap(o => o.vars).filter(v => v.ids.length >= 5).every(v => v.quizzes.every(x => x.ids.length >= 5 && x.ids.length <= 14))}; }"""
 
 try:
@@ -110,20 +113,19 @@ try:
         # ---- pick a side
         d = pg.evaluate("""(() => { const R = e => e.getBoundingClientRect(), d = document.querySelector('.qzduel'), at = (x, y) => (document.elementFromPoint(x, y).closest('.qzside') || {className: ''}).className, r = R(d);
           return {sides: [...document.querySelectorAll('.qzside')].map(e => e.getAttribute('aria-label')), left: at(r.left + r.width * .2, r.top + r.height / 2), right: at(r.left + r.width * .8, r.top + r.height / 2),
-            boards: document.querySelectorAll('.qzstage .qzfilm svg').length, caps: [...document.querySelectorAll('.qzcap')].map(e => e.textContent), stats: [...document.querySelectorAll('.qztop .qzstats i')].map(e => e.textContent), or: document.querySelector('.qzor').textContent,
+            boards: document.querySelectorAll('.qzstage .qzfilm svg').length, words: [...document.querySelectorAll('.qzsidetx')].map(e => e.innerText.replace(/\s+/g, ' ').trim()), names: Qz.cat('w').ops.concat(Qz.cat('b').ops).map(o => o.name), stats: [...document.querySelectorAll('.qztop .qzstats i')].map(e => e.textContent), or: document.querySelector('.qzor').textContent,
             h: r.height, onScreen: r.bottom <= innerHeight + 1}; })()""")
         print('pick a side:', d)
         assert 'qzside w' in d['left'] and 'qzside b' in d['right'] and d['boards'] == 2 and d['onScreen']
         assert d['sides'][0].startswith('White: ') and 'openings' in d['sides'][0] and 'quizzes' in d['sides'][0] and d['sides'][1].startswith('Black: ')
         assert d['stats'] == ['quizzes passed', 'grade average', 'exams passed'], d['stats']
-        assert all(x.strip() for x in d['caps']), 'each board says which opening it is playing'
-        # the boards play: the position changes, and in time the opening named does
+        # a colour is every opening of it: no opening is named over it, however its board is playing
+        assert all(w.upper().startswith(c) for w, c in zip(d['words'], ('WHITE', 'BLACK'))) and not any(n in w for w in d['words'] for n in d['names']), d['words']
+        # the boards play: the position changes
         f0 = pg.evaluate("[...document.querySelectorAll('.qzstage .qzfilm')].map(e => e.innerHTML)"); pg.wait_for_timeout(3600)      # (an opening's last position is held a moment before the next one starts)
         f1 = pg.evaluate("[...document.querySelectorAll('.qzstage .qzfilm')].map(e => e.innerHTML)"); assert f0[0] != f1[0] and f0[1] != f1[1], 'both boards are alive'
-        seen = set()
-        for _ in range(16):
-            seen.add(pg.evaluate("document.querySelector('.qzcap').textContent")); pg.wait_for_timeout(700)
-        print('  White\'s board went through:', sorted(seen)); assert len(seen) >= 2
+        w0 = pg.evaluate("[...document.querySelectorAll('.qzsidetx')].map(e => e.innerText)"); pg.wait_for_timeout(2400)
+        assert pg.evaluate("[...document.querySelectorAll('.qzsidetx')].map(e => e.innerText)") == w0, 'and no word of a colour changes while they do'
         pg.screenshot(path=str(out / 'quiz_duel.png'))
         x, y = side_xy(pg, 'w'); pg.mouse.move(x, y); pg.wait_for_timeout(600)
         cut = pg.evaluate("getComputedStyle(document.querySelector('.qzduel')).getPropertyValue('--cut').trim()"); assert cut == '57%', ('the half under the pointer takes more of the board', cut)
@@ -138,6 +140,10 @@ try:
         pg.evaluate("Coach.hush()")
         assert sp['path'] == '/quizzes/w' and sp['d'] == 2 and sp['up'] == 'Quizzes' and sp['h2'] == 'White' and sp['cards'] == sp['want'] and sp['pips'] == sp['nq'] and sp['side'] == 'w' and sp['wide']
         assert sp['last'] == 'qzfinal' and sp['fin'] == 'Final exam' and sp['exam'] == 'The White final', 'the colour\'s final is the last thing on its page'
+        band = lambda: pg.evaluate("(() => { const b = document.querySelector('.qzband'); return [b.innerHTML, b.querySelector('.kicker').textContent, b.querySelector('.qzsub').textContent, [...b.querySelectorAll('.qzstats i')].map(e => e.textContent)]; })()")
+        b0 = band(); pg.wait_for_timeout(2200); b1 = band()
+        assert b0 == b1, 'nothing in the colour\'s top box changes by itself'
+        assert 'every opening' in b0[1] and 'openings' in b0[2] and b0[3] == ['quizzes passed', 'grade average', 'exams passed'] and not any(n in b0[1] for n in d['names']), ('the box is about the whole colour, and says so', b0[1:])
         pg.screenshot(path=str(out / 'quiz_side.png'), full_page=True)
         # an opening's tile plays its own first moves under the pointer
         pg.hover('.qzop'); t0 = pg.evaluate("document.querySelector('.qzop .qzthumb').innerHTML"); pg.wait_for_timeout(1500)

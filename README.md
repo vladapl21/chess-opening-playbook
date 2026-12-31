@@ -418,12 +418,12 @@ The page was tried by a reader with no knowledge of the code before it shipped, 
 
 ### Quizzes: your book as tests
 
-<img src="docs/img/quizzes.png" alt="Pick a side: the page cut on a slant into a cream half with the word White and a dark half with the word Black, each with its own tilted board in the middle of an opening, the opening's name over the word, and how many openings and quizzes it holds" width="100%">
+<img src="docs/img/quizzes.png" alt="Pick a side: the page cut on a slant into a cream half with the word White and a dark half with the word Black, each with its own tilted board in the middle of an opening, and how many openings and quizzes it holds" width="100%">
 
 Train teaches the lines and the Sandbox plays them. **Quizzes** asks how much has stuck, and gives a grade for it. The whole book is laid out as a catalogue:
 
-- **Pick a side.** White or Black, each half with its own board that plays through that colour's openings one after another, naming each as it goes.
-- **A colour's openings.** A card each: its board (it plays its own first moves under the pointer, and on a phone each card in turn), its variations and quizzes, a pip a quiz in the colour of its best grade, and the best mark of its final. A colour ends with its own final exam, drawn from every opening.
+- **Pick a side.** White or Black, each half with its own board that plays through that colour's openings one after another, in silence: the screen asks for a colour and names no opening.
+- **A colour's openings.** Over the page, the colour with what all of its openings add up to (the quizzes passed, the average grade, the exams). Then a card each: its board (it plays its own first moves under the pointer, and on a phone each card in turn), its variations and quizzes, a pip a quiz in the colour of its best grade, and the best mark of its final. A colour ends with its own final exam, drawn from every opening.
 - **An opening's variations.** Each variation of the book is a heading with its quizzes under it, and at the foot of the page **Final exam**: one for every variation that has more than one quiz, and one for the opening.
 
 <img src="docs/img/quiz-opening.png" alt="The Italian's page of quizzes: four variations, each with its quizzes as tiles with a letter grade and a percentage on a round sticker, and at the foot a panel headed Final exam with a tile for each variation and one for the whole opening" width="100%">
@@ -851,6 +851,25 @@ Buttons, chips, switches, counters and boxes are built from one small set of par
 **Help** is the **?** beside Settings and the account, and the **?** key opens it from anywhere but a text field, as on lichess. It is laid out the way the help pages of chess.com and lichess are: a search, then short answers by subject (getting started, on the board, learning your book, streaks, levels, ratings and the shop, mini games, your games, the account and devices), each folded until it is opened, then the keys the boards answer to (not on a touch screen, which has no keys). An answer is a few short lines, with the app's own pictures where they help: the four colours of arrow, the marks on the moves. **Take the tour again** is at the top. On the narrowest phones, where the corner has no room for it, Help is the first row of Settings.
 
 **Every button says what it does.** Hold the pointer over a button with no words of its own (the steps under a board, **Flip the board**, Settings, Help, the level and the streak, a close button) and a small dark label comes up over it, with its key where it has one. The same label shows when a button is reached with the keyboard. A touch screen has no labels: there a hover would stick to the last thing tapped.
+
+### Fast on every screen
+
+The whole site was measured page by page with the processor slowed to a quarter of its speed, at a desktop's size and a phone's, and what was slow was taken out. A test keeps it there ([`tests/e2e_perf.py`](tests/e2e_perf.py)).
+
+| | Before | After |
+|---|---|---|
+| The page ready to use | 3.3 s | 1.6 s |
+| Its longest stall while loading | 1.8 s | 0.3 s |
+| A tab shown (the slowest: an opening's page) | 0.49 s | 0.34 s |
+| Train, Your book, the openings' list shown | 0.42 to 0.47 s | 0.16 to 0.23 s |
+| One small change on Your book (a switch) | 61 ms | 2 ms |
+| A quiz page left alone, work a second | 183 ms | about 15 ms |
+
+- **No rule asks the whole page.** A handful of style rules looked at the whole page to decide one thing (is there a board, is the coach out), so every small change anywhere made the browser look at everything again. The page now says those things once, as a class on its root.
+- **The books load as data.** Twelve megabytes of lines were read as program code, in one long stall. They are read as data.
+- **Small boards are light.** A small board's piece was up to nine shapes; it is one picture. A list of twenty openings went from 11,600 drawn shapes to under 3,000.
+- **Nothing is worked out twice.** Looking at the other colour's book no longer rebuilds its indexes, and chess.com is asked once for what two parts of the page both need.
+- **Nothing runs on a page nobody is touching**, but a board that is meant to play.
 
 ### On a phone, and as an app
 
@@ -1294,7 +1313,7 @@ tests/
   e2e_shop.py, e2e_artifact_sync.py, e2e_library.py, e2e_recap.py, e2e_tour.py, e2e_review.py, e2e_marks.py,
   e2e_endings.py, e2e_pwa.py, e2e_why.py, e2e_nav.py, e2e_dash.py, e2e_still.py, e2e_train.py, e2e_help.py,
   e2e_board.py, e2e_fit.py, e2e_social.py, e2e_past.py, e2e_lines.py, e2e_mini.py, e2e_squares.py,
-  e2e_mobile.py, e2e_lab.py, e2e_quiz.py
+  e2e_mobile.py, e2e_lab.py, e2e_quiz.py, e2e_perf.py
                            end-to-end browser tests (Playwright)
   history.py               a made-up history for the house account (its own games over the months, and games down the
                            book's lines with the results chosen): chess.com stubbed for e2e_dash.py and the pictures
@@ -1446,6 +1465,7 @@ The tests drive the real page in Chromium. Run them one at a time, as `make test
 | `e2e_mobile.py` | The phone audit, on eight phones with touch and real taps: every mini game through a whole run with the page's scroll and the board's place read every 30 ms (nothing moves), every row on the screen, the board square on whole pixels with the same gutter each side and in the same place in five states, the answers a thumb high, a thumb tapping on through the end starting nothing, Stats and tips opened and closed three ways; the ink of every square's name on its plate measured from the pixels, in the fallback font and (with `FONTS_DIR`) the app's own; the bar of four tabs and More; twelve places with a board on four phones; the trainer and the Analysis tab staying still. Pictures of every state go to `tests/out/mobile/`. `webfonts.py` serves the two typefaces to it. |
 | `e2e_lab.py` | The Analysis tab over local HTTP: its address and the browser's Back; your move with its reason and a green arrow; the other side's replies likeliest first with their names; a named variation reached by its row; the lines from a position, the longest first, and one put on the board; a move off the book and the way back; the engine as a switch; Flip the board and **F** reading the other book; the Englund Gambit as the Queen's Gambit holds it, move for move; the position kept through a reload and across tabs; a phone; a new visitor, for whom the tab is locked. |
 | `e2e_quiz.py` | Quizzes over local HTTP: the tab and its addresses; the catalogue's arithmetic for both colours (every line in exactly one quiz, quizzes even and near ten lines, the exams); the three pages with a best mark beside every quiz and exam; a sitting (each line from where it leaves the ones already played, no engine, a slip explained and counted, the next line by itself, a covered line passed over); the marking and the letters; the report card (rows, the count, the red outlined grade, New best, the tile waiting for the stamp, going on by itself, kept by a tap, Escape and the browser's Back); the best of several sittings, the points and badges; an exam's paper and pass mark; leaving three ways; two copies merged; less motion; two phones; a new visitor. |
+| `e2e_perf.py` | The speed suite, with the processor slowed four times, at a desktop's size and a phone's: no rule that asks the whole page (a `:has()` on the root, the body or the page), the data as JSON blocks, small boards drawn from one picture a piece; the page ready and its longest task; every tab, a lesson and an opening's page shown inside a budget, with at most eight layouts a drawing and nothing running afterwards; one small change on the longest pages; a move in a line and in a practice game, a step in a lesson, an answer in a mini game, Help opened and searched, an opening opened in Train; a save; how often chess.com is asked |
 | `e2e_onboarding.py` | A new visitor from the welcome screen to a personal playbook, with the games in `data/games` fetched through a stand-in for chess.com (a hundred of them: read, with no bar to clear) and as a PGN file on a phone, fifty games and then twenty. A card with four systems sits side by side on a wide screen and stacks on a phone. Then nobody who has named a chess account stays locked: an account with a few games, with none, with bullet only and with one game; chess.com answering with errors twice before it answers; chess.com down, **Start without my games**, and the games connected later from Your games with the playbook kept; games that can't be read. Each ends with every tab open. |
 | `e2e_packs.py` | Systems: with nothing chosen the playbook is what it always was; the Caro-Kann chosen in Settings swaps the chapters, course units, drills, cards and Sandbox, keeps the other system's progress and switches back; a new player who plays it is offered it; the London does the same for White; the Scandinavian, the King's Indian and the English switch in and out the same way, with their main lines drilled clean. |
 | `e2e_daily.py` | Today's five across both books, a streak, badges with the coach's medal held back until a line is over, settings from another device, the explore board stepped back to move one, and the coach's one-line notes: the move that caught you with the line's move, the same move counted when it catches you again, and the note when it holds. Then the streak on hold: eight patterns of days played and missed with the streak and the days left each gives, two devices agreeing, the grey flame, the Today card's Recover your streak, the week's dashed rings, the coach's reminder said once a day with its button starting today's five, and the fifth line bringing the streak back. |
