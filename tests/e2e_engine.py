@@ -371,9 +371,12 @@ try:
         # ---- a Sandbox game that has ended keeps its board live: the verdict and the arrows under and on the board, steps
         #      back and forward through the game, and a move for either side plays on from there. No button to press.
         g = b.new_context(viewport={'width': 1280, 'height': 900}).new_page(); hook(g, 'sandbox'); g.goto(APP + '#sandbox'); g.wait_for_timeout(900)
-        g.evaluate("""async () => { sbStart(); for (let t = 0; t < 600; t++){ await new Promise(r => setTimeout(r, 50)); const D = S.drill; if (D.state === 'done') break;
-            if (!D.busy && myTurnAt(D.node)){ const ks = sbMyKids(D.node); if (ks.length) sbGo(ks[0], false); } } }""")
-        assert g.evaluate("S.drill.state") == 'done' and g.locator('#sbExplore').count() == 0 and g.locator('#sbAgain').count() == 1
+        for _ in range(8):      # (a game down a line that ends in mate has no engine to wait for: its verdict is the mate. Another game then.)
+            g.evaluate("""async () => { sbStart(); for (let t = 0; t < 600; t++){ await new Promise(r => setTimeout(r, 50)); const D = S.drill; if (D.state === 'done') break;
+                if (!D.busy && myTurnAt(D.node)){ const ks = sbMyKids(D.node); if (ks.length) sbGo(ks[0], false); } } }""")
+            assert g.evaluate("S.drill.state") == 'done' and g.locator('#sbExplore').count() == 0 and g.locator('#sbAgain').count() == 1
+            g.wait_for_timeout(500)
+            if 'Checkmate' not in g.inner_text('#sbeval'): break
         for _ in range(60):
             if 'depth' in g.inner_text('#sbeval') and g.locator('#db svg g.eng path, #db svg g.eng line').count(): break
             g.wait_for_timeout(250)
