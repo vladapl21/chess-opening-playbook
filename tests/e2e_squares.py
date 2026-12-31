@@ -329,7 +329,7 @@ try:
         # swipes sideways; a miss does not move the page, and its reason is on the screen
         for w, h in ((390, 760), (320, 568)):
             m = b.new_context(viewport={'width': w, 'height': h}, is_mobile=True, has_touch=True, device_scale_factor=2); m.add_init_script(PATHS); ph = m.new_page(); hook(ph, f'phone{w}'); ph.goto(URL + 'mini'); ph.wait_for_timeout(1200); hush(ph, 0)
-            row = ph.evaluate("(() => { const R = e => e.getBoundingClientRect(), c = document.querySelector('.mnlearn'); return [Math.round(R(c).width) >= innerWidth - 34, R(c.querySelector('.mnpic')).width < 110, getComputedStyle(c.querySelector('.mngo')).display, document.documentElement.scrollWidth <= innerWidth, R(c).top < R(document.querySelector('.mngrid')).top]; })()")
+            row = ph.evaluate("(() => { const R = e => e.getBoundingClientRect(), c = document.querySelector('.mnlearn'); return [Math.round(R(c).width) >= innerWidth - 34, R(c.querySelector('.mnpic')).width < 110, getComputedStyle(c.querySelector('.mngo')).display, document.documentElement.scrollWidth <= innerWidth, R(c).top >= R(document.querySelector('.mngrid')).bottom - 1]; })()")      # (on a phone the games' stage leads and the trainer's row comes after it)
             assert row == [True, True, 'none', True, True], (w, row)
             ph.tap('.mnlearn'); ph.wait_for_timeout(500); hush(ph, 0)
             SMALL = "[...document.querySelectorAll('#view button')].filter(e => e.offsetParent && (e.getBoundingClientRect().width < 40 || e.getBoundingClientRect().height < 40)).map(e => e.id || e.className)"

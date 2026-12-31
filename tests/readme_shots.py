@@ -563,8 +563,8 @@ with sync_playwright() as p:
             buf = io.BytesIO(); canvas.save(buf, 'PNG'); save(buf.getvalue(), name, width=width)
         snap = lambda q: Image.open(io.BytesIO(q.screenshot())).convert('RGB')
         c = b.new_context(viewport={'width': 390, 'height': 664}, device_scale_factor=2, is_mobile=True, has_touch=True); local_fonts(c)      # a phone's screen with the browser's bars showing
-        q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(app + '#sandbox'); q.wait_for_timeout(900); q.evaluate("Coach.hush()")
-        menu = [snap(q)]; q.tap('[data-sbsec="open"]'); q.wait_for_timeout(300); menu.append(snap(q)); q.tap('[data-sbsec="open"]'); q.wait_for_timeout(200)
+        q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(app + '#sandbox'); q.wait_for_timeout(900); q.evaluate("Coach.hush(); render(); SbLive.stop()")      # (the band's board plays: the picture is of its first position)
+        menu = [snap(q)]; q.tap('[data-sbsec="open"]'); q.evaluate("SbLive.stop()"); q.wait_for_timeout(300); menu.append(snap(q)); q.tap('[data-sbsec="open"]'); q.wait_for_timeout(200)
         phones_png(menu, 'phone-menu.png', 1200)
         three = []
         for game in range(12):
@@ -724,6 +724,7 @@ with sync_playwright() as p:
 
         def play(g):
             q.evaluate("(g) => { Mini.open(g); Coach.hush(); }", g); q.wait_for_function("S.mg && S.mg.state === 'armed'"); q.wait_for_timeout(300)
+        q.evaluate("Mini.Demo.stop(); render(); Mini.Demo.stop()")      # (the cards' boards play; the picture is of each game's own still)
         clean(); settle(q, 300); save(q.screenshot(), 'mini.png')
         play('colours')
         for _ in range(5): ans()
@@ -874,6 +875,34 @@ with sync_playwright() as p:
                 bad = q.evaluate("(() => { const ex = expectedMove()[0]; return legalFor().find(u => u !== ex && u.slice(0, 2) !== ex.slice(0, 2)); })()"); q.evaluate(f"tryMove('{bad[:2]}', '{bad[2:4]}')"); q.wait_for_timeout(500)
             u = q.evaluate("expectedMove()[0]"); q.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); q.wait_for_timeout(60); k += 1
         q.wait_for_timeout(1600); q.evaluate("Coach.hush(); document.querySelectorAll('.xpf, .burst').forEach(e => e.remove())"); settle(q, 300); save(q.screenshot(), 'train-game.png')
+        c.close()
+        # The first pages as stages: a medal struck in a mini game (mini-medal.png), the Sandbox's stage (sandbox-stage.png)
+        # and a clean game's stamp (sandbox-stamp.png). What moves is held at one moment: timers longer than a third of a
+        # second wait, so the medal and the stamp stand where they were struck.
+        c = b.new_context(viewport={'width': 1280, 'height': 800}, device_scale_factor=2); local_fonts(c)
+        q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(app + '#course'); q.wait_for_function("typeof Mini !== 'undefined' && typeof COURSE !== 'undefined'"); q.wait_for_timeout(700)
+        q.evaluate("""(() => { const now = Date.now(); Prog.d.mg = {find: {n: 6, ok: 3, best: 10, row: 8, at: now, r: Array(64).fill(1), w: Array(64).fill(0)}, colours: {n: 4, ok: 3, best: 27, row: 14, at: now, r: Array(64).fill(1), w: Array(64).fill(0)}};
+          Prog.d.sb = {games: 2, clean: 2, slips: 0, seen: {}, run: [2, now], best: 2}; Prog.d.lvl = 99; Prog.save(); Badges.queue = []; ['', '-colours', '-find', '-follow', '-learn'].forEach(k => Coach.mark('tab-mini' + k)); Coach.mark('tab-sandbox'); Coach.mark('tab-course');
+          let a = 20261231; Mini.rand = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+          setSetting('mv', 'w'); Coach.hush(); })()""")
+        # (the moment is held: the one timer that would send the medal or the stamp on its way never fires)
+        q.evaluate("""(() => { const held = f => function(...a){ const st = window.setTimeout; window.setTimeout = (fn, ms, ...r) => st(fn, ms > 300 ? 6e5 : ms, ...r); try { return f.apply(this, a); } finally { window.setTimeout = st; } };
+          Mini.strike = held(Mini.strike); sbStamp = held(sbStamp); })()""")
+        tidy = "Coach.hush(); Badges.queue = []; document.querySelectorAll('#lvup, .xpf, .burst').forEach(e => e.remove()); document.querySelector('#toast').hidden = true"
+        q.evaluate("Mini.open('find')"); q.wait_for_function("S.mg && S.mg.state === 'armed'"); q.wait_for_timeout(300)
+        for _ in range(12):
+            q.wait_for_function("!S.mg.hold && performance.now() >= S.mg.lock && performance.now() - S.mg.asked >= Mini.GAP", timeout=6000); q.wait_for_timeout(40); q.evaluate("Mini.answer(S.mg.sq)")
+        q.wait_for_function("!S.mg.hold && performance.now() >= S.mg.lock", timeout=6000); q.evaluate("S.mg.end = performance.now() + 50"); q.wait_for_function("S.mg && S.mg.state === 'done'", timeout=4000)
+        q.wait_for_selector('#mnfx .mnstrike', state='attached', timeout=3000); q.wait_for_timeout(1200); q.evaluate(tidy); q.mouse.move(1279, 799); settle(q, 200); save(q.screenshot(), 'mini-medal.png')
+        q.evaluate("document.querySelectorAll('.mnstrike').forEach(e => e.remove()); Mini.leave(); S.mini = null; SB_STATE.w.scope = SB_STATE.b.scope = 'all'; SB_STATE.w.odds = SB_STATE.b.odds = 'real'; go('sandbox')"); q.wait_for_timeout(500)
+        q.evaluate("(() => { SbLive.stop(); const r = SbLive.build(), el = document.querySelector('.sbboard .sbfilm'); el.innerHTML = SbLive.pic(r[9]); })()"); q.evaluate(tidy); settle(q, 300); save(q.screenshot(), 'sandbox-stage.png')
+        q.evaluate("SB_LAST = 'b'; sbStart()"); q.wait_for_timeout(500)
+        for _ in range(900):
+            st = q.evaluate("(() => { const D = S.drill; if (D.state === 'done') return 'done'; if (D.busy || D.intro || D.pv !== undefined || !myTurnAt(D.node)) return 'wait'; return 'go'; })()")
+            if st == 'done': break
+            if st == 'wait': q.wait_for_timeout(50); continue
+            q.evaluate("(() => { const u = N[sbMyKids(sbAt(S.drill))[0]].u; tryMove(u.slice(0, 2), u.slice(2, 4)); })()"); q.wait_for_timeout(60)
+        q.wait_for_selector('.sbstamp', state='attached', timeout=3000); q.wait_for_timeout(1000); q.evaluate(tidy); settle(q, 200); save(q.screenshot(), 'sandbox-stamp.png')
         c.close()
     finally:
         site.stop()

@@ -39,7 +39,7 @@ SEED = """(() => {
 # place, how to get there, what its drawing may take to the next frame (ms), what it may cost a second while left alone
 PLACES = [
     ('home', "go('course')", 520, 25),
-    ('sandbox menu', "go('sandbox')", 420, 25),
+    ('sandbox menu', "go('sandbox')", 420, 90),      # (its stage plays: one small board a tick, as the Quizzes' do)
     ('your games', "S.gseg = 'over'; go('games')", 420, 25),
     ('games: openings', "S.gseg = 'open'; go('games')", 560, 25),
     ('train', "S.tr = null; go('drill')", 560, 25),
@@ -47,7 +47,7 @@ PLACES = [
     ('quizzes', "Qz.go()", 420, 90),
     ('quizzes: a colour', "Qz.go('w')", 520, 90),
     ('quizzes: an opening', "Qz.go('w', Qz.cat('w').ops[0].id)", 420, 90),
-    ('mini games', "S.mini = null; go('mini')", 420, 25),
+    ('mini games', "S.mini = null; go('mini')", 420, 90),      # (its three boards play in turn: one a tick)
     ('a mini game', "S.mini = 'find'; go('mini')", 460, 25),
     ('endings', "go('endings')", 520, 25),
     ('analysis', "go('analysis')", 620, 25),
@@ -64,6 +64,7 @@ ACTS = [
     ('a move in a practice game', "go('sandbox'); sbStart()", SBMOVE, 3, 190),
     ('a step of a lesson', "openLine(BOOKS[SIDE].drillAll[0])", "document.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true})), 'ok'", 3, 150),
     ('an answer in a mini game', "S.mini = 'colours'; go('mini')", "Mini.answer('l'), 'ok'", 3, 120),
+    ('a mini game from its card', "S.mini = null; S.mg = null; go('mini')", "Mini.open('find', true), 'ok'", 1, 320),
     ('Help opened', "S.mini = null; go('course')", "Help.open(), 'ok'", 1, 260),
     ('a word typed in Help', "1", "(() => { const i = document.querySelector('#helpPanel input'); i.value = 'quiz'; i.dispatchEvent(new Event('input', {bubbles: true})); return 'ok'; })()", 1, 140),
     ('an opening opened in Train', "Help.close(); S.tr = null; go('drill')", "Train.openChapter('w', BOOKS.w.chapters[0].id), 'ok'", 1, 280),
@@ -146,7 +147,11 @@ def run(p, name, vp, touch):
         print(f"   {nm:22} {r[0]:5} {r[1]:6} {1000 * (z['LayoutDuration'] - a['LayoutDuration']):5.0f} x{lay:<2.0f} {1000 * (z['RecalcStyleDuration'] - a['RecalcStyleDuration']):6.0f}   | {per['ScriptDuration']:23.0f} {per['RecalcStyleDuration']:6.0f} {per['LayoutDuration']:6.0f}")
         if r[1] > budget: worst.append((nm, 'shown after', r[1], 'ms, over', budget))
         if busy > idle: worst.append((nm, 'left alone costs', round(busy), 'ms a second, over', idle))
-        if lay > 8: worst.append((nm, 'laid out', lay, 'times for one drawing'))      # (a mini game measures its plate's type and its board: seven small ones)
+        # (a mini game measures its plate's type and its board: seven small layouts while the plate's typefaces are still
+        #  on their way, ten or eleven once they have settled, when the name and the score are also put on the middle
+        #  across and the rows are measured a second time. Which of the two a run sees depends on the pages before it:
+        #  the Sandbox's stage asks for the same faces, so after it they have settled, as they have on the real site.)
+        if lay > (12 if nm == 'a mini game' else 8): worst.append((nm, 'laid out', lay, 'times for one drawing'))
     assert not worst, worst
 
     # ---- one small change on the longest pages (it was 50 to 60 ms on each)

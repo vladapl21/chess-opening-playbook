@@ -230,7 +230,7 @@ with sync_playwright() as p:
     pg.evaluate("useSide('w'); sbSetFrom(null); SB_STATE.w.scope = SB_STATE.b.scope = 'all'; SB_STATE.w.odds = SB_STATE.b.odds = 'real'; S.drill = S.sbState = null; Prog.d.sb.run = [0, 1]; Prog.d.sb.best = 2; Prog.save(); go('sandbox')"); pg.wait_for_timeout(400)
     menu = pg.evaluate("""(() => { const R = e => e.getBoundingClientRect(), p = Stage.pane(); if (p) p.scrollTop = p.scrollHeight;   // Play sticks to the panel's foot: measured at its end
       const r = {mode: document.getElementById('sbg').className, modes: [...document.querySelectorAll('.sbmode')].map(b => [b.dataset.sbf, b.getAttribute('aria-pressed'), !!b.querySelector('svg')]), hint: document.querySelector('.sbhint').innerText,
-        score: [...document.querySelectorAll('#sbside .sbscore b')].map(b => b.childNodes[0].textContent), over: R(document.getElementById('sbside')).bottom <= R(document.getElementById('sbGo')).top, name: document.querySelector('.plyr.top').innerText.trim(),
+        score: [...document.querySelectorAll('#sbside .sbscore b')].map(b => b.childNodes[0].textContent), over: R(document.getElementById('sbside')).bottom <= R(document.getElementById('sbGo')).top, name: document.querySelector('.plyr.top').textContent.trim(),
         go: [document.getElementById('sbGo').innerText.trim(), R(document.getElementById('sbGo')).height >= 50]}; if (p) p.scrollTop = 0; return r; })()""")
     print('the menu:', menu)
     assert 'menu' in menu['mode'] and menu['modes'] == [['odds:real', 'true', True], ['odds:even', 'false', True], ['odds:weak', 'false', True]] and menu['over'] and menu['go'] == ['Play', True] and menu['score'][:2] == ['0', '2'] and menu['name'] == 'Practice games', menu

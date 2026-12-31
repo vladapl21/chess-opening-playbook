@@ -16,6 +16,9 @@ Every page with a board: the board whole on the screen, nothing wider than the s
 The board's trainer and the Analysis tab: the page stays where it is through an answer, a miss and a move.
 The quizzes: both colours on the screen over the bar; a colour's and an opening's page with every target a thumb; a
 sitting with the board whole and in one place from its first move to its report card; the card whole on the screen.
+The first pages of Mini games and the Sandbox: the three games one under another inside the screen, a game opened
+under its curtain, a medal struck on the screen and gone to its place with nothing moving; the Sandbox's band and Play
+on the first screen, and a clean game's stamp with the page and the board still.
 Over local HTTP, the website's own page with the places as paths."""
 import io, sys
 from pathlib import Path
@@ -274,6 +277,49 @@ try:
             assert pg.evaluate("!!document.querySelector('.qzq.fresh') && pager().scrollWidth <= innerWidth + 1"), (w, 'back in the catalogue with the grade on its tile')
             shots.append(pg.screenshot()); sheet(f'quiz_{w}x{h}', [io.BytesIO(x) for x in shots]); c.close()
         print('   pick a side, a colour, an opening, a sitting and its report card on four phones')
+
+        # ------------------------------------------------------------------ 7. the first pages of Mini games and the Sandbox
+        print('7. the first pages of Mini games and the Sandbox')
+        SBGO = "(() => { const D = S.drill; if (!D || D.kind !== 'sb') return 'none'; if (D.state === 'done') return 'done'; if (D.busy || D.intro || D.pv !== undefined || !myTurnAt(D.node)) return 'wait'; const u = N[sbMyKids(sbAt(D))[0]].u; tryMove(u.slice(0, 2), u.slice(2, 4)); return 'go'; })()"
+        for w, h in [(320, 568), (360, 640), (390, 664), (430, 932)]:
+            c, pg = phone(b, w, h, 'mini'); pg.evaluate("Prog.d.mg = {}; Prog.save(); Coach.mark('tab-sandbox'); S.mini = null; go('mini'); Coach.hush()"); pg.wait_for_timeout(500)
+            d = pg.evaluate("(() => { " + R + """ const cs = [...document.querySelectorAll('.mnfront .mncard')];
+              return {ids: cs.map(c => c.dataset.mini), cards: cs.map(R), names: cs.map(c => R(c.querySelector('.mnname'))), pics: cs.map(c => R(c.querySelector('.mnpic'))),
+                learn: R(document.querySelector('.mnlearn')), wide: pager().scrollWidth <= innerWidth + 1, demo: !!Mini.Demo.t, bar: document.querySelector('nav.tabs').getBoundingClientRect().top}; })()""")
+            assert d['ids'] == GAMES and d['wide'] and d['demo'], (w, 'the three games, nothing wider than the screen, their boards playing', d)
+            assert all(r[0] >= -.6 and r[2] <= w + .6 for r in d['cards'] + d['names'] + d['pics']), (w, 'every game inside the screen from side to side', d)
+            assert all(a[3] <= z[1] + 20 for a, z in zip(d['cards'], d['cards'][1:])) and d['learn'][1] >= d['cards'][-1][3] - .6, (w, 'one under another (a slant\'s height shared), the trainer after them', d)
+            assert d['cards'][0][3] <= d['bar'] + .6 and all(r[3] - r[1] >= 100 for r in d['cards']), (w, 'the first game whole on the first screen; a band is the button, a thumb and more', d)
+            small = pg.evaluate(SMALL); assert not small, (w, 'mini games', small); shots = [pg.screenshot()]
+            # a tap on a game: there at once under its curtain; a run to its first medal, struck on the board and gone to its place, nothing moving
+            pg.tap('.mnfront .mncard.g-colours'); cur = pg.evaluate("[S.mini, document.documentElement.classList.contains('mnstage'), document.querySelectorAll('.mncurtain.g-colours').length]")
+            assert cur == ['colours', True, 1], (w, cur); pg.wait_for_timeout(900); assert pg.evaluate("document.querySelectorAll('.mncurtain').length") == 0, (w, 'the curtain is gone')
+            first = pg.evaluate("BADGES.filter(x => x.mini === 'colours').map(x => x.at)")[0]; g0 = pg.evaluate(GEO)
+            for _ in range(first): tap(pg)
+            free(pg); pg.evaluate("S.mg.end = performance.now() + 60"); pg.wait_for_function("S.mg && S.mg.state === 'done'", timeout=5000); pg.wait_for_timeout(140)
+            m = pg.evaluate("(() => { " + R + " const e = document.querySelector('#mnfx .mnstrike'); return {medal: S.mg.medal, strike: R(e), pending: [...document.querySelectorAll('#view .mnmeds i.pending')].map(R)}; })()")
+            assert m['medal'] == first and inside(m['strike'], w, h) and any(inside(r, w, h) for r in m['pending']), (w, 'the medal struck on the screen, its place waiting on the screen', m)
+            shots.append(pg.screenshot()); pg.wait_for_timeout(2100); g1 = pg.evaluate(GEO)
+            fr = pg.evaluate("(() => { " + R + " return [...document.querySelectorAll('#view .mnmeds i.fresh')].map(R); })()")
+            assert pg.evaluate("document.querySelectorAll('.mnstrike').length") == 0 and any(inside(r, w, h) for r in fr), (w, 'it went to its place, lit on the screen', fr)
+            assert g1['board'] == g0['board'] and g1['y'] == g0['y'] == 0, (w, 'the board never moved', g0['board'], g1['board']); shots.append(pg.screenshot())
+            # the Sandbox: the band and Play on the first screen; Play, a clean game and its stamp with the page and the board still
+            pg.evaluate("S.mini = null; S.mg = null; go('sandbox'); Coach.hush()"); pg.wait_for_timeout(500)
+            s = pg.evaluate("(() => { " + R + """ const bd = document.querySelector('#sbside .sbband'); return {band: R(bd), tx: R(bd && bd.querySelector('.sbftx')), stage: R(bd && bd.querySelector('.sbstage')), go: R(document.getElementById('sbGo')),
+              bar: document.querySelector('nav.tabs').getBoundingClientRect().top, wide: pager().scrollWidth <= innerWidth + 1, live: !!SbLive.t, y: pageY()}; })()""")
+            assert s['band'] and s['band'][0] >= 0 and s['band'][2] <= w + .6 and s['band'][1] >= 0 and s['band'][3] <= s['bar'] and s['wide'] and s['live'] and s['y'] == 0, (w, 'the band on the first screen', s)
+            assert s['tx'][2] <= s['stage'][0] + .6 and s['tx'][0] >= s['band'][0] and s['tx'][1] >= s['band'][1] - .6 and s['tx'][3] <= s['band'][3] + .6, (w, 'its words beside its board, inside the band', s)
+            assert s['go'][3] <= s['bar'] + .6 and s['go'][3] - s['go'][1] >= 44, (w, 'Play over the bar', s)
+            small = pg.evaluate(SMALL); assert not small, (w, 'the Sandbox', small); shots.append(pg.screenshot())
+            pg.tap('#sbGo'); pg.wait_for_function("S.drill && S.drill.kind === 'sb'"); pg.wait_for_timeout(800); assert pg.evaluate("document.querySelectorAll('.sbland').length") == 0, (w, 'the landing is over')
+            pg.wait_for_function("S.drill && !S.drill.busy && !S.drill.intro && S.drill.pv === undefined", timeout=9000); pg.evaluate(WATCH); k = 0
+            while pg.evaluate(SBGO) != 'done':
+                pg.wait_for_timeout(60); k += 1; assert k < 900
+            pg.wait_for_timeout(140); st = pg.evaluate("(() => { " + R + " return R(document.querySelector('.sbstamp')); })()"); assert st and st[0] >= -.6 and st[2] <= w + .6 and st[1] >= 0 and st[3] <= h, (w, 'a clean game: its stamp on the screen', st)
+            shots.append(pg.screenshot()); pg.wait_for_timeout(2100); seen = pg.evaluate(SEEN)
+            assert pg.evaluate("document.querySelectorAll('.sbstamp').length") == 0 and len(seen['ys']) == 1 and len(seen['ts']) == 1, (w, 'the stamp came and went; the page and the board stood still from the first move', seen)
+            shots.append(pg.screenshot()); sheet(f'entry_{w}x{h}', [io.BytesIO(x) for x in shots]); c.close()
+        print('   the games\' stage, a medal, the Sandbox\'s band, Play and a clean game\'s stamp on four phones')
         b.close()
     assert not errors, errors
     print('OK: the phone audit')

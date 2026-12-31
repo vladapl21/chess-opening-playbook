@@ -46,6 +46,7 @@ test: build
 	$(PY) tests/e2e_still.py
 	$(PY) tests/e2e_train.py
 	$(PY) tests/e2e_ideas.py
+	$(PY) tests/e2e_entry.py
 	$(PY) tests/e2e_help.py
 	$(PY) tests/e2e_board.py
 	$(PY) tests/e2e_fit.py
