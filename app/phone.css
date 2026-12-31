@@ -167,6 +167,10 @@
   .mnhub{gap:12px} .mngrid{grid-template-columns:minmax(0,1fr);gap:10px}
   .mncard{flex-direction:row;align-items:center;gap:14px;padding:10px 14px 10px 10px} .mnpic{flex:none;width:96px}
   .mntx{gap:5px;padding:0} .mnname{font-size:25px} .mnline{font-size:13.5px;line-height:1.35} .mngo{display:none}
+  .mntop{align-items:flex-start;flex-direction:column;gap:8px} .mntop h2{font-size:30px} .mntop .mnbar{align-self:stretch}
+  .mnhub > .mnlearn{order:3}      /* the games first, the trainer's row under them */
+  .mngrid.mnfront{gap:0}      /* (the bands share a slant's height: no gap between them) */
+  .mnfront .mncard{min-height:112px} .mnfront .mnname{font-size:26px} .mnfront .mnline{font-size:13px}
   .mnview{display:grid;grid-template-columns:auto minmax(0,1fr);width:100%} .mnview .mnnote{grid-column:1 / -1} .mnseg button{min-height:42px;padding:4px 8px}
   /* the board is never wider than its column and never taller than the screen leaves it: its size is measured (Mini.fit sets --mn-bd),
      a whole number of pixels a square, and it stands a gutter in from each edge of the screen with its own corners. (It was as wide
@@ -278,9 +282,7 @@
   .mnbrief.run{justify-content:center} .mnbrief .mntape{margin:0;justify-content:center;max-height:44px;overflow:hidden}
   .mnrec{display:flex;align-items:center;gap:8px;margin:0;min-width:0;font-size:14px;font-weight:650;color:var(--muted);white-space:nowrap}
   .mnrec b{color:var(--ink);font-size:19px} .mnrec b.new{padding:6px 10px;border-radius:var(--r-2);background:var(--accent);color:var(--accent-ink);font-size:14px}
-  .mnmeds{display:inline-flex;gap:5px;margin-left:2px}
-  .mnmeds i{display:grid;place-items:center;min-width:26px;height:26px;padding:0 4px;box-sizing:border-box;border-radius:13px;font:700 11.5px/1 var(--f-body);font-style:normal;font-variant-numeric:tabular-nums;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line)}
-  .mnmeds i.on{box-shadow:none;color:var(--medal-ink,#231a08)} .mnmeds i.on.t-bronze{background:var(--bronze)} .mnmeds i.on.t-silver{background:var(--silver)} .mnmeds i.on.t-gold{background:var(--gold)}
+  .mnmeds{margin-left:2px}
   .mninfob{flex:none;min-height:44px;padding:0 12px;gap:7px;font-size:14px} .mninfob .mnico{width:17px;height:17px}
   html.mnstage .mnfoot .mnfp{flex:none} html.mnstage .mnpanel .mnfp{display:none}
   html.mnstage .mngame[data-st="run"] .mnfoot .mnfp{opacity:.45;pointer-events:none}

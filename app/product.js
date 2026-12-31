@@ -810,7 +810,7 @@ const Badges = {
     if (!got.length && !first) return false;
     Prog.d.badges = have;
     const loud = got.filter(B => !(B.id === 'uall' && S.gradNow));
-    if (!first && loud.length && PERSONA !== 'new'){ this.n++; this.queue.push(...loud); if (!(S.drill && S.drill.state === 'play') && !Qz.cardOn) this.show(); }
+    if (!first && loud.length && PERSONA !== 'new'){ this.n++; this.queue.push(...loud); if (!(S.drill && S.drill.state === 'play') && !Qz.cardOn && !Moment.on()) this.show(); }
     return true;
   },
   show(){
@@ -1297,7 +1297,7 @@ const Coach = {
   onView(){
     const v = S.view, e = this.el(), at = v === 'games' ? 'games:' + (S.gseg || 'over') : v === 'mini' && S.mini ? 'mini:' + S.mini : v;   // a part of Your games is a place of its own, and so is a mini game
     if (typeof Tour !== 'undefined' && Tour.on){ this.lastView = at; return this.hush(); }   // the tour does the talking
-    if ((S.drill && S.drill.state === 'play') || Qz.cardOn){ this.lastView = at; return this.hush(); } // never while a drill, a practice game or a practice set is being played, nor over a quiz's report card
+    if ((S.drill && S.drill.state === 'play') || Qz.cardOn || Moment.on()){ this.lastView = at; return this.hush(); } // never while a drill, a practice game or a practice set is being played, nor over a quiz's report card
     if (v === 'mini' && Mini.playing()){ this.lastView = at; return this.hush(); }      // nor during a run of a mini game
     if (v === 'grad' || libOn()){ this.lastView = at; return this.hush(); }            // the coach is part of those pages
     if (Badges.queue.length && PERSONA !== 'new') return Badges.show();
@@ -1999,7 +1999,7 @@ const Lv = {
     if (gain > 0 && !quiet) this.float(gain);
     if (L.n <= Prog.d.lvl) return false;
     const was = Prog.d.lvl; Prog.d.lvl = L.n;
-    if (!quiet){ this.shop = this.shop || (was < SHOP_AT && L.n >= SHOP_AT); if ((S.drill && S.drill.state === 'play') || Qz.cardOn) this.pending = L.n; else this.up(L.n); }      // (a quiz's report card is read first)
+    if (!quiet){ this.shop = this.shop || (was < SHOP_AT && L.n >= SHOP_AT); if ((S.drill && S.drill.state === 'play') || Qz.cardOn || Moment.on()) this.pending = L.n; else this.up(L.n); }      // (a quiz's report card is read first)
     return true;
   },
   float(n){

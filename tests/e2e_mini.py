@@ -103,7 +103,7 @@ try:
         tip = pg.evaluate("(document.querySelector('.coach .cbub') || {}).innerText || ''"); print('the coach on the tab, first visit:', tip.replace('\n', ' | '))
         assert tip and len(tip) < 90, tip
         hub = pg.evaluate("""(() => { const R = e => e.getBoundingClientRect(), cs = [...document.querySelectorAll('.mngrid .mncard')];
-          return {view: S.view, path: location.pathname, tab: document.querySelector('.tabs [aria-selected=true]').dataset.view, games: MINI.length, names: cs.map(c => c.querySelector('.mnname').innerText),
+          return {view: S.view, path: location.pathname, tab: document.querySelector('.tabs [aria-selected=true]').dataset.view, games: MINI.length, names: cs.map(c => c.querySelector('.mnname').textContent),
             levels: cs.map(c => c.querySelector('.mnpips').getAttribute('aria-label')), pips: cs.map(c => c.querySelectorAll('.mnpips i.on').length), pics: cs.map(c => c.querySelectorAll('.mnpic .q').length),
             pieces: cs.map(c => c.querySelectorAll('.mnpic .mnpc').length), tops: new Set(cs.map(c => Math.round(R(c).top))).size, go: cs.map(c => c.querySelector('.mngo').innerText), best: document.querySelectorAll('.mnbestc').length,
             wide: cs.map(c => Math.round(R(c).width)), foot: Math.max(...cs.map(c => R(c).bottom)) <= innerHeight, depth: Nav.depth(),
@@ -842,7 +842,7 @@ try:
         # ---- Help: its questions, and the keys
         pg.keyboard.press('?'); pg.wait_for_timeout(300)
         hp = pg.evaluate("(() => { const s = document.querySelector('#helpPanel [data-hsec=\"mini\"]'); return s ? [s.querySelector('.kicker').innerText, s.querySelectorAll('details, .hq').length] : null; })()"); print('Help:', hp)
-        assert hp and hp[0].lower() == 'mini games' and hp[1] == 10, hp
+        assert hp and hp[0].lower() == 'mini games' and hp[1] == 11, hp
         qs = pg.evaluate("[...document.querySelectorAll('#helpPanel [data-hsec=\"mini\"] summary')].map(x => x.innerText.trim())")
         assert 'Can I restart a run?' in qs and 'What can I set in a mini game?' in qs and 'How do I learn the squares and their colours?' in qs and 'Can I practise a mini game with help on the board?' in qs, qs
         keys = pg.evaluate("Help.KEYS.map(k => k.join(' '))")

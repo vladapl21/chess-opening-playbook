@@ -104,6 +104,14 @@ Facts that shape the design:
 - **Next.** The house player's own question after the rook mate could be a short step of its own; a Train session could end with a position from its spot.
 
 
+## Phase 1.60: Mini games and the Sandbox open on a stage (done, December 31)
+
+- **What was asked.** The way into the Mini games tab and the Sandbox *the same style of magnitude* as the Quizzes' first screens: not the same thing, since two colours on a slant and a report card would make no sense there, but what fits each tab.
+- **Mini games** ([`app/mini.js`](app/mini.js)). *Pick a game* over one stage: the three games side by side on slants, each in its own light, its board playing its own game in silence. A game opens under a curtain in its light. Its answer to the report card: a medal struck over the board for the first run to reach its score, which then goes to its place among the game's medals.
+- **The Sandbox** ([`app/template.html`](app/template.html): `sbFrontHTML`, `SbLive`, `sbLand`, `sbStamp`). Until a game starts the board's place is a stage: a tilted board playing through lines in play, who plays, how many lines, the other side's way, all counted and following the menu. Play lands the tilted board on the real one. Its answer to the report card: *Clean game* stamped on the board, which goes to the run.
+- **What it costs.** Two pages that were still now draw a small board about every three quarters of a second while they are open (a budget of their own in the speed suite; nothing with less motion asked for). The Sandbox's empty board is not seen until a game starts.
+- **Next.** The Endings tab and Train could open the same way. A medal's place could say how far the next one is.
+
 ## Phase 1.59: why not the obvious move, and Train as a game (done, December 30)
 
 - **What was asked.** Confusing moves explained where the training happens, so the lesson need not be opened: the Queen's Gambit Accepted's knight that comes out while the pawn can be taken *doesn't make sense to me*; for every line of every opening that needs it, and gamified. And Train itself more of a game, so learning is less of a chore, without the mistakes the first Quizzes tab made.

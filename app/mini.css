@@ -271,3 +271,96 @@
 .mnti{pointer-events:none} .mnti.g{fill:var(--arr-g);fill-opacity:.3}
 .mnp2{pointer-events:none}
 .mnm.lab rect{stroke:none}
+
+/* ---- the tab's first page, to the Quizzes' measure: the name, then the stage. Three games side by side on slants,
+   each in its own light (day, the board's green, night), its board tilted and playing in silence. The lights are the
+   stage's own in both themes, as the Quizzes' two halves are. */
+:root{ --mn-p1a:#FCF8EE; --mn-p1b:#E6DAC0; --mn-p1ink:#1D1A14; --mn-p2a:#A9C6B2; --mn-p2b:#75A088; --mn-p2ink:#0E1A14; --mn-p3a:#30353C; --mn-p3b:#0F1114; --mn-p3ink:#F5F2E9;
+  --mn-pcut:#D9B45A; --mn-pshade:rgba(0,0,0,.42); --mn-pchip1:rgba(29,26,20,.1); --mn-pchip3:rgba(255,255,255,.12); --medal-ink:#231A08; }
+.mntop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 18px;flex-wrap:wrap}
+.mntop .kicker{margin:0} .mntop h2{margin:2px 0 0;font:800 clamp(30px,4.2vw,44px)/1 var(--f-display);text-transform:uppercase;letter-spacing:.01em}
+.mnmeds{display:inline-flex;gap:5px}
+.mnmeds i{display:grid;place-items:center;min-width:26px;height:26px;padding:0 4px;box-sizing:border-box;border-radius:13px;font:700 11.5px/1 var(--f-body);font-style:normal;font-variant-numeric:tabular-nums;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line)}
+.mnmeds i.on{box-shadow:none;color:var(--medal-ink)} .mnmeds i.on.t-bronze{background:var(--bronze)} .mnmeds i.on.t-silver{background:var(--silver)} .mnmeds i.on.t-gold{background:var(--gold)}
+.mnmeds i.on.pending{background:none;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line)}
+.mnmeds i.fresh{animation:mnmedin .5s cubic-bezier(.3,1.7,.5,1)}
+@keyframes mnmedin{0%{transform:scale(1.9)}100%{transform:none}}
+.mnmedrow{display:flex;align-items:center;gap:10px;margin:0;font-size:13px;color:var(--muted)}
+.mncrec{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+@media (min-width:761px){
+  /* each game is a box of its own, a third of the stage and a lean wider each side, cut on the slant it shares with its
+     neighbour: a box's middle is inside its own part (a pointer, a finger or a reader that goes to the middle of a
+     button lands on that game, which three boxes laid over one another did not give) */
+  .mnfront{position:relative;display:block;height:clamp(340px,calc(100vh - 318px),600px);border-radius:var(--r-4);overflow:hidden;isolation:isolate;background:var(--mn-p3b);box-shadow:var(--shadow);--c1:33.4%;--c2:66.6%;--lean:24px}
+  .mnfront .mncard{position:absolute;top:0;bottom:0;left:calc(var(--x0) - var(--lean));width:calc(var(--x1) - var(--x0) + 2 * var(--lean));display:block;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;transform:none;cursor:pointer;
+    clip-path:polygon(calc(2 * var(--lean)) 0,100% 0,calc(100% - 2 * var(--lean)) 100%,0 100%);transition:left .45s cubic-bezier(.3,.8,.2,1),width .45s cubic-bezier(.3,.8,.2,1);-webkit-tap-highlight-color:transparent}
+  .mnfront .mncard:active{transform:none}
+  .mnfront .g-find{--x0:0%;--x1:var(--c1);color:var(--mn-p1ink);background:radial-gradient(120% 95% at 12% 6%,var(--mn-p1a),var(--mn-p1b));clip-path:polygon(0 0,100% 0,calc(100% - 2 * var(--lean)) 100%,0 100%)}
+  .mnfront .g-colours{--x0:var(--c1);--x1:var(--c2);color:var(--mn-p2ink);background:linear-gradient(160deg,var(--mn-p2a),var(--mn-p2b))}
+  .mnfront .g-follow{--x0:var(--c2);--x1:100%;color:var(--mn-p3ink);background:radial-gradient(120% 95% at 88% 94%,var(--mn-p3a),var(--mn-p3b));clip-path:polygon(calc(2 * var(--lean)) 0,100% 0,100% 100%,0 100%)}
+  .mnfront .mncard:focus-visible{outline:none} .mnfront .mncard:focus-visible .mnname{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+  /* the cuts */
+  .mnfront::before,.mnfront::after{content:"";position:absolute;z-index:2;pointer-events:none;top:0;bottom:0;width:calc(2 * var(--lean));transition:left .45s cubic-bezier(.3,.8,.2,1);
+    background:linear-gradient(to top left,transparent calc(50% - 1.5px),var(--mn-pcut) calc(50% - 1.5px),var(--mn-pcut) calc(50% + 1.5px),transparent calc(50% + 1.5px))}
+  .mnfront::before{left:calc(var(--c1) - var(--lean))} .mnfront::after{left:calc(var(--c2) - var(--lean))}
+  /* a game's board: its box is tilted and floats, and the drawing inside it is plain. (Tilted and floating, the drawing
+     itself was styled again at every frame, sixty times a second on a page nobody touched: a box's float is the
+     compositor's own work, an svg's is not.) */
+  .mnfront .mnpic{position:absolute;top:4.5%;left:50%;margin-left:calc(min(52%,min(210px,27vh)) / -2);width:min(52%,min(210px,27vh));aspect-ratio:1;border-radius:0;background:none;box-shadow:none;overflow:visible;transition:scale .4s cubic-bezier(.3,.8,.2,1);animation:mnstfloat 6s ease-in-out infinite}
+  .mnfront .mnpic svg{display:block;width:100%;height:100%;border-radius:8px;box-shadow:0 30px 40px -18px var(--mn-pshade)}
+  .mnfront .g-find .mnpic{transform:perspective(900px) rotateX(44deg) rotateZ(-20deg)}
+  .mnfront .g-colours .mnpic{transform:perspective(900px) rotateX(46deg) rotateZ(7deg);animation-delay:-2s}
+  .mnfront .g-follow .mnpic{transform:perspective(900px) rotateX(44deg) rotateZ(22deg);animation-delay:-4s}
+  .mnfront .mntx{position:absolute;bottom:clamp(14px,3.2vh,28px);left:calc(var(--lean) + 16px);right:calc(2 * var(--lean) + 8px);display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:0}
+  .mnfront .g-find .mntx{left:calc(var(--lean) + 24px)} .mnfront .g-follow .mntx{right:calc(var(--lean) + 16px)}
+  .mnfront .mnlv{color:inherit;opacity:.82} .mnfront .mnpips i{background:currentColor;opacity:.25} .mnfront .mnpips i.on{background:currentColor;opacity:1}
+  .mnfront .mnname{font:800 clamp(27px,3vw,42px)/.94 var(--f-display);text-transform:uppercase;letter-spacing:-.005em;color:inherit}
+  .mnfront .mnline{color:inherit;opacity:.84;font-size:13.5px;line-height:1.3;max-width:32ch}
+  .mnfront .mnbestc{background:var(--mn-pchip1);color:inherit} .mnfront .mnbestc b{color:inherit} .mnfront .g-follow .mnbestc{background:var(--mn-pchip3)}
+  .mnfront .mnmeds i{color:inherit;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.5} .mnfront .mnmeds i.on{opacity:1;box-shadow:none;color:var(--medal-ink)}
+  .mnfront .mngo{margin-top:4px;align-self:flex-start;min-width:124px;min-height:44px}
+  .mnfront .g-find .mngo,.mnfront .g-colours .mngo{background:var(--mn-p1ink);color:var(--mn-p1a);border-color:transparent} .mnfront .g-follow .mngo{background:var(--mn-p3ink);color:var(--mn-p3b);border-color:transparent}
+}
+@media (min-width:761px) and (max-width:1179.98px){ .mnfront{height:clamp(320px,calc(100vh - 336px - var(--hdr,112px)),600px)} }
+@keyframes mnstfloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@media (min-width:761px) and (hover:hover){
+  /* the part under the pointer widens: said by the stage itself (data-hov, set by the page), since a :has() here was asked again at every tick of the boards inside it */
+  .mnfront[data-hov="find"]{--c1:38.5%;--c2:69%} .mnfront[data-hov="colours"]{--c1:30.5%;--c2:69.5%} .mnfront[data-hov="follow"]{--c1:31%;--c2:61.5%}
+  .mnfront .mncard:hover{transform:none;box-shadow:none} .mnfront .mncard:hover .mnpic{scale:1.06}
+}
+@media (prefers-reduced-motion:reduce){ .mnfront .mnpic{animation:none} .mnfront .mncard,.mnfront .mnpic,.mnfront::before,.mnfront::after{transition:none} }
+/* into a game: a curtain in the card's light sweeps off the page (over it: nothing under it moves) */
+.mncurtain{position:fixed;inset:0;z-index:60;pointer-events:none;display:grid;place-items:center;animation:mncurt .66s cubic-bezier(.6,0,.2,1) forwards}
+.mncurtain.g-find{background:radial-gradient(120% 95% at 12% 6%,var(--mn-p1a),var(--mn-p1b));color:var(--mn-p1ink)} .mncurtain.g-colours{background:linear-gradient(160deg,var(--mn-p2a),var(--mn-p2b));color:var(--mn-p2ink)} .mncurtain.g-follow{background:radial-gradient(120% 95% at 88% 94%,var(--mn-p3a),var(--mn-p3b));color:var(--mn-p3ink)}
+.mncurtain b{font:800 clamp(40px,9vw,110px)/.95 var(--f-display);text-transform:uppercase;text-align:center;padding:0 16px;animation:mncurtw .66s ease-out forwards}
+@keyframes mncurt{0%,30%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}100%{clip-path:polygon(112% 0,100% 0,100% 100%,100% 100%)}}
+@keyframes mncurtw{0%{opacity:0;transform:scale(.94)}25%,55%{opacity:1;transform:none}100%{opacity:0;transform:translateX(8%)}}
+/* a medal just earned: struck over the board, then thrown to its place */
+.mnstrike{position:fixed;z-index:3;display:grid;place-items:center;pointer-events:none}
+.mnstrike .mnsdisc{display:block;width:100%;animation:mnstrk .5s cubic-bezier(.2,1.5,.4,1) both;filter:drop-shadow(0 14px 18px var(--mn-pshade))} .mnstrike .mnsdisc svg{display:block;width:100%;height:auto}
+.mnstrike .mnsring{position:absolute;inset:8%;border-radius:50%;border:5px solid var(--gold);animation:mnsrg .7s .18s ease-out both}
+.mnstrike.t-silver .mnsring{border-color:var(--silver)} .mnstrike.t-bronze .mnsring{border-color:var(--bronze)}
+.mnstrike .mnsword{position:absolute;top:100%;margin-top:4px;white-space:nowrap;padding:4px 12px;border-radius:var(--r-2);background:var(--surface);color:var(--ink);font:800 15px/1.2 var(--f-display);text-transform:uppercase;letter-spacing:.06em;box-shadow:var(--shadow);animation:mnstrk .4s .25s both}
+.mnstrike.fly .mnsring,.mnstrike.fly .mnsword{display:none}
+@keyframes mnstrk{0%{opacity:0;transform:scale(2.3) rotate(-12deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes mnsrg{0%{opacity:.9;transform:scale(.7)}100%{opacity:0;transform:scale(1.9)}}
+/* up to 760px the stage is three bands, one over the other, cut on a slant where they meet */
+@media (max-width:760px){
+  .mnfront{display:grid;grid-template-columns:minmax(0,1fr);gap:0;border-radius:var(--r-4);overflow:hidden;isolation:isolate;box-shadow:var(--shadow);--slant:16px}
+  .mnfront .mncard{position:relative;flex-direction:row;align-items:center;gap:14px;min-height:124px;margin:0;padding:14px 16px 14px 14px;border:0;border-radius:0;box-shadow:none;-webkit-tap-highlight-color:transparent}
+  .mnfront .mncard + .mncard{margin-top:calc(-1 * var(--slant));padding-top:calc(14px + var(--slant));clip-path:polygon(0 var(--slant),100% 0,100% 100%,0 100%)}
+  .mnfront .g-find{color:var(--mn-p1ink);background:radial-gradient(120% 120% at 8% 0%,var(--mn-p1a),var(--mn-p1b));padding-bottom:calc(14px + var(--slant))}
+  .mnfront .g-colours{color:var(--mn-p2ink);background:linear-gradient(160deg,var(--mn-p2a),var(--mn-p2b));padding-bottom:calc(14px + var(--slant))}
+  .mnfront .g-follow{color:var(--mn-p3ink);background:radial-gradient(120% 120% at 92% 100%,var(--mn-p3a),var(--mn-p3b))}
+  .mnfront .mnpic{flex:none;width:96px;order:2;margin-left:auto;border-radius:0;background:none;box-shadow:none;overflow:visible}
+  .mnfront .mnpic svg{display:block;border-radius:var(--r-1);box-shadow:0 16px 20px -12px var(--mn-pshade);transform:perspective(520px) rotateX(38deg) rotateZ(-14deg)}
+  .mnfront .g-colours .mnpic svg{transform:perspective(520px) rotateX(40deg) rotateZ(6deg)} .mnfront .g-follow .mnpic svg{transform:perspective(520px) rotateX(38deg) rotateZ(16deg)}
+  .mnfront .mntx{gap:4px;padding:0;min-width:0}
+  .mnfront .mnlv{color:inherit;opacity:.82} .mnfront .mnpips i{background:currentColor;opacity:.25} .mnfront .mnpips i.on{background:currentColor;opacity:1}
+  .mnfront .mnname{font:800 28px/.95 var(--f-display);text-transform:uppercase;color:inherit}
+  .mnfront .mnline{color:inherit;opacity:.84;font-size:13.5px;line-height:1.3}
+  .mnfront .mnbestc{background:var(--mn-pchip1);color:inherit} .mnfront .mnbestc b{color:inherit} .mnfront .g-follow .mnbestc{background:var(--mn-pchip3)}
+  .mnfront .mnmeds i{width:auto;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.5} .mnfront .mnmeds i.on{opacity:1;box-shadow:none;color:var(--medal-ink)}
+  .mnfront .mngo{display:none}
+  .mnfront .mncard:active{transform:none;filter:brightness(.96)}
+}

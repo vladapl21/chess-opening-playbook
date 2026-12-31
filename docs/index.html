@@ -604,6 +604,45 @@ g.udraw{pointer-events:none} .usq.o{fill:var(--dr-sq-o)} .usq.g{fill:var(--dr-sq
 .sbsetbtn{display:inline-flex;align-items:center;gap:7px} .sbsetbtn svg{width:16px;height:16px;flex:none}
 .sbfpos{display:flex;align-items:center;gap:10px;min-width:0;max-width:100%} .sbfpos .thumb{width:46px;flex:none}
 .sbfpos b{font-size:14px;min-width:0}
+/* ---- the Sandbox's first page: the stage on the board's place (sbFrontHTML), the landing into a game, the stamp at a clean game's end */
+.sbg.front #db{opacity:0}
+.sbg.front .sbname{font:800 32px/1 var(--f-display);text-transform:uppercase;letter-spacing:.01em}
+.sbfront{position:absolute;inset:0;z-index:1;display:block;container-type:inline-size;border-radius:8px;overflow:hidden;isolation:isolate;pointer-events:none;color:var(--qz-wink);background:radial-gradient(120% 95% at 14% 8%,var(--qz-w1),var(--qz-w2));box-shadow:var(--shadow)}
+.sbfront.b{color:var(--qz-bink);background:radial-gradient(120% 95% at 86% 92%,var(--qz-b1),var(--qz-b2))}
+.sbfront.x::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 95% at 86% 92%,var(--qz-b1),var(--qz-b2));clip-path:polygon(70% 0,100% 0,100% 100%,58% 100%)}
+.sbfront.x::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:58%;width:12%;background:linear-gradient(to top left,transparent calc(50% - 1.5px),var(--qz-cutline) calc(50% - 1.5px),var(--qz-cutline) calc(50% + 1.5px),transparent calc(50% + 1.5px))}
+.sbstage{position:absolute;top:7%;left:50%;width:52%;aspect-ratio:1;translate:-50% 0;display:block}
+.sbfilm{display:block;width:100%;height:100%;border-radius:8px;overflow:hidden;box-shadow:0 34px 44px -20px var(--qz-shade);transform:perspective(900px) rotateX(46deg) rotateZ(-18deg);animation:sbfloat 6s ease-in-out infinite}
+.sbfront.b .sbfilm{transform:perspective(900px) rotateX(46deg) rotateZ(18deg)}
+.sbfilm svg{display:block;width:100%;height:100%}
+@keyframes sbfloat{0%,100%{translate:0 0}50%{translate:0 -8px}}
+.sbftx{position:absolute;left:5.5%;right:41%;bottom:5%;display:grid;gap:3px;justify-items:start}
+.sbfk{font:700 12px/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+.sbftx b{font:800 clamp(34px,5vw,72px)/.9 var(--f-display);text-transform:uppercase;letter-spacing:-.005em}
+.sbftx b i{font-style:normal;opacity:.5} .sbftx .nb{white-space:nowrap}
+.sbfsub{font-size:14px;opacity:.84}
+/* the other side's way: in the far corner at the foot, which is the second colour's part when both are played (in the corner at the top its first words stood on the first colour's light and could not be read) */
+.sbfvs{position:absolute;right:5.5%;bottom:5%;display:grid;gap:4px;justify-items:end;text-align:right;max-width:33%;color:var(--qz-wink)} .sbfront.x .sbfvs,.sbfront.b .sbfvs{color:var(--qz-bink)}
+.sbfvs .sbfk{font-size:clamp(9px,2.15cqw,12px);letter-spacing:.07em;white-space:nowrap}
+.sbfvs b{font:800 clamp(15px,4.4cqw,26px)/1 var(--f-display);text-transform:uppercase;letter-spacing:.01em}
+.sbland{position:fixed;z-index:55;pointer-events:none;border-radius:8px;overflow:visible}
+.sblbg{position:absolute;inset:0;border-radius:8px;background:radial-gradient(120% 95% at 14% 8%,var(--qz-w1),var(--qz-w2))} .sblbg.b{background:radial-gradient(120% 95% at 86% 92%,var(--qz-b1),var(--qz-b2))}
+.sblfilm{position:absolute;inset:0;display:block;border-radius:8px;overflow:hidden;transform-origin:50% 50%} .sblfilm svg{display:block;width:100%;height:100%}
+.sbstamp{position:fixed;z-index:55;pointer-events:none;transform:translate(-50%,-50%)}
+.sbstamp .sbstin{display:grid;justify-items:center;gap:4px;padding:12px 26px 10px;border:5px solid var(--accent);border-radius:var(--r-3);background:color-mix(in srgb,var(--surface) 92%,transparent);color:var(--accent);rotate:-7deg;box-shadow:0 14px 30px -12px var(--kn-drop);animation:sbstamp .42s cubic-bezier(.2,1.5,.4,1) both}
+.sbstamp b{font:800 clamp(30px,4.6vw,46px)/.95 var(--f-display);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
+.sbstamp i{font:700 15px/1.2 var(--f-body);font-style:normal;white-space:nowrap}
+.sbstamp.best .sbstin{border-color:var(--gold);color:var(--oro)}
+.sbstamp.out{transition:opacity .3s;opacity:0}
+@keyframes sbstamp{0%{opacity:0;scale:2.2}60%{opacity:1}100%{opacity:1;scale:1}}
+.sbrun.tick,.dbar b.tick{animation:sbtick2 .46s cubic-bezier(.2,1.6,.4,1)}
+@keyframes sbtick2{0%{scale:1.35}100%{scale:1}}
+.sbband{position:relative;height:148px;border-radius:var(--r-4);overflow:hidden}
+.sbband .sbfront{border-radius:0;box-shadow:none} .sbband .sbstage{top:8%;left:auto;right:6%;width:112px;translate:none}
+.sbband .sbfront.x::before{clip-path:polygon(64% 0,100% 0,100% 100%,50% 100%)} .sbband .sbfront.x::after{left:50%;width:14%}
+.sbband .sbfvs{display:none} .sbband .sbftx{left:16px;right:54%;bottom:14px}      /* (inside the first colour's part: in the app's own narrow face the two colours' names fitted on one line and ran over the cut onto the dark) */
+.sbband .sbfront.w .sbftx,.sbband .sbfront.b .sbftx{right:136px} .sbband .sbftx b{font-size:clamp(25px,9.6cqw,34px)} .sbband .sbfsub{font-size:13px}
+@media (prefers-reduced-motion:reduce){ .sbfilm{animation:none} }
 /* ---- the Sandbox: a game of its own. Its menu (.sbg.menu), a game (.play), the end of one (.done), the set-up board (.set).
    Beside the board, the two players: the other side above, you below, each with what it has taken. */
 .plyr{display:flex;align-items:center;gap:9px;height:36px;min-width:0} .plyr.top{margin-bottom:7px} .plyr.bot{margin-top:7px}
@@ -2273,6 +2312,99 @@ button.bkname:active .bkt{transform:scale(.99)}
 .mnp2{pointer-events:none}
 .mnm.lab rect{stroke:none}
 
+/* ---- the tab's first page, to the Quizzes' measure: the name, then the stage. Three games side by side on slants,
+   each in its own light (day, the board's green, night), its board tilted and playing in silence. The lights are the
+   stage's own in both themes, as the Quizzes' two halves are. */
+:root{ --mn-p1a:#FCF8EE; --mn-p1b:#E6DAC0; --mn-p1ink:#1D1A14; --mn-p2a:#A9C6B2; --mn-p2b:#75A088; --mn-p2ink:#0E1A14; --mn-p3a:#30353C; --mn-p3b:#0F1114; --mn-p3ink:#F5F2E9;
+  --mn-pcut:#D9B45A; --mn-pshade:rgba(0,0,0,.42); --mn-pchip1:rgba(29,26,20,.1); --mn-pchip3:rgba(255,255,255,.12); --medal-ink:#231A08; }
+.mntop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 18px;flex-wrap:wrap}
+.mntop .kicker{margin:0} .mntop h2{margin:2px 0 0;font:800 clamp(30px,4.2vw,44px)/1 var(--f-display);text-transform:uppercase;letter-spacing:.01em}
+.mnmeds{display:inline-flex;gap:5px}
+.mnmeds i{display:grid;place-items:center;min-width:26px;height:26px;padding:0 4px;box-sizing:border-box;border-radius:13px;font:700 11.5px/1 var(--f-body);font-style:normal;font-variant-numeric:tabular-nums;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line)}
+.mnmeds i.on{box-shadow:none;color:var(--medal-ink)} .mnmeds i.on.t-bronze{background:var(--bronze)} .mnmeds i.on.t-silver{background:var(--silver)} .mnmeds i.on.t-gold{background:var(--gold)}
+.mnmeds i.on.pending{background:none;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line)}
+.mnmeds i.fresh{animation:mnmedin .5s cubic-bezier(.3,1.7,.5,1)}
+@keyframes mnmedin{0%{transform:scale(1.9)}100%{transform:none}}
+.mnmedrow{display:flex;align-items:center;gap:10px;margin:0;font-size:13px;color:var(--muted)}
+.mncrec{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+@media (min-width:761px){
+  /* each game is a box of its own, a third of the stage and a lean wider each side, cut on the slant it shares with its
+     neighbour: a box's middle is inside its own part (a pointer, a finger or a reader that goes to the middle of a
+     button lands on that game, which three boxes laid over one another did not give) */
+  .mnfront{position:relative;display:block;height:clamp(340px,calc(100vh - 318px),600px);border-radius:var(--r-4);overflow:hidden;isolation:isolate;background:var(--mn-p3b);box-shadow:var(--shadow);--c1:33.4%;--c2:66.6%;--lean:24px}
+  .mnfront .mncard{position:absolute;top:0;bottom:0;left:calc(var(--x0) - var(--lean));width:calc(var(--x1) - var(--x0) + 2 * var(--lean));display:block;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;transform:none;cursor:pointer;
+    clip-path:polygon(calc(2 * var(--lean)) 0,100% 0,calc(100% - 2 * var(--lean)) 100%,0 100%);transition:left .45s cubic-bezier(.3,.8,.2,1),width .45s cubic-bezier(.3,.8,.2,1);-webkit-tap-highlight-color:transparent}
+  .mnfront .mncard:active{transform:none}
+  .mnfront .g-find{--x0:0%;--x1:var(--c1);color:var(--mn-p1ink);background:radial-gradient(120% 95% at 12% 6%,var(--mn-p1a),var(--mn-p1b));clip-path:polygon(0 0,100% 0,calc(100% - 2 * var(--lean)) 100%,0 100%)}
+  .mnfront .g-colours{--x0:var(--c1);--x1:var(--c2);color:var(--mn-p2ink);background:linear-gradient(160deg,var(--mn-p2a),var(--mn-p2b))}
+  .mnfront .g-follow{--x0:var(--c2);--x1:100%;color:var(--mn-p3ink);background:radial-gradient(120% 95% at 88% 94%,var(--mn-p3a),var(--mn-p3b));clip-path:polygon(calc(2 * var(--lean)) 0,100% 0,100% 100%,0 100%)}
+  .mnfront .mncard:focus-visible{outline:none} .mnfront .mncard:focus-visible .mnname{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+  /* the cuts */
+  .mnfront::before,.mnfront::after{content:"";position:absolute;z-index:2;pointer-events:none;top:0;bottom:0;width:calc(2 * var(--lean));transition:left .45s cubic-bezier(.3,.8,.2,1);
+    background:linear-gradient(to top left,transparent calc(50% - 1.5px),var(--mn-pcut) calc(50% - 1.5px),var(--mn-pcut) calc(50% + 1.5px),transparent calc(50% + 1.5px))}
+  .mnfront::before{left:calc(var(--c1) - var(--lean))} .mnfront::after{left:calc(var(--c2) - var(--lean))}
+  /* a game's board: its box is tilted and floats, and the drawing inside it is plain. (Tilted and floating, the drawing
+     itself was styled again at every frame, sixty times a second on a page nobody touched: a box's float is the
+     compositor's own work, an svg's is not.) */
+  .mnfront .mnpic{position:absolute;top:4.5%;left:50%;margin-left:calc(min(52%,min(210px,27vh)) / -2);width:min(52%,min(210px,27vh));aspect-ratio:1;border-radius:0;background:none;box-shadow:none;overflow:visible;transition:scale .4s cubic-bezier(.3,.8,.2,1);animation:mnstfloat 6s ease-in-out infinite}
+  .mnfront .mnpic svg{display:block;width:100%;height:100%;border-radius:8px;box-shadow:0 30px 40px -18px var(--mn-pshade)}
+  .mnfront .g-find .mnpic{transform:perspective(900px) rotateX(44deg) rotateZ(-20deg)}
+  .mnfront .g-colours .mnpic{transform:perspective(900px) rotateX(46deg) rotateZ(7deg);animation-delay:-2s}
+  .mnfront .g-follow .mnpic{transform:perspective(900px) rotateX(44deg) rotateZ(22deg);animation-delay:-4s}
+  .mnfront .mntx{position:absolute;bottom:clamp(14px,3.2vh,28px);left:calc(var(--lean) + 16px);right:calc(2 * var(--lean) + 8px);display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:0}
+  .mnfront .g-find .mntx{left:calc(var(--lean) + 24px)} .mnfront .g-follow .mntx{right:calc(var(--lean) + 16px)}
+  .mnfront .mnlv{color:inherit;opacity:.82} .mnfront .mnpips i{background:currentColor;opacity:.25} .mnfront .mnpips i.on{background:currentColor;opacity:1}
+  .mnfront .mnname{font:800 clamp(27px,3vw,42px)/.94 var(--f-display);text-transform:uppercase;letter-spacing:-.005em;color:inherit}
+  .mnfront .mnline{color:inherit;opacity:.84;font-size:13.5px;line-height:1.3;max-width:32ch}
+  .mnfront .mnbestc{background:var(--mn-pchip1);color:inherit} .mnfront .mnbestc b{color:inherit} .mnfront .g-follow .mnbestc{background:var(--mn-pchip3)}
+  .mnfront .mnmeds i{color:inherit;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.5} .mnfront .mnmeds i.on{opacity:1;box-shadow:none;color:var(--medal-ink)}
+  .mnfront .mngo{margin-top:4px;align-self:flex-start;min-width:124px;min-height:44px}
+  .mnfront .g-find .mngo,.mnfront .g-colours .mngo{background:var(--mn-p1ink);color:var(--mn-p1a);border-color:transparent} .mnfront .g-follow .mngo{background:var(--mn-p3ink);color:var(--mn-p3b);border-color:transparent}
+}
+@media (min-width:761px) and (max-width:1179.98px){ .mnfront{height:clamp(320px,calc(100vh - 336px - var(--hdr,112px)),600px)} }
+@keyframes mnstfloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@media (min-width:761px) and (hover:hover){
+  /* the part under the pointer widens: said by the stage itself (data-hov, set by the page), since a :has() here was asked again at every tick of the boards inside it */
+  .mnfront[data-hov="find"]{--c1:38.5%;--c2:69%} .mnfront[data-hov="colours"]{--c1:30.5%;--c2:69.5%} .mnfront[data-hov="follow"]{--c1:31%;--c2:61.5%}
+  .mnfront .mncard:hover{transform:none;box-shadow:none} .mnfront .mncard:hover .mnpic{scale:1.06}
+}
+@media (prefers-reduced-motion:reduce){ .mnfront .mnpic{animation:none} .mnfront .mncard,.mnfront .mnpic,.mnfront::before,.mnfront::after{transition:none} }
+/* into a game: a curtain in the card's light sweeps off the page (over it: nothing under it moves) */
+.mncurtain{position:fixed;inset:0;z-index:60;pointer-events:none;display:grid;place-items:center;animation:mncurt .66s cubic-bezier(.6,0,.2,1) forwards}
+.mncurtain.g-find{background:radial-gradient(120% 95% at 12% 6%,var(--mn-p1a),var(--mn-p1b));color:var(--mn-p1ink)} .mncurtain.g-colours{background:linear-gradient(160deg,var(--mn-p2a),var(--mn-p2b));color:var(--mn-p2ink)} .mncurtain.g-follow{background:radial-gradient(120% 95% at 88% 94%,var(--mn-p3a),var(--mn-p3b));color:var(--mn-p3ink)}
+.mncurtain b{font:800 clamp(40px,9vw,110px)/.95 var(--f-display);text-transform:uppercase;text-align:center;padding:0 16px;animation:mncurtw .66s ease-out forwards}
+@keyframes mncurt{0%,30%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}100%{clip-path:polygon(112% 0,100% 0,100% 100%,100% 100%)}}
+@keyframes mncurtw{0%{opacity:0;transform:scale(.94)}25%,55%{opacity:1;transform:none}100%{opacity:0;transform:translateX(8%)}}
+/* a medal just earned: struck over the board, then thrown to its place */
+.mnstrike{position:fixed;z-index:3;display:grid;place-items:center;pointer-events:none}
+.mnstrike .mnsdisc{display:block;width:100%;animation:mnstrk .5s cubic-bezier(.2,1.5,.4,1) both;filter:drop-shadow(0 14px 18px var(--mn-pshade))} .mnstrike .mnsdisc svg{display:block;width:100%;height:auto}
+.mnstrike .mnsring{position:absolute;inset:8%;border-radius:50%;border:5px solid var(--gold);animation:mnsrg .7s .18s ease-out both}
+.mnstrike.t-silver .mnsring{border-color:var(--silver)} .mnstrike.t-bronze .mnsring{border-color:var(--bronze)}
+.mnstrike .mnsword{position:absolute;top:100%;margin-top:4px;white-space:nowrap;padding:4px 12px;border-radius:var(--r-2);background:var(--surface);color:var(--ink);font:800 15px/1.2 var(--f-display);text-transform:uppercase;letter-spacing:.06em;box-shadow:var(--shadow);animation:mnstrk .4s .25s both}
+.mnstrike.fly .mnsring,.mnstrike.fly .mnsword{display:none}
+@keyframes mnstrk{0%{opacity:0;transform:scale(2.3) rotate(-12deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes mnsrg{0%{opacity:.9;transform:scale(.7)}100%{opacity:0;transform:scale(1.9)}}
+/* up to 760px the stage is three bands, one over the other, cut on a slant where they meet */
+@media (max-width:760px){
+  .mnfront{display:grid;grid-template-columns:minmax(0,1fr);gap:0;border-radius:var(--r-4);overflow:hidden;isolation:isolate;box-shadow:var(--shadow);--slant:16px}
+  .mnfront .mncard{position:relative;flex-direction:row;align-items:center;gap:14px;min-height:124px;margin:0;padding:14px 16px 14px 14px;border:0;border-radius:0;box-shadow:none;-webkit-tap-highlight-color:transparent}
+  .mnfront .mncard + .mncard{margin-top:calc(-1 * var(--slant));padding-top:calc(14px + var(--slant));clip-path:polygon(0 var(--slant),100% 0,100% 100%,0 100%)}
+  .mnfront .g-find{color:var(--mn-p1ink);background:radial-gradient(120% 120% at 8% 0%,var(--mn-p1a),var(--mn-p1b));padding-bottom:calc(14px + var(--slant))}
+  .mnfront .g-colours{color:var(--mn-p2ink);background:linear-gradient(160deg,var(--mn-p2a),var(--mn-p2b));padding-bottom:calc(14px + var(--slant))}
+  .mnfront .g-follow{color:var(--mn-p3ink);background:radial-gradient(120% 120% at 92% 100%,var(--mn-p3a),var(--mn-p3b))}
+  .mnfront .mnpic{flex:none;width:96px;order:2;margin-left:auto;border-radius:0;background:none;box-shadow:none;overflow:visible}
+  .mnfront .mnpic svg{display:block;border-radius:var(--r-1);box-shadow:0 16px 20px -12px var(--mn-pshade);transform:perspective(520px) rotateX(38deg) rotateZ(-14deg)}
+  .mnfront .g-colours .mnpic svg{transform:perspective(520px) rotateX(40deg) rotateZ(6deg)} .mnfront .g-follow .mnpic svg{transform:perspective(520px) rotateX(38deg) rotateZ(16deg)}
+  .mnfront .mntx{gap:4px;padding:0;min-width:0}
+  .mnfront .mnlv{color:inherit;opacity:.82} .mnfront .mnpips i{background:currentColor;opacity:.25} .mnfront .mnpips i.on{background:currentColor;opacity:1}
+  .mnfront .mnname{font:800 28px/.95 var(--f-display);text-transform:uppercase;color:inherit}
+  .mnfront .mnline{color:inherit;opacity:.84;font-size:13.5px;line-height:1.3}
+  .mnfront .mnbestc{background:var(--mn-pchip1);color:inherit} .mnfront .mnbestc b{color:inherit} .mnfront .g-follow .mnbestc{background:var(--mn-pchip3)}
+  .mnfront .mnmeds i{width:auto;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.5} .mnfront .mnmeds i.on{opacity:1;box-shadow:none;color:var(--medal-ink)}
+  .mnfront .mngo{display:none}
+  .mnfront .mncard:active{transform:none;filter:brightness(.96)}
+}
+
 /* ---- Learn the board (app/squares.js): the mini games' trainer. It stands on the games' stage (mini.css): what is
    here is its panel (a square's card, the steps, the maps), its card on the tab's page and the few things on the
    stage that are its own. Every colour is a token. */
@@ -2929,6 +3061,10 @@ details.egg > .seg{padding:0 12px 12px}
   .mnhub{gap:12px} .mngrid{grid-template-columns:minmax(0,1fr);gap:10px}
   .mncard{flex-direction:row;align-items:center;gap:14px;padding:10px 14px 10px 10px} .mnpic{flex:none;width:96px}
   .mntx{gap:5px;padding:0} .mnname{font-size:25px} .mnline{font-size:13.5px;line-height:1.35} .mngo{display:none}
+  .mntop{align-items:flex-start;flex-direction:column;gap:8px} .mntop h2{font-size:30px} .mntop .mnbar{align-self:stretch}
+  .mnhub > .mnlearn{order:3}      /* the games first, the trainer's row under them */
+  .mngrid.mnfront{gap:0}      /* (the bands share a slant's height: no gap between them) */
+  .mnfront .mncard{min-height:112px} .mnfront .mnname{font-size:26px} .mnfront .mnline{font-size:13px}
   .mnview{display:grid;grid-template-columns:auto minmax(0,1fr);width:100%} .mnview .mnnote{grid-column:1 / -1} .mnseg button{min-height:42px;padding:4px 8px}
   /* the board is never wider than its column and never taller than the screen leaves it: its size is measured (Mini.fit sets --mn-bd),
      a whole number of pixels a square, and it stands a gutter in from each edge of the screen with its own corners. (It was as wide
@@ -3040,9 +3176,7 @@ details.egg > .seg{padding:0 12px 12px}
   .mnbrief.run{justify-content:center} .mnbrief .mntape{margin:0;justify-content:center;max-height:44px;overflow:hidden}
   .mnrec{display:flex;align-items:center;gap:8px;margin:0;min-width:0;font-size:14px;font-weight:650;color:var(--muted);white-space:nowrap}
   .mnrec b{color:var(--ink);font-size:19px} .mnrec b.new{padding:6px 10px;border-radius:var(--r-2);background:var(--accent);color:var(--accent-ink);font-size:14px}
-  .mnmeds{display:inline-flex;gap:5px;margin-left:2px}
-  .mnmeds i{display:grid;place-items:center;min-width:26px;height:26px;padding:0 4px;box-sizing:border-box;border-radius:13px;font:700 11.5px/1 var(--f-body);font-style:normal;font-variant-numeric:tabular-nums;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line)}
-  .mnmeds i.on{box-shadow:none;color:var(--medal-ink,#231a08)} .mnmeds i.on.t-bronze{background:var(--bronze)} .mnmeds i.on.t-silver{background:var(--silver)} .mnmeds i.on.t-gold{background:var(--gold)}
+  .mnmeds{margin-left:2px}
   .mninfob{flex:none;min-height:44px;padding:0 12px;gap:7px;font-size:14px} .mninfob .mnico{width:17px;height:17px}
   html.mnstage .mnfoot .mnfp{flex:none} html.mnstage .mnpanel .mnfp{display:none}
   html.mnstage .mngame[data-st="run"] .mnfoot .mnfp{opacity:.45;pointer-events:none}
@@ -9349,6 +9483,7 @@ function sbFinish(){
   D.line = sbLineFor(D.node); if (D.line && !D.tour) SB_PREVL[D.side] = D.line;
   D.vi = D.hist.length - 1;
   const clean = D.slips.length === 0;
+  if (clean && sbStamps(D)) Moment.start(1900);      // (before anything is saved: the coach, a badge and a level wait behind the stamp)
   D.grade = Rating.ofGame(D);
   if (D.line) Prog.record(D.line, clean, null, {g: D.grade.g, game: true});
   const sb = Prog.d.sb || (Prog.d.sb = {games: 0, clean: 0, slips: 0, seen: {}});
@@ -9368,6 +9503,7 @@ function sbFinish(){
   D.fresh = true; renderDrillBoard(); renderSbPanel(); renderSbSide(); D.fresh = false;
   if (D.top && typeof burst === 'function') burst(document.querySelector('#sbpanel .sbrun'), 18);
   if (!PHONE.matches) pageSettle('db', 'sbAgain');      // on a phone the page stays where it is: Cue offers the next game
+  sbStamp(D);
 }
 function oddsRows(ch){
   const rows = ch.kids.map((c, k) => ({c, s: ch.share[k]})).sort((a, b) => b.s - a.s).slice(0, 6);
@@ -9482,7 +9618,8 @@ function renderSbPanel(){
 function wireSbPanel(){
   const el = document.getElementById('sbElse'); if (el) el.ontoggle = () => { S.sbElse = el.open; };
   const ws = document.getElementById('whyShow'); if (ws) ws.onclick = () => Why.show(renderSbPanel);
-  const g = document.getElementById('sbGo'); if (g) g.onclick = () => sbStart();
+  const g = document.getElementById('sbGo'); if (g) g.onclick = () => { const from = sbLandFrom(); sbStart();
+    if (from && S.drill){ from.svg = boardSVG(START_FEN, {mini: true, coords: false, flip: S.drill.side === 'b'}); sbLand(from); } };      // (it lands as the board the game starts on, seen from your side)
   const op = document.getElementById('sbOpt'); if (op) op.onclick = () => { S.sbMenu = !S.sbMenu; renderSbPanel(); renderSbSide(); if (S.sbMenu) pageSettle('sbOpt', 'sbside'); };
   const a = document.getElementById('sbAgain'); if (a) a.onclick = () => { const D = S.drill; if (D && D.kind === 'sb' && D.scope.startsWith('u:')) sbStart(D.scope, D.odds); else sbStart(); };
   const dr = document.getElementById('sbDrill'); if (dr && S.drill && S.drill.line) dr.onclick = () => startDrillLine(S.drill.line);
@@ -9522,7 +9659,7 @@ function sbSideHTML(){
   const ph = PHONE.matches, sec = (key, name, val, body) => ph
     ? `<div class="sbsec fold ${S.sbSec === key ? 'open' : ''}"><button class="sbsum" type="button" data-sbsec="${key}" aria-expanded="${S.sbSec === key}"><span class="kicker">${name}</span><b>${val}</b><i aria-hidden="true"></i></button>${S.sbSec === key ? `<div class="sbbody">${body}</div>` : ''}</div>`
     : `<div class="sbsec"><p class="kicker">${name}</p>${body}</div>`;
-  return `${`<div class="queue sbscore"><div><b class="tnum">${run}</b><span>clean in a row</span></div><div><b class="tnum">${best}</b><span>best run</span></div><div><b class="tnum">${seen}<small>/${pool.length}</small></b><span>lines met</span><i class="sbmeter" aria-hidden="true"><i style="width:${pool.length ? Math.max(seen ? 3 : 0, Math.round(seen / pool.length * 100)) : 0}%"></i></i></div></div>`}
+  return `${ph && !D && !f && pool.length ? `<div class="sbband">${sbFrontHTML()}</div>` : ''}${`<div class="queue sbscore"><div><b class="tnum">${run}</b><span>clean in a row</span></div><div><b class="tnum">${best}</b><span>best run</span></div><div><b class="tnum">${seen}<small>/${pool.length}</small></b><span>lines met</span><i class="sbmeter" aria-hidden="true"><i style="width:${pool.length ? Math.max(seen ? 3 : 0, Math.round(seen / pool.length * 100)) : 0}%"></i></i></div></div>`}
     <div class="dpanel sbmenu">
       ${f ? '' : sec('open', 'Openings', esc(sbScopeWords()), `<div class="sbbook">${Lines.chipHTML('sandbox')}</div>${Lines.total()[0] ? `<div class="seg"><button data-sbf="scope:all" aria-pressed="${every}">Everything</button></div>${['w', 'b'].filter(sd => BOOKS[sd].drillable.length).map(row).join('')}` : ''}`)}
       ${sec('odds', 'The other side plays', SB_ODDS[odds][0], `<div class="sbmodes">${mode('real')}${mode('even')}${mode('weak')}</div><p class="sbhint">${SB_ODDS[odds][1]}</p>${sbPendingHTML()}`)}
@@ -9545,7 +9682,7 @@ function sbPendingHTML(){
   if (!D || D.kind !== 'sb' || D.state !== 'play' || D.scope.startsWith('u:') || D.cfg === sbCfg()) return '';
   return `<div class="sbpend" role="status"><span>Applies from the next game.</span><button class="btn small" id="sbNow">Start it now</button></div>`;
 }
-function renderSbSide(){ const el = document.getElementById('sbside'); if (el){ el.innerHTML = sbSideHTML(); wireSbSide(); } }
+function renderSbSide(){ const el = document.getElementById('sbside'); if (el){ el.innerHTML = sbSideHTML(); wireSbSide(); sbFrontSync(); } }
 function wireSbSide(){
   view.querySelectorAll('[data-sbf]').forEach(b => b.onclick = () => { const [k, a, c] = b.dataset.sbf.split(':');
     if (k === 'pick') sbPick(a, c); else if (k === 'side') sbPickSide(a); else if (k === 'scope') SB_STATE.w.scope = SB_STATE.b.scope = 'all'; else if (k === 'odds') SB_STATE.w.odds = SB_STATE.b.odds = a;
@@ -9555,21 +9692,103 @@ function wireSbSide(){
   const su = document.getElementById('sbSetUp'); if (su) su.onclick = sbSetupStart;
   const fc = document.getElementById('sbFromClear'); if (fc) fc.onclick = () => { sbSetFrom(null); if (S.drill && S.drill.kind === 'sbset') S.drill = S.sbState = null; render(); };
 }
+/* ---- The Sandbox's first page, to the measure of the Quizzes' (asked for: the same magnitude, with what fits this tab).
+   While nothing is set up, the board's place is a stage: a board tilted in its own light that plays through the lines a
+   game can go down, in silence (SbLive: one timer, one small board a tick), and under it who plays, in the display
+   face: the colour or colours you get, the lines in play, how the other side plays. The real board stands under it,
+   unseen, so the page is laid out as it always is. Play lands the tilted board flat onto the real one (sbLand, drawn
+   over the page) while the game starts under it at once. A clean game ends with its stamp (sbStamp). */
+// A moment at the end of a run (a clean game's stamp, a medal struck in a mini game) is seen by itself on a phone, where
+// the coach's word would stand on the board it is struck on: while one is on, the coach, a badge and a level wait behind
+// it, as they do behind a quiz's report card, and are let go when it is over. On a wider screen the coach speaks beside
+// the board as it always has, at once: a bubble that came two seconds late landed on whatever the player was reaching for.
+const Moment = { n: 0, on(){ return this.n > 0; },
+  start(ms){ if (!PHONE.matches) return; this.n++; setTimeout(() => { this.n = Math.max(0, this.n - 1); if (!this.n) this.done(); }, ms); },
+  // (a new game or run already on the board by then: what waits goes on waiting for its end, as it always has)
+  done(){ if (typeof Lv === 'undefined' || typeof Qz === 'undefined' || Qz.busy() || (S.drill && S.drill.state === 'play') || (typeof Mini !== 'undefined' && Mini.playing())) return;
+    Lv.check(); if (Lv.pending) Lv.up(Lv.pending); if (Badges.queue.length) Badges.show(); Coach.onView(); } };
+function sbFrontHTML(){
+  const ss = sbSides(), both = ss.length > 1, n = sbPool().length, odds = SB_STATE.w.odds;
+  return `<div class="sbfront ${both ? 'x' : ss[0]}" aria-hidden="true"><span class="sbstage"><span class="sbfilm">${boardSVG(START_FEN, {mini: true, coords: false, flip: !both && ss[0] === 'b'})}</span></span>
+    <span class="sbftx"><span class="sbfk">You play</span><b>${both ? '<span class="nb">White <i>&amp;</i></span> Black' : sideName(ss[0])}</b><span class="sbfsub">${plural(n, 'line')}</span></span><span class="sbfvs"><span class="sbfk">The other side plays</span><b>${esc(SB_ODDS[odds][0])}</b></span></div>`;
+}
+// The stage says what the menu has picked (who plays, how many lines, the other side's way), so it is drawn again with
+// the menu: a chip changes it at once, and the reel starts again over the lines now in play.
+function sbFrontSync(){
+  const g = document.getElementById('sbg'), bd = g && g.querySelector('.sbboard'); if (!bd) return;
+  const front = !S.drill && !sbFrom() && sbPool().length > 0, old = bd.querySelector(':scope > .sbfront');
+  g.classList.toggle('front', front); if (old) old.remove(); if (front) bd.insertAdjacentHTML('beforeend', sbFrontHTML());
+  SbLive.start();
+}
+const SbLive = {
+  t: 0, reel: [], at: 0, T: 760,
+  // a dozen lines of what is in play, both colours in turn, each from move one for seven moves, the last held a beat
+  build(){
+    const out = []; const ss = sbSides();
+    for (const s of ss){ const B = BOOKS[s], ids = scopeLines(s, SB_STATE[s].scope), step = Math.max(1, Math.floor(ids.length / (12 / ss.length))), by = B._byId || (B._byId = new Map());
+      if (!by.size) for (const l of B.lines) by.set(l.id, l);
+      const fr = []; for (let k = 0; k < ids.length && fr.length < 12 / ss.length; k += step){ const l = by.get(ids[k]); if (!l) continue; const ns = l.n.slice(0, 15); fr.push(ns.map(i => [s, i]).concat([[s, ns[ns.length - 1]], [s, ns[ns.length - 1]]])); }
+      out.push(fr); }
+    const mix = []; for (let k = 0; k < 12; k++) for (const fr of out) if (fr[k]) mix.push(...fr[k]);
+    return mix;
+  },
+  pic([s, i]){ const nd = BOOKS[s].nodes[i], o = {mini: true, coords: false, flip: s === 'b'}; if (nd.u) o.last = [nd.u.slice(0, 2), nd.u.slice(2, 4)]; return boardSVG(nd.f, o); },
+  start(){
+    this.stop(); const el = this.film(); if (!el || reduced || SET.anim === false) return;
+    this.reel = this.build(); this.at = 0; if (!this.reel.length) return; this.t = setInterval(() => this.tick(), this.T);
+  },
+  stop(){ if (this.t) clearInterval(this.t); this.t = 0; this.reel = []; },
+  film(){ return [...document.querySelectorAll('#view .sbfilm')].find(e => e.offsetParent !== null) || null; },      // (the one on the screen: the board's place, or a phone's band)
+  tick(){ if (!document.querySelector('#view .sbfilm')) return this.stop(); if (document.hidden) return; const el = this.film(); if (el) el.innerHTML = this.pic(this.reel[this.at++ % this.reel.length]); }
+};
+// Play from the stage: the tilted board lands flat on the real one. Drawn over the page from where the stage stood;
+// the game has already started under it.
+function sbLand(from){
+  const bd = document.getElementById('db'); if (!from || !bd || reduced || SET.anim === false) return;
+  const to = bd.getBoundingClientRect(); if (!to.width) return;
+  const c = document.createElement('div'); c.className = 'sbland'; c.setAttribute('aria-hidden', 'true'); c.style.cssText = `left:${to.left}px;top:${to.top}px;width:${to.width}px;height:${to.height}px`;
+  c.innerHTML = `<span class="sblbg ${from.cls}"></span><span class="sblfilm">${from.svg}</span>`; document.body.appendChild(c);
+  const f = c.querySelector('.sblfilm'), k = from.w / to.width, dx = from.x + from.w / 2 - (to.left + to.width / 2), dy = from.y + from.h / 2 - (to.top + to.height / 2);
+  f.animate([{transform: `translate(${dx}px,${dy}px) scale(${k}) perspective(900px) rotateX(46deg) rotateZ(${from.rz}deg)`, opacity: 1}, {transform: 'none', opacity: 1, offset: .82}, {transform: 'none', opacity: 0}], {duration: 520, easing: 'cubic-bezier(.3,.8,.2,1)', fill: 'forwards'});
+  c.querySelector('.sblbg').animate([{opacity: 1}, {opacity: 0}], {duration: 380, easing: 'ease-out', fill: 'forwards'});
+  setTimeout(() => c.remove(), 560);
+}
+function sbLandFrom(){
+  const el = SbLive.film(), fr = el && el.closest('.sbfront'); if (!el || !fr) return null; const st = el.parentNode, w = st.offsetWidth, h = st.offsetHeight, r = st.getBoundingClientRect();
+  return {svg: el.innerHTML, cls: fr.className.replace('sbfront', '').trim(), x: r.left + r.width / 2 - w / 2, y: r.top + r.height / 2 - h / 2, w, h, rz: fr.classList.contains('b') ? 18 : -18};
+}
+// A clean game: its stamp on the board (the run when it is two or more), then it goes to the run in the report, which
+// ticks. Over the page; nothing under it moves. Not in the tour, with animations off or less motion asked for.
+const sbStamps = D => !D.tour && !reduced && SET.anim !== false;
+function sbStamp(D){
+  const bd = document.getElementById('db'); if (!bd || !sbStamps(D) || D.slips.length) return;
+  document.querySelectorAll('.sbstamp').forEach(e => e.remove());
+  const r = bd.getBoundingClientRect(), el = document.createElement('div'); el.className = 'sbstamp' + (D.top ? ' best' : ''); el.setAttribute('aria-hidden', 'true');
+  el.style.cssText = `left:${Math.round(r.left + r.width / 2)}px;top:${Math.round(r.top + r.height * .42)}px`;
+  el.innerHTML = `<span class="sbstin"><b>Clean game</b>${D.run > 1 ? `<i>${D.run} in a row${D.top ? ' · your best' : ''}</i>` : ''}</span>`; document.body.appendChild(el);
+  setTimeout(() => { if (!el.isConnected) return;
+    const run = [...document.querySelectorAll('#view .sbrun, #view .dbar b')].find(e => { const b = e.getBoundingClientRect(); return b.width && b.top < innerHeight && b.bottom > 0; });
+    if (!run){ el.classList.add('out'); setTimeout(() => el.remove(), 320); return; }
+    const a = el.getBoundingClientRect(), z = run.getBoundingClientRect(), an = el.animate([{transform: 'translate(-50%,-50%)', opacity: 1}, {transform: `translate(calc(-50% + ${z.left + z.width / 2 - (a.left + a.width / 2)}px),calc(-50% + ${z.top + z.height / 2 - (a.top + a.height / 2)}px)) scale(.3)`, opacity: .2}], {duration: 460, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards'});
+    an.onfinish = () => { el.remove(); if (run.isConnected){ run.classList.remove('tick'); void run.offsetWidth; run.classList.add('tick'); } };
+  }, 1250);
+}
 function renderSandbox(){
   const D = S.drill, unit = D && D.kind === 'sb' && D.scope.startsWith('u:'), f = D ? null : sbFrom();
   // with nothing on the board it shows where the next game starts
   const idle = () => { const o = {coords: true}; if (f && N[f].u) o.last = [N[f].u.slice(0, 2), N[f].u.slice(2, 4)]; return boardSVG(N[f || 0].f, o); };
-  view.innerHTML = `  <div class="sgrid sbg ${sbMode()}${unit ? ' unit' : ''}" id="sbg">
+  const front = !D && !f && sbPool().length > 0;      // the menu with games from move one: the board's place is the stage (sbFrontHTML)
+  view.innerHTML = `  <div class="sgrid sbg ${sbMode()}${unit ? ' unit' : ''}${front ? ' front' : ''}" id="sbg">
     <div class="upbar" id="sbup"></div>
     <div class="bcol"><div class="plyr top">${sbPlyrHTML('top')}</div>
-      <div class="sbboard"><div class="board ${D && (D.state === 'play' || sbOver(D)) ? 'input' : ''}" id="db">${D ? '' : idle()}</div></div>
+      <div class="sbboard"><div class="board ${D && (D.state === 'play' || sbOver(D)) ? 'input' : ''}" id="db">${D ? '' : idle()}</div>${front ? sbFrontHTML() : ''}</div>
       <div class="plyr bot">${sbPlyrHTML('bot')}</div>
       <div id="sbctl">${sbCtlHTML()}</div>
       ${unit ? `<button class="btn freeplay" id="sbFree"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 12h16M4 18h7"/><circle cx="17" cy="6" r="2.2"/><circle cx="14" cy="18" r="2.2"/></svg>Free play: pick your own openings</button>` : ''}</div>
     <div class="ccol"><div id="sbpanel">${sbPanelHTML()}</div><div id="sbside">${sbSideHTML()}</div></div>
   </div>`;
   if (D) renderDrillBoard();
-  wireSbPanel(); wireSbSide(); wireBoardInput(); sbUp();
+  wireSbPanel(); wireSbSide(); wireBoardInput(); sbUp(); SbLive.start();
   // leave a course practice game: the Sandbox goes back to its own state, where you choose the openings
   const fr = document.getElementById('sbFree'); if (fr) fr.onclick = () => { S.sbState = S.drill = null; S.sbSession = null; render(); };
   const fd = document.getElementById('sbfeed'); if (fd) fd.scrollTop = fd.scrollHeight;
@@ -11630,7 +11849,7 @@ const Badges = {
     if (!got.length && !first) return false;
     Prog.d.badges = have;
     const loud = got.filter(B => !(B.id === 'uall' && S.gradNow));
-    if (!first && loud.length && PERSONA !== 'new'){ this.n++; this.queue.push(...loud); if (!(S.drill && S.drill.state === 'play') && !Qz.cardOn) this.show(); }
+    if (!first && loud.length && PERSONA !== 'new'){ this.n++; this.queue.push(...loud); if (!(S.drill && S.drill.state === 'play') && !Qz.cardOn && !Moment.on()) this.show(); }
     return true;
   },
   show(){
@@ -12117,7 +12336,7 @@ const Coach = {
   onView(){
     const v = S.view, e = this.el(), at = v === 'games' ? 'games:' + (S.gseg || 'over') : v === 'mini' && S.mini ? 'mini:' + S.mini : v;   // a part of Your games is a place of its own, and so is a mini game
     if (typeof Tour !== 'undefined' && Tour.on){ this.lastView = at; return this.hush(); }   // the tour does the talking
-    if ((S.drill && S.drill.state === 'play') || Qz.cardOn){ this.lastView = at; return this.hush(); } // never while a drill, a practice game or a practice set is being played, nor over a quiz's report card
+    if ((S.drill && S.drill.state === 'play') || Qz.cardOn || Moment.on()){ this.lastView = at; return this.hush(); } // never while a drill, a practice game or a practice set is being played, nor over a quiz's report card
     if (v === 'mini' && Mini.playing()){ this.lastView = at; return this.hush(); }      // nor during a run of a mini game
     if (v === 'grad' || libOn()){ this.lastView = at; return this.hush(); }            // the coach is part of those pages
     if (Badges.queue.length && PERSONA !== 'new') return Badges.show();
@@ -12819,7 +13038,7 @@ const Lv = {
     if (gain > 0 && !quiet) this.float(gain);
     if (L.n <= Prog.d.lvl) return false;
     const was = Prog.d.lvl; Prog.d.lvl = L.n;
-    if (!quiet){ this.shop = this.shop || (was < SHOP_AT && L.n >= SHOP_AT); if ((S.drill && S.drill.state === 'play') || Qz.cardOn) this.pending = L.n; else this.up(L.n); }      // (a quiz's report card is read first)
+    if (!quiet){ this.shop = this.shop || (was < SHOP_AT && L.n >= SHOP_AT); if ((S.drill && S.drill.state === 'play') || Qz.cardOn || Moment.on()) this.pending = L.n; else this.up(L.n); }      // (a quiz's report card is read first)
     return true;
   },
   float(n){
@@ -13821,7 +14040,8 @@ const Help = {
         ['How does Find the square work?', ['A square is named: tap it. The board has no letters and no numbers.', 'A miss names the square you tapped and rings the right one.', 'As White, a1 is the corner by your left hand. As Black it is the far corner on your right.']],
         ['How does Light or dark? work?', ['A square is named: say whether it is a light square or a dark one. The board has gone blank, and each square you answer shows in its colour.', 'Squares you have missed come up more often.', 'To see it: the corner square a1 is dark, one step along a row or a file flips the colour, and a diagonal keeps it.']],
         ['How does Follow the piece work?', ['One piece is on the board and a square is named. Yes if the piece can go there in one move, and then it does go there.', 'Three right in a row and the piece goes dark: it still moves, but you have to follow it in your head. Answers in the dark count double.', 'A miss puts the lights back on and shows the squares it could reach.', '<b>Pick the piece<\/b> on the game\'s panel: Knight, Queen, or All four. Each has its own record and its own badges.', 'With all four the pieces come in the same order every run: rook, bishop, knight, queen, a new one every six questions. With one piece it starts from a new square every six.']],
-        ['How do I learn the squares and their colours?', ['<b>Learn the board<\/b>, the first card on the Mini games page. Nothing in it is timed.', 'Each step is a memory aid, then a drill on it: so many right in a row pass the step. A miss stops and shows the reason for that very square.', 'Then two drills by heart, Every square and Every colour: a round is 16 squares, the ones you know least first. Three right in a row makes a square solid, and a miss starts it again.', 'On its own page, tap any square to see how to remember it.']],
+        ['How do I learn the squares and their colours?', ['<b>Learn the board<\/b>, on the Mini games page. Nothing in it is timed.', 'Each step is a memory aid, then a drill on it: so many right in a row pass the step. A miss stops and shows the reason for that very square.', 'Then two drills by heart, Every square and Every colour: a round is 16 squares, the ones you know least first. Three right in a row makes a square solid, and a miss starts it again.', 'On its own page, tap any square to see how to remember it.']],
+        ['What are a mini game\'s medals?', ['Three scores to reach in one run, shown as three discs beside the game\'s best.', 'The first run to reach a score strikes its medal. Each is also a badge on your profile.']],
         ['Can I practise a mini game with help on the board?', ['Yes: <b>Practice<\/b>, in the game\'s settings.', 'The board shows its letters and numbers. Light or dark? keeps its colours, and in Follow the piece the piece never goes dark.', 'Nothing of a practice run is kept: no record, no points, no badge. At the end, <b>Play for a record<\/b> switches it off.']],
         ['Can I see the board from Black\'s side?', ['Yes: <b>Play as<\/b>, on the Mini games page and in every game\'s settings. White, Black, or Both.', 'With Both the board turns as you play: every six squares, or with each new piece. The side you are on is named beside the question, and the strip under the board is its colour.']],
         ['Can I restart a run?', ['Yes: <b>Restart<\/b>, beside the game\'s name, or the R key.', 'The run is dropped and a new one stands ready at once. Nothing of the dropped run is kept.']],
@@ -15282,6 +15502,7 @@ const Mini = {
   // Stats and tips: the panel as a sheet
   infoOpen(){ if (this.playing() || !this.staged()) return; this.infoOn = true; const g = document.querySelector('#view .mngame'); if (g) g.classList.add('info'); const x = document.querySelector('#view .mninfohd .x'); if (x) x.focus({preventScroll: true}); setHash(); },
   infoClose(){ if (!this.infoOn) return; this.infoOn = false; const g = document.querySelector('#view .mngame'); if (g) g.classList.remove('info'); const b = document.querySelector('#view [data-mninfo]'); if (b) b.focus({preventScroll: true}); setHash(); },
+  medalRow(id){ const m = this.medalsHTML(id); return m ? `<p class="mnmedrow"><span>Medals<\/span>${m}<\/p>` : ''; },
   medalsHTML(id){
     const best = this.rd(id).best || 0, B = typeof BADGES !== 'undefined' ? BADGES.filter(x => x.mini === this.key(id)) : [];
     return B.length ? `<span class="mnmeds" role="img" aria-label="${B.filter(b => best >= b.at).length} of ${B.length} badges">${B.map(b => `<i class="${best >= b.at ? 'on ' : ''}t-${b.tier}">${b.at}<\/i>`).join('')}<\/span>` : '';
@@ -15330,12 +15551,55 @@ const Mini = {
   tiles(R){ return R.n ? `<span class="mntiles">${this.tile(R.best || 0, 'Best')}${this.tile(R.row || 0, 'In a row')}${this.tile(R.n, R.n === 1 ? 'Run' : 'Runs')}<\/span>` : ''; },
   lvHTML(g, tag = 'p'){ return `<${tag} class="mnlv"><span class="mnpips" role="img" aria-label="Level ${g.level} of ${MINI.length}">${MINI.map((_, k) => `<i${k < g.level ? ' class="on"' : ''}><\/i>`).join('')}<\/span>${esc(g.skill)}<\/${tag}>`; },
   cardHTML(g){ const R = this.rd(g.id), pc = g.id === 'follow' && this.fp() !== 'a' ? this.FP.find(p => p[0] === this.fp())[1] : '';
-    return `<button class="mncard" type="button" data-mini="${g.id}"><span class="mnpic board mnboard${g.id === 'colours' ? ' blank' : ''}" aria-hidden="true">${this.pic(g.id)}<\/span>
-      <span class="mntx">${this.lvHTML(g, 'span')}<b class="mnname">${esc(g.name)}<\/b><span class="mnline">${esc(g.line)}<\/span>${R.n || pc ? `<span class="mnbestc">${pc}${pc && R.n ? ' · ' : ''}${R.n ? `Best <b class="tnum">${R.best || 0}<\/b>` : ''}<\/span>` : ''}${this.prac(g.id) ? '<span class="mnbestc mnprc">Practice is on<\/span>' : ''}<span class="btn primary mngo">Play<\/span><\/span><\/button>`; },
+    return `<button class="mncard g-${g.id}" type="button" data-mini="${g.id}"><span class="mnpic board mnboard${g.id === 'colours' ? ' blank' : ''}" aria-hidden="true" data-mndemo="${g.id}">${this.pic(g.id)}<\/span>
+      <span class="mntx">${this.lvHTML(g, 'span')}<b class="mnname">${esc(g.name)}<\/b><span class="mnline">${esc(g.line)}<\/span><span class="mncrec">${R.n || pc ? `<span class="mnbestc">${pc}${pc && R.n ? ' · ' : ''}${R.n ? `Best <b class="tnum">${R.best || 0}<\/b>` : ''}<\/span>` : ''}${this.medalsHTML(g.id)}<\/span>${this.prac(g.id) ? '<span class="mnbestc mnprc">Practice is on<\/span>' : ''}<span class="btn primary mngo">Play<\/span><\/span><\/button>`; },
+  // The tab's first page, to the measure of the Quizzes' (asked for: the same magnitude, with what fits this tab). Its
+  // name in the display face with Play as beside it, the trainer's row, then the stage: the three games side by side
+  // on slants, each in its own light (day, the board's green, night: they get harder as the light goes), its board
+  // tilted and playing its own game in silence (Mini.Demo), its level, its line, its best and its medals, and Play.
   renderHub(){
-    view.innerHTML = `<div class="mnhub"><div class="mnbar">${this.viewHTML(this.view() === 'x' ? 'The board turns as you play' : '')}<\/div>${Squares.cardHTML()}<div class="mngrid">${MINI.map(g => this.cardHTML(g)).join('')}<\/div><\/div>`;
-    view.querySelectorAll('[data-mini]').forEach(b => b.onclick = () => this.open(b.dataset.mini));
-    this.wireView();
+    view.innerHTML = `<div class="mnhub"><div class="mntop"><div><p class="kicker">Mini games<\/p><h2>Pick a game<\/h2><\/div><div class="mnbar">${this.viewHTML(this.view() === 'x' ? 'The board turns as you play' : '')}<\/div><\/div>
+      ${Squares.cardHTML()}<div class="mngrid mnfront" id="mnFront">${MINI.map(g => this.cardHTML(g)).join('')}<\/div><\/div>`;
+    view.querySelectorAll('[data-mini]').forEach(b => b.onclick = () => this.open(b.dataset.mini, true));
+    const fr = document.getElementById('mnFront');      // (the part under a mouse widens: the stage is told which, a finger never widens one)
+    if (fr){ fr.onpointerover = e => { const c = e.pointerType === 'mouse' && e.target.closest('.mncard'), k = c ? c.dataset.mini : ''; if (fr.dataset.hov !== k) fr.dataset.hov = k; }; fr.onpointerleave = () => { fr.dataset.hov = ''; }; }
+    this.wireView(); this.Demo.start();
+  },
+  // The games play themselves on their cards, in silence: a scripted loop a game (nothing is dealt at random), one board
+  // drawn a tick, the three in turn. Nothing plays with less motion asked for or animations off, or once the page is left.
+  Demo: {
+    t: 0, k: 0, at: {}, T: 780,
+    q: n => 'abcdefgh'.indexOf(n[0]) + (+n[1] - 1) * 8,
+    frames(id){
+      const q = this.q, M = Mini;
+      if (id === 'find'){ const out = []; for (const [ask, tap] of [['e4', 'e4'], ['g6', 'g6'], ['c3', 'd3'], ['b7', 'b7'], ['f2', 'f2'], ['d5', 'd5'], ['h4', 'g4'], ['a6', 'a6']]){
+        out.push({marks: [[q(ask), 'ask', ask]]}); out.push(ask === tap ? {marks: [[q(ask), 'ok', ask]]} : {marks: [[q(tap), 'bad', tap], [q(ask), 'ask', ask]]}); } return out; }
+      if (id === 'colours'){ const out = []; let on = []; for (const [ask, ok] of [['f5', 1], ['c3', 1], ['g7', 1], ['e2', 0], ['b6', 1], ['d4', 1], ['h1', 1], ['a5', 0]]){
+        const keep = on.slice(-3); out.push({blank: true, on: keep.map(x => x[0]), marks: keep.map(x => [x[0], x[1] ? 'ok' : 'bad']).concat([[q(ask), 'ask', '?']])});
+        on.push([q(ask), ok]); const now = on.slice(-4); out.push({blank: true, on: now.map(x => x[0]), marks: now.map(x => [x[0], x[1] ? 'ok' : 'bad'])}); } return out; }
+      const out = []; let at = q('c1'); const hops = [['b', 'g5', 0], ['b', 'd2', 0], ['b', 'a5', 1], ['n', 'c6', 1], ['n', 'e5', 1], ['n', 'g4', 0], ['n', 'e3', 0], ['b', 'c1', 0]]; let pc = 'b';
+      for (const [p, to, dark] of hops){ if (p !== pc){ pc = p; } const reach = M.reach(pc, at).filter(i => i !== q(to));
+        out.push({shade: !!dark, piece: {pc, at, white: true}, dots: reach, marks: [[q(to), 'ask', '?']]}); at = q(to); out.push({shade: !!dark, piece: {pc, at, white: true}, marks: [[at, 'ok']]}); }
+      return out;
+    },
+    start(){
+      this.stop(); if (reduced || SET.anim === false) return;
+      this.els = [...view.querySelectorAll('[data-mndemo]')].map(el => ({el, id: el.dataset.mndemo, fr: this.frames(el.dataset.mndemo), i: -1})); if (!this.els.length) return;
+      this.t = setInterval(() => this.tick(), this.T);
+    },
+    stop(){ if (this.t) clearInterval(this.t); this.t = 0; this.els = []; },
+    tick(){
+      if (document.hidden || !this.els.length) return; if (!this.els[0].el.isConnected) return this.stop();
+      const hov = this.els.find(r => { const c = r.el.closest('.mncard'); return c && c.matches(':hover'); }), r = hov || this.els[this.k++ % this.els.length];
+      r.i = (r.i + 1) % r.fr.length; r.el.innerHTML = Mini.board(r.fr[r.i]);
+    }
+  },
+  // into a game from its card: the game is there at once, and a curtain in the card's light sweeps off it
+  curtain(id){
+    if (reduced || SET.anim === false) return; const g = this.game(id); if (!g) return;
+    document.querySelectorAll('.mncurtain').forEach(e => e.remove());
+    const c = document.createElement('div'); c.className = 'mncurtain g-' + id; c.setAttribute('aria-hidden', 'true'); c.innerHTML = `<b>${esc(g.name)}<\/b>`;
+    document.body.appendChild(c); setTimeout(() => c.remove(), 720);
   },
   render(){
     if (S.mini && !this.has(S.mini)) S.mini = null;
@@ -15345,7 +15609,7 @@ const Mini = {
   },
 
   // ---- getting in and out
-  open(id){ if (!this.has(id)) return; S.mini = id; S.ml = null; if (id === 'learn') S.mg = null; else this.arm(); go('mini', {top: true}); },
+  open(id, from){ if (!this.has(id)) return; this.Demo.stop(); S.mini = id; S.ml = null; if (id === 'learn') S.mg = null; else this.arm(); go('mini', {top: true}); if (from && id !== 'learn') this.curtain(id); },
   WAIT: 700,      // a run just over takes no tap for this long: the answers stood where Play again now stands
   fresh(){ const G = S.mg; return !!G && G.state === 'done' && performance.now() - (G.overAt || 0) < this.WAIT; },
   again(){ if (!S.mini || this.fresh()) return; this.infoOn = false; this.arm(); render(); },
@@ -15478,8 +15742,31 @@ const Mini = {
     for (const f of ['r', 'w']) R[f] = Array.from({length: len}, (_, k) => (R[f] || [])[k] || 0);
     for (const [i, ok] of G.log) (ok ? R.r : R.w)[i]++;
     Sound.play(G.top ? 'win' : 'done'); this.buzz(G.top ? [14, 50, 14, 50, 40] : 30);
+    // a medal this score is the first to reach (the highest of them): struck over the board, then it goes to its place
+    const won = typeof BADGES !== 'undefined' ? BADGES.filter(b => b.mini === this.key(G.id) && was < b.at && G.score >= b.at).pop() : null; G.medal = won ? won.at : 0;
+    if (won && !reduced && SET.anim !== false) Moment.start(1900);      // (the medal is seen first: its badge's word and a level wait behind it)
     Prog.save(); render();
     if (G.top && typeof burst === 'function') burst(document.getElementById('mnAsk'), 18);
+    if (won) this.strike(G, won);
+  },
+  // The medal a run has just earned: a disc struck onto the board (a ring, the board's edge in its colour), held a
+  // moment, then thrown to its place among the game's medals, which lights as it lands. In the layer the misses are
+  // drawn in: over the page, moving nothing in it. With animations off the place is simply lit.
+  strike(G, B){
+    // (its place: the one of the game's medal rows that is really on the screen; on a phone the panel's is in a sheet off it)
+    const seen = e => { const r = e.getBoundingClientRect(); if (!r.width || r.bottom <= 0 || r.top >= innerHeight) return false; const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && (t === e || e.contains(t) || t.contains(e)); };
+    const slot = [...document.querySelectorAll('#view .mnmeds i')].filter(e => +e.textContent === B.at && seen(e))[0], bd = document.getElementById('mnb');
+    if (!slot || !bd || reduced || SET.anim === false || typeof medalSVG !== 'function') return;
+    const r = bd.getBoundingClientRect(), size = Math.round(Math.min(r.width * .46, 190)), fx = this.fx(), d = document.createElement('div');
+    d.className = 'mnstrike t-' + B.tier; d.style.cssText = `left:${Math.round(r.left + r.width / 2 - size / 2)}px;top:${Math.round(r.top + r.height / 2 - size / 2)}px;width:${size}px;height:${size}px`;
+    d.innerHTML = `<i class="mnsring"><\/i><span class="mnsdisc">${medalSVG(B.tier, String(B.at))}<\/span><b class="mnsword">${B.tier.charAt(0).toUpperCase() + B.tier.slice(1)} medal<\/b>`;
+    slot.classList.add('pending'); fx.appendChild(d); this.fxT = this.fxT || [];
+    this.fxT.push(setTimeout(() => {
+      if (!d.isConnected) return; const a = d.getBoundingClientRect(), z = slot.getBoundingClientRect(); if (!z.width){ d.remove(); slot.classList.remove('pending'); return; }
+      const dx = z.left + z.width / 2 - (a.left + a.width / 2), dy = z.top + z.height / 2 - (a.top + a.height / 2), k = z.width / a.width;
+      d.classList.add('fly'); const an = d.animate([{transform: 'none', opacity: 1}, {transform: `translate(${dx}px,${dy}px) scale(${k})`, opacity: .9}], {duration: 520, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards'});
+      an.onfinish = () => { d.remove(); if (slot.isConnected){ slot.classList.remove('pending'); slot.classList.add('fresh'); } };
+    }, 1150));
   },
   // the board turns to the other side: a spin with the clock stopped (no spin where animations are off)
   turn(G){
@@ -15694,8 +15981,8 @@ const Mini = {
     const done = G.state === 'done', pick = g.id === 'follow' ? this.pieceHTML() : '';
     const head = done
       ? `<p class="kicker">${esc(g.name)}<\/p><div class="donebox ${G.top ? '' : 'plain'}"><h4>${G.prac ? 'Practice run' : G.top ? 'New best' : 'Time\'s up'}<\/h4>
-          <span class="mntiles">${this.tile(G.score, g.id === 'follow' ? 'Points' : 'Right')}${this.tile(G.miss.length, 'Missed')}${this.tile(G.best, 'In a row')}<\/span>${this.tapeHTML(G)}${this.missedHTML(G)}<\/div>${pick}`
-      : `${this.lvHTML(g)}<h3>${esc(g.name)}<\/h3>${pick}${G.prac ? `<p class="mnpnote"><b>Practice<\/b><span>${this.PRAC[g.id]}. Nothing is kept.<\/span><\/p>` : ''}${bullets(this.rules(g))}${this.tapeHTML(G)}${this.tiles(R)}`;
+          <span class="mntiles">${this.tile(G.score, g.id === 'follow' ? 'Points' : 'Right')}${this.tile(G.miss.length, 'Missed')}${this.tile(G.best, 'In a row')}<\/span>${G.prac ? '' : this.medalRow(g.id)}${this.tapeHTML(G)}${this.missedHTML(G)}<\/div>${pick}`
+      : `${this.lvHTML(g)}<h3>${esc(g.name)}<\/h3>${pick}${G.prac ? `<p class="mnpnote"><b>Practice<\/b><span>${this.PRAC[g.id]}. Nothing is kept.<\/span><\/p>` : ''}${bullets(this.rules(g))}${this.tapeHTML(G)}${this.tiles(R)}${G.prac ? '' : this.medalRow(g.id)}`;
     return `${head}${this.statsHTML(g.id)}${this.nextHTML(g.id)}${this.howHTML(g)}`;
   },
   actHTML(g, G){

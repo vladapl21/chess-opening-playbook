@@ -604,6 +604,45 @@ g.udraw{pointer-events:none} .usq.o{fill:var(--dr-sq-o)} .usq.g{fill:var(--dr-sq
 .sbsetbtn{display:inline-flex;align-items:center;gap:7px} .sbsetbtn svg{width:16px;height:16px;flex:none}
 .sbfpos{display:flex;align-items:center;gap:10px;min-width:0;max-width:100%} .sbfpos .thumb{width:46px;flex:none}
 .sbfpos b{font-size:14px;min-width:0}
+/* ---- the Sandbox's first page: the stage on the board's place (sbFrontHTML), the landing into a game, the stamp at a clean game's end */
+.sbg.front #db{opacity:0}
+.sbg.front .sbname{font:800 32px/1 var(--f-display);text-transform:uppercase;letter-spacing:.01em}
+.sbfront{position:absolute;inset:0;z-index:1;display:block;container-type:inline-size;border-radius:8px;overflow:hidden;isolation:isolate;pointer-events:none;color:var(--qz-wink);background:radial-gradient(120% 95% at 14% 8%,var(--qz-w1),var(--qz-w2));box-shadow:var(--shadow)}
+.sbfront.b{color:var(--qz-bink);background:radial-gradient(120% 95% at 86% 92%,var(--qz-b1),var(--qz-b2))}
+.sbfront.x::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 95% at 86% 92%,var(--qz-b1),var(--qz-b2));clip-path:polygon(70% 0,100% 0,100% 100%,58% 100%)}
+.sbfront.x::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:58%;width:12%;background:linear-gradient(to top left,transparent calc(50% - 1.5px),var(--qz-cutline) calc(50% - 1.5px),var(--qz-cutline) calc(50% + 1.5px),transparent calc(50% + 1.5px))}
+.sbstage{position:absolute;top:7%;left:50%;width:52%;aspect-ratio:1;translate:-50% 0;display:block}
+.sbfilm{display:block;width:100%;height:100%;border-radius:8px;overflow:hidden;box-shadow:0 34px 44px -20px var(--qz-shade);transform:perspective(900px) rotateX(46deg) rotateZ(-18deg);animation:sbfloat 6s ease-in-out infinite}
+.sbfront.b .sbfilm{transform:perspective(900px) rotateX(46deg) rotateZ(18deg)}
+.sbfilm svg{display:block;width:100%;height:100%}
+@keyframes sbfloat{0%,100%{translate:0 0}50%{translate:0 -8px}}
+.sbftx{position:absolute;left:5.5%;right:41%;bottom:5%;display:grid;gap:3px;justify-items:start}
+.sbfk{font:700 12px/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+.sbftx b{font:800 clamp(34px,5vw,72px)/.9 var(--f-display);text-transform:uppercase;letter-spacing:-.005em}
+.sbftx b i{font-style:normal;opacity:.5} .sbftx .nb{white-space:nowrap}
+.sbfsub{font-size:14px;opacity:.84}
+/* the other side's way: in the far corner at the foot, which is the second colour's part when both are played (in the corner at the top its first words stood on the first colour's light and could not be read) */
+.sbfvs{position:absolute;right:5.5%;bottom:5%;display:grid;gap:4px;justify-items:end;text-align:right;max-width:33%;color:var(--qz-wink)} .sbfront.x .sbfvs,.sbfront.b .sbfvs{color:var(--qz-bink)}
+.sbfvs .sbfk{font-size:clamp(9px,2.15cqw,12px);letter-spacing:.07em;white-space:nowrap}
+.sbfvs b{font:800 clamp(15px,4.4cqw,26px)/1 var(--f-display);text-transform:uppercase;letter-spacing:.01em}
+.sbland{position:fixed;z-index:55;pointer-events:none;border-radius:8px;overflow:visible}
+.sblbg{position:absolute;inset:0;border-radius:8px;background:radial-gradient(120% 95% at 14% 8%,var(--qz-w1),var(--qz-w2))} .sblbg.b{background:radial-gradient(120% 95% at 86% 92%,var(--qz-b1),var(--qz-b2))}
+.sblfilm{position:absolute;inset:0;display:block;border-radius:8px;overflow:hidden;transform-origin:50% 50%} .sblfilm svg{display:block;width:100%;height:100%}
+.sbstamp{position:fixed;z-index:55;pointer-events:none;transform:translate(-50%,-50%)}
+.sbstamp .sbstin{display:grid;justify-items:center;gap:4px;padding:12px 26px 10px;border:5px solid var(--accent);border-radius:var(--r-3);background:color-mix(in srgb,var(--surface) 92%,transparent);color:var(--accent);rotate:-7deg;box-shadow:0 14px 30px -12px var(--kn-drop);animation:sbstamp .42s cubic-bezier(.2,1.5,.4,1) both}
+.sbstamp b{font:800 clamp(30px,4.6vw,46px)/.95 var(--f-display);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
+.sbstamp i{font:700 15px/1.2 var(--f-body);font-style:normal;white-space:nowrap}
+.sbstamp.best .sbstin{border-color:var(--gold);color:var(--oro)}
+.sbstamp.out{transition:opacity .3s;opacity:0}
+@keyframes sbstamp{0%{opacity:0;scale:2.2}60%{opacity:1}100%{opacity:1;scale:1}}
+.sbrun.tick,.dbar b.tick{animation:sbtick2 .46s cubic-bezier(.2,1.6,.4,1)}
+@keyframes sbtick2{0%{scale:1.35}100%{scale:1}}
+.sbband{position:relative;height:148px;border-radius:var(--r-4);overflow:hidden}
+.sbband .sbfront{border-radius:0;box-shadow:none} .sbband .sbstage{top:8%;left:auto;right:6%;width:112px;translate:none}
+.sbband .sbfront.x::before{clip-path:polygon(64% 0,100% 0,100% 100%,50% 100%)} .sbband .sbfront.x::after{left:50%;width:14%}
+.sbband .sbfvs{display:none} .sbband .sbftx{left:16px;right:54%;bottom:14px}      /* (inside the first colour's part: in the app's own narrow face the two colours' names fitted on one line and ran over the cut onto the dark) */
+.sbband .sbfront.w .sbftx,.sbband .sbfront.b .sbftx{right:136px} .sbband .sbftx b{font-size:clamp(25px,9.6cqw,34px)} .sbband .sbfsub{font-size:13px}
+@media (prefers-reduced-motion:reduce){ .sbfilm{animation:none} }
 /* ---- the Sandbox: a game of its own. Its menu (.sbg.menu), a game (.play), the end of one (.done), the set-up board (.set).
    Beside the board, the two players: the other side above, you below, each with what it has taken. */
 .plyr{display:flex;align-items:center;gap:9px;height:36px;min-width:0} .plyr.top{margin-bottom:7px} .plyr.bot{margin-top:7px}
@@ -4266,6 +4305,7 @@ function sbFinish(){
   D.line = sbLineFor(D.node); if (D.line && !D.tour) SB_PREVL[D.side] = D.line;
   D.vi = D.hist.length - 1;
   const clean = D.slips.length === 0;
+  if (clean && sbStamps(D)) Moment.start(1900);      // (before anything is saved: the coach, a badge and a level wait behind the stamp)
   D.grade = Rating.ofGame(D);
   if (D.line) Prog.record(D.line, clean, null, {g: D.grade.g, game: true});
   const sb = Prog.d.sb || (Prog.d.sb = {games: 0, clean: 0, slips: 0, seen: {}});
@@ -4285,6 +4325,7 @@ function sbFinish(){
   D.fresh = true; renderDrillBoard(); renderSbPanel(); renderSbSide(); D.fresh = false;
   if (D.top && typeof burst === 'function') burst(document.querySelector('#sbpanel .sbrun'), 18);
   if (!PHONE.matches) pageSettle('db', 'sbAgain');      // on a phone the page stays where it is: Cue offers the next game
+  sbStamp(D);
 }
 function oddsRows(ch){
   const rows = ch.kids.map((c, k) => ({c, s: ch.share[k]})).sort((a, b) => b.s - a.s).slice(0, 6);
@@ -4399,7 +4440,8 @@ function renderSbPanel(){
 function wireSbPanel(){
   const el = document.getElementById('sbElse'); if (el) el.ontoggle = () => { S.sbElse = el.open; };
   const ws = document.getElementById('whyShow'); if (ws) ws.onclick = () => Why.show(renderSbPanel);
-  const g = document.getElementById('sbGo'); if (g) g.onclick = () => sbStart();
+  const g = document.getElementById('sbGo'); if (g) g.onclick = () => { const from = sbLandFrom(); sbStart();
+    if (from && S.drill){ from.svg = boardSVG(START_FEN, {mini: true, coords: false, flip: S.drill.side === 'b'}); sbLand(from); } };      // (it lands as the board the game starts on, seen from your side)
   const op = document.getElementById('sbOpt'); if (op) op.onclick = () => { S.sbMenu = !S.sbMenu; renderSbPanel(); renderSbSide(); if (S.sbMenu) pageSettle('sbOpt', 'sbside'); };
   const a = document.getElementById('sbAgain'); if (a) a.onclick = () => { const D = S.drill; if (D && D.kind === 'sb' && D.scope.startsWith('u:')) sbStart(D.scope, D.odds); else sbStart(); };
   const dr = document.getElementById('sbDrill'); if (dr && S.drill && S.drill.line) dr.onclick = () => startDrillLine(S.drill.line);
@@ -4439,7 +4481,7 @@ function sbSideHTML(){
   const ph = PHONE.matches, sec = (key, name, val, body) => ph
     ? `<div class="sbsec fold ${S.sbSec === key ? 'open' : ''}"><button class="sbsum" type="button" data-sbsec="${key}" aria-expanded="${S.sbSec === key}"><span class="kicker">${name}</span><b>${val}</b><i aria-hidden="true"></i></button>${S.sbSec === key ? `<div class="sbbody">${body}</div>` : ''}</div>`
     : `<div class="sbsec"><p class="kicker">${name}</p>${body}</div>`;
-  return `${`<div class="queue sbscore"><div><b class="tnum">${run}</b><span>clean in a row</span></div><div><b class="tnum">${best}</b><span>best run</span></div><div><b class="tnum">${seen}<small>/${pool.length}</small></b><span>lines met</span><i class="sbmeter" aria-hidden="true"><i style="width:${pool.length ? Math.max(seen ? 3 : 0, Math.round(seen / pool.length * 100)) : 0}%"></i></i></div></div>`}
+  return `${ph && !D && !f && pool.length ? `<div class="sbband">${sbFrontHTML()}</div>` : ''}${`<div class="queue sbscore"><div><b class="tnum">${run}</b><span>clean in a row</span></div><div><b class="tnum">${best}</b><span>best run</span></div><div><b class="tnum">${seen}<small>/${pool.length}</small></b><span>lines met</span><i class="sbmeter" aria-hidden="true"><i style="width:${pool.length ? Math.max(seen ? 3 : 0, Math.round(seen / pool.length * 100)) : 0}%"></i></i></div></div>`}
     <div class="dpanel sbmenu">
       ${f ? '' : sec('open', 'Openings', esc(sbScopeWords()), `<div class="sbbook">${Lines.chipHTML('sandbox')}</div>${Lines.total()[0] ? `<div class="seg"><button data-sbf="scope:all" aria-pressed="${every}">Everything</button></div>${['w', 'b'].filter(sd => BOOKS[sd].drillable.length).map(row).join('')}` : ''}`)}
       ${sec('odds', 'The other side plays', SB_ODDS[odds][0], `<div class="sbmodes">${mode('real')}${mode('even')}${mode('weak')}</div><p class="sbhint">${SB_ODDS[odds][1]}</p>${sbPendingHTML()}`)}
@@ -4462,7 +4504,7 @@ function sbPendingHTML(){
   if (!D || D.kind !== 'sb' || D.state !== 'play' || D.scope.startsWith('u:') || D.cfg === sbCfg()) return '';
   return `<div class="sbpend" role="status"><span>Applies from the next game.</span><button class="btn small" id="sbNow">Start it now</button></div>`;
 }
-function renderSbSide(){ const el = document.getElementById('sbside'); if (el){ el.innerHTML = sbSideHTML(); wireSbSide(); } }
+function renderSbSide(){ const el = document.getElementById('sbside'); if (el){ el.innerHTML = sbSideHTML(); wireSbSide(); sbFrontSync(); } }
 function wireSbSide(){
   view.querySelectorAll('[data-sbf]').forEach(b => b.onclick = () => { const [k, a, c] = b.dataset.sbf.split(':');
     if (k === 'pick') sbPick(a, c); else if (k === 'side') sbPickSide(a); else if (k === 'scope') SB_STATE.w.scope = SB_STATE.b.scope = 'all'; else if (k === 'odds') SB_STATE.w.odds = SB_STATE.b.odds = a;
@@ -4472,21 +4514,103 @@ function wireSbSide(){
   const su = document.getElementById('sbSetUp'); if (su) su.onclick = sbSetupStart;
   const fc = document.getElementById('sbFromClear'); if (fc) fc.onclick = () => { sbSetFrom(null); if (S.drill && S.drill.kind === 'sbset') S.drill = S.sbState = null; render(); };
 }
+/* ---- The Sandbox's first page, to the measure of the Quizzes' (asked for: the same magnitude, with what fits this tab).
+   While nothing is set up, the board's place is a stage: a board tilted in its own light that plays through the lines a
+   game can go down, in silence (SbLive: one timer, one small board a tick), and under it who plays, in the display
+   face: the colour or colours you get, the lines in play, how the other side plays. The real board stands under it,
+   unseen, so the page is laid out as it always is. Play lands the tilted board flat onto the real one (sbLand, drawn
+   over the page) while the game starts under it at once. A clean game ends with its stamp (sbStamp). */
+// A moment at the end of a run (a clean game's stamp, a medal struck in a mini game) is seen by itself on a phone, where
+// the coach's word would stand on the board it is struck on: while one is on, the coach, a badge and a level wait behind
+// it, as they do behind a quiz's report card, and are let go when it is over. On a wider screen the coach speaks beside
+// the board as it always has, at once: a bubble that came two seconds late landed on whatever the player was reaching for.
+const Moment = { n: 0, on(){ return this.n > 0; },
+  start(ms){ if (!PHONE.matches) return; this.n++; setTimeout(() => { this.n = Math.max(0, this.n - 1); if (!this.n) this.done(); }, ms); },
+  // (a new game or run already on the board by then: what waits goes on waiting for its end, as it always has)
+  done(){ if (typeof Lv === 'undefined' || typeof Qz === 'undefined' || Qz.busy() || (S.drill && S.drill.state === 'play') || (typeof Mini !== 'undefined' && Mini.playing())) return;
+    Lv.check(); if (Lv.pending) Lv.up(Lv.pending); if (Badges.queue.length) Badges.show(); Coach.onView(); } };
+function sbFrontHTML(){
+  const ss = sbSides(), both = ss.length > 1, n = sbPool().length, odds = SB_STATE.w.odds;
+  return `<div class="sbfront ${both ? 'x' : ss[0]}" aria-hidden="true"><span class="sbstage"><span class="sbfilm">${boardSVG(START_FEN, {mini: true, coords: false, flip: !both && ss[0] === 'b'})}</span></span>
+    <span class="sbftx"><span class="sbfk">You play</span><b>${both ? '<span class="nb">White <i>&amp;</i></span> Black' : sideName(ss[0])}</b><span class="sbfsub">${plural(n, 'line')}</span></span><span class="sbfvs"><span class="sbfk">The other side plays</span><b>${esc(SB_ODDS[odds][0])}</b></span></div>`;
+}
+// The stage says what the menu has picked (who plays, how many lines, the other side's way), so it is drawn again with
+// the menu: a chip changes it at once, and the reel starts again over the lines now in play.
+function sbFrontSync(){
+  const g = document.getElementById('sbg'), bd = g && g.querySelector('.sbboard'); if (!bd) return;
+  const front = !S.drill && !sbFrom() && sbPool().length > 0, old = bd.querySelector(':scope > .sbfront');
+  g.classList.toggle('front', front); if (old) old.remove(); if (front) bd.insertAdjacentHTML('beforeend', sbFrontHTML());
+  SbLive.start();
+}
+const SbLive = {
+  t: 0, reel: [], at: 0, T: 760,
+  // a dozen lines of what is in play, both colours in turn, each from move one for seven moves, the last held a beat
+  build(){
+    const out = []; const ss = sbSides();
+    for (const s of ss){ const B = BOOKS[s], ids = scopeLines(s, SB_STATE[s].scope), step = Math.max(1, Math.floor(ids.length / (12 / ss.length))), by = B._byId || (B._byId = new Map());
+      if (!by.size) for (const l of B.lines) by.set(l.id, l);
+      const fr = []; for (let k = 0; k < ids.length && fr.length < 12 / ss.length; k += step){ const l = by.get(ids[k]); if (!l) continue; const ns = l.n.slice(0, 15); fr.push(ns.map(i => [s, i]).concat([[s, ns[ns.length - 1]], [s, ns[ns.length - 1]]])); }
+      out.push(fr); }
+    const mix = []; for (let k = 0; k < 12; k++) for (const fr of out) if (fr[k]) mix.push(...fr[k]);
+    return mix;
+  },
+  pic([s, i]){ const nd = BOOKS[s].nodes[i], o = {mini: true, coords: false, flip: s === 'b'}; if (nd.u) o.last = [nd.u.slice(0, 2), nd.u.slice(2, 4)]; return boardSVG(nd.f, o); },
+  start(){
+    this.stop(); const el = this.film(); if (!el || reduced || SET.anim === false) return;
+    this.reel = this.build(); this.at = 0; if (!this.reel.length) return; this.t = setInterval(() => this.tick(), this.T);
+  },
+  stop(){ if (this.t) clearInterval(this.t); this.t = 0; this.reel = []; },
+  film(){ return [...document.querySelectorAll('#view .sbfilm')].find(e => e.offsetParent !== null) || null; },      // (the one on the screen: the board's place, or a phone's band)
+  tick(){ if (!document.querySelector('#view .sbfilm')) return this.stop(); if (document.hidden) return; const el = this.film(); if (el) el.innerHTML = this.pic(this.reel[this.at++ % this.reel.length]); }
+};
+// Play from the stage: the tilted board lands flat on the real one. Drawn over the page from where the stage stood;
+// the game has already started under it.
+function sbLand(from){
+  const bd = document.getElementById('db'); if (!from || !bd || reduced || SET.anim === false) return;
+  const to = bd.getBoundingClientRect(); if (!to.width) return;
+  const c = document.createElement('div'); c.className = 'sbland'; c.setAttribute('aria-hidden', 'true'); c.style.cssText = `left:${to.left}px;top:${to.top}px;width:${to.width}px;height:${to.height}px`;
+  c.innerHTML = `<span class="sblbg ${from.cls}"></span><span class="sblfilm">${from.svg}</span>`; document.body.appendChild(c);
+  const f = c.querySelector('.sblfilm'), k = from.w / to.width, dx = from.x + from.w / 2 - (to.left + to.width / 2), dy = from.y + from.h / 2 - (to.top + to.height / 2);
+  f.animate([{transform: `translate(${dx}px,${dy}px) scale(${k}) perspective(900px) rotateX(46deg) rotateZ(${from.rz}deg)`, opacity: 1}, {transform: 'none', opacity: 1, offset: .82}, {transform: 'none', opacity: 0}], {duration: 520, easing: 'cubic-bezier(.3,.8,.2,1)', fill: 'forwards'});
+  c.querySelector('.sblbg').animate([{opacity: 1}, {opacity: 0}], {duration: 380, easing: 'ease-out', fill: 'forwards'});
+  setTimeout(() => c.remove(), 560);
+}
+function sbLandFrom(){
+  const el = SbLive.film(), fr = el && el.closest('.sbfront'); if (!el || !fr) return null; const st = el.parentNode, w = st.offsetWidth, h = st.offsetHeight, r = st.getBoundingClientRect();
+  return {svg: el.innerHTML, cls: fr.className.replace('sbfront', '').trim(), x: r.left + r.width / 2 - w / 2, y: r.top + r.height / 2 - h / 2, w, h, rz: fr.classList.contains('b') ? 18 : -18};
+}
+// A clean game: its stamp on the board (the run when it is two or more), then it goes to the run in the report, which
+// ticks. Over the page; nothing under it moves. Not in the tour, with animations off or less motion asked for.
+const sbStamps = D => !D.tour && !reduced && SET.anim !== false;
+function sbStamp(D){
+  const bd = document.getElementById('db'); if (!bd || !sbStamps(D) || D.slips.length) return;
+  document.querySelectorAll('.sbstamp').forEach(e => e.remove());
+  const r = bd.getBoundingClientRect(), el = document.createElement('div'); el.className = 'sbstamp' + (D.top ? ' best' : ''); el.setAttribute('aria-hidden', 'true');
+  el.style.cssText = `left:${Math.round(r.left + r.width / 2)}px;top:${Math.round(r.top + r.height * .42)}px`;
+  el.innerHTML = `<span class="sbstin"><b>Clean game</b>${D.run > 1 ? `<i>${D.run} in a row${D.top ? ' · your best' : ''}</i>` : ''}</span>`; document.body.appendChild(el);
+  setTimeout(() => { if (!el.isConnected) return;
+    const run = [...document.querySelectorAll('#view .sbrun, #view .dbar b')].find(e => { const b = e.getBoundingClientRect(); return b.width && b.top < innerHeight && b.bottom > 0; });
+    if (!run){ el.classList.add('out'); setTimeout(() => el.remove(), 320); return; }
+    const a = el.getBoundingClientRect(), z = run.getBoundingClientRect(), an = el.animate([{transform: 'translate(-50%,-50%)', opacity: 1}, {transform: `translate(calc(-50% + ${z.left + z.width / 2 - (a.left + a.width / 2)}px),calc(-50% + ${z.top + z.height / 2 - (a.top + a.height / 2)}px)) scale(.3)`, opacity: .2}], {duration: 460, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards'});
+    an.onfinish = () => { el.remove(); if (run.isConnected){ run.classList.remove('tick'); void run.offsetWidth; run.classList.add('tick'); } };
+  }, 1250);
+}
 function renderSandbox(){
   const D = S.drill, unit = D && D.kind === 'sb' && D.scope.startsWith('u:'), f = D ? null : sbFrom();
   // with nothing on the board it shows where the next game starts
   const idle = () => { const o = {coords: true}; if (f && N[f].u) o.last = [N[f].u.slice(0, 2), N[f].u.slice(2, 4)]; return boardSVG(N[f || 0].f, o); };
-  view.innerHTML = `  <div class="sgrid sbg ${sbMode()}${unit ? ' unit' : ''}" id="sbg">
+  const front = !D && !f && sbPool().length > 0;      // the menu with games from move one: the board's place is the stage (sbFrontHTML)
+  view.innerHTML = `  <div class="sgrid sbg ${sbMode()}${unit ? ' unit' : ''}${front ? ' front' : ''}" id="sbg">
     <div class="upbar" id="sbup"></div>
     <div class="bcol"><div class="plyr top">${sbPlyrHTML('top')}</div>
-      <div class="sbboard"><div class="board ${D && (D.state === 'play' || sbOver(D)) ? 'input' : ''}" id="db">${D ? '' : idle()}</div></div>
+      <div class="sbboard"><div class="board ${D && (D.state === 'play' || sbOver(D)) ? 'input' : ''}" id="db">${D ? '' : idle()}</div>${front ? sbFrontHTML() : ''}</div>
       <div class="plyr bot">${sbPlyrHTML('bot')}</div>
       <div id="sbctl">${sbCtlHTML()}</div>
       ${unit ? `<button class="btn freeplay" id="sbFree"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 12h16M4 18h7"/><circle cx="17" cy="6" r="2.2"/><circle cx="14" cy="18" r="2.2"/></svg>Free play: pick your own openings</button>` : ''}</div>
     <div class="ccol"><div id="sbpanel">${sbPanelHTML()}</div><div id="sbside">${sbSideHTML()}</div></div>
   </div>`;
   if (D) renderDrillBoard();
-  wireSbPanel(); wireSbSide(); wireBoardInput(); sbUp();
+  wireSbPanel(); wireSbSide(); wireBoardInput(); sbUp(); SbLive.start();
   // leave a course practice game: the Sandbox goes back to its own state, where you choose the openings
   const fr = document.getElementById('sbFree'); if (fr) fr.onclick = () => { S.sbState = S.drill = null; S.sbSession = null; render(); };
   const fd = document.getElementById('sbfeed'); if (fd) fd.scrollTop = fd.scrollHeight;

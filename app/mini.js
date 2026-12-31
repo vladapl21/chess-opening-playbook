@@ -260,6 +260,7 @@ const Mini = {
   // Stats and tips: the panel as a sheet
   infoOpen(){ if (this.playing() || !this.staged()) return; this.infoOn = true; const g = document.querySelector('#view .mngame'); if (g) g.classList.add('info'); const x = document.querySelector('#view .mninfohd .x'); if (x) x.focus({preventScroll: true}); setHash(); },
   infoClose(){ if (!this.infoOn) return; this.infoOn = false; const g = document.querySelector('#view .mngame'); if (g) g.classList.remove('info'); const b = document.querySelector('#view [data-mninfo]'); if (b) b.focus({preventScroll: true}); setHash(); },
+  medalRow(id){ const m = this.medalsHTML(id); return m ? `<p class="mnmedrow"><span>Medals</span>${m}</p>` : ''; },
   medalsHTML(id){
     const best = this.rd(id).best || 0, B = typeof BADGES !== 'undefined' ? BADGES.filter(x => x.mini === this.key(id)) : [];
     return B.length ? `<span class="mnmeds" role="img" aria-label="${B.filter(b => best >= b.at).length} of ${B.length} badges">${B.map(b => `<i class="${best >= b.at ? 'on ' : ''}t-${b.tier}">${b.at}</i>`).join('')}</span>` : '';
@@ -308,12 +309,55 @@ const Mini = {
   tiles(R){ return R.n ? `<span class="mntiles">${this.tile(R.best || 0, 'Best')}${this.tile(R.row || 0, 'In a row')}${this.tile(R.n, R.n === 1 ? 'Run' : 'Runs')}</span>` : ''; },
   lvHTML(g, tag = 'p'){ return `<${tag} class="mnlv"><span class="mnpips" role="img" aria-label="Level ${g.level} of ${MINI.length}">${MINI.map((_, k) => `<i${k < g.level ? ' class="on"' : ''}></i>`).join('')}</span>${esc(g.skill)}</${tag}>`; },
   cardHTML(g){ const R = this.rd(g.id), pc = g.id === 'follow' && this.fp() !== 'a' ? this.FP.find(p => p[0] === this.fp())[1] : '';
-    return `<button class="mncard" type="button" data-mini="${g.id}"><span class="mnpic board mnboard${g.id === 'colours' ? ' blank' : ''}" aria-hidden="true">${this.pic(g.id)}</span>
-      <span class="mntx">${this.lvHTML(g, 'span')}<b class="mnname">${esc(g.name)}</b><span class="mnline">${esc(g.line)}</span>${R.n || pc ? `<span class="mnbestc">${pc}${pc && R.n ? ' · ' : ''}${R.n ? `Best <b class="tnum">${R.best || 0}</b>` : ''}</span>` : ''}${this.prac(g.id) ? '<span class="mnbestc mnprc">Practice is on</span>' : ''}<span class="btn primary mngo">Play</span></span></button>`; },
+    return `<button class="mncard g-${g.id}" type="button" data-mini="${g.id}"><span class="mnpic board mnboard${g.id === 'colours' ? ' blank' : ''}" aria-hidden="true" data-mndemo="${g.id}">${this.pic(g.id)}</span>
+      <span class="mntx">${this.lvHTML(g, 'span')}<b class="mnname">${esc(g.name)}</b><span class="mnline">${esc(g.line)}</span><span class="mncrec">${R.n || pc ? `<span class="mnbestc">${pc}${pc && R.n ? ' · ' : ''}${R.n ? `Best <b class="tnum">${R.best || 0}</b>` : ''}</span>` : ''}${this.medalsHTML(g.id)}</span>${this.prac(g.id) ? '<span class="mnbestc mnprc">Practice is on</span>' : ''}<span class="btn primary mngo">Play</span></span></button>`; },
+  // The tab's first page, to the measure of the Quizzes' (asked for: the same magnitude, with what fits this tab). Its
+  // name in the display face with Play as beside it, the trainer's row, then the stage: the three games side by side
+  // on slants, each in its own light (day, the board's green, night: they get harder as the light goes), its board
+  // tilted and playing its own game in silence (Mini.Demo), its level, its line, its best and its medals, and Play.
   renderHub(){
-    view.innerHTML = `<div class="mnhub"><div class="mnbar">${this.viewHTML(this.view() === 'x' ? 'The board turns as you play' : '')}</div>${Squares.cardHTML()}<div class="mngrid">${MINI.map(g => this.cardHTML(g)).join('')}</div></div>`;
-    view.querySelectorAll('[data-mini]').forEach(b => b.onclick = () => this.open(b.dataset.mini));
-    this.wireView();
+    view.innerHTML = `<div class="mnhub"><div class="mntop"><div><p class="kicker">Mini games</p><h2>Pick a game</h2></div><div class="mnbar">${this.viewHTML(this.view() === 'x' ? 'The board turns as you play' : '')}</div></div>
+      ${Squares.cardHTML()}<div class="mngrid mnfront" id="mnFront">${MINI.map(g => this.cardHTML(g)).join('')}</div></div>`;
+    view.querySelectorAll('[data-mini]').forEach(b => b.onclick = () => this.open(b.dataset.mini, true));
+    const fr = document.getElementById('mnFront');      // (the part under a mouse widens: the stage is told which, a finger never widens one)
+    if (fr){ fr.onpointerover = e => { const c = e.pointerType === 'mouse' && e.target.closest('.mncard'), k = c ? c.dataset.mini : ''; if (fr.dataset.hov !== k) fr.dataset.hov = k; }; fr.onpointerleave = () => { fr.dataset.hov = ''; }; }
+    this.wireView(); this.Demo.start();
+  },
+  // The games play themselves on their cards, in silence: a scripted loop a game (nothing is dealt at random), one board
+  // drawn a tick, the three in turn. Nothing plays with less motion asked for or animations off, or once the page is left.
+  Demo: {
+    t: 0, k: 0, at: {}, T: 780,
+    q: n => 'abcdefgh'.indexOf(n[0]) + (+n[1] - 1) * 8,
+    frames(id){
+      const q = this.q, M = Mini;
+      if (id === 'find'){ const out = []; for (const [ask, tap] of [['e4', 'e4'], ['g6', 'g6'], ['c3', 'd3'], ['b7', 'b7'], ['f2', 'f2'], ['d5', 'd5'], ['h4', 'g4'], ['a6', 'a6']]){
+        out.push({marks: [[q(ask), 'ask', ask]]}); out.push(ask === tap ? {marks: [[q(ask), 'ok', ask]]} : {marks: [[q(tap), 'bad', tap], [q(ask), 'ask', ask]]}); } return out; }
+      if (id === 'colours'){ const out = []; let on = []; for (const [ask, ok] of [['f5', 1], ['c3', 1], ['g7', 1], ['e2', 0], ['b6', 1], ['d4', 1], ['h1', 1], ['a5', 0]]){
+        const keep = on.slice(-3); out.push({blank: true, on: keep.map(x => x[0]), marks: keep.map(x => [x[0], x[1] ? 'ok' : 'bad']).concat([[q(ask), 'ask', '?']])});
+        on.push([q(ask), ok]); const now = on.slice(-4); out.push({blank: true, on: now.map(x => x[0]), marks: now.map(x => [x[0], x[1] ? 'ok' : 'bad'])}); } return out; }
+      const out = []; let at = q('c1'); const hops = [['b', 'g5', 0], ['b', 'd2', 0], ['b', 'a5', 1], ['n', 'c6', 1], ['n', 'e5', 1], ['n', 'g4', 0], ['n', 'e3', 0], ['b', 'c1', 0]]; let pc = 'b';
+      for (const [p, to, dark] of hops){ if (p !== pc){ pc = p; } const reach = M.reach(pc, at).filter(i => i !== q(to));
+        out.push({shade: !!dark, piece: {pc, at, white: true}, dots: reach, marks: [[q(to), 'ask', '?']]}); at = q(to); out.push({shade: !!dark, piece: {pc, at, white: true}, marks: [[at, 'ok']]}); }
+      return out;
+    },
+    start(){
+      this.stop(); if (reduced || SET.anim === false) return;
+      this.els = [...view.querySelectorAll('[data-mndemo]')].map(el => ({el, id: el.dataset.mndemo, fr: this.frames(el.dataset.mndemo), i: -1})); if (!this.els.length) return;
+      this.t = setInterval(() => this.tick(), this.T);
+    },
+    stop(){ if (this.t) clearInterval(this.t); this.t = 0; this.els = []; },
+    tick(){
+      if (document.hidden || !this.els.length) return; if (!this.els[0].el.isConnected) return this.stop();
+      const hov = this.els.find(r => { const c = r.el.closest('.mncard'); return c && c.matches(':hover'); }), r = hov || this.els[this.k++ % this.els.length];
+      r.i = (r.i + 1) % r.fr.length; r.el.innerHTML = Mini.board(r.fr[r.i]);
+    }
+  },
+  // into a game from its card: the game is there at once, and a curtain in the card's light sweeps off it
+  curtain(id){
+    if (reduced || SET.anim === false) return; const g = this.game(id); if (!g) return;
+    document.querySelectorAll('.mncurtain').forEach(e => e.remove());
+    const c = document.createElement('div'); c.className = 'mncurtain g-' + id; c.setAttribute('aria-hidden', 'true'); c.innerHTML = `<b>${esc(g.name)}</b>`;
+    document.body.appendChild(c); setTimeout(() => c.remove(), 720);
   },
   render(){
     if (S.mini && !this.has(S.mini)) S.mini = null;
@@ -323,7 +367,7 @@ const Mini = {
   },
 
   // ---- getting in and out
-  open(id){ if (!this.has(id)) return; S.mini = id; S.ml = null; if (id === 'learn') S.mg = null; else this.arm(); go('mini', {top: true}); },
+  open(id, from){ if (!this.has(id)) return; this.Demo.stop(); S.mini = id; S.ml = null; if (id === 'learn') S.mg = null; else this.arm(); go('mini', {top: true}); if (from && id !== 'learn') this.curtain(id); },
   WAIT: 700,      // a run just over takes no tap for this long: the answers stood where Play again now stands
   fresh(){ const G = S.mg; return !!G && G.state === 'done' && performance.now() - (G.overAt || 0) < this.WAIT; },
   again(){ if (!S.mini || this.fresh()) return; this.infoOn = false; this.arm(); render(); },
@@ -456,8 +500,31 @@ const Mini = {
     for (const f of ['r', 'w']) R[f] = Array.from({length: len}, (_, k) => (R[f] || [])[k] || 0);
     for (const [i, ok] of G.log) (ok ? R.r : R.w)[i]++;
     Sound.play(G.top ? 'win' : 'done'); this.buzz(G.top ? [14, 50, 14, 50, 40] : 30);
+    // a medal this score is the first to reach (the highest of them): struck over the board, then it goes to its place
+    const won = typeof BADGES !== 'undefined' ? BADGES.filter(b => b.mini === this.key(G.id) && was < b.at && G.score >= b.at).pop() : null; G.medal = won ? won.at : 0;
+    if (won && !reduced && SET.anim !== false) Moment.start(1900);      // (the medal is seen first: its badge's word and a level wait behind it)
     Prog.save(); render();
     if (G.top && typeof burst === 'function') burst(document.getElementById('mnAsk'), 18);
+    if (won) this.strike(G, won);
+  },
+  // The medal a run has just earned: a disc struck onto the board (a ring, the board's edge in its colour), held a
+  // moment, then thrown to its place among the game's medals, which lights as it lands. In the layer the misses are
+  // drawn in: over the page, moving nothing in it. With animations off the place is simply lit.
+  strike(G, B){
+    // (its place: the one of the game's medal rows that is really on the screen; on a phone the panel's is in a sheet off it)
+    const seen = e => { const r = e.getBoundingClientRect(); if (!r.width || r.bottom <= 0 || r.top >= innerHeight) return false; const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && (t === e || e.contains(t) || t.contains(e)); };
+    const slot = [...document.querySelectorAll('#view .mnmeds i')].filter(e => +e.textContent === B.at && seen(e))[0], bd = document.getElementById('mnb');
+    if (!slot || !bd || reduced || SET.anim === false || typeof medalSVG !== 'function') return;
+    const r = bd.getBoundingClientRect(), size = Math.round(Math.min(r.width * .46, 190)), fx = this.fx(), d = document.createElement('div');
+    d.className = 'mnstrike t-' + B.tier; d.style.cssText = `left:${Math.round(r.left + r.width / 2 - size / 2)}px;top:${Math.round(r.top + r.height / 2 - size / 2)}px;width:${size}px;height:${size}px`;
+    d.innerHTML = `<i class="mnsring"></i><span class="mnsdisc">${medalSVG(B.tier, String(B.at))}</span><b class="mnsword">${B.tier.charAt(0).toUpperCase() + B.tier.slice(1)} medal</b>`;
+    slot.classList.add('pending'); fx.appendChild(d); this.fxT = this.fxT || [];
+    this.fxT.push(setTimeout(() => {
+      if (!d.isConnected) return; const a = d.getBoundingClientRect(), z = slot.getBoundingClientRect(); if (!z.width){ d.remove(); slot.classList.remove('pending'); return; }
+      const dx = z.left + z.width / 2 - (a.left + a.width / 2), dy = z.top + z.height / 2 - (a.top + a.height / 2), k = z.width / a.width;
+      d.classList.add('fly'); const an = d.animate([{transform: 'none', opacity: 1}, {transform: `translate(${dx}px,${dy}px) scale(${k})`, opacity: .9}], {duration: 520, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards'});
+      an.onfinish = () => { d.remove(); if (slot.isConnected){ slot.classList.remove('pending'); slot.classList.add('fresh'); } };
+    }, 1150));
   },
   // the board turns to the other side: a spin with the clock stopped (no spin where animations are off)
   turn(G){
@@ -672,8 +739,8 @@ const Mini = {
     const done = G.state === 'done', pick = g.id === 'follow' ? this.pieceHTML() : '';
     const head = done
       ? `<p class="kicker">${esc(g.name)}</p><div class="donebox ${G.top ? '' : 'plain'}"><h4>${G.prac ? 'Practice run' : G.top ? 'New best' : 'Time\'s up'}</h4>
-          <span class="mntiles">${this.tile(G.score, g.id === 'follow' ? 'Points' : 'Right')}${this.tile(G.miss.length, 'Missed')}${this.tile(G.best, 'In a row')}</span>${this.tapeHTML(G)}${this.missedHTML(G)}</div>${pick}`
-      : `${this.lvHTML(g)}<h3>${esc(g.name)}</h3>${pick}${G.prac ? `<p class="mnpnote"><b>Practice</b><span>${this.PRAC[g.id]}. Nothing is kept.</span></p>` : ''}${bullets(this.rules(g))}${this.tapeHTML(G)}${this.tiles(R)}`;
+          <span class="mntiles">${this.tile(G.score, g.id === 'follow' ? 'Points' : 'Right')}${this.tile(G.miss.length, 'Missed')}${this.tile(G.best, 'In a row')}</span>${G.prac ? '' : this.medalRow(g.id)}${this.tapeHTML(G)}${this.missedHTML(G)}</div>${pick}`
+      : `${this.lvHTML(g)}<h3>${esc(g.name)}</h3>${pick}${G.prac ? `<p class="mnpnote"><b>Practice</b><span>${this.PRAC[g.id]}. Nothing is kept.</span></p>` : ''}${bullets(this.rules(g))}${this.tapeHTML(G)}${this.tiles(R)}${G.prac ? '' : this.medalRow(g.id)}`;
     return `${head}${this.statsHTML(g.id)}${this.nextHTML(g.id)}${this.howHTML(g)}`;
   },
   actHTML(g, G){
