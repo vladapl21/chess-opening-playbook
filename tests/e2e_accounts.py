@@ -345,6 +345,14 @@ with sync_playwright() as p:
     bp.evaluate("Prog.d.qz['q:w:x:1'] = [92, 1, 1700000010000, 92]; Prog.d.qz['q:w:y:1'] = [60, 1, 1700000010000, 60]; Prog.save()"); bp.wait_for_timeout(1800)
     a.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); a.wait_for_timeout(900)
     got = a.evaluate("[Prog.d.qz['q:w:x:1'], Prog.d.qz['q:w:y:1'], Object.keys(Prog.d.qz).length]"); assert got == [[92, 2, 1700000010000, 92], [60, 1, 1700000010000, 60], 3] and S.rows[uid]['data']['qz']['q:w:x:1'][0] == 92, ('the better mark, the higher count, the newer sitting', got)
+    # ---- the ideas found (app/whynot.js) and Train's own records (app/train.js): an idea found on either device is
+    # found on both, at the earlier time; the longest run, the sessions and the perfect ones are the higher of each
+    a.evaluate("Prog.d.wn = {aaa: 1700000011000, bbb: 1700000012000}; Prog.d.tg = {c: 14, n: 3, p: 1, at: 1700000012000}; Prog.save()"); a.wait_for_timeout(1800)
+    bp.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); bp.wait_for_timeout(900)
+    got = bp.evaluate("[Prog.d.wn, Prog.d.tg, wnXP(Prog.d), tgXP(Prog.d)]"); print('ideas and Train records on the other device:', got); assert got == [{'aaa': 1700000011000, 'bbb': 1700000012000}, {'c': 14, 'n': 3, 'p': 1, 'at': 1700000012000}, 6, 10], got
+    bp.evaluate("Prog.d.wn.aaa = 1700000010000; Prog.d.wn.ccc = 1700000013000; Prog.d.tg = {c: 9, n: 5, p: 2, at: 1700000013000}; Prog.save()"); bp.wait_for_timeout(1800)
+    a.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); a.wait_for_timeout(900)
+    got = a.evaluate("[Prog.d.wn, Prog.d.tg]"); assert got == [{'aaa': 1700000010000, 'bbb': 1700000012000, 'ccc': 1700000013000}, {'c': 14, 'n': 5, 'p': 2, 'at': 1700000013000}] and S.rows[uid]['data']['tg']['c'] == 14 and len(S.rows[uid]['data']['wn']) == 3, ('found on either is found, the earlier time; the higher of each record', got)
     # ---- what is switched on (Your book: app/lines.js) follows the account: an opening switched off on one device is
     # off on the other, a line switched back on there afterwards stays on here, and an older word never undoes a newer one
     key = a.evaluate("Lines.tree('w').T[0].key"); ln = a.evaluate("Lines.linesOf(Lines.tree('w').T[0])[1].id"); n0 = a.evaluate("Lines.count('w')[1]"); nk = a.evaluate("Lines.linesOf(Lines.tree('w').T[0]).length")

@@ -9,6 +9,7 @@ build:
 	$(PY) pipeline/build_course.py
 	$(PY) pipeline/plan_lines.py
 	$(PY) pipeline/build_endings.py
+	$(PY) pipeline/whynot.py
 	$(PY) pipeline/assemble.py
 
 # The exact tables for two pieces against a lone king (33 MB each, not committed). Only a changed step-by-step mate in
@@ -44,6 +45,7 @@ test: build
 	$(PY) tests/e2e_pwa.py
 	$(PY) tests/e2e_still.py
 	$(PY) tests/e2e_train.py
+	$(PY) tests/e2e_ideas.py
 	$(PY) tests/e2e_help.py
 	$(PY) tests/e2e_board.py
 	$(PY) tests/e2e_fit.py

@@ -158,7 +158,7 @@ const Qz = {
       <h3>Line ${k + 1} <small>of ${of}</small></h3>${name ? `<p class="wopn">${esc(name)}</p>` : ''}<div class="progressbar" aria-hidden="true"><i style="width:${Math.round((T.k + (over ? 1 : doneN / Math.max(1, mineN))) / of * 100)}%"></i></div>`;
     if (over){ const r = T.res[T.k] || {}; return `<div class="dpanel wpanel qzpanel">${head}<p class="qzres ${r.slips ? 'bad' : 'ok'}" role="status">${r.slips ? plural(r.slips, 'slip') : 'Clean'}</p></div>`; }
     return `<div class="dpanel wpanel qzpanel">${head}<div class="status ${D.busy ? 'wait' : ''} ${D.tries ? 'bad' : ''}"><span class="bub"></span>Your move</div>
-      ${D.why ? Why.html(D.why) : `<p class="feedback">${D.msg || (D.feed && D.feed.length ? D.feed.join('') : '&nbsp;')}</p>`}</div>`;
+      ${D.why ? Why.html(D.why) : `<p class="feedback">${D.msg || (D.feed && D.feed.length ? D.feed.join('') : '&nbsp;')}</p>${Wn.drill(D)}`}</div>`;
   },
   wirePanel(){ const ws = document.getElementById('whyShow'); if (ws) ws.onclick = () => Why.show(renderDrillPanel); },
   // the grade as a stamp: red, with a thick dark outline, in a ring

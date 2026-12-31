@@ -761,6 +761,17 @@ const BADGES = [
   {id: 'qz25', did: 'Twenty-five quizzes passed.', group: 'Quizzes', name: 'Honour roll', need: 'Pass twenty-five quizzes.', tier: 'gold', glyph: '25', n: x => x.qzp, at: 25},
   {id: 'qzx', did: 'A final exam passed.', group: 'Quizzes', name: 'Finals', need: 'Pass a final exam.', tier: 'silver', glyph: 'flag', n: x => x.qzx, at: 1},
   {id: 'qza', did: 'A quiz without one slip.', group: 'Quizzes', name: 'Full marks', need: 'Finish a quiz without a slip.', tier: 'gold', glyph: 'star', n: x => x.qz100, at: 1},
+  // Train: the ideas found (app/whynot.js), a run of right moves in a session, perfect sessions, an opening's crest
+  {id: 'id1', did: 'Your first idea found.', group: 'Train', name: 'First idea', need: 'Find an idea: play a move that has one from memory.', tier: 'bronze', glyph: '1', n: x => x.ideas, at: 1},
+  {id: 'id25', did: 'Twenty-five ideas found.', group: 'Train', name: 'Bright', need: 'Find twenty-five ideas.', tier: 'silver', glyph: '25', n: x => x.ideas, at: 25},
+  {id: 'id100', did: 'A hundred ideas found.', group: 'Train', name: 'Brilliant', need: 'Find a hundred ideas.', tier: 'gold', glyph: '100', n: x => x.ideas, at: 100},
+  {id: 'tc10', did: 'Ten right moves in a row in a Train session.', group: 'Train', name: 'On a roll', need: 'Play ten right moves in a row in a Train session.', tier: 'bronze', glyph: '10', n: x => x.tcombo, at: 10},
+  {id: 'tc25', did: 'Twenty-five right moves in a row in a Train session.', group: 'Train', name: 'Unshakeable', need: 'Play twenty-five right moves in a row in a Train session.', tier: 'silver', glyph: '25', n: x => x.tcombo, at: 25},
+  {id: 'tc50', did: 'Fifty right moves in a row in a Train session.', group: 'Train', name: 'Word for word', need: 'Play fifty right moves in a row in a Train session.', tier: 'gold', glyph: '50', n: x => x.tcombo, at: 50},
+  {id: 'tp1', did: 'A perfect Train session.', group: 'Train', name: 'Perfect session', need: 'Finish a Train session with every branch clean.', tier: 'silver', glyph: 'star', n: x => x.tperf, at: 1},
+  {id: 'tp10', did: 'Ten perfect Train sessions.', group: 'Train', name: 'Ten perfect', need: 'Finish ten Train sessions with every branch clean.', tier: 'gold', glyph: '10', n: x => x.tperf, at: 10},
+  {id: 'tm1', did: 'A gold crest: four fifths of an opening solid.', group: 'Train', name: 'Gold crest', need: 'Make four fifths of an opening\'s lines solid.', tier: 'silver', glyph: 'star', n: x => x.tgold, at: 1},
+  {id: 'tmm', did: 'An opening mastered: every line solid.', group: 'Train', name: 'Mastered', need: 'Make every line of an opening solid.', tier: 'gold', glyph: 'crown', n: x => x.tmast, at: 1},
   {id: 'rtop', did: 'Top of a leaderboard.', group: 'Leaderboard', name: 'Top of the board', need: 'Top a leaderboard on the Social tab.', tier: 'gold', glyph: 'crown', n: x => x.top, at: 1}
 ];
 const badgeNeed = (B, x) => typeof B.at === 'function' ? B.at(x) : B.at;
@@ -769,7 +780,11 @@ function badgeStats(){
   const open = COURSE.filter(U => !U.soon);
   let qzp = 0, qzx = 0, qz100 = 0; for (const k in (Prog.d.qz || {})){ const b = (Prog.d.qz[k] || [])[0] || 0; if (k[0] === 'q'){ if (b >= 70) qzp++; if (b >= 100) qz100++; } else if (b >= 80) qzx++; }
   const rt = typeof Rating !== 'undefined', top = rt && typeof Lead !== 'undefined' && ['o', 'e'].some(k => Lead.list(k)[0].you) ? 1 : 0, mbest = id => ((Prog.d.mg || {})[id] || {}).best || 0;
-  return {clean, solid, best: Daily.best(), units: open.filter(unitPassed).length, open: Math.max(1, open.length), spar: (Prog.d.sb || {}).games || 0, deep: DEEP.filter(deepDone).length,
+  // Train's: the ideas found, the session records, and the openings whose crest is gold or better (over the lines that are on)
+  const tg = Prog.d.tg || {}; let tgold = 0, tmast = 0;
+  if (typeof Train !== 'undefined') for (const s of ['w', 'b']){ if (!BOOKS[s]) continue; const by = {}; for (const x of bookLines(s)) (by[x.ch] = by[x.ch] || []).push(x.id);
+    for (const ch in by){ const T = Train.tier(Train.tally(by[ch])); if (T && (T[1] === 'gold' || T[1] === 'master')) tgold++; if (T && T[1] === 'master') tmast++; } }
+  return {ideas: Object.keys(Prog.d.wn || {}).length, tcombo: tg.c || 0, tperf: tg.p || 0, tgold, tmast, clean, solid, best: Daily.best(), units: open.filter(unitPassed).length, open: Math.max(1, open.length), spar: (Prog.d.sb || {}).games || 0, deep: DEEP.filter(deepDone).length,
     ro: rt ? Rating.best('o') : 0, re: rt ? Rating.best('e') : 0, top, mcol: mbest('colours'), mfind: mbest('find'), mfol: mbest('follow'), mfoln: mbest('follow-n'), mfolq: mbest('follow-q'),
     mls: Squares.TEACH.filter(id => Squares.passed(id)).length, mlsOf: Squares.TEACH.length, mln: Squares.passed('names') ? 1 : 0, mlc: Squares.passed('colours') ? 1 : 0, qzp, qzx, qz100};
 }
@@ -814,7 +829,7 @@ function profileHTML(){
   const week = weekHTML();
   const one = B => { const at = have[B.id], need = badgeNeed(B, x), cur = Math.min(need, B.n(x));
     return `<li class="bdg ${at ? 'got' : 'lock'}" title="${esc(B.need)}">${medalSVG(at ? B.tier : 'locked', B.glyph)}<b>${esc(B.name)}</b>${at ? '' : `<span>${esc(B.need)}</span>`}${at ? '' : `<i class="bprog" aria-hidden="true"><i style="width:${Math.round(cur / need * 100)}%"></i></i>`}</li>`; };
-  const L = Level.of(), pts = [['A line without a slip', XP.clean], ['A line with a slip', XP.slip], ['A lesson studied', XP.lesson], ['A practice game', XP.game], ['Today\'s five', XP.day], ['A unit passed', XP.pass]];
+  const L = Level.of(), pts = [['A line without a slip', XP.clean], ['A line with a slip', XP.slip], ['A lesson studied', XP.lesson], ['A practice game', XP.game], ['Today\'s five', XP.day], ['A unit passed', XP.pass], ['An idea found', XP.idea], ['A perfect Train session', XP.perfect]];
   const ft = flameTier(st), from = FLAMES[ft.k][0], pct = Math.round(L.into / L.need * 100);
   // two boxes built the same way: a picture, a number with its words, one thing on the right, a bar or a row under them
   return `<div class="prof">

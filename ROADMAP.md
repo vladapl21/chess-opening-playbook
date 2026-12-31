@@ -104,6 +104,15 @@ Facts that shape the design:
 - **Next.** The house player's own question after the rook mate could be a short step of its own; a Train session could end with a position from its spot.
 
 
+## Phase 1.59: why not the obvious move, and Train as a game (done, December 30)
+
+- **What was asked.** Confusing moves explained where the training happens, so the lesson need not be opened: the Queen's Gambit Accepted's knight that comes out while the pawn can be taken *doesn't make sense to me*; for every line of every opening that needs it, and gamified. And Train itself more of a game, so learning is less of a chore, without the mistakes the first Quizzes tab made.
+- **Why not the obvious move** ([`pipeline/whynot.py`](pipeline/whynot.py), [`app/whynot.js`](app/whynot.js)). The build finds every move of yours that leaves a capture alone (875 positions over both books), asks the engine about both moves and reads the book's own lines, and the page answers in one to three plain lines: what taking would cost, or that it is fine too and why the book waits (*in most lines you take it on your next move*), with the book's answer when the other side guards it. Shown in the lesson, on Train's tree and with a move shown; in a drill only after the move is played. The word on a right move in a drill is now its name and its reason.
+- **Ideas found.** A move with an idea played from memory at the first try finds it: a count over the book and for each opening, a few points, three badges.
+- **Train's game** ([`app/train.js`](app/train.js)). A run of right moves through a session, stars for each branch, an end that says what the session was worth, a perfect session, and a crest for each opening by how much of it is solid. Its records follow the account; seven badges.
+- **What it costs.** A build step more (the engine only for positions it has not seen). The word on a right move makes the panel a line or two longer. A crest is read over the lines that are switched on, so switching lines off can change it.
+- **Next.** The same for a piece left hanging on purpose (*why not save the knight?*) and a check not given. The capture left alone could be shown on the board when its card is tapped. A session's stars could be kept per branch, for a best to beat.
+
 ## Phase 1.58: the whole site made fast, and the Quizzes' first screens put right (done, December 30)
 
 - **What was asked.** The Quizzes tab liked, with its lag out; the screen that asks White or Black not to name an opening (it read as quizzing only that opening); the box at the top of a colour's page not to cycle through openings beside numbers that count them all; a quiz of one line folded into its neighbour. And a pass over the whole site for speed, measured, before anything else.

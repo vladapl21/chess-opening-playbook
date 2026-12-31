@@ -125,7 +125,9 @@ const Why = {
         : E.sp <= 80 ? 'Your lead is gone after it' : 'You keep only part of your lead';
       else if (warn) ;                                               // the book's own note has said it
       else if (!soon){ sub = E.dp <= -40 ? 'At least as good as your book\'s move' : 'About as good as your book\'s move';
-        bad.unshift('It loses nothing. But your book plays a different move here, and the moves after it are built on that one.'); }
+        // the capture your book leaves alone at this very move (app/whynot.js): why it can wait, in the book's own terms
+        const wn = (() => { try { const w = whyNot(X.ni); return w && w.t === X.u && w.g < 9 && w.lines[1] ? w : null; } catch(e){ return null; } })();
+        bad.unshift(wn ? `It loses nothing. ${wn.lines.slice(1).join(' ')}` : 'It loses nothing. But your book plays a different move here, and the moves after it are built on that one.'); }
     }
     if (!bad.length && reply) bad.push(reply);
     title = warn ? 'The move to avoid here' : soon && (!mark || mark === 'slip') ? 'Right move, wrong moment'
