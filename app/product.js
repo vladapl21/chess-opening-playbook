@@ -1406,7 +1406,16 @@ const Recap = {
     h.m = m; h.at = h.full = Date.now();
   },
   // one month's games as PGN text, blitz and slower
-  async read(a, k){
+  // the same month asked for twice at once (the monthly check and the last three games both want the newest one when a
+  // visit starts) is read once: the second asker gets the first one's answer while it is on its way, or ten seconds old
+  read(a, k){
+    const key = `${a.site}|${a.user}|${k}`, c = this._rd || (this._rd = new Map()), e = c.get(key), now = Date.now();
+    if (e && now - e.at < 1e4) return e.p;
+    const p = this.read0(a, k); c.set(key, {at: now, p}); p.catch(() => { if ((c.get(key) || {}).p === p) c.delete(key); });
+    return p;
+  },
+  reread(){ if (this._rd) this._rd.clear(); },      // (Check now asks again, whatever was read a moment ago)
+  async read0(a, k){
     const [y, m] = k.split('-');
     if (a.site === 'lichess'){
       const r = await fetch(`https://lichess.org/api/games/user/${encodeURIComponent(a.user.trim())}?since=${Date.UTC(+y, m - 1, 1)}&until=${this.end(k)}&perfType=blitz,rapid,classical&clocks=true&evals=false&opening=false`, {headers: {Accept: 'application/x-chess-pgn'}});
@@ -1453,7 +1462,10 @@ const Recap = {
     const a = this.acct(), st = this.st(), now = Date.now(), cur = this.key(now), ks = [cur];
     if (!(this.month(this.shift(cur, -1)) || {}).fin) ks.push(this.shift(cur, -1));
     if (!this.months().length) ks.push(this.shift(cur, -2));
-    this.busy = true; this.got = 0; this.err = ''; this.tried = now; this.paint();
+    // what the months hold now, without when they were read: a check that brings nothing new draws nothing again
+    const sig = () => JSON.stringify(ks.map(k => { const m = st.m[k]; if (!m) return null; const o = Object.assign({}, m); delete o.at; return o; })) + '|' + (this.err || '');
+    const was = sig(), dash = () => S.view === 'games' && S.gseg !== 'recap';
+    this.busy = true; this.got = 0; this.err = ''; this.tried = now; this.paint(dash());      // (the dashboard changes one line and its button for it)
     try {
       for (const k of ks){
         const text = await this.read(a, k), P = await Analyze.run(text, a.user, {w: BOOKS.w.full, b: BOOKS.b.full}, p => { this.got = p.done; this.paint(true); }, packsNow());
@@ -1462,7 +1474,7 @@ const Recap = {
       if (a.site === 'lichess') try { await this.lichessRated(a); } catch(e){}
       st.chk = Date.now(); Prog.save();
     } catch(e){ this.err = e.missing ? 'missing' : 'net'; }
-    this.busy = false; this.paint();
+    this.busy = false; this.paint(dash() && was === sig());
   },
   // the newest finished month with games, when its recap hasn't been opened yet
   unseen(){ const st = this.st(), k = this.months().find(x => this.month(x).fin && this.month(x).all[0]); return k && !(st.seen && st.seen >= k) ? k : null; },
@@ -1579,7 +1591,7 @@ const Recap = {
   },
   // wiring after the part is drawn (on the house page and on a personal one)
   wire(view){
-    const go1 = view.querySelector('#rcGo'); if (go1) go1.onclick = () => this.check();
+    const go1 = view.querySelector('#rcGo'); if (go1) go1.onclick = () => { this.reread(); this.check(); };
     view.querySelectorAll('[data-rcm]').forEach(b => b.onclick = () => { if (!b.dataset.rcm) return; this.sel = b.dataset.rcm; renderGames(); });
     view.querySelectorAll('.rcchart').forEach(c => { const tip = c.querySelector('.rctip'), show = e => { const t = e.target.closest('[data-tip]'); if (!t){ tip.hidden = true; return; }
         const r = c.getBoundingClientRect(), b = t.getBoundingClientRect(); tip.textContent = t.dataset.tip; tip.hidden = false; tip.style.left = Math.min(r.width - 90, Math.max(0, b.left - r.left + b.width / 2 - 45)) + 'px'; tip.style.top = Math.max(0, b.top - r.top - 30) + 'px'; };
@@ -1825,7 +1837,7 @@ const Review = {
   paint(){ if (!this.visible()) return; const s = document.getElementById('rvStat'); if (s){ s.innerHTML = this.statusHTML(); this.wire(view); } this.paintList(); const pb = view.querySelector('.rvpaste'); if (pb){ const t = document.getElementById('rvPgn'), v = t ? t.value : '', open = pb.open; pb.outerHTML = this.pasteHTML(); const pb2 = view.querySelector('.rvpaste'), t2 = document.getElementById('rvPgn'); if (open && pb2) pb2.open = true; if (t2) t2.value = v; this.wire(view); } },
   paintList(){ if (!this.visible()) return; const el = document.getElementById('rvList'); if (el){ el.innerHTML = this.listHTML(); this.wire(view); } },
   wire(root){
-    const g = root.querySelector('#rvGo'); if (g) g.onclick = () => this.check();
+    const g = root.querySelector('#rvGo'); if (g) g.onclick = () => { Recap.reread(); this.check(); };
     const ad = root.querySelector('#rvAdd'); if (ad) ad.onclick = () => this.add((document.getElementById('rvPgn') || {}).value || '');
     root.querySelectorAll('[data-rvside]').forEach(b => b.onclick = () => this.add(this.pasted || '', b.dataset.rvside));
     root.querySelectorAll('[data-rvd]').forEach(b => b.onclick = () => { const [id, part] = b.dataset.rvd.split(/:(?=[om]$)/); this.drill(id, part); });

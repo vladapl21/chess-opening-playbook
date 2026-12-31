@@ -104,6 +104,14 @@ Facts that shape the design:
 - **Next.** The house player's own question after the rook mate could be a short step of its own; a Train session could end with a position from its spot.
 
 
+## Phase 1.58: the whole site made fast, and the Quizzes' first screens put right (done, December 30)
+
+- **What was asked.** The Quizzes tab liked, with its lag out; the screen that asks White or Black not to name an opening (it read as quizzing only that opening); the box at the top of a colour's page not to cycle through openings beside numbers that count them all; a quiz of one line folded into its neighbour. And a pass over the whole site for speed, measured, before anything else.
+- **Quizzes.** The two colours' boards play in silence. A colour's page starts with a band that stands still: the colour, *Quizzes · every opening*, and the three counts. A variation of one line is sat with the variation before it.
+- **Speed** ([`tests/e2e_perf.py`](tests/e2e_perf.py), and The page stays fast in [CLAUDE.md](CLAUDE.md)). Measured with the processor slowed four times, a desktop and a phone. The page is ready in half the time (3.3 s to 1.6 s) and its longest stall went from 1.8 s to 0.3 s: the books are read as data, not as code. Style rules that asked the whole page are gone (a class on the root says what they asked), so a small change costs 2 ms where it cost 61. Small boards draw a piece as one picture. A book's indexes are made once. chess.com is asked once for what the recap and the last games both read. Nothing runs on an idle page.
+- **What it costs.** A state of the whole page has to be given to `Shape` instead of written as a rule. Small boards' pieces are pictures, so a style cannot reach inside them (big boards keep the drawings).
+- **Next.** The lines' data is still inside the page (15 MB): it could be fetched and kept by the service worker, so the page itself is small. The engine's first search could be warmed while a line is played.
+
 ## Phase 1.57: Quizzes, the bishop that stays, and an Analysis tab that answers at once (done, December 30)
 
 - **What was asked.** The Queen's Gambit's lines more thorough: in nearly every line Black's dark bishop took the knight, and in a real game it stayed and the idea from there was unknown. A Quizzes tab, grand and game-like: a catalogue by colour, opening and variation, quizzes of about ten lines, a final exam at the foot, the best scores beside each, grading that looks at every line's slips and failed tries, and a report card with a red, cartoon-outlined letter grade before a smooth way back. And the Analysis board was laggy on a phone.

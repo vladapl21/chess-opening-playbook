@@ -148,7 +148,7 @@ svg [data-g]{filter:drop-shadow(0 .5px .45px var(--kn-drop))} .g-halo{filter:dro
 }
 /* on a phone the tabs are the bar at the bottom: a locked one carries its padlock on the corner of its picture */
 @media (max-width:640px){ .tabs button.lock::after{position:absolute;top:2px;left:calc(50% + 9px);margin:0;width:10px;height:10px} }
-@media (min-width:641px){ body:has(.coach:not([hidden])) .foot{padding-right:100px} }
+@media (min-width:641px){ .is-coach:not(._) body .foot{padding-right:100px} }
 
 /* the repertoire switch: folded away in Settings, a username to confirm */
 .repdet{border-top:1px solid var(--line);padding-top:14px}
@@ -578,7 +578,7 @@ button.rcrow{cursor:pointer} @media (hover:hover){ button.rcrow:hover{border-col
 .wycard .wyord .wyst.now b{background:var(--accent);color:var(--accent-ink);font-weight:650}
 .wycard .wyord i{font-style:normal;color:var(--muted)}
 .dpanel:has(.wycard) > .status{display:none}
-body:has(.wycard) .coach:not(:has(.cbub)){display:none}      /* the coach is speaking in the card: the floating face steps aside */
+.is-wy body .coach:not(:has(.cbub)){display:none}      /* the coach is speaking in the card: the floating face steps aside */
 /* the move to play now: the green arrow breathes while the coach's word is up */
 @keyframes wynext{0%,100%{opacity:.6}50%{opacity:1}}
 .board.wynext .arr.hint{animation:wynext 1.5s ease-in-out infinite}

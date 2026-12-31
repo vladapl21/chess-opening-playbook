@@ -93,26 +93,26 @@
    rank on the foot of the screen, was sent back. The footer steps aside meanwhile, and the coach keeps the corner under
    the pane. html.nostage is a window too short for even the smallest board and its rows: there the page scrolls. */
 @media (min-width:981px){
-  html:not(.nostage):has(#view > :is(.sgrid,.ugrid) > .bcol){overflow:hidden}
-  html:not(.nostage) .app:has(> #view > :is(.sgrid,.ugrid) > .bcol){height:100vh;height:100dvh;min-height:0;box-sizing:border-box}
-  html:not(.nostage) .app:has(> #view > :is(.sgrid,.ugrid) > .bcol) > footer.foot{display:none}
-  html:not(.nostage) .app > #view:has(> :is(.sgrid,.ugrid) > .bcol){flex:1 1 0;min-height:0;display:flex;flex-direction:column}
-  html:not(.nostage) #view:has(> :is(.sgrid,.ugrid) > .bcol) > *{flex:none}
-  html:not(.nostage) #view > :is(.sgrid,.ugrid):has(> .bcol){flex:1 1 0;min-height:0;margin-bottom:0;grid-template-rows:minmax(0,1fr)}
-  html:not(.nostage) #view > .sgrid:is(.hasup,.study):has(> .bcol){grid-template-rows:auto minmax(0,1fr)}
-  html:not(.nostage) #view > :is(.sgrid,.ugrid):has(> .bcol) > :is(.ccol,.ucol){align-self:stretch;align-content:start;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none;
+  html.is-stage:not(.nostage):not(#_):not(._){overflow:hidden}
+  html.is-stage:not(.nostage):not(#_):not(._) .app{height:100vh;height:100dvh;min-height:0;box-sizing:border-box}
+  html.is-stage:not(.nostage):not(#_):not(._) .app > footer.foot{display:none}
+  html.is-stage:not(.nostage):not(._) .app > #view{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  html.is-stage:not(.nostage):not(._) #view > *{flex:none}
+  html.is-stage:not(.nostage) #view > :is(.sgrid,.ugrid){flex:1 1 0;min-height:0;margin-bottom:0;grid-template-rows:minmax(0,1fr)}
+  html.is-stage:not(.nostage) #view > .sgrid:is(.hasup,.study){grid-template-rows:auto minmax(0,1fr)}
+  html.is-stage:not(.nostage) #view > :is(.sgrid,.ugrid) > :is(.ccol,.ucol){align-self:stretch;align-content:start;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none;
     scrollbar-width:thin;scrollbar-gutter:stable;padding:6px 10px 16px;margin:-6px -10px 0}
-  html:not(.nostage) #view > :is(.sgrid,.ugrid):has(> .bcol) > .ccol > *{flex-shrink:0}
+  html.is-stage:not(.nostage) #view > :is(.sgrid,.ugrid) > .ccol > *{flex-shrink:0}
   /* more of the pane below what is on the screen: its foot fades (not under the Sandbox's Play, which has its own) */
-  html:not(.nostage) #view > :is(.sgrid,.ugrid):has(> .bcol) > :is(.ccol,.ucol).more:not(:has(> #sbpanel:not(:empty))):not(:has(> .mndock)){-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent)}
-  html:not(.nostage) body:has(#coach:not([hidden])) #view > :is(.sgrid,.ugrid):has(> .bcol) > :is(.ccol,.ucol){margin-bottom:84px}
+  html.is-stage:not(.nostage) #view > :is(.sgrid,.ugrid) > :is(.ccol,.ucol).more:not(:has(> #sbpanel:not(:empty))):not(:has(> .mndock)){-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent)}
+  html.is-stage.is-coach:not(.nostage):not(#_) body #view > :is(.sgrid,.ugrid) > :is(.ccol,.ucol){margin-bottom:84px}
   /* the engine's word under a board keeps two lines of its own, filled or not, so the board never changes size as it reads */
   .engrow .evaltext{flex:1 0 100%}
   .engrow .evaltext,#xeval{min-height:3em} .engrow .evaltext:not([hidden]),#xeval:not([hidden]){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
   /* the way back over the pane is as wide as the pane's cards: it keeps the pane's room round it and the same gutter for
      a scrollbar (the gutter takes the same width as the pane's on every system, none where scrollbars float) */
-  html:not(.nostage) #view > .sgrid.hasup:has(> .bcol) > .upbar{margin-inline:-10px;padding-inline:10px;overflow:hidden;scrollbar-width:thin;scrollbar-gutter:stable}
-  html:not(.nostage) #view > .sgrid.hasup:has(> .bcol) > .upbar::after{left:10px;right:10px}
+  html.is-stage:not(.nostage) #view > .sgrid.hasup > .upbar{margin-inline:-10px;padding-inline:10px;overflow:hidden;scrollbar-width:thin;scrollbar-gutter:stable}
+  html.is-stage:not(.nostage) #view > .sgrid.hasup > .upbar::after{left:10px;right:10px}
   /* the Sandbox's Play stays at the foot of the pane, however long the menu above it */
   html:not(.nostage) #view > .sbg.menu > .ccol > #sbpanel{position:sticky;bottom:-16px;z-index:5;padding:12px 0 16px;margin-top:-12px;background:linear-gradient(transparent,var(--bg) 12px)}
   /* a mini game's settings stay there too: at the foot of the pane whatever its length, the panel scrolling under them */
@@ -134,24 +134,24 @@
 @media (min-width:641px){ .ugrid > .bcol .idea > .board{width:min(100%,var(--fit,100%));justify-self:center} }
 /* The Endings tab's Learn part: the unit up next down the left, where it stays while the course scrolls by on the right */
 @media (min-width:981px){
-  #view:has(> ol.egpath){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);column-gap:clamp(28px,2.6vw,44px);align-items:start;align-content:start}
-  #view:has(> ol.egpath) > *{grid-column:1 / -1;min-width:0}
-  #view:has(> ol.egpath) > .chero{grid-column:1;grid-template-columns:minmax(0,1fr);gap:18px;margin-bottom:0;position:sticky;top:16px}
-  #view:has(> ol.egpath) > .chero > .board{width:min(100%,400px,max(220px,calc(100vh - 480px)))}
-  #view:has(> ol.egpath) > ol.egpath{grid-column:2;margin-top:0}
+  html.is-egpath #view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);column-gap:clamp(28px,2.6vw,44px);align-items:start;align-content:start}
+  html.is-egpath #view > *{grid-column:1 / -1;min-width:0}
+  html.is-egpath #view > .chero{grid-column:1;grid-template-columns:minmax(0,1fr);gap:18px;margin-bottom:0;position:sticky;top:16px}
+  html.is-egpath #view > .chero > .board{width:min(100%,400px,max(220px,calc(100vh - 480px)))}
+  html.is-egpath #view > ol.egpath{grid-column:2;margin-top:0}
 }
 /* Home: the openings down the left and the endings down the right, each a list of its own, so the page is half as
    long and neither list is a row of empty cards. Everything but the endings is the left column. */
 @media (min-width:1180px){
-  #view:has(> ol.path):has(> .egsec){display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);column-gap:clamp(28px,2.6vw,44px);align-items:start;align-content:start}
-  #view:has(> ol.path):has(> .egsec) > *{grid-column:1;min-width:0}
-  #view:has(> ol.path):has(> .egsec) > .egsec{grid-column:2;grid-row:1 / span 40;margin-top:0;padding-top:0;border-top:0}
-  #view:has(> ol.path):has(> .egsec) > .chead.solo{justify-content:space-between;align-items:baseline;gap:16px;margin:0 0 12px}
-  #view:has(> ol.path):has(> .egsec) .cmeter{flex:0 1 300px;order:1}
-  #view:has(> ol.path):has(> .egsec) .colh{display:block;order:0;font-family:var(--f-display);font-size:26px;font-weight:700;line-height:1.1}
-  #view:has(> ol.path):has(> .egsec) .eglib{margin-top:0}
-  #view:has(> ol.path):has(> .egsec) > .chero{grid-template-columns:minmax(0,clamp(180px,17vw,260px)) minmax(0,1fr);gap:clamp(16px,1.8vw,26px);margin-bottom:26px;padding:clamp(14px,1.5vw,22px)}
-  #view:has(> ol.path):has(> .egsec) > .chero h3{font-size:clamp(26px,2.5vw,40px)}
+  html.is-two:not(._) #view{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);column-gap:clamp(28px,2.6vw,44px);align-items:start;align-content:start}
+  html.is-two:not(._) #view > *{grid-column:1;min-width:0}
+  html.is-two:not(._) #view > .egsec{grid-column:2;grid-row:1 / span 40;margin-top:0;padding-top:0;border-top:0}
+  html.is-two:not(._) #view > .chead.solo{justify-content:space-between;align-items:baseline;gap:16px;margin:0 0 12px}
+  html.is-two:not(._) #view .cmeter{flex:0 1 300px;order:1}
+  html.is-two:not(._) #view .colh{display:block;order:0;font-family:var(--f-display);font-size:26px;font-weight:700;line-height:1.1}
+  html.is-two:not(._) #view .eglib{margin-top:0}
+  html.is-two:not(._) #view > .chero{grid-template-columns:minmax(0,clamp(180px,17vw,260px)) minmax(0,1fr);gap:clamp(16px,1.8vw,26px);margin-bottom:26px;padding:clamp(14px,1.5vw,22px)}
+  html.is-two:not(._) #view > .chero h3{font-size:clamp(26px,2.5vw,40px)}
 }
 
 /* a laptop's screen: the sidebar's rows a little tighter, so the foot never needs scrolling to. Ten tabs and the

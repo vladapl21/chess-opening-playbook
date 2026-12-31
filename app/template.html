@@ -172,7 +172,7 @@ header.top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-a
   .tabs button .todo{position:absolute;top:1px;left:calc(50% + 7px);width:15px;height:15px;font-size:10.5px;margin:0;box-shadow:0 0 0 2px var(--surface)}
   .tabs button .tl{max-width:100%;overflow:hidden;text-overflow:clip}
   /* eight names under eight pictures on the narrowest phones: the bar gives its side padding to the tabs (40px each at 320) */
-  body:has(textarea:focus,input:is([type=text],[type=email],[type=password],[type=search],[type=url],[type=number],:not([type])):focus) .tabs{display:none}
+  html.is-kb:not(._) body .tabs{display:none}
   /* A phone's bar holds four tabs and More. Nine names under nine pictures were too many for a thumb: the bar keeps the
      four used most there (Home, Sandbox, Train, Mini games), and More opens the same bar out into a menu of every tab,
      three to a row, each with its whole name. The tab on the page lights More when it is one of the menu's. */
@@ -326,12 +326,12 @@ g.udraw{pointer-events:none} .usq.o{fill:var(--dr-sq-o)} .usq.g{fill:var(--dr-sq
 /* study + drill */
 /* the way back: a bar that stays at the top of the page while the page scrolls under it, its button big enough to hit.
    --crumb is its height: what sticks under it (a board's column) starts that much lower. */
-#view{--crumb:0px} #view:has(> .crumbs){--crumb:56px}
-#view :has(> .bcol){min-height:var(--keep,0px);margin-bottom:var(--below,0px)}      /* the board's grid: the tallest it has been on this game or line, and room under it (Still) */
-@media (max-width:980px){ #view :has(> .bcol){align-content:start} }      /* one column: the room it keeps is under the panel, not between it and the board */
+#view{--crumb:0px} html.is-crumbs #view{--crumb:56px}
+#view > :is(.sgrid,.ugrid){min-height:var(--keep,0px);margin-bottom:var(--below,0px)}      /* the board's grid: the tallest it has been on this game or line, and room under it (Still) */
+@media (max-width:980px){ #view > :is(.sgrid,.ugrid){align-content:start} }      /* one column: the room it keeps is under the panel, not between it and the board */
 /* beside the panel the board is on the screen whatever is read: the browser's own anchoring, which keeps a line of the
    panel still when something above it changes, would move the board, so Still alone holds the page there */
-@media (min-width:981px){ html:has(#view .bcol .board),html:has(#view .bcol .board) body{overflow-anchor:none} }
+@media (min-width:981px){ html.is-board:not(#_):not(._),html.is-board:not(#_):not(._) body{overflow-anchor:none} }
 .crumbs{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;min-height:56px;margin:-8px 0 8px;padding:8px 0;background:var(--bg)}
 .crumbs::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);opacity:0;transition:opacity .15s ease}
 .crumbs.stuck::after{opacity:1}
@@ -1038,10 +1038,18 @@ footer.foot .fcopy{margin-left:auto}
 /*__IDEAS__*/
 /*__WHY_JS__*/
 </script>
+<!-- The books, the course and the endings as data, not as script: a browser reads JSON several times faster than it
+     reads the same thing written as code, and this is most of what the page weighs. -->
+<script type="application/json" id="d-w">/*__DATA_W__*/</script>
+<script type="application/json" id="d-b">/*__DATA_B__*/</script>
+<script type="application/json" id="d-c">/*__DATA_C__*/</script>
+<script type="application/json" id="d-e">/*__DATA_E__*/null</script>
+<script type="application/json" id="d-t">/*__TABLES_E__*/null</script>
 <script>
-const DATA_W = /*__DATA_W__*/;
-const DATA_B = /*__DATA_B__*/;
-const DATA_C = /*__DATA_C__*/;
+const dataOf = id => { const e = document.getElementById(id), v = JSON.parse(e.textContent); e.textContent = ''; return v; };      // (read once; the text is let go)
+const DATA_W = dataOf('d-w');
+const DATA_B = dataOf('d-b');
+const DATA_C = dataOf('d-c');
 // opening names (lichess-org/chess-openings, CC0): families on the first row, then "hash of the position,family,variation"
 const OPENINGS_RAW = /*__OPENINGS__*/'';
 </script>
@@ -1053,7 +1061,7 @@ const OPENINGS_RAW = /*__OPENINGS__*/'';
 const BOOKS = {w: DATA_W, b: DATA_B};
 const SIDE_KEY = 'playbook-side';
 let SIDE = 'w', DATA, N, LINES, LESSONS, PARTS, GAMES, CHAPTERS, E4, REPN, ODDS_ROOT, ME, MYC, OPP, FLIP, LESSON_ORDER, linesByNode, DRILLABLE, DRILLSET;
-const _reach = new Map(), _sbl = new Map(), _mk = new Map(); let _anc = {};
+let _reach = new Map(), _sbl = new Map(), _mk = new Map(), _anc = {};      // (the book on the page's own: loadBook() swaps them with it)
 function drillableOf(D){ const les = new Set(D.lessons.map(l => l.id)), me = D.side === 'b' ? 0 : 1;
   return D.lines.filter(l => les.has(l.lesson) && !l.n.some(i => (D.nodes[i].g || []).includes('warn') && D.nodes[i].w === me)).map(l => l.id); }
 // Systems. A slot is one decision ("what do I play against the e-pawn?") and a pack is one answer to it; a player has one
@@ -1084,26 +1092,34 @@ for (const s of ['w', 'b']){ BOOKS[s].side = s; applyPacks(BOOKS[s]); BOOKS[s].d
 // from is not out of date, and two copies of it still merge to the one made on the current moves.
 const VER = {}; for (const s of ['w', 'b']) for (const l of (BOOKS[s].full || BOOKS[s]).lines) if (l.v) VER[l.id] = l.v;
 function loadBook(side){
-  SIDE = BOOKS[side] ? side : 'w'; DATA = BOOKS[SIDE];
-  N = DATA.nodes; LINES = {}; LESSONS = {}; PARTS = {}; GAMES = {}; CHAPTERS = {};
-  DATA.lines.forEach(l => LINES[l.id] = l);
-  DATA.lessons.forEach(l => LESSONS[l.id] = l);
-  DATA.parts.forEach(p => PARTS[p.id] = p);
-  DATA.games.forEach(g => GAMES[g.id] = g);
-  DATA.chapters.forEach(c => CHAPTERS[c.id] = c);
+  SIDE = BOOKS[side] ? side : 'w'; DATA = BOOKS[SIDE]; N = DATA.nodes;
+  // A book's indexes and what is worked out over it are made once and kept with it: a page that shows both colours
+  // (Train, Your games, the quizzes) loads the other book and this one back many times a drawing (withBook), and
+  // making them again each time was a third of such a page's drawing.
+  let X = DATA._ix;
+  if (!X || X.src !== DATA.lines){
+    X = {src: DATA.lines, LINES: {}, LESSONS: {}, PARTS: {}, GAMES: {}, CHAPTERS: {}, order: DATA.lessons.map(l => l.id), byNode: new Map(), reach: new Map(), sbl: new Map(), anc: {}, mk: [new Map(), new Map()], dl: null, ds: null};
+    DATA.lines.forEach(l => X.LINES[l.id] = l);
+    DATA.lessons.forEach(l => X.LESSONS[l.id] = l);
+    DATA.parts.forEach(p => X.PARTS[p.id] = p);
+    DATA.games.forEach(g => X.GAMES[g.id] = g);
+    DATA.chapters.forEach(c => X.CHAPTERS[c.id] = c);
+    for (const l of DATA.lines) for (const i of l.n){ const a = X.byNode.get(i); if (a) a.push(l.id); else X.byNode.set(i, [l.id]); }
+    Object.defineProperty(DATA, '_ix', {value: X, writable: true, configurable: true, enumerable: false});
+  }
+  LINES = X.LINES; LESSONS = X.LESSONS; PARTS = X.PARTS; GAMES = X.GAMES; CHAPTERS = X.CHAPTERS;
   E4 = DATA.e4; REPN = DATA.repCount; ODDS_ROOT = DATA.oddsRoot ?? DATA.e4;
   setPerspective(SIDE);
-  LESSON_ORDER = DATA.lessons.map(l => l.id);
-  linesByNode = new Map();
-  for (const l of DATA.lines) for (const i of l.n) { if (!linesByNode.has(i)) linesByNode.set(i, []); linesByNode.get(i).push(l.id); }
-  DRILLABLE = DATA.drillable; DRILLSET = new Set(DRILLABLE);
-  _reach.clear(); _sbl.clear(); _anc = {};
+  LESSON_ORDER = X.order; linesByNode = X.byNode;
+  if (X.dl !== DATA.drillable){ X.dl = DATA.drillable; X.ds = new Set(DATA.drillable); }
+  DRILLABLE = DATA.drillable; DRILLSET = X.ds;
+  _reach = X.reach; _sbl = X.sbl; _anc = X.anc;
   SBS = SB_STATE[SIDE];
 }
 // whose pieces you move and which way the board faces; a threat puzzle can face the other way from the loaded book
 function setPerspective(side){
   ME = side === 'w' ? 1 : 0; FLIP = side === 'b'; MYC = side === 'w' ? 'White' : 'Black'; OPP = side === 'w' ? 'Black' : 'White';
-  TAGNAMES.best = OPP + "'s best"; _mk.clear();          // the marks are read from this side of the board
+  TAGNAMES.best = OPP + "'s best"; _mk = DATA && DATA._ix ? DATA._ix.mk[ME] : new Map();          // the marks are read from this side of the board (a set kept for each)
 }
 const isMine = nd => nd.w === ME;
 const isMyPiece = p => !!p && (ME === 1 ? p === p.toUpperCase() : p === p.toLowerCase());
@@ -1188,19 +1204,23 @@ const Cue = {
     const b = document.querySelector('#view .dbar .btn') || [...document.querySelectorAll('#view .ccol .btn.primary')].find(x => !x.disabled && x.offsetParent !== null);
     return b ? {el: b, tap: true, label: b.textContent.trim()} : null;
   },
+  listen(){
+    if (this.on) return; this.on = true;      // the page scrolled, the screen turned, a panel was drawn again (whichever kind of board it is): look again
+    const on = () => { if (!this.tick && PHONE.matches && S.drill) this.tick = requestAnimationFrame(() => { this.tick = 0; if (PHONE.matches){ doneBar(); this.sync(); } }); };
+    addEventListener('scroll', on, {passive: true}); const a = document.getElementById('app'); if (a) a.addEventListener('scroll', on, {passive: true}); addEventListener('resize', on);
+    if (window.MutationObserver) new MutationObserver(on).observe(view, {childList: true, subtree: true});
+  },
   // the bottom of what the player can see: the tab bar's top where there is one, else the screen's
   low(){ const nav = document.querySelector('nav.tabs'), r = nav && nav.getBoundingClientRect(); return r && r.height ? r.top : innerHeight; },
   sync(){
-    const c = this.find(), lim = this.low();
+    this.listen();
+    const c = this.find(); if (!c){ this.cur = null; if (this.el) this.el.hidden = this.back.hidden = true; return; }      // (nothing to point at: nothing is measured)
+    const lim = this.low();
     // a button to tap for the player: only when none of it is on the screen (half a button is still a button to reach for)
     const r = c && c.el.getBoundingClientRect(), under = !!c && (c.tap ? r.top > lim - 12 || r.bottom < 8 : r.top > lim - 64);
     // the card's own Why button is the cue while it is on the screen; the pill is for when it is not
     let below = under;
     if (c && c.own){ const o = c.own.getBoundingClientRect(), seen = o.height > 0 && o.top <= lim - 26 && o.bottom >= 8; c.own.classList.toggle('off', !under); if (seen) below = false; }
-    if (!this.on){ this.on = true;      // the page scrolled, the screen turned, a panel was drawn again (whichever kind of board it is): look again
-      const on = () => { if (!this.tick) this.tick = requestAnimationFrame(() => { this.tick = 0; if (PHONE.matches){ doneBar(); this.sync(); } }); };
-      addEventListener('scroll', on, {passive: true}); const a = document.getElementById('app'); if (a) a.addEventListener('scroll', on, {passive: true}); addEventListener('resize', on);
-      if (window.MutationObserver) new MutationObserver(on).observe(view, {childList: true, subtree: true}); }
     if (!below){ this.cur = c && c.own && under ? c : null; if (this.el) this.el.hidden = this.back.hidden = true; return; }
     // the pill, and under it a strip that fades the page out, so it never sits on a line of text
     if (!this.el){ const k = this.back = document.createElement('div'); k.className = 'cueback'; k.setAttribute('aria-hidden', 'true'); document.body.appendChild(k);
@@ -1227,10 +1247,10 @@ function doneBar(){
   if (bar.dataset.k !== k){ bar.dataset.k = k; bar.innerHTML = `<b>${esc(h.textContent.trim())}</b><button class="btn primary" type="button" data-donego>${esc(pb.textContent.trim())}</button>`; }
 }
 // (only with a way back on the page: the tabs are gone meanwhile, so the bar is how a player leaves)
-function syncPlay(){ document.documentElement.classList.toggle('inplay', inPlay() && !!Nav.bar()); if (typeof Mini !== 'undefined') Mini.stageSync(); doneBar(); Cue.sync(); }
+function syncPlay(){ Shape.sync(); document.documentElement.classList.toggle('inplay', inPlay() && !!Nav.bar()); if (typeof Mini !== 'undefined') Mini.stageSync(); doneBar(); Cue.sync(); }
 PHONE.addEventListener('change', () => { More.close(true); if (S.view === 'sandbox' && !S.drill) renderSbSide(); else if (S.view === 'study') render(); syncPlay(); });
 function stickTop(){
-  const c = Nav.bar(); if (!c) return 0;
+  Shape.sync(); const c = Nav.bar(); if (!c) return 0;
   const r = c.getBoundingClientRect(), b = c.classList.contains('upbar') && document.querySelector('#view .bcol');
   return b && r.left >= b.getBoundingClientRect().right ? 0 : Math.round(r.height);      // a bar over the panel alone covers nothing of the board's column
 }
@@ -1306,10 +1326,28 @@ function boardSVG(fen, o = {}){
   const prev = FLIPX; if (o.flip !== undefined) FLIPX = !!o.flip;
   try { return boardSVGInner(fen, o); } finally { FLIPX = prev; }
 }
+/* A small board's pieces are pictures. A <use> of a piece's drawing copies the whole drawing into the page (five to nine
+   shapes a piece, each one styled and laid out), and a page of thirty thumbnails was nine thousand such shapes: most of
+   what it cost to draw Home, an opening's page or the list of openings. Each piece is made a picture once here (the
+   same drawing, as an image the page keeps), and a small board points at those: two elements a piece. The big boards
+   keep the drawings themselves: their pieces are picked up, slid and animated. */
+const PIECE_PIC = (() => {
+  try {
+    const NS = 'http://www.w3.org/2000/svg', host = document.createElementNS(NS, 'svg'), defs = document.createElementNS(NS, 'defs');
+    host.setAttribute('width', '0'); host.setAttribute('height', '0'); host.setAttribute('aria-hidden', 'true'); host.style.position = 'absolute';
+    for (const c of 'wb') for (const k of 'kqrbnp'){
+      const sy = document.getElementById('p-' + c + k); if (!sy) return false;
+      const im = document.createElementNS(NS, 'image'); im.id = 'pi-' + c + k; im.setAttribute('width', '100'); im.setAttribute('height', '100');
+      im.setAttribute('href', 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="${NS}" viewBox="0 0 45 45">${sy.innerHTML}</svg>`)); defs.appendChild(im);
+    }
+    host.appendChild(defs); document.body.appendChild(host); return true;
+  } catch(e){ return false; }
+})();
+const DARK_SQ = (() => { let d = ''; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if ((r + c) % 2 === 1) d += `M${c * 100} ${r * 100}h100v100h-100z`; return `<path class="sq-d" d="${d}"/>`; })();
 function boardSVGInner(fen, o){
   const a = fenArr(fen);
   let s = `<svg viewBox="0 0 800 800" role="img" aria-label="${esc(o.aria || 'Chess position')}"${o.mini ? '' : ` data-pos="${esc(String(fen).split(' ')[0])}" data-flip="${flipNow() ? 1 : 0}"`}><rect width="800" height="800" class="sq-l"/>`;
-  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if ((r + c) % 2 === 0){ const [x, y] = sqxy(r * 8 + c); s += `<rect x="${x}" y="${y}" width="100" height="100" class="sq-d"/>`; }
+  s += DARK_SQ;      // (the dark squares as one shape: they stand in the same places whichever way the board faces)
   if (o.last){ for (const q of o.last){ const [x, y] = sqxy(sqi(q)); s += `<rect x="${x}" y="${y}" width="100" height="100" class="hl"/>`; } }
   if (o.sel){ const [x, y] = sqxy(sqi(o.sel)); s += `<rect x="${x}" y="${y}" width="100" height="100" class="selsq"/>`; }
   for (const q of (o.cage || [])){ const [x, y] = sqxy(sqi(q)); s += `<rect x="${x + 5}" y="${y + 5}" width="90" height="90" rx="14" class="cagesq"/>`; }      // the squares their king can reach (an ending taught by the cage)
@@ -1321,7 +1359,7 @@ function boardSVGInner(fen, o){
   }
   for (const c of (o.circles || [])){ const [x, y] = sqxy(sqi(c.slice(0, 2))); s += `<circle cx="${x+50}" cy="${y+50}" r="43" class="ring ${c[2]}"/>`; }
   for (let i = 0; i < 64; i++){ const p = a[i]; if (!p) continue; const w = p === p.toUpperCase(); const [x, y] = sqxy(i);
-    s += `<use href="#p-${w ? 'w' : 'b'}${p.toLowerCase()}" x="${x}" y="${y}" width="100" height="100" data-sq="${sqn(i)}"/>`; }
+    s += o.mini && PIECE_PIC ? `<use href="#pi-${w ? 'w' : 'b'}${p.toLowerCase()}" x="${x}" y="${y}"/>` : `<use href="#p-${w ? 'w' : 'b'}${p.toLowerCase()}" x="${x}" y="${y}" width="100" height="100" data-sq="${sqn(i)}"/>`; }
   for (const d of (o.dots || [])){ const [x, y] = sqxy(sqi(d)); s += a[sqi(d)] ? `<circle cx="${x+50}" cy="${y+50}" r="44" class="capring"/>` : `<circle cx="${x+50}" cy="${y+50}" r="15" class="dot"/>`; }
   for (const ar of (o.arrows || [])){ s += arrowSVG(ar.slice(0, 2), ar.slice(2, 4), ar[4], o.mini ? 22 : 17, ''); }
   if (o.hint){ s += arrowSVG(o.hint.slice(0, 2), o.hint.slice(2, 4), 'g', o.mini ? 22 : 17, 'hint'); }
@@ -2351,6 +2389,29 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.
 applySettings();
 
 const view = document.getElementById('view');
+/* What the page is made of, as classes on the root. The styles used to ask with :has() on html, body and #view, and a
+   :has() anchored that high makes every change under it restyle the whole page: a board drawn again, a line of a panel,
+   a clock's tick (50 ms of style work on a phone, each time). A class costs nothing to match. Shape.sync() is called
+   after every drawing, by an observer of the page (the first one made, so the others measure what it has set) and at
+   the head of whatever measures. */
+const Shape = {
+  k: '', TEXT: 'textarea,input:is([type=text],[type=email],[type=password],[type=search],[type=url],[type=number],:not([type]))',
+  sync(){
+    const st = [
+      ['is-crumbs', !!view.querySelector(':scope > .crumbs')],                              // a bar with the way back
+      ['is-stage', !!view.querySelector(':scope > :is(.sgrid,.ugrid) > .bcol')],            // a board beside its panel
+      ['is-board', !!view.querySelector('.bcol .board')],
+      ['is-egpath', !!view.querySelector(':scope > ol.egpath')],                            // the Endings tab's Learn
+      ['is-two', !!view.querySelector(':scope > ol.path') && !!view.querySelector(':scope > .egsec')],      // Home in two columns
+      ['is-coach', !!document.querySelector('.coach:not([hidden])')],
+      ['is-wy', !!document.querySelector('.wycard')]];                                      // the coach's word on a wrong move
+    const k = st.map(x => x[1] ? 1 : 0).join(''); if (k === this.k) return; this.k = k;
+    const cl = document.documentElement.classList; for (const [n, on] of st) cl.toggle(n, on);
+  },
+  kb(){ const a = document.activeElement; document.documentElement.classList.toggle('is-kb', !!(a && a.matches && a.matches(Shape.TEXT))); }      // a text field has the focus: the keyboard is up
+};
+new MutationObserver(() => Shape.sync()).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden']});
+document.addEventListener('focusin', Shape.kb); document.addEventListener('focusout', () => setTimeout(Shape.kb, 0));
 const VIEWS = ['sandbox', 'endings', 'course', 'drill', 'quizzes', 'mini', 'games', 'analysis', 'social', 'shop'];
 const CVIEWS = ['course', 'unit', 'quiz', 'grad', 'egunit'];
 const tabOf = (v, from) => CVIEWS.includes(v) || (v === 'study' && from === 'unit') ? 'course' : v === 'study' ? tabOf(from || 'learn') : v === 'learn' ? 'games' : v === 'book' ? (S.bookFrom === 'sandbox' ? 'sandbox' : 'drill') : VIEWS.includes(v) ? v : 'course';      // (Your book, the switches, is Train's, or the Sandbox's when it was opened from there)
@@ -2645,7 +2706,7 @@ const Fit = {
   v: 0, raf: 0, key: null, MIN: 200,
   run(){
     try {
-      const root = document.documentElement, wide = Stage.wide.matches, one = !wide && !PHONE.matches;
+      Shape.sync(); const root = document.documentElement, wide = Stage.wide.matches, one = !wide && !PHONE.matches;
       const k = placeToken(); if (k !== this.key){ this.key = k; root.classList.remove('nostage'); }
       if (!wide && !one){ if (this.v){ root.style.removeProperty('--fit'); this.v = 0; } root.classList.remove('nostage'); return; }
       const col = document.querySelector('#view > :is(.sgrid,.ugrid) > .bcol'), b = col && col.querySelector('.board');
@@ -2730,7 +2791,7 @@ function render(){
   else if (S.view === 'book') Lines.render();
   else if (S.view === 'grad') renderGrad();
   else if (S.view === 'explore') renderExplore();
-  Fit.soon();
+  Shape.sync(); Fit.soon();
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-go],[data-view],[data-lesson],[data-line],[data-ch],[data-sbch],[data-drillch],[data-unit],[data-soon],[data-deep],[data-lib],[data-cpath],[data-grad],[data-guided]');
@@ -2815,7 +2876,8 @@ function learnBody(C, notes){
 function wireLearn(){ view.querySelectorAll('[data-lview]').forEach(b => b.onclick = () => { S.lview = b.dataset.lview; renderLearn(); });
   // on a phone the openings are one row to swipe: bring the one on the page into it
   const nv = view.querySelector('.chnav'), on = nv && nv.querySelector('.chip.on');
-  if (on && nv.scrollWidth > nv.clientWidth + 1) nv.scrollLeft = on.getBoundingClientRect().left - nv.getBoundingClientRect().left + nv.scrollLeft - (nv.clientWidth - on.offsetWidth) / 2;
+  // (measured with the next frame, when the page is laid out anyway: asked for here it laid the whole page out a second time)
+  if (on) requestAnimationFrame(() => { if (on.isConnected && nv.scrollWidth > nv.clientWidth + 1) nv.scrollLeft = on.getBoundingClientRect().left - nv.getBoundingClientRect().left + nv.scrollLeft - (nv.clientWidth - on.offsetWidth) / 2; });
 }
 // an opening's page: its story, every lesson in it and the notes, and every decision at a glance. Reached from Your games.
 function renderLearn(){
@@ -3923,15 +3985,14 @@ const lineChapter = id => { const L = lessonOf(id); return L ? chapterOf(L).id :
 // another line (the Nimzowitsch Defense reaching the Italian after both knights): bookPos() gives, for a position (the
 // board and the side to move), the nodes in play that reach it, so a game plays on from there and a line's end says
 // where the book goes on.
-let _bookPos = null;
 const posKeyOf = i => N[i].f + (ply(i) % 2 ? ' b' : ' w');
 function bookPos(){
   const v = SIDE + ':' + DATA.lines.length + ':' + REPN;
-  if (_bookPos && _bookPos.v === v) return _bookPos.m;
+  const X = DATA._ix || {}; if (X.bp && X.bp.v === v) return X.bp.m;      // (kept with its book: a page that reads both colours no longer makes it again at every turn)
   const m = new Map(), dep = new Int32Array(REPN);
   for (let i = 0; i < REPN; i++){ const p = N[i].p; dep[i] = p === null || p === undefined ? 0 : dep[p] + 1;
     if (!(linesByNode.get(i) || []).length) continue; const k = N[i].f + (dep[i] % 2 ? ' b' : ' w'); if (!m.has(k)) m.set(k, []); m.get(k).push(i); }
-  _bookPos = {v, m}; return m;
+  X.bp = {v, m}; return m;
 }
 // another node in play on the same position from which the book goes on (kids(j): the moves it goes on with), or null
 function transOf(i, kids){ if (i === null || i === undefined || i >= REPN) return null; const xs = bookPos().get(posKeyOf(i)) || []; const j = xs.find(x => x !== i && kids(x).length); return j === undefined ? null : j; }
@@ -5719,6 +5780,10 @@ function start(saved){
   if (Route.paths || /^#(drill|course)(?=\.|$)/.test(location.hash)) setHash();      // an old # link (#drill, #course), or an address that names no place: the address bar gets the place's own name
   Prog.connect(); renderAcct();
   if (typeof Tour !== 'undefined') Tour.boot();
+  // once the first page is on the screen and the browser has a moment: what the next tabs would otherwise work out when
+  // they are opened (the ratings over every line played, the positions the Analysis tab looks its own up by)
+  const later = window.requestIdleCallback ? f => requestIdleCallback(f, {timeout: 4000}) : f => setTimeout(f, 1200);
+  later(() => { try { if (PERSONA !== 'new') Rating.now(); } catch(e){} later(() => { try { if (PERSONA !== 'new' && !(S.drill && S.drill.state === 'play')) bookPos(); } catch(e){} }); });
   try { window.claude && window.claude.hot && window.claude.hot.snapshot && window.claude.hot.snapshot(() => ({side: SIDE, view: S.view, unit: S.unit, slide: S.slide, line: S.line, i: S.i, studyFrom: S.studyFrom, chapter: S.chapter, deep: S.deep, coursePath: S.coursePath})); } catch(e){}
 }
 try { if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start); else start((window.claude && window.claude.hot && window.claude.hot.data) || {}); }

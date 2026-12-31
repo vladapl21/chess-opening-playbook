@@ -39,15 +39,21 @@ const Qz = {
     const cmp = (a, b) => { const x = key(a), y = key(b); for (let i = 0; i < x.length && i < y.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return x.length - y.length; };      // the tree's own order: neighbours share their first moves
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const ops = T.map(({C, les}) => {
-      const vars = [];
-      for (const pid of C.parts){
-        const lines = les.filter(x => x.L.part === pid).flatMap(x => x.lines).slice().sort(cmp); if (!lines.length) continue;
+      const vars = [], groups = [];
+      for (const pid of C.parts){ const lines = les.filter(x => x.L.part === pid).flatMap(x => x.lines).slice().sort(cmp); if (lines.length) groups.push({pid, lines, also: []}); }
+      // a variation of one line is no quiz of its own: the line joins the variation beside it (the one before it, else
+      // the one after), in the tree's order with that one's lines
+      for (let i = 0; i < groups.length && groups.length > 1; ){
+        if (groups[i].lines.length > 1){ i++; continue; }
+        const j = i > 0 ? i - 1 : 1, g = groups[j]; g.lines = g.lines.concat(groups[i].lines).sort(cmp); g.also = g.also.concat(groups[i].pid, groups[i].also); groups.splice(i, 1);
+      }
+      for (const {pid, lines, also} of groups){
         // as many quizzes as makes them nearest to ten lines each, the lines shared out evenly
         const n = lines.length, q = Math.max(1, Math.round(n / this.SIZE)), base = Math.floor(n / q), extra = n % q, quizzes = []; let at = 0;
         for (let k = 0; k < q; k++){ const sz = base + (k < extra ? 1 : 0), ls = lines.slice(at, at + sz); at += sz;
           const names = [...new Set(ls.map(l => ltitle[l.lesson]).filter(Boolean))];
           quizzes.push({key: `q:${s}:${pid}:${k + 1}`, kind: 'quiz', k: k + 1, ids: ls.map(l => l.id), sub: names.slice(0, 2).join(' · ') + (names.length > 2 ? ` +${names.length - 2}` : '')}); }
-        vars.push({id: pid, name: (part[pid] || {}).title || C.name, ids: lines.map(l => l.id), quizzes, exam: q >= 2 ? {key: `v:${s}:${pid}`, kind: 'var', n: clamp(Math.round(n * .4), 8, 20)} : null});
+        vars.push({id: pid, also, name: (part[pid] || {}).title || C.name, ids: lines.map(l => l.id), quizzes, exam: q >= 2 ? {key: `v:${s}:${pid}`, kind: 'var', n: clamp(Math.round(n * .4), 8, 20)} : null});
       }
       const ids = vars.flatMap(v => v.ids), nq = vars.reduce((a, v) => a + v.quizzes.length, 0);
       return {C, id: C.id, name: C.name, vars, ids, nq, exam: nq >= 2 ? {key: `o:${s}:${C.id}`, kind: 'open', n: clamp(Math.round(ids.length * .3), 10, 24)} : null};
@@ -244,7 +250,7 @@ const Qz = {
     const c = this.cat(s), all = this.tally(this.sideKeys(s)), t = this.tally(this.sideKeys(s).filter(k => !k[1])), pc = t.n ? Math.round(t.passed / t.n * 100) : 0;
     return `<button type="button" class="qzside ${s}" data-qzside="${s}" aria-label="${sideName(s)}: ${plural(c.ops.length, 'opening')}, ${plural(c.nq, 'quiz').replace('quizs', 'quizzes')}, ${t.passed} passed">
       <span class="qzstage" aria-hidden="true"><span class="qzfilm" data-qzfilm="${s}"></span></span>
-      <span class="qzsidetx"><span class="qzcap" data-qzcap="${s}">&nbsp;</span><b>${sideName(s)}</b><span class="qzsub">${plural(c.ops.length, 'opening')} · ${c.nq} quizzes</span>
+      <span class="qzsidetx"><b>${sideName(s)}</b><span class="qzsub">${plural(c.ops.length, 'opening')} · ${c.nq} quizzes</span>
         <span class="qzmeter" aria-hidden="true"><i style="width:${pc}%"></i></span><span class="qzsub2">${t.passed} passed${all.gpa === null ? '' : ` · grade average ${all.gpa.toFixed(1)}`}</span></span></button>`;
   },
   renderDuel(){
@@ -267,7 +273,7 @@ const Qz = {
     if (G) for (const g of G){ const ids = new Set(g.xs.map(x => x.C.id)), ops = c.ops.filter(o => ids.has(o.id)); if (!ops.length) continue; body += `<h3 class="qzgh">${esc(g.name)}</h3>` + grid(ops, i0); i0 += ops.length; }
     else body = grid(c.ops, 0);
     view.innerHTML = `<div class="crumbs">${upBtn('Quizzes', 'data-qzup')}</div>
-      <div class="qzpage"><header class="qzband ${s}"><span class="qzbandfilm" aria-hidden="true"><span class="qzfilm" data-qzfilm="${s}"></span></span><div class="qzbandtx"><p class="kicker" data-qzcap="${s}">&nbsp;</p><h2>${sideName(s)}</h2><p class="qzsub">${plural(c.ops.length, 'opening')} · ${c.nq} quizzes</p></div>${this.statsHTML(keys)}</header>
+      <div class="qzpage"><header class="qzband ${s}"><span class="qzbandfilm" aria-hidden="true">${boardSVG(START_FEN, {mini: true, coords: false, flip: s === 'b'})}</span><div class="qzbandtx"><p class="kicker">Quizzes · every opening</p><h2>${sideName(s)}</h2><p class="qzsub">${plural(c.ops.length, 'opening')} · ${c.nq} quizzes</p></div>${this.statsHTML(keys)}</header>
       ${body}
       ${c.exam ? `<section class="qzfinal"><h3>Final exam</h3>${this.examTileHTML(c.exam.key, `The ${sideName(s)} final`, 'from every opening', c.exam.n, true)}</section>` : ''}</div>`;
   },
@@ -280,15 +286,15 @@ const Qz = {
       ${o.vars.map((v, i) => `<section class="qzvar" style="--i:${i}"><div class="qzvh"><h3>${esc(v.name)}</h3><span class="qzsub">${plural(v.ids.length, 'line')}</span></div><div class="qztiles">${v.quizzes.map(q => tile(v, q)).join('')}</div></section>`).join('')}
       ${finals ? `<section class="qzfinal"><h3>Final exam</h3><div class="qztiles finals">${finals}</div></section>` : ''}</div>`;
   },
-  /* ---- the living boards: a colour's board plays through its openings, one after another, and an opening's tile plays
+  /* ---- the living boards: a colour's board on the first page plays through its openings, one after another, without a
+     word (a name over it read as "this colour's quiz is that opening"), and an opening's tile plays
      its own first moves (the one under the pointer; with none, each tile in sight in turn). One board a tick, so a
      phone is never asked for more; no motion at all where less was asked for (the tiles keep their own pictures). */
   Live: {
     t: 0, reels: [], spot: 0, cur: null,
     frames(s, C){ const nd = BOOKS[s].nodes, p = []; for (let i = C.tile; i !== null && i !== undefined; i = nd[i].p) p.unshift(i); let j = C.tile, more = 4; while (more-- > 0 && nd[j].k && nd[j].k.length){ j = nd[j].k[0]; p.push(j); } return p; },
     pic(s, i){ const nd = BOOKS[s].nodes[i], o = {mini: true, coords: false, flip: s === 'b'}; if (nd.u) o.last = [nd.u.slice(0, 2), nd.u.slice(2, 4)]; return boardSVG(nd.f, o); },
-    show(r){ const [i, name] = r.fr[r.at % r.fr.length]; r.el.innerHTML = r.solo ? this.pic(r.s, i) : `<div class="thumb">${this.pic(r.s, i)}</div>`;
-      if (r.solo){ const cap = view.querySelector(`[data-qzcap="${r.s}"]`); if (cap && cap.textContent !== name) cap.textContent = name; } },
+    show(r){ const [i] = r.fr[r.at % r.fr.length]; r.el.innerHTML = r.solo ? this.pic(r.s, i) : `<div class="thumb">${this.pic(r.s, i)}</div>`; },
     start(){
       this.stop();
       this.reels = [...view.querySelectorAll('[data-qzfilm]')].map(el => { const [s, ch] = el.dataset.qzfilm.split(':'), c = Qz.cat(s), ops = ch ? c.ops.filter(o => o.id === ch) : c.ops;

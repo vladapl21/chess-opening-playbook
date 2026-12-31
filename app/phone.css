@@ -95,7 +95,7 @@
   .app{padding-bottom:calc(10px + var(--nav-h) + env(safe-area-inset-bottom,0px))}
   footer.foot{margin-top:22px;padding:0;border:0;justify-content:center;font-size:11px;letter-spacing:.02em}
   footer.foot .fcopy{margin:0}
-  body:has(.coach:not([hidden])) footer.foot{margin-top:8px;min-height:76px;align-items:flex-end}
+  .is-coach:not(._) body footer.foot{margin-top:8px;min-height:76px;align-items:flex-end}
   /* the buttons that lead on share the width: one alone is as wide as its card, two are halves */
   .cta > .btn,.lesson-actions > .btn:not(.small){flex:1 1 auto;justify-content:center;text-align:center}
   /* the Sandbox's menu is the page: no empty board over it */
