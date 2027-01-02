@@ -86,7 +86,7 @@
 .trnhot{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:12.5px;line-height:1.35;color:var(--muted)}
 .trnhot b{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--flame)}
 .trnrt{margin:2px 0 0;font-size:14px;color:var(--muted)} .trnrt b{color:var(--ink);font-weight:700}
-.trnpage > .rcard{margin-bottom:-6px}
+
 /* ---- the game in it: the run of right moves, a branch's stars, an opening's crest, what a session was worth */
 .trncombo{display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 9px 0 5px;margin-left:auto;border-radius:var(--r-3);background:var(--flame-soft);color:var(--flame);font:800 13px/1 var(--f-body)}
 .trncombo .flame{width:14px;height:14px;fill:currentColor;stroke:none}
@@ -133,3 +133,22 @@
 .trnsh b{font:800 19px/1.15 var(--f-body);color:var(--ink)} .trnsh b small{font-size:12.5px;font-weight:650;color:var(--muted);margin-left:3px}
 .trnsh em{font-style:normal;font-size:12px;line-height:1.25;color:var(--muted)}
 @media (max-width:640px){ .trnshelf{grid-template-columns:1fr 1fr} .trnsh{padding:8px 10px;gap:8px} .trnsh > i{width:28px;height:28px} }
+/* a branch's new answer from the other side, and a gift caught at the session's end */
+.trnnew{display:inline-block;margin-right:7px;padding:1px 8px;border-radius:999px;background:var(--blu-soft);color:var(--blu);font-style:normal;font-size:12px;font-weight:700;vertical-align:1px}
+.trnstat.gift b{color:var(--accent)}
+/* a clean branch going straight on to the next: its stars for a beat */
+.trnflow{display:flex;align-items:center;gap:10px;margin:0;padding:10px 12px;border-radius:var(--r-2);background:var(--accent-soft);font-size:15px} .trnflow b{font-weight:700} .trnflow span{margin-left:auto;font-size:13px;color:var(--muted)}
+.trncta{display:none}
+/* the page's top: the spot to train now at the size of the page's one action, today's five and the rating beside it */
+.trntop{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:stretch}
+.trnside{display:grid;gap:12px;align-content:start;min-width:0}
+.trnhcell{min-width:0}
+.trncard.trnhero{grid-template-columns:minmax(120px,240px) minmax(0,1fr);gap:clamp(16px,2.6vw,30px);align-items:center;padding:clamp(16px,2.4vw,26px);border:0;border-radius:var(--r-4);background:var(--accent-soft);height:100%}
+.trnhero .thumb{width:100%;border-radius:8px;box-shadow:8px 8px 0 var(--kn-sh)}
+.trnhero .trncx{gap:8px} .trnhero .trnt{font-size:clamp(26px,3.1vw,42px);line-height:1.02;text-wrap:balance} .trnhero .trnwhy{font-size:15.5px;max-width:48ch}
+.trnhero .trnmeta{max-width:340px} .trnhero .trngo{font-size:14.5px}
+.trnhero .trnmeter{background:color-mix(in srgb,var(--ink) 10%,transparent)} .trnhero .trnmeter .m-new{background:color-mix(in srgb,var(--ink) 16%,transparent)}
+.trnhbtn{justify-self:start;margin-top:6px;pointer-events:none}
+.trncard.trnhero.k-cont{box-shadow:inset 0 0 0 2px var(--accent)}
+@media (hover:hover){ .trncard.trnhero:hover .trnhbtn{filter:brightness(1.08)} }
+@media (min-width:981px){ .trntop{grid-template-columns:minmax(0,1.85fr) minmax(300px,1fr)} .trntop.nohero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .trntop.nohero .trnside{display:contents} }

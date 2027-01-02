@@ -34,7 +34,7 @@ try:
 
     # ---- the opening rating: rated after ten lines
     r0 = pg.evaluate("[Rating.now(), Rating.rated('o'), Rating.rated('e')]"); assert r0 == [{'o': 1000, 'e': 1000, 'n': 0}, False, True], r0
-    card = pg.inner_text('.trnpage > .rcard'); print('before ten lines:', card.replace('\n', ' | ')); assert 'Rated after 10 lines' in card and '0 of 10' in card
+    card = pg.inner_text('.trnside > .rcard'); print('before ten lines:', card.replace('\n', ' | ')); assert 'Rated after 10 lines' in card and '0 of 10' in card
     nine = pg.evaluate("(() => { for (const id of DRILLABLE.slice(0, 9)) Prog.record(id, true); Prog.save(); return [Rating.now().n, Rating.rated('o')]; })()"); assert nine == [9, False], nine
     ten = pg.evaluate("(() => { Prog.record(DRILLABLE[9], true); Prog.save(); return [Rating.now().n, Rating.rated('o'), Rating.now().o]; })()")
     print('after ten clean lines:', ten); assert ten[0] == 10 and ten[1] and ten[2] > 1100, ten
@@ -84,8 +84,8 @@ try:
     assert old < 2900, ('a snapshot from before the opening rating was a rating of games is not read', old)
     pg.evaluate("(() => { Rating.FROM = dayKey(-3); Prog.d.rt.o[dayKey(-1)] = [1000, Date.now() - 864e5]; Prog.save(); })()"); pg.wait_for_timeout(300)      # (as if the rating of games began three days ago)
     pg.evaluate("Train.render()"); pg.wait_for_timeout(200)
-    card = pg.inner_text('.trnpage > .rcard'); print('the card on Train:', card.replace('\n', ' | '))
-    assert f"{pg.evaluate('Rating.fmt(Rating.now().o)')}" in card and ('▲' in card or '▼' in card) and 'today' in card and 'Best' in card and pg.locator('.trnpage > .rcard .rspark').count() == 1
+    card = pg.inner_text('.trnside > .rcard'); print('the card on Train:', card.replace('\n', ' | '))
+    assert f"{pg.evaluate('Rating.fmt(Rating.now().o)')}" in card and ('▲' in card or '▼' in card) and 'today' in card and 'Best' in card and pg.locator('.trnside > .rcard .rspark').count() == 1
     pg.screenshot(path=out + 's_train_card.png')
 
     # ---- the ending rating: a performance over the endings played; up with a hard one won, down with one that got away,

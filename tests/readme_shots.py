@@ -214,7 +214,7 @@ with sync_playwright() as p:
       const now = Rating.now().o, rt = Prog.d.rt = Prog.d.rt || {}; rt.o = {};
       for (let k = 30; k >= 1; k--) rt.o[dayKey(-k)] = [Math.round(now - 9 - (k - 1) * 3.2 + Math.sin(k * 1.7) * 5), Date.now() - k * DAY];
       Prog.save(); render(); Coach.hush(); })()"""); pg.wait_for_timeout(500); pg.evaluate("pageTo(0, 'auto')"); settle(pg)
-    box = pg.evaluate("(() => { const r = document.querySelector('.trnpage > .rcard').getBoundingClientRect(); return [r.left - 16, r.top - 16, r.right + 16, r.bottom + 16]; })()")
+    box = pg.evaluate("(() => { const r = document.querySelector('.trnside > .rcard').getBoundingClientRect(); return [r.left - 16, r.top - 16, r.right + 16, r.bottom + 16]; })()")
     save(pg.screenshot(), 'rating.png', width=1100, crop=tuple(round(v * 2) for v in box))
     # Your openings, the two that need it most marked Train this
     top = pg.evaluate("(() => { const s = document.querySelector('.trnbooks').closest('.trnsec'); return s.getBoundingClientRect().top + pageY(); })()")
@@ -866,6 +866,50 @@ with sync_playwright() as p:
                 bad = q.evaluate("(() => { const ex = expectedMove()[0]; return legalFor().find(u => u !== ex && u.slice(0, 2) !== ex.slice(0, 2)); })()"); q.evaluate(f"tryMove('{bad[:2]}', '{bad[2:4]}')"); q.wait_for_timeout(500)
             u = q.evaluate("expectedMove()[0]"); q.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); q.wait_for_timeout(60); k += 1
         q.wait_for_timeout(1600); q.evaluate("Coach.hush(); document.querySelectorAll('.xpf, .burst').forEach(e => e.remove())"); settle(q, 300); save(q.screenshot(), 'train-game.png')
+        c.close()
+        # Tactics (tactics.png: the page; tactics-item.png: a shot found, with what it was; tactics-gift.png: the Greek
+        # gift's page; tactics-blitz.png: the blitz under way) and the new Train session (train-new.png: a branch that opens
+        # on the other side's new answer; train-gift.png: a gift caught in the middle of a branch)
+        c = b.new_context(viewport={'width': 1280, 'height': 800}, device_scale_factor=2); local_fonts(c)
+        q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(app + '#course'); q.wait_for_function("typeof Tac !== 'undefined' && typeof COURSE !== 'undefined' && !!N"); q.wait_for_timeout(700)
+        SEEDR = "(() => { let a = 424242; const r = () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; }; Tac.rand = r; Train.rand = r; })()"
+        q.evaluate("""(() => { const now = Date.now(), D = 864e5; ['course', 'drill', 'train', 'train-tree', 'tactics', 'tactics-gift'].forEach(k => Coach.mark('tab-' + k));
+          const P = Tac.pool().sort((a, b) => Tac.weight(b) - Tac.weight(a)); P.slice(0, 140).forEach((x, k) => { if (k % 9 === 4) Prog.d.tac = Prog.d.tac || {p: {}}; (Prog.d.tac = Prog.d.tac || {p: {}}).p[x.i] = k % 9 === 4 ? [2, 0, now - D, 0, now] : [2, 2, now - 2 * D, 2, now + (k % 4 ? 2 : -1) * D]; });
+          Tac.gifts('back').slice(0, 3).concat(Tac.gifts('side').slice(0, 1)).forEach(x => Prog.d.tac.p[x.i] = [1, 1, now - D, 1, now + D]); Prog.d.tac.bz = [14, 6, now - D];
+          const ch = BOOKS.w.chapters[0].id; useSide('w'); bookLines('w').filter(x => x.ch === ch).forEach((x, k) => Prog.d.lines[x.id] = {box: 1 + (k % 2), seen: 3, clean: 3, last: now - 2 * D, due: now - 1, g: [100, 100, 100], v: VER[x.id] || 1});
+          Prog.d.lvl = 99; Prog.save(); Badges.queue = []; Coach.hush(); })()""")
+        q.evaluate(SEEDR); q.evaluate("S.tr = null; S.tac = {pg: 'home'}; go('drill')"); settle(q, 500); q.evaluate("Coach.hush(); document.querySelectorAll('.xpf').forEach(e => e.remove())"); save(q.screenshot(), 'tactics.png')
+        free = "S.drill && !S.drill.busy && !S.drill.intro && S.drill.state === 'play'"
+        q.evaluate("(() => { const x = Tac.pool(x => x.k === 's' && !x.bk && x.t === 'fork' && x.l.split(' ').length === 3 && x.s === 'w').sort((a, b) => Tac.weight(b) - Tac.weight(a))[0], more = Tac.pick(Tac.pool()).filter(i => i !== x.i).slice(0, 7); Tac.start({mode: 'set', title: 'Tactics', ids: [x.i].concat(more)}); })()")
+        for _ in range(12):
+            q.wait_for_function("S.drill && (S.drill.state === 'done' || (" + free + "))", timeout=9000)
+            if q.evaluate("S.drill.state") == 'done': break
+            u = q.evaluate("expectedMove()[0]"); q.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); q.wait_for_timeout(250)
+        q.wait_for_function("!!EngineUI.host", timeout=9000); q.wait_for_timeout(2500); q.evaluate("Coach.hush(); document.querySelectorAll('.xpf').forEach(e => e.remove())"); settle(q, 300); save(q.screenshot(), 'tactics-item.png')
+        q.evaluate("Tac.leave(); S.tac = {pg: 'gift'}; render()"); settle(q, 500); q.evaluate("Coach.hush()"); save(q.screenshot(), 'tactics-gift.png')
+        q.evaluate(SEEDR); q.evaluate("Tac.blitz()")
+        for k in range(7):
+            k0 = q.evaluate("S.tcs.k")
+            while q.evaluate("S.tcs.k") == k0:
+                q.wait_for_function(free, timeout=9000); u = q.evaluate("expectedMove()[0]"); q.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); q.wait_for_timeout(220)
+        q.wait_for_function(free, timeout=9000); q.evaluate("S.tcs.left = 131000; Tac.paintBar(); Coach.hush(); document.querySelectorAll('.xpf').forEach(e => e.remove())"); settle(q, 200); save(q.screenshot(), 'tactics-blitz.png')
+        # a session in Train: the branch that opens on a new answer, and a gift caught
+        q.evaluate("Tac.leave(); S.tac = null; Tac.CV_ODDS = 1; Tac.CV_MAX = 1; delete Prog.d.tg;" + SEEDR)
+        q.evaluate("""(() => { useSide('w'); const ch = BOOKS.w.chapters[0].id, root = CHAPTERS[ch].roots[0], xs = Tac.all('w').filter(x => x.k === 's' && !x.bk && x.ch === ch && x.t !== 'loose' && x.t !== 'mate' && Train.through(x.n).length >= 3).sort((a, b) => b.p - a.p), x = xs.find(x => ['fork', 'pin', 'disc'].includes(x.t)) || xs[0];
+          const ids = Train.through(x.n).slice(0, 4); window.__steady = true; Train.start({s: 'w', spot: root, ids, from: 'home', title: 'The Italian'}); window.__steady = false; })()""")
+        got_new = got_gift = False
+        for _ in range(4000):
+            st = q.evaluate("(() => { const D = S.drill, T = S.trs; if (!T) return 'none'; if (Train.done()) return 'end'; if (!D) return 'wait'; if (D.state === 'done') return 'branch'; if (D.cv && D.cv.over) return 'cvover'; return D.busy || D.intro || D.pv !== undefined ? 'wait' : 'move'; })()")
+            if st in ('none', 'end') or (got_new and got_gift): break
+            if st == 'wait': q.wait_for_timeout(40); continue
+            if st == 'branch': q.evaluate("document.getElementById('trNext').click()"); q.wait_for_timeout(80); continue
+            if st == 'cvover':
+                if not got_gift: q.evaluate("Coach.hush(); document.querySelectorAll('.xpf').forEach(e => e.remove())"); settle(q, 250); save(q.screenshot(), 'train-gift.png'); got_gift = True
+                q.evaluate("Tac.cvBack()"); q.wait_for_timeout(200); continue
+            if not got_new and q.evaluate("!!(S.drill.dev && S.drill.dev.now === LINES[S.drill.id].n[S.drill.i]) && S.trs.k >= 1"):
+                q.evaluate("Coach.hush(); document.querySelectorAll('.xpf').forEach(e => e.remove())"); settle(q, 250); save(q.screenshot(), 'train-new.png'); got_new = True
+            u = q.evaluate("expectedMove()[0]"); q.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')"); q.wait_for_timeout(120)
+        assert got_new and got_gift, ('the session had no new answer or no gift', got_new, got_gift)
         c.close()
         # The first pages as stages: a medal struck in a mini game (mini-medal.png), the Sandbox's stage (sandbox-stage.png)
         # and a clean game's stamp (sandbox-stamp.png). What moves is held at one moment: timers longer than a third of a

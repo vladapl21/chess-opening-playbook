@@ -42,7 +42,9 @@ PLACES = [
     ('sandbox menu', "go('sandbox')", 420, 90),      # (its stage plays: one small board a tick, as the Quizzes' do)
     ('your games', "S.gseg = 'over'; go('games')", 420, 25),
     ('games: openings', "S.gseg = 'open'; go('games')", 560, 25),
-    ('train', "S.tr = null; go('drill')", 560, 25),
+    ('train', "S.tr = null; S.tac = null; go('drill')", 560, 25),
+    ('train: tactics', "S.tr = null; S.tac = {pg: 'home'}; go('drill')", 560, 25),
+    ('train: the gift', "S.tr = null; S.tac = {pg: 'gift'}; go('drill')", 420, 25),
     ('your book', "go('book')", 520, 25),
     ('quizzes', "Qz.go()", 420, 90),
     ('quizzes: a colour', "Qz.go('w')", 520, 90),
@@ -67,7 +69,8 @@ ACTS = [
     ('a mini game from its card', "S.mini = null; S.mg = null; go('mini')", "Mini.open('find', true), 'ok'", 1, 320),
     ('Help opened', "S.mini = null; go('course')", "Help.open(), 'ok'", 1, 260),
     ('a word typed in Help', "1", "(() => { const i = document.querySelector('#helpPanel input'); i.value = 'quiz'; i.dispatchEvent(new Event('input', {bubbles: true})); return 'ok'; })()", 1, 140),
-    ('an opening opened in Train', "Help.close(); S.tr = null; go('drill')", "Train.openChapter('w', BOOKS.w.chapters[0].id), 'ok'", 1, 280),
+    ('an opening opened in Train', "Help.close(); S.tr = null; S.tac = null; go('drill')", "Train.openChapter('w', BOOKS.w.chapters[0].id), 'ok'", 1, 280),
+    ('a set of tactics started', "S.tr = null; S.tac = {pg: 'home'}; go('drill')", "Tac.start({mode: 'set', title: 'Tactics', ids: Tac.pick(Tac.pool())}), 'ok'", 1, 320),
 ]
 
 

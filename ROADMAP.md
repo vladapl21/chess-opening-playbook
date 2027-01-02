@@ -104,6 +104,14 @@ Facts that shape the design:
 - **Next.** The house player's own question after the rook mate could be a short step of its own; a Train session could end with a position from its spot.
 
 
+## Phase 1.62: tactics in your openings, and a Train session that has to be looked at (done, January 2)
+
+- **What was asked.** Common tactics in every position: how a Greek gift is set up and what to do when the king comes forward, the forks and discoveries, *especially in blitz I'm the one falling for easy tactics*. And Train: *repetitive … I would fail simply because I'm moving extremely fast and not even paying attention to the opponent's moves*; clunky on a phone.
+- **Tactics** (Train's other half). The build reads the mistakes players really make out of the books' own positions, both ways: the other side's (a shot) and yours (a trap, played from their chair). Sets of eight with what was missed first; a three-minute blitz; the Greek gift with a drill for each answer of the king and the positions where it only looks the same; the tactics at every spot of the tree.
+- **Train.** A session asks each move once (a branch starts where it parts); the other side's new answer is marked; known branches come shuffled; a clean branch goes straight on; now and then the other side hands over a gift. The page leads with the spot to train now. On a phone the tree is the screen with its action under the board.
+- **Tools.** Two skills were asked for: agent-browser (Vercel Labs), used to go through Train on a phone as a player before changing it, and frontend-design (Anthropic), used for the two pages' tops.
+- **Next.** More patterns taught answer by answer (the knight's fork on the king and rook, the queen's check that picks up a piece); a trap's follow-up when the natural recapture loses more.
+
 ## Phase 1.61: the ideas taken out (done, January 2)
 
 - **What came back.** *Not a big fan of the ideas collection, it feels very off for the training, and the ideas themselves are unhelpful.* What was meant by confusing moves was common tactics: how a Greek gift is set up and what to do when the king comes forward, the forks and discoveries in a position, and the easy ones fallen for in blitz.

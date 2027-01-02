@@ -352,6 +352,13 @@ with sync_playwright() as p:
     bp.evaluate("Prog.d.tg = {c: 9, n: 5, p: 2, at: 1700000013000}; Prog.save()"); bp.wait_for_timeout(1800)
     a.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); a.wait_for_timeout(900)
     got = a.evaluate("Prog.d.tg"); assert got == {'c': 14, 'n': 5, 'p': 2, 'at': 1700000013000} and S.rows[uid]['data']['tg']['c'] == 14, ('the higher of each record', got)
+    # the tactics found (app/tactics.js): a position as the copy played last, the bests as the higher
+    a.evaluate("Prog.d.tac = {p: {t1: [1, 1, 1700000020000, 1, 1700090000000], t2: [1, 0, 1700000020500, 0, 1700000020500]}, bz: [7, 1, 1700000021000]}; Prog.save()"); a.wait_for_timeout(1800)
+    bp.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); bp.wait_for_timeout(900)
+    got = bp.evaluate("[Prog.d.tac.p.t1, Prog.d.tac.bz, tacXP(Prog.d), XP.pos]"); print('tactics on the other device:', got); assert got[0] == [1, 1, 1700000020000, 1, 1700090000000] and got[1] == [7, 1, 1700000021000] and got[2] == got[3], got
+    bp.evaluate("Prog.d.tac.p.t2 = [2, 1, 1700000030000, 1, 1700090000000]; Prog.d.tac.bz = [4, 3, 1700000031000]; Prog.d.tac.dw = [6, 1, 1700000032000]; Prog.save()"); bp.wait_for_timeout(1800)
+    a.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); a.wait_for_timeout(900)
+    got = a.evaluate("[Prog.d.tac.p.t2, Prog.d.tac.bz, Prog.d.tac.dw]"); assert got == [[2, 1, 1700000030000, 1, 1700090000000], [7, 3, 1700000031000], [6, 1, 1700000032000]] and S.rows[uid]['data']['tac']['bz'][0] == 7, ('a position as played last, the bests the higher', got)
     # ---- what is switched on (Your book: app/lines.js) follows the account: an opening switched off on one device is
     # off on the other, a line switched back on there afterwards stays on here, and an older word never undoes a newer one
     key = a.evaluate("Lines.tree('w').T[0].key"); ln = a.evaluate("Lines.linesOf(Lines.tree('w').T[0])[1].id"); n0 = a.evaluate("Lines.count('w')[1]"); nk = a.evaluate("Lines.linesOf(Lines.tree('w').T[0]).length")
