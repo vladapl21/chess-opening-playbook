@@ -164,14 +164,14 @@ const Train = {
   timeWords(t){ return t < 45 ? 'under a minute' : `about ${Math.max(1, Math.round(t / 60))} min`; },
   // how well a set of lines is known: one bar, the numbers in words beside it
   sayOf(t){ return [['solid', 'solid'], ['learn', 'learning'], ['slip', 'slipped'], ['new', 'new']].filter(([k]) => t[k]).map(([k, w]) => `${t[k]} ${w}`).join(' · '); },
-  // the records Train keeps, over the openings' list: the ideas found, the longest run, the perfect sessions, the crests
+  // the records Train keeps, over the openings' list: the longest run, the perfect sessions, the crests
   shelfHTML(){
-    const [f, n] = Wn.count(), g = this.rec(); let ops = 0, have = 0; const cr = {bronze: 0, silver: 0, gold: 0, master: 0};
+    const g = this.rec(); let ops = 0, have = 0; const cr = {bronze: 0, silver: 0, gold: 0, master: 0};
     for (const s of ['w', 'b']){ if (!BOOKS[s]) continue; const by = {}; for (const x of bookLines(s)) (by[x.ch] = by[x.ch] || []).push(x.id);
       for (const ch in by){ ops++; const T = this.tier(this.tally(by[ch])); if (T){ cr[T[1]]++; have++; } } }
     const best = cr.master ? 'master' : cr.gold ? 'gold' : cr.silver ? 'silver' : cr.bronze ? 'bronze' : 'none';
     const tile = (cls, pic, num, word) => `<span class="trnsh ${cls}"><i aria-hidden="true">${pic}</i><span><b class="tnum">${num}</b><em>${word}</em></span></span>`;
-    return `<div class="trnshelf" role="group" aria-label="Your Train records">${n ? tile('idea', PIC.idea, `${f}<small>/ ${n}</small>`, 'ideas found') : ''}${tile('run', FLAME, g.c || 0, 'right moves in a row, your best')}${tile('star', TR_STAR, g.p || 0, g.p === 1 ? 'perfect session' : 'perfect sessions')}${tile('crest', `<span class="trncrest t-${best}">${TR_CREST}</span>`, `${have}<small>/ ${ops}</small>`, 'openings with a crest')}</div>`;
+    return `<div class="trnshelf" role="group" aria-label="Your Train records">${tile('run', FLAME, g.c || 0, 'right moves in a row, your best')}${tile('star', TR_STAR, g.p || 0, g.p === 1 ? 'perfect session' : 'perfect sessions')}${tile('crest', `<span class="trncrest t-${best}">${TR_CREST}</span>`, `${have}<small>/ ${ops}</small>`, 'openings with a crest')}</div>`;
   },
   meterHTML(t, words){
     const seg = [['solid', 'solid'], ['learn', 'learning'], ['slip', 'slipped'], ['new', 'new']].filter(([k]) => t[k]);
@@ -227,8 +227,7 @@ const Train = {
     return withBook(s, () => {
       const lines = bookLines(s), rows = DATA.chapters.map(Ch => { const ids = lines.filter(x => x.ch === Ch.id).map(x => x.id); if (!ids.length || !(Ch.roots || []).length) return '';
         const t = this.tally(ids), h = W && W.hot.get(s + ':' + Ch.id);
-        const [wf, wn] = Wn.of(ids);
-        return `<button type="button" class="trnrow ${h ? 'hot' : ''}" data-trch="${s}:${Ch.id}">${h ? `<span class="trnhot"><b>Train this</b>${esc(h.why)}</span>` : ''}<span class="trnn">${this.crestHTML(t)}<b>${esc(Ch.name)}</b>${(T => T ? `<span class="trntier t-${T[1]}">${T[2]}</span>` : '')(this.tier(t))}${t.due ? `<i class="due now">${t.due} due</i>` : ''}<i class="trnchev" aria-hidden="true">›</i></span>${this.meterHTML(t)}<span class="trnfoot"><span class="trnsay">${this.sayOf(t)}</span>${Wn.meterHTML(wf, wn, 'w')}</span></button>`; }).join('');
+        return `<button type="button" class="trnrow ${h ? 'hot' : ''}" data-trch="${s}:${Ch.id}">${h ? `<span class="trnhot"><b>Train this</b>${esc(h.why)}</span>` : ''}<span class="trnn">${this.crestHTML(t)}<b>${esc(Ch.name)}</b>${(T => T ? `<span class="trntier t-${T[1]}">${T[2]}</span>` : '')(this.tier(t))}${t.due ? `<i class="due now">${t.due} due</i>` : ''}<i class="trnchev" aria-hidden="true">›</i></span>${this.meterHTML(t)}<span class="trnfoot"><span class="trnsay">${this.sayOf(t)}</span></span></button>`; }).join('');
       const off = Lines.dark(s).length;
       return rows || off ? `<div class="trnbook" data-bk="${s}">${colHead(s)}${rows}${off ? `<button type="button" class="trnoff" data-book="drill">${plural(off, 'opening')} off</button>` : ''}</div>` : '';
     });
@@ -286,11 +285,11 @@ const Train = {
         <div class="controls"><button class="ctl" id="trTop" aria-label="The opening's first position" data-key="Home" ${at === root ? 'disabled' : ''}>${ICO.first}</button><button class="ctl" id="trBk" aria-label="Back up the tree" data-key="←" ${at === root ? 'disabled' : ''}>${ICO.prev}</button></div></div>
       <div class="ccol">
         <div class="dpanel trnhere">${opnHTML(name) || `<h3>${esc(Ch ? Ch.name : '')}</h3>`}
-          ${ids.length ? `<div class="trnfrom"><p class="trnfh"><b>${plural(ids.length, 'line')} from here</b>${t.due ? `<i class="due now">${t.due} due</i>` : ''}${(w => Wn.meterHTML(w[0], w[1]))(Wn.of(ids))}</p>${this.meterHTML(t, true)}
+          ${ids.length ? `<div class="trnfrom"><p class="trnfh"><b>${plural(ids.length, 'line')} from here</b>${t.due ? `<i class="due now">${t.due} due</i>` : ''}</p>${this.meterHTML(t, true)}
             <div class="lesson-actions">${wait ? `<button class="btn primary" id="trCont" data-key="${wait.key}">Carry on · branch ${wait.k + 1} of ${wait.ids.length}</button><button class="btn" id="trTest">Start again</button>` : '<button class="btn primary" id="trTest">Train from here</button>'}</div>
             ${many ? `<p class="trnnote">The ${TR_MAX} that need it most, in the tree's order.</p>` : ''}</div>`
             : (linesByNode.get(at) || []).some(id => DATA.drillAllSet.has(id)) ? `<div class="trnfrom"><p class="trnfh"><b>Switched off</b></p><div class="lesson-actions"><button class="btn" data-book="drill">Your book</button></div></div>` : ''}</div>
-        ${mv !== undefined ? `<div class="trnmine"><p class="kicker">Your book here</p><p class="trnmv">${pieceIcon(N[mv].pc, N[mv].w === 1)}<b>${esc(N[mv].l)}</b></p>${say ? `<p class="trnsay2">${esc(say)}</p>` : ''}${Wn.html(mv)}</div>` : ''}
+        ${mv !== undefined ? `<div class="trnmine"><p class="kicker">Your book here</p><p class="trnmv">${pieceIcon(N[mv].pc, N[mv].w === 1)}<b>${esc(N[mv].l)}</b></p>${say ? `<p class="trnsay2">${esc(say)}</p>` : ''}</div>` : ''}
         ${reps.length ? `<div class="trnreps"><p class="kicker">${mv !== undefined ? `Then ${OPP} plays` : `${OPP} plays`}</p>${reps.map(rep).join('')}</div>` : ''}
         ${end ? `<div class="dpanel"><p class="trnend">Your book ends here.</p></div>${planCardHTML(pl)}` : ''}
         ${timeline}
@@ -357,7 +356,7 @@ const Train = {
     if (o.from === 'tree') S.tr = {s: o.s, at: o.spot, ch: (S.tr && S.tr.ch) || (this.chapterAt(o.spot) || {}).id || null}; else S.tr = null;
     const path = this.pathOf(o.s, o.spot);
     S.trs = {key: o.s + ':' + this.hash(path + '|' + o.ids.join(',')), s: o.s, spot: o.spot, path, ids: o.ids.slice(), k: 0, res: {}, out: [], back: {}, from: o.from || 'home', title: o.title || '', rv: o.rv || null, r0: Rating.now().o, t0: Date.now()};
-    S.trs.tier0 = this.tiersNow(o.s, [...this.chaptersOf(o.ids).keys()]); S.trs.i0 = Wn.count()[0];
+    S.trs.tier0 = this.tiersNow(o.s, [...this.chaptersOf(o.ids).keys()]);
     this.run();
   },
   run(){
@@ -394,7 +393,6 @@ const Train = {
     if (perfect){ g.p = (g.p || 0) + 1; T.perfect = true; }
     const now = this.tiersNow(T.s, Object.keys(T.tier0 || {})), rank = x => ['', 'bronze', 'silver', 'gold', 'master'].indexOf(x || '');
     T.up = Object.keys(now).filter(ch => rank(now[ch]) > rank((T.tier0 || {})[ch])).map(ch => [ch, now[ch]]);
-    T.found = Math.max(0, Wn.count()[0] - (T.i0 || 0));
   },
   again(){ this.run(); },
   // a new session on the branches that slipped
@@ -424,7 +422,7 @@ const Train = {
     if (e.s !== SIDE) useSide(e.s);
     S.tr = e.from === 'tree' ? {s: e.s, at: e.spot, ch: (this.chapterAt(e.spot) || {}).id || null} : null;
     S.trs = {key, s: e.s, spot: e.spot, path: e.path, ids: e.ids.slice(), k: e.k, res: e.res || {}, out: e.out || [], back: e.back || {}, from: e.from, title: e.title, rv: e.rv, r0: Rating.now().o, t0: e.t0, combo: 0, best: e.best || 0, st: e.st || {}};
-    S.trs.tier0 = this.tiersNow(e.s, [...withBook(e.s, () => this.chaptersOf(e.ids)).keys()]); S.trs.i0 = Wn.count()[0];
+    S.trs.tier0 = this.tiersNow(e.s, [...withBook(e.s, () => this.chaptersOf(e.ids)).keys()]);
     this.run();
   },
   // a session left half-way, given up from its card
@@ -436,7 +434,7 @@ const Train = {
     const m = D.taught, nx = N[m], why = sayAfter(walkNote(moveWhy(m, 1)[0], 2), nx.l);
     const face = typeof knightSVG === 'function' && SET.coach ? `<span class="cnface">${knightSVG('think')}</span>` : '';
     return `<div class="coachnote gcoach trnteach" role="status">${face}<div class="cntx"><p class="kicker">${D.teach.get(m) === 'slip' ? 'You slip here' : 'A new move'}</p>
-      <p class="gmove">${pieceIcon(nx.pc, nx.w === 1)}${esc(nx.l)}</p>${why ? `<p class="gwhy">${esc(why)}</p>` : ''}${Wn.html(m, {quiet: true, cls: 'in'})}${D.flash && !D.flash.ok && D.msg ? `<p class="gwarn">${esc(D.msg)}</p>` : ''}</div></div>`;
+      <p class="gmove">${pieceIcon(nx.pc, nx.w === 1)}${esc(nx.l)}</p>${why ? `<p class="gwhy">${esc(why)}</p>` : ''}${D.flash && !D.flash.ok && D.msg ? `<p class="gwarn">${esc(D.msg)}</p>` : ''}</div></div>`;
   },
   panelHTML(D){
     const T = S.trs, id = D.id, n = LINES[id].n, of = T.ids.length, k = Math.min(T.k, of - 1);
@@ -458,17 +456,16 @@ const Train = {
     }
     if (D.taught !== null && D.taught !== undefined) return `<div class="dpanel wpanel">${head}${this.teachHTML(D)}${D.feed && D.feed.length > 1 ? `<p class="feedback">${D.feed[1]}</p>` : ''}</div>`;
     return `<div class="dpanel wpanel">${head}<div class="status ${D.busy ? 'wait' : ''} ${D.tries ? 'bad' : ''}"><span class="bub"></span>Your move</div>
-      ${D.why ? Why.html(D.why) : `<p class="feedback">${D.msg || (D.feed && D.feed.length ? D.feed.join('') : '&nbsp;')}</p>${Wn.drill(D)}`}</div>`;
+      ${D.why ? Why.html(D.why) : `<p class="feedback">${D.msg || (D.feed && D.feed.length ? D.feed.join('') : '&nbsp;')}</p>`}</div>`;
   },
   // the end of a session: how each branch went (the first time it counted), and the ones that slipped again
   sumHTML(){
     const T = S.trs, ids = [...new Set(T.ids)], bad = ids.filter(id => T.res[id] && T.res[id].first === false), ok = ids.length - bad.length;
     const dr = Rating.rated('o') ? Rating.now().o - (T.r0 || Rating.now().o) : 0;
     const st = T.st || {}, got = ids.reduce((a, id) => a + (st[id] || 0), 0), first = !T.summed && !reduced; T.summed = true;
-    // what the session was worth, a tile each, counted: its stars, its longest run, the ideas it found
+    // what the session was worth, a tile each, counted: its stars, its longest run
     const tiles = [`<span class="trnstat"><b class="tnum">${got}<small>/ ${ids.length * 3}</small></b><em>stars</em></span>`,
-      (T.best || 0) >= this.COMBO ? `<span class="trnstat${T.newBest ? ' best' : ''}"><b class="tnum">${T.best}</b><em>${T.newBest ? 'in a row · your best' : 'in a row'}</em></span>` : '',
-      T.found ? `<span class="trnstat idea"><b class="tnum">${T.found}</b><em>${T.found === 1 ? 'idea found' : 'ideas found'}</em></span>` : ''].join('');
+      (T.best || 0) >= this.COMBO ? `<span class="trnstat${T.newBest ? ' best' : ''}"><b class="tnum">${T.best}</b><em>${T.newBest ? 'in a row · your best' : 'in a row'}</em></span>` : ''].join('');
     const ups = (T.up || []).map(([ch, t]) => { const C = withBook(T.s, () => CHAPTERS[ch]), w = (this.TIERS.find(x => x[1] === t) || [])[2]; return C && w ? `<p class="trnup${first ? ' in' : ''}"><span class="trncrest t-${t}" aria-hidden="true">${TR_CREST}</span><span><b>${esc(C.name)}</b> is now ${w}</span></p>` : ''; }).join('');
     return `<div class="donebox ${bad.length ? 'bad' : ''} trnsum${T.perfect ? ' perfect' : ''}"><h4>${T.perfect ? 'Perfect session' : `${ok} of ${ids.length} clean`}</h4>
       <div class="trnstats${first ? ' in' : ''}">${tiles}</div>${ups}${dr ? `<p class="trnrt">Opening rating <b class="tnum">${Rating.fmt(Rating.now().o)}</b> ${Rating.deltaHTML(dr)}</p>` : ''}

@@ -15,7 +15,7 @@
 ![Maia](https://img.shields.io/badge/opponent%20odds-Maia%201300%2F1500-2f6b52)
 ![Single file](https://img.shields.io/badge/app-one%20HTML%20file-2f6b52)
 ![Engine in the browser](https://img.shields.io/badge/in%20the%20browser-Stockfish.js%2019-2f6b52)
-![Tests](https://img.shields.io/badge/browser%20tests-29%20suites-2f6b52)
+![Tests](https://img.shields.io/badge/browser%20tests-40%20suites-2f6b52)
 ![License: MIT](https://img.shields.io/badge/license-MIT-2f6b52)
 
 <picture>
@@ -29,7 +29,7 @@ The app reads your chess.com or Lichess games, works out which openings you play
 
 <div align="center">
 
-[Using it](#using-it-where-everything-is) · [The tour](#first-time-here-the-tour) · [Every move explained](#every-move-explained) · [Key moves](#key-moves-and-the-order-of-your-moves) · [Train](#train-every-branch-from-a-spot) · [Ratings](#ratings-and-the-leaderboard) · [The dashboard](#your-games-a-dashboard-of-every-game) · [Last 3 games](#your-last-three-games-review-and-drill) · [Features](#features-in-detail) · [The repertoires](#the-repertoires) · [How it was made](#how-it-was-made) · [For developers](#for-developers)
+[Using it](#using-it-where-everything-is) · [The tour](#first-time-here-the-tour) · [Every move explained](#every-move-explained) · [Key moves](#key-moves-and-the-order-of-your-moves) · [Train](#train-every-branch-from-a-spot) · [Your book](#your-book-switch-on-what-you-are-working-on) · [Quizzes](#quizzes-your-book-as-tests) · [Analysis](#analysis-your-book-move-by-move) · [Mini games](#mini-games-see-the-board-without-looking-at-it) · [Ratings](#ratings-and-the-leaderboard) · [The dashboard](#your-games-a-dashboard-of-every-game) · [Last 3 games](#your-last-three-games-review-and-drill) · [Features](#features-in-detail) · [The repertoires](#the-repertoires) · [How it was made](#how-it-was-made) · [For developers](#for-developers)
 
 </div>
 
@@ -60,6 +60,16 @@ The app reads your chess.com or Lichess games, works out which openings you play
 <td valign="top"><a href="#endings-learn-them-then-practise-at-your-level"><img src="docs/img/endings-learn.png" alt="The Endings tab, Learn: the queen mate up next with its steps, and the eight units of the course"></a><br><b>Learn the endings</b><br>Eight endings every player needs, each a step at a time, from the queen mate to bishop and knight.</td>
 <td valign="top"><a href="#endings-learn-them-then-practise-at-your-level"><img src="docs/img/endings-alone.png" alt="A step of bishop and knight played alone, with the first hint: the rule's name, which piece to move and the step's rule"></a><br><b>Then play them yourself</b><br>Watch a step, then play it alone with no arrow. A hint when you want one; it just doesn't count.</td>
 <td valign="top"><a href="#endings-learn-them-then-practise-at-your-level"><img src="docs/img/endings.png" alt="The Endings tab, Practise: a pawn ending from a real game, its kind and goal, and the kinds folded by group"></a><br><b>Practise at your level</b><br>Over sixty kinds of ending, mates to rook endings, dealt near your rating against the engine.</td>
+</tr>
+<tr>
+<td valign="top"><a href="#your-book-switch-on-what-you-are-working-on"><img src="docs/img/book.png" alt="Your book: every opening of both colours with a switch, one unfolded to its lessons and lines"></a><br><b>Switch on what you are working on</b><br>Every opening, lesson and line has a switch. Off means the app stops asking for it; nothing is lost.</td>
+<td valign="top"><a href="#quizzes-your-book-as-tests"><img src="docs/img/quizzes.png" alt="Quizzes: pick a side, the two colours cut on a slant with a board playing on each"></a><br><b>Quizzes and a report card</b><br>Your book cut into quizzes of about ten lines, a final exam for each opening, and a letter grade stamped on a report card.</td>
+<td valign="top"><a href="#analysis-your-book-move-by-move"><img src="docs/img/analysis.png" alt="The Analysis tab: a position with your book's move, what the other side plays by how often, and the named variations from there"></a><br><b>Your book, move by move</b><br>Any position: your move, what they play and how often, every named variation from there, and the engine when you want it.</td>
+</tr>
+<tr>
+<td valign="top"><a href="#mini-games-see-the-board-without-looking-at-it"><img src="docs/img/mini.png" alt="Mini games: Pick a game over a stage of three games, each in its own light with its board playing"></a><br><b>See the board without looking</b><br>Three short games that train it: find a square, say its colour, follow a piece in the dark. Medals at three scores each.</td>
+<td valign="top"><a href="#mini-games-see-the-board-without-looking-at-it"><img src="docs/img/mini-learn.png" alt="Learn the board: the board with a square's card and the steps in three parts"></a><br><b>Learn all 64 squares</b><br>No clock: a memory aid a step, then a drill on it, until every square and its colour is known by heart.</td>
+<td valign="top"><a href="#sandbox-play-your-book-against-a-realistic-opponent"><img src="docs/img/sandbox-stage.png" alt="The Sandbox before a game: a stage with a tilted board, who plays and how many lines"></a><br><b>A game from one tap</b><br>The Sandbox opens on what the next game is made of. A game without a slip is stamped, and the run of clean games counts up.</td>
 </tr>
 </table>
 
@@ -201,23 +211,8 @@ The written notes say why the important moves are played, but not every move has
 - **The move to make.** *Threatens to take Black's e-pawn.* *A fork: your knight hits Black's king and rook at once.* *Stops the mate on f7.* *Pins your knight: moving it would drop the queen.*
 - **The other side's move.** Shown under it in drills and in a unit's steps, so its idea is clear before the reply: *Guards Black's e-pawn from your knight.* *Threatens to take your queen.*
 - **A wrong move.** In a line drill and a Sandbox game it gets the coach's word, below. In a practice set, a review drill and an ending, the reply that punishes it is named with what it costs: *Black answers: knight takes the knight. That costs a piece for a pawn.*
+- **Your own right move.** In a drill the word on it is its name and its reason in one line (*Knight comes out. Eyes the e-pawn and clears the way to castle.*), so the lesson need not be opened to learn why a move was right.
 - **Everywhere else.** In a lesson the move card adds what the board shows under the note, leaving out what the note already says. The explore board says what the last move did. In a practice set, the opponent's punishing answer comes with the reason it works.
-
-### Why not the obvious move?
-
-<img src="docs/img/whynot.png" alt="A drill in the Queen's Gambit Accepted just after the knight came out: beside the board the word on the move, Knight comes out, and under it an amber card with a lit bulb headed Why not take the pawn? with three lines: taking it at once is fine too; it can wait, in most lines of your book you take it on your next move; if Black guards it with the b-pawn, your book answers with the a-pawn, attacking it; and a tag, Idea found, 1 of 609" width="100%">
-
-A player who knows the book's move still asks why it is that move and not the one staring at them. In the Queen's Gambit Accepted a pawn can be taken and the book brings a knight out instead: *that doesn't make sense to me*. So the build looks for every move of yours, in every line of both books, that leaves a capture alone: one that wins something, or a piece that was just taken and is not taken back. There are 875 such positions. For each it asks the engine about both moves and reads the book's own lines ([`pipeline/whynot.py`](pipeline/whynot.py)), and the page says the answer in one to three plain lines ([`app/whynot.js`](app/whynot.js)):
-
-- **Taking would cost something** (548 of them): the answer that shows it, and what it costs. *Black answers: bishop takes the queen. That costs more than a rook for a pawn.* Where the answer is quieter, the verdict in a word: a little worse, a mistake, a blunder.
-- **Taking is fine too** (293): said plainly, and then why the book waits. *It can wait: in most lines of your book you take it on your next move.* Where the other side can guard it, the book's answer to that: *If Black guards it (b-pawn forward two), your book answers: a-pawn forward two, attacks the pawn.*
-- **The book's move is mate**, or forces it (34).
-
-The question is worded so it cannot be mistaken for the book's own move (*Why not take the other pawn?*, *Why not take with the queen?*), there is no notation and no engine talk, and nothing is said that the engine does not back.
-
-**Where it shows.** On the move's card in a lesson, with the book's move on Train's tree, with a move shown first in a session, and with the arrow when a line is played along. In a drill from memory it shows only after the move is played, under the word on the move, which is now the move's name *and its reason*: the lesson need not be opened to learn why a move was right. When the capture itself is what was tried and it loses nothing, the coach's word says why it can wait.
-
-**Ideas are found.** Play a move that has one from memory at the first try and its idea is found: the bulb lights, *Idea found · 12 of 609*, a few points. Train counts them for each opening and over the whole book, and three badges go with them. A move slipped on first, shown first or played along finds nothing.
 
 ### When a move is wrong: the coach's word
 
@@ -413,16 +408,16 @@ An opening is marked only when it weighs enough to say so: a few in a hundred of
 
 **How long a card takes** is worked out from the branches it holds: for each one, its moves of yours at the pace you play them, a little longer for a line that is new or slipped and shorter for a solid one, the moves that will be shown first and their branch played again, and the time a slip costs, as often as lines in that state slip. It starts from about three seconds a move from memory and then follows your own pace, measured on every branch you play (a pause of over forty seconds a move is not a pace).
 
-<img src="docs/img/train-game.png" alt="The end of a session in Train: 3 of 4 clean, then three tiles (11 of 12 stars, 82 in a row and your best, 19 ideas found), the opening rating with its change, the four branches each with its stars, and the buttons" width="100%">
+<img src="docs/img/train-game.png" alt="The end of a session in Train: 3 of 4 clean, then two tiles (11 of 12 stars, 82 in a row and your best), the opening rating with its change, the four branches each with its stars, and the buttons" width="100%">
 
 **Train is a game, too** (asked for: learning the lines should not be a chore). Four things, each read from what was played from memory and nothing else:
 
 - **The run.** Right moves in a row through a session, across its branches: a flame in the panel's head from three that pops as it counts and falls away at a slip. A move shown first is no part of it.
 - **Stars.** A branch ends with three for a clean run, two when its slips gave little away, one otherwise, and none when a move was shown.
-- **The end of a session.** Its stars of all there were, its longest run (and whether it is your best), the ideas it found, and an opening that reached a new crest. Every branch clean at the first go is a **Perfect session**, with confetti and points.
-- **Crests.** Each opening has a shield by how much of it is solid: bronze from a quarter of its lines, silver from half, gold from four fifths, mastered when every line is. Over the list, a shelf counts the ideas found, your best run, your perfect sessions and the openings with a crest.
+- **The end of a session.** Its stars of all there were, its longest run (and whether it is your best), and an opening that reached a new crest. Every branch clean at the first go is a **Perfect session**, with confetti and points.
+- **Crests.** Each opening has a shield by how much of it is solid: bronze from a quarter of its lines, silver from half, gold from four fifths, mastered when every line is. Over the list, a shelf counts your best run, your perfect sessions and the openings with a crest.
 
-Ten badges go with it (the first idea to a hundred, a run of ten to fifty, perfect sessions, a gold crest, an opening mastered), and the records follow the account.
+Seven badges go with it (a run of ten to fifty, perfect sessions, a gold crest, an opening mastered), and the records follow the account.
 
 Lines are scheduled in Leitner boxes: a clean run sends a line further out (1, 2, 4, 8, then 16 days), and a slip brings it back today. What you know of a line is read from those records, so the bars, the cards and the tree are the same on every device; the one thing Train keeps of its own is a session left half-way.
 
@@ -1354,7 +1349,7 @@ tests/
   e2e_shop.py, e2e_artifact_sync.py, e2e_library.py, e2e_recap.py, e2e_tour.py, e2e_review.py, e2e_marks.py,
   e2e_endings.py, e2e_pwa.py, e2e_why.py, e2e_nav.py, e2e_dash.py, e2e_still.py, e2e_train.py, e2e_help.py,
   e2e_board.py, e2e_fit.py, e2e_social.py, e2e_past.py, e2e_lines.py, e2e_mini.py, e2e_squares.py,
-  e2e_mobile.py, e2e_lab.py, e2e_quiz.py, e2e_perf.py, e2e_ideas.py
+  e2e_mobile.py, e2e_lab.py, e2e_quiz.py, e2e_perf.py, e2e_traingame.py, e2e_entry.py
                            end-to-end browser tests (Playwright)
   history.py               a made-up history for the house account (its own games over the months, and games down the
                            book's lines with the results chosen): chess.com stubbed for e2e_dash.py and the pictures
@@ -1507,7 +1502,7 @@ The tests drive the real page in Chromium. Run them one at a time, as `make test
 | `e2e_lab.py` | The Analysis tab over local HTTP: its address and the browser's Back; your move with its reason and a green arrow; the other side's replies likeliest first with their names; a named variation reached by its row; the lines from a position, the longest first, and one put on the board; a move off the book and the way back; the engine as a switch; Flip the board and **F** reading the other book; the Englund Gambit as the Queen's Gambit holds it, move for move; the position kept through a reload and across tabs; a phone; a new visitor, for whom the tab is locked. |
 | `e2e_quiz.py` | Quizzes over local HTTP: the tab and its addresses; the catalogue's arithmetic for both colours (every line in exactly one quiz, quizzes even and near ten lines, the exams); the three pages with a best mark beside every quiz and exam; a sitting (each line from where it leaves the ones already played, no engine, a slip explained and counted, the next line by itself, a covered line passed over); the marking and the letters; the report card (rows, the count, the red outlined grade, New best, the tile waiting for the stamp, going on by itself, kept by a tap, Escape and the browser's Back); the best of several sittings, the points and badges; an exam's paper and pass mark; leaving three ways; two copies merged; less motion; two phones; a new visitor. |
 | `e2e_perf.py` | The speed suite, with the processor slowed four times, at a desktop's size and a phone's: no rule that asks the whole page (a `:has()` on the root, the body or the page), the data as JSON blocks, small boards drawn from one picture a piece; the page ready and its longest task; every tab, a lesson and an opening's page shown inside a budget, with at most eight layouts a drawing and nothing running afterwards; one small change on the longest pages; a move in a line and in a practice game, a step in a lesson, an answer in a mini game, Help opened and searched, an opening opened in Train; a save; how often chess.com is asked |
-| `e2e_ideas.py` | Why not the obvious move, and Train's game, over local HTTP: every idea of both books in words (a question, one to three plain lines, no notation, the same for every order of moves that reaches the position); the Queen's Gambit Accepted's knight before the pawn in the lesson, on Train's tree, with a move shown first and played along; in a drill nothing before the move and the card after it, found once with its count, its points and its sound; not found after a slip; the coach's word when the capture itself is tried; the run of right moves and what ends it, a branch's stars, a session's end and its tiles, the records and a perfect session; the crests against the rows' own numbers, the shelf and the badges; two copies merged; a phone (the page does not move, nothing wider than the screen); Help |
+| `e2e_traingame.py` | Train's game, over local HTTP: the run of right moves and what ends it, a branch's stars, the end of a session with what it was worth, a perfect session and its points, a move shown first counting for nothing, an opening's crest against its own numbers, the shelf, the badges, two copies merged, a phone. And that the ideas are gone: no card in a lesson, on Train's tree, with a move shown or in a drill, no count, no points, no badge, an old record of them kept and worth nothing; the word on a right move is still its name and its reason, and a capture the book leaves alone, tried in a drill, still gets its reason in the coach's word. |
 | `e2e_entry.py` | The first pages of Mini games and the Sandbox, over local HTTP: Pick a game over a stage of the three games with each game's words in its own part and Play on the first screen; the boards play one a tick, the hovered one by itself, the piece only where it can go, and the loop stops with the page; a game opened from its card is there at once under a curtain that takes no tap; a medal a run is the first to reach is struck on the board and goes to its place with the board and the page still, and the same score again strikes nothing. The Sandbox's stage stands exactly on the board's place, says who plays, how many lines and the other side's way, names no opening, follows the menu's chips and steps aside for a start position; Play starts the game at once with the board where it always is; a clean game is stamped and the stamp goes to the run, a second says two in a row, a game with a slip gets none. With less motion: no loop, no curtain, no flying medal, no reel, no landing, no stamp. A phone: the games one under another, the Sandbox's band and Play on the first screen, the stamp with nothing moving. |
 | `e2e_onboarding.py` | A new visitor from the welcome screen to a personal playbook, with the games in `data/games` fetched through a stand-in for chess.com (a hundred of them: read, with no bar to clear) and as a PGN file on a phone, fifty games and then twenty. A card with four systems sits side by side on a wide screen and stacks on a phone. Then nobody who has named a chess account stays locked: an account with a few games, with none, with bullet only and with one game; chess.com answering with errors twice before it answers; chess.com down, **Start without my games**, and the games connected later from Your games with the playbook kept; games that can't be read. Each ends with every tab open. |
 | `e2e_packs.py` | Systems: with nothing chosen the playbook is what it always was; the Caro-Kann chosen in Settings swaps the chapters, course units, drills, cards and Sandbox, keeps the other system's progress and switches back; a new player who plays it is offered it; the London does the same for White; the Scandinavian, the King's Indian and the English switch in and out the same way, with their main lines drilled clean. |

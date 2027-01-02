@@ -110,13 +110,12 @@
 .trncrest.t-gold .cr,.trncrest.t-master .cr{fill:var(--gold);stroke:var(--gold)} .trncrest.t-master .cs{fill:var(--surface)}
 .trntier{font-size:12px;font-weight:650;padding:1px 7px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
 .trntier.t-gold,.trntier.t-master{background:var(--oro-soft);color:var(--oro)}
-.trnfh .wnmeter{margin-left:auto}
 .trnlist li:has(> .trnstars){grid-template-columns:auto minmax(0,1fr) auto}
 .trnstats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 .trnstat{display:grid;gap:1px;min-width:86px;padding:8px 12px;border-radius:var(--r-2);background:var(--surface);box-shadow:var(--shadow)}
 .trnstat b{font:800 22px/1.1 var(--f-body);color:var(--ink)} .trnstat b small{font-size:13px;font-weight:650;color:var(--muted);margin-left:3px}
 .trnstat em{font-style:normal;font-size:12px;color:var(--muted)}
-.trnstat.best b{color:var(--flame)} .trnstat.idea b{color:var(--oro)}
+.trnstat.best b{color:var(--flame)}
 .trnstats.in .trnstat{animation:trnstar .36s cubic-bezier(.3,1.4,.5,1) both} .trnstats.in .trnstat:nth-child(2){animation-delay:.12s} .trnstats.in .trnstat:nth-child(3){animation-delay:.24s}
 .trnup{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px} .trnup .trncrest{width:24px;height:24px}
 .trnup.in .trncrest{animation:trnstar .5s cubic-bezier(.3,1.6,.5,1) .3s both}
@@ -128,7 +127,7 @@
 .trnsh{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-2);background:var(--surface);min-width:0}
 .trnsh > i{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:var(--r-1);background:var(--surface-2);color:var(--muted)}
 .trnsh > i svg{width:19px;height:19px;display:block} .trnsh > i .trncrest{width:20px;height:20px}
-.trnsh.idea > i{background:var(--oro-soft);color:var(--oro)} .trnsh.run > i{background:var(--flame-soft);color:var(--flame)} .trnsh.run > i svg{fill:currentColor;stroke:none}
+.trnsh.run > i{background:var(--flame-soft);color:var(--flame)} .trnsh.run > i svg{fill:currentColor;stroke:none}
 .trnsh.star > i{color:var(--gold)} .trnsh.star > i svg{fill:currentColor}
 .trnsh > span{display:grid;gap:0;min-width:0}
 .trnsh b{font:800 19px/1.15 var(--f-body);color:var(--ink)} .trnsh b small{font-size:12.5px;font-weight:650;color:var(--muted);margin-left:3px}
