@@ -397,7 +397,7 @@ g.udraw{pointer-events:none} .usq.o{fill:var(--dr-sq-o)} .usq.g{fill:var(--dr-sq
 /* what the board says about a move (app/ideas.js): under the note in a lesson, in the drill's feed, beside a mistake */
 .mcard .mideas{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)} .mideas .ideak{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 4px}
 .mideas .bul{font-size:14.5px;max-width:62ch}
-.feedback .mfeed,.feedback .ofeed,.feedback .pun,.feedback .pwhy{display:block} .feedback .ofeed{margin-top:4px}
+.feedback .mfeed,.feedback .ofeed,.feedback .pun,.feedback .pwhy{display:block} .feedback .ofeed{margin-top:4px} .mfeed .mwhy{font-weight:400;color:var(--muted)}
 .feedback .pun,.feedback .pwhy{margin-top:6px;color:var(--ink)} .feedback .pun::before,.feedback .pwhy::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
 .feedback .pun::before{background:var(--rosso)} .feedback .pwhy::before{background:var(--accent)}
 .gcoach .gidea{display:block;color:var(--muted);font-size:13px;margin-top:1px} .rwhy{font-weight:600} .xlast{font-size:14px;margin:8px 0 0;color:var(--ink)}
@@ -1746,38 +1746,6 @@ button.rcrow{cursor:pointer} @media (hover:hover){ button.rcrow:hover{border-col
 /* the button beside Settings is the gear's own look (class gear): a ? on its tile, and a row in the sidebar */
 header.top.helpoff .helpbtn{display:none}      /* a phone with no room left in the corner: Settings opens Help instead (fitBrand) */
 
-/* Why not the obvious move? (app/whynot.js): the question a player asks at a move, and its answer in a line or two.
-   One card wherever it is said: a bulb on its tile, the question, the lines. Lit (amber) once its idea is found. */
-.wn{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border-radius:var(--r-2);background:var(--surface-2);margin:0}
-.wn .wni{display:grid;place-items:center;width:28px;height:28px;border-radius:var(--r-1);background:var(--surface);color:var(--muted);box-shadow:var(--shadow)}
-.wn .wni svg{width:18px;height:18px;display:block}
-.wn.got .wni{background:var(--oro-soft);color:var(--oro)}
-.wn .wntx{display:grid;gap:4px;min-width:0}
-.wn .wnq{font-size:14px;line-height:1.3;color:var(--ink)}
-.wn .wnl{margin:0;font-size:13.5px;line-height:1.4;color:var(--muted)} .wn .wnl li + li{margin-top:2px}
-.wn .wntag{font-size:12px;color:var(--muted)} .wn.got .wntag{color:var(--oro);font-weight:600}
-.wn .wnnew{display:inline-flex;align-items:center;gap:8px;justify-self:start;margin-top:2px;padding:3px 9px;border-radius:var(--r-1);background:var(--oro-soft);color:var(--oro);font-size:12.5px}
-.wn .wnnew b{font-weight:700;letter-spacing:.01em}
-.wn.fresh{background:var(--oro-soft);animation:wnin .42s cubic-bezier(.2,.9,.3,1.2) both}
-.wn.fresh .wni{animation:wnlit .7s ease-out both}
-.wn.fresh .wnnew{background:var(--surface)}
-@keyframes wnin{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
-@keyframes wnlit{0%{transform:scale(.6) rotate(-14deg)}55%{transform:scale(1.22) rotate(6deg)}100%{transform:none}}
-@media (prefers-reduced-motion:reduce){.wn.fresh,.wn.fresh .wni{animation:none}}
-.wn.fresh.still,.wn.fresh.still .wni{animation:none}
-/* the word on the move just played, in a drill: the move's name, then its reason */
-.mfeed .mwhy{font-weight:400;color:var(--muted)}
-/* found of all: a bulb, the number found, the number there are */
-.wnmeter{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--muted);white-space:nowrap}
-.wnmeter i{display:grid;place-items:center;width:16px;height:16px;color:var(--oro)} .wnmeter i svg{width:15px;height:15px;display:block}
-.wnmeter b{color:var(--ink);font-weight:700} .wnmeter.full b{color:var(--oro)}
-.wnmeter em{font-style:normal}
-/* inside the coach's card (a move shown with its arrow): no box of its own */
-.wn.in{padding:8px 0 0;background:none;border-top:1px solid var(--line);border-radius:0;margin-top:4px}
-.coachnote .cntx .wn b{font-size:inherit;letter-spacing:0;text-transform:none;color:inherit;margin:0} .coachnote .cntx .wn .wnq{font-size:14px;color:var(--ink)}
-.coachnote .cntx .wn .wni{background:var(--surface)}
-.feedback:has(+ .wn){min-height:0}
-
 /* Train (app/train.js): the tab's page, an opening's tree a spot at a time, and a session's panel. */
 .trnpage{display:grid;gap:26px;align-content:start}
 .trnsec{display:grid;gap:10px;min-width:0}
@@ -1890,13 +1858,12 @@ header.top.helpoff .helpbtn{display:none}      /* a phone with no room left in t
 .trncrest.t-gold .cr,.trncrest.t-master .cr{fill:var(--gold);stroke:var(--gold)} .trncrest.t-master .cs{fill:var(--surface)}
 .trntier{font-size:12px;font-weight:650;padding:1px 7px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
 .trntier.t-gold,.trntier.t-master{background:var(--oro-soft);color:var(--oro)}
-.trnfh .wnmeter{margin-left:auto}
 .trnlist li:has(> .trnstars){grid-template-columns:auto minmax(0,1fr) auto}
 .trnstats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 .trnstat{display:grid;gap:1px;min-width:86px;padding:8px 12px;border-radius:var(--r-2);background:var(--surface);box-shadow:var(--shadow)}
 .trnstat b{font:800 22px/1.1 var(--f-body);color:var(--ink)} .trnstat b small{font-size:13px;font-weight:650;color:var(--muted);margin-left:3px}
 .trnstat em{font-style:normal;font-size:12px;color:var(--muted)}
-.trnstat.best b{color:var(--flame)} .trnstat.idea b{color:var(--oro)}
+.trnstat.best b{color:var(--flame)}
 .trnstats.in .trnstat{animation:trnstar .36s cubic-bezier(.3,1.4,.5,1) both} .trnstats.in .trnstat:nth-child(2){animation-delay:.12s} .trnstats.in .trnstat:nth-child(3){animation-delay:.24s}
 .trnup{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px} .trnup .trncrest{width:24px;height:24px}
 .trnup.in .trncrest{animation:trnstar .5s cubic-bezier(.3,1.6,.5,1) .3s both}
@@ -1908,7 +1875,7 @@ header.top.helpoff .helpbtn{display:none}      /* a phone with no room left in t
 .trnsh{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-2);background:var(--surface);min-width:0}
 .trnsh > i{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:var(--r-1);background:var(--surface-2);color:var(--muted)}
 .trnsh > i svg{width:19px;height:19px;display:block} .trnsh > i .trncrest{width:20px;height:20px}
-.trnsh.idea > i{background:var(--oro-soft);color:var(--oro)} .trnsh.run > i{background:var(--flame-soft);color:var(--flame)} .trnsh.run > i svg{fill:currentColor;stroke:none}
+.trnsh.run > i{background:var(--flame-soft);color:var(--flame)} .trnsh.run > i svg{fill:currentColor;stroke:none}
 .trnsh.star > i{color:var(--gold)} .trnsh.star > i svg{fill:currentColor}
 .trnsh > span{display:grid;gap:0;min-width:0}
 .trnsh b{font:800 19px/1.15 var(--f-body);color:var(--ink)} .trnsh b small{font-size:12.5px;font-weight:650;color:var(--muted);margin-left:3px}
@@ -7055,7 +7022,7 @@ const Daily = {
 // 5; a unit passed 40; a position of a practice set or a missed shot 2 to 4; the endings by egXP; a day with today's five
 // 15. Each level needs 15 more than the one before (45, 60, 75…). Level 5 opens the shop.
 // d.lvl only remembers the highest level already celebrated (merged as the larger), so the moment shows once.
-const XP = {clean: 10, slip: 4, lesson: 5, step: 4, game: 5, pass: 40, day: 15, pos: 2, mini: 3, quiz: 6, exam: 20, idea: 3, perfect: 10};      // pos: a position of a practice set or a missed shot got right; mini: a run of a mini game that got far enough (app/mini.js)
+const XP = {clean: 10, slip: 4, lesson: 5, step: 4, game: 5, pass: 40, day: 15, pos: 2, mini: 3, quiz: 6, exam: 20, perfect: 10};      // pos: a position of a practice set or a missed shot got right; mini: a run of a mini game that got far enough (app/mini.js)
 const Level = {
   xp(d = Prog.d){
     let x = 0;
@@ -7068,7 +7035,7 @@ const Level = {
     const rv = d.rvx || [0, 0]; x += (rv[1] || 0) * XP.clean + Math.max(0, (rv[0] || 0) - (rv[1] || 0)) * XP.slip;      // the moves of your last games, drilled
     x += ((d.sb || {}).games || 0) * XP.game;
     for (const k in (d.days || {})){ const v = d.days[k]; if ((Array.isArray(v) ? v.length : v || 0) >= DAILY) x += XP.day; }
-    return x + egXP(d) + mgXP(d) + qzXP(d) + wnXP(d) + tgXP(d) + (d.xpb || 0);
+    return x + egXP(d) + mgXP(d) + qzXP(d) + tgXP(d) + (d.xpb || 0);
   },
   step: n => 30 + 15 * n,
   of(x = this.xp()){ let n = 1, base = 0; while (x >= base + this.step(n)){ base += this.step(n); n++; } return {n, into: x - base, need: this.step(n), xp: x}; },
@@ -7113,7 +7080,7 @@ const SITE = /*__SITE__*/null;
 const canon = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((a, x) => (a[x] = v[x], a), {}) : v);
 const newer = (x, y) => !x ? y : !y ? x : (y.v || 1) !== (x.v || 1) ? ((y.v || 1) > (x.v || 1) ? y : x) : (y.last || 0) > (x.last || 0) ? y : x;
 // two copies of the progress object -> one: newest record per line and puzzle, best of everything else
-const KNOWN = new Set(['lines', 'puz', 'sb', 'course', 'days', 'updated', 'packs', 'set', 'prefs', 'mail', 'badges', 'tz', 'me', 'owner', 'shop', 'lvl', 'recap', 'tour', 'rg', 'reset', 'end', 'sw', 'rt', 'rvx', 'trs', 'on', 'mg', 'qz', 'wn', 'tg']);
+const KNOWN = new Set(['lines', 'puz', 'sb', 'course', 'days', 'updated', 'packs', 'set', 'prefs', 'mail', 'badges', 'tz', 'me', 'owner', 'shop', 'lvl', 'recap', 'tour', 'rg', 'reset', 'end', 'sw', 'rt', 'rvx', 'trs', 'on', 'mg', 'qz', 'tg']);
 function mergeProg(a, b){
   // an account that was reset (Settings, Advanced settings): the copy with the later reset stands whole, and what an
   // older copy still holds from before it is gone
@@ -7173,7 +7140,6 @@ function mergeProg(a, b){
   egMerge(o, r);                                         // the endings (app/endings.js)
   mgMerge(o, r);                                         // the mini games (app/mini.js)
   qzMerge(o, r);                                         // the quizzes' best marks (app/quizzes.js)
-  wnMerge(o, r);                                         // the ideas found (app/whynot.js): found on either copy is found
   tgMerge(o, r);                                         // Train's own records (app/train.js): the higher of each
   if (o.rt || r.rt){ const x = o.rt || {}, y = r.rt || {}, rt = {};      // a snapshot a day of each rating (app/rating.js): per day, the newest copy
     for (const k of ['o', 'e']){ const m = Object.assign({}, x[k]); for (const d in (y[k] || {})) if (!m[d] || (y[k][d][1] || 0) > (m[d][1] || 0)) m[d] = y[k][d].slice(); rt[k] = m; }
@@ -8192,7 +8158,7 @@ function renderStudy(){
     const mk = markOf(idx), said = mk ? ['mistake', 'blunder', 'warn'] : [];
     mcard = `<div class="mcard"><div class="who">${sideBadge(nd)}<span class="stepno">Move ${moveNo(p)}</span>${mk ? markChip(mk) : ''}</div>
       <h3>${pieceIcon(nd.pc, nd.w === 1)}<span>${esc(nd.l)}</span></h3>${mk ? `<p class="mkw">${markWords(idx, mk)}</p>` : ''}
-      ${noteHTML(idx)}${nd.w === ME ? Wn.html(idx) : ''}${(c => c ? `<div class="chips">${c}</div>` : '')(tagChips((nd.g || []).filter(t => !said.includes(t))))}</div>`;
+      ${noteHTML(idx)}${(c => c ? `<div class="chips">${c}</div>` : '')(tagChips((nd.g || []).filter(t => !said.includes(t))))}</div>`;
   }
   // options at this node
   const opts = optionsFor(idx, S.line);
@@ -8529,10 +8495,10 @@ function tryMove(from, to){
     D.i++; D.flash = {sq: u.slice(2, 4), ok: true}; D.hint = null; D.said = null; D.why = null; Why.cur = null; D.taught = null;
     const ni = LINES[D.id].n[D.i], nd = N[ni];
     // the word on the move: its name, and from memory its reason in a line (the step's own in a unit, else the book's note
-    // or what the board shows), so the lesson need not be opened for it; then its idea, when it has one (app/whynot.js)
+    // or what the board shows), so the lesson need not be opened for it
     const say = D.guided ? '' : D.walk ? walkSay(UNIT[D.walk.u].walk[D.walk.k], ni) : sayAfter(walkNote(moveWhy(ni, 1)[0], 1), nd.l);
     D.msg = ''; D.feed = [`<span class="mfeed">${markOf(ni) === 'key' && !D.guided ? markChipIn('key') : ''}<b>${esc(nd.l)}${say ? '.' : ''}</b>${say ? ` <span class="mwhy">${esc(say)}</span>` : ''}</span>`];
-    if (!D.guided){ Wn.played(D, ni, first); if (D.tr) Train.hit(D, first); }
+    if (!D.guided && D.tr) Train.hit(D, first);
     renderDrillBoard(); renderDrillPanel();                    // your own move snaps into place; only the other side's slides
     D.busy = true; setTimeout(() => { if (S.drill === D){ D.flash = null; drillAdvance(); } }, D.guided ? PACE.along : PACE.own);
   } else if (D.guided || (D.taught !== null && D.taught !== undefined)){      // (a move shown in a Train session is not a test yet)
@@ -8893,7 +8859,7 @@ function drillPanelHTML(){
   return `<div class="dpanel dline">${kick ? `<p class="kicker">${kick}</p>` : ''}${opn || `<h3>${esc(line.main ? L.title : line.title)}</h3>`}
     <div class="progressbar" aria-hidden="true"><i style="width:${pct}%"></i></div>
     ${status ? `<div class="status ${D.busy ? 'wait' : ''} ${D.tries ? 'bad' : ''}"><span class="bub"></span>${status}</div>` : ''}
-    ${D.state === 'done' ? '<div id="pastwhy"></div>' : D.why ? Why.html(D.why) : `<p class="feedback">${D.msg || (D.feed && D.feed.length ? D.feed.join('') : '&nbsp;')}</p>${Wn.drill(D)}`}${doneBox}</div>`;
+    ${D.state === 'done' ? '<div id="pastwhy"></div>' : D.why ? Why.html(D.why) : `<p class="feedback">${D.msg || (D.feed && D.feed.length ? D.feed.join('') : '&nbsp;')}</p>`}${doneBox}</div>`;
 }
 // a guided run: the move to make as an arrow on the board, and the coach's word on it in a line or two
 function guidedPanelHTML(D){
@@ -8912,7 +8878,7 @@ function guidedPanelHTML(D){
   // three short lines at most: what the other side played, your move, and why
   const said = D.said ? `<p class="gsaid">${D.said.l.toLowerCase().startsWith(OPP.toLowerCase()) ? esc(D.said.l) : `${OPP}: ${esc(lc(D.said.l))}`}</p>` : '';
   const why = my ? moveWhy(n[D.i + 1], 1)[0] : '';
-  const guide = my ? `<p class="gmove">${esc(nx.l)}</p>${why ? `<p class="gwhy">${esc(why)}</p>` : ''}${Wn.html(n[D.i + 1], {quiet: true, cls: 'in'})}` : `<p class="gmove wait">&nbsp;</p>`;
+  const guide = my ? `<p class="gmove">${esc(nx.l)}</p>${why ? `<p class="gwhy">${esc(why)}</p>` : ''}` : `<p class="gmove wait">&nbsp;</p>`;
   return `<div class="dpanel">${head}<div class="progressbar" aria-hidden="true"><i style="width:${mine ? Math.round(done / mine * 100) : 100}%"></i></div>
     <div class="coachnote gcoach" role="status">${face(warn ? 'think' : 'cheer')}<div class="cntx">${who}${said}${guide}${warn ? `<p class="gwarn">${esc(D.msg)}</p>` : ''}</div></div></div>`;
 }
@@ -8983,7 +8949,7 @@ function walkPanelHTML(D){
   if (!watch){
     // from memory: the line drill's own words on a slip (the coach's card, the arrow), and the step's rule under them
     return `<div class="dpanel wpanel">${head}<div class="status ${D.busy ? 'wait' : ''} ${D.tries ? 'bad' : ''}"><span class="bub"></span>Your move</div>
-      ${D.why ? Why.html(D.why) : `<p class="feedback">${D.msg || (D.feed && D.feed.length ? D.feed.join('') : '&nbsp;')}</p>${Wn.drill(D)}`}${rule}</div>`;
+      ${D.why ? Why.html(D.why) : `<p class="feedback">${D.msg || (D.feed && D.feed.length ? D.feed.join('') : '&nbsp;')}</p>`}${rule}</div>`;
   }
   return `<div class="dpanel wpanel">${head}${alongCardHTML(D, ni => walkSay(s, ni))}${rule}</div>`;
 }
@@ -8996,7 +8962,7 @@ function alongCardHTML(D, say){
   const sw = D.said ? walkNote(moveWhy(n[D.i], 1)[0], 1) : '';
   const said = D.said ? `<p class="gsaid"><span class="wthem">${D.said.l.toLowerCase().startsWith(OPP.toLowerCase()) ? esc(D.said.l) : `${OPP}: ${esc(lc(D.said.l))}`}.</span>${sw ? ' ' + esc(sw) : ''}</p>` : '';
   const why = my ? say(n[D.i + 1]) : '';
-  const guide = my ? `<p class="gmove">${esc(nx.l)}</p>${why ? `<p class="gwhy">${esc(why)}</p>` : ''}${Wn.html(n[D.i + 1], {quiet: true, cls: 'in'})}` : `<p class="gmove wait">&nbsp;</p>`;
+  const guide = my ? `<p class="gmove">${esc(nx.l)}</p>${why ? `<p class="gwhy">${esc(why)}</p>` : ''}` : `<p class="gmove wait">&nbsp;</p>`;
   return `<div class="coachnote gcoach" role="status">${face(warn ? 'think' : 'cheer')}<div class="cntx">${who}${said}${guide}${warn ? `<p class="gwarn">${esc(D.msg)}</p>` : ''}</div></div>`;
 }
 function renderDrillPanel(){ const el = document.getElementById('dpanel'); if (el){ el.innerHTML = drillPanelHTML(); wireDrillPanel(); if (drillOver(S.drill)) drillEngine(); pastWhyDraw(); } }
@@ -9358,7 +9324,6 @@ function sbTry(u, to){
   if (ok !== undefined){
     D.flash = {sq: u.slice(2, 4), ok: true}; D.hint = null; D.why = null; Why.cur = null;
     const nd = N[ok]; D.msg = `${markOf(ok) === 'key' ? markChipIn('key') : ''}<b>${esc(nd.l)}.</b> ${esc(moveWhy(ok, 1)[0] || '')}`;
-    Wn.played(D, ok, !D.tries);
     D.busy = true;
     D.node = ok; D.hist.push(ok);
     renderDrillBoard();
@@ -9602,7 +9567,7 @@ function sbPanelHTML(){
   const head = `<div class="dpanel sbgame">${strip}
       ${opnHTML(Openings.ofNode(D.node), D.state !== 'done' && !!nameStart(D.node))}
       ${status ? `<div class="status ${D.busy ? 'wait' : ''} ${D.tries ? 'bad' : ''}"><span class="bub"></span>${status}${kick}</div>` : ''}
-      ${D.state === 'done' ? '<div id="pastwhy"></div>' + sbReport() : D.why ? Why.html(D.why) : D.msg ? `<p class="feedback">${D.msg}</p>${Wn.drill(D)}` : ''}</div>`;
+      ${D.state === 'done' ? '<div id="pastwhy"></div>' + sbReport() : D.why ? Why.html(D.why) : D.msg ? `<p class="feedback">${D.msg}</p>` : ''}</div>`;
   // the settings wait behind one button while a game is on the board (a course's games have none)
   const opt = CU ? '' : `<div class="sbopt"><button class="btn small ghost" id="sbOpt" type="button" aria-expanded="${!!S.sbMenu}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/></svg>${S.sbMenu ? 'Hide the settings' : 'Settings for the next game'}</button></div>`;
   return head + (D.state === 'done' ? '' : black) + sbFeed() + opt;
@@ -11799,10 +11764,7 @@ const BADGES = [
   {id: 'qz25', did: 'Twenty-five quizzes passed.', group: 'Quizzes', name: 'Honour roll', need: 'Pass twenty-five quizzes.', tier: 'gold', glyph: '25', n: x => x.qzp, at: 25},
   {id: 'qzx', did: 'A final exam passed.', group: 'Quizzes', name: 'Finals', need: 'Pass a final exam.', tier: 'silver', glyph: 'flag', n: x => x.qzx, at: 1},
   {id: 'qza', did: 'A quiz without one slip.', group: 'Quizzes', name: 'Full marks', need: 'Finish a quiz without a slip.', tier: 'gold', glyph: 'star', n: x => x.qz100, at: 1},
-  // Train: the ideas found (app/whynot.js), a run of right moves in a session, perfect sessions, an opening's crest
-  {id: 'id1', did: 'Your first idea found.', group: 'Train', name: 'First idea', need: 'Find an idea: play a move that has one from memory.', tier: 'bronze', glyph: '1', n: x => x.ideas, at: 1},
-  {id: 'id25', did: 'Twenty-five ideas found.', group: 'Train', name: 'Bright', need: 'Find twenty-five ideas.', tier: 'silver', glyph: '25', n: x => x.ideas, at: 25},
-  {id: 'id100', did: 'A hundred ideas found.', group: 'Train', name: 'Brilliant', need: 'Find a hundred ideas.', tier: 'gold', glyph: '100', n: x => x.ideas, at: 100},
+  // Train: a run of right moves in a session, perfect sessions, an opening's crest
   {id: 'tc10', did: 'Ten right moves in a row in a Train session.', group: 'Train', name: 'On a roll', need: 'Play ten right moves in a row in a Train session.', tier: 'bronze', glyph: '10', n: x => x.tcombo, at: 10},
   {id: 'tc25', did: 'Twenty-five right moves in a row in a Train session.', group: 'Train', name: 'Unshakeable', need: 'Play twenty-five right moves in a row in a Train session.', tier: 'silver', glyph: '25', n: x => x.tcombo, at: 25},
   {id: 'tc50', did: 'Fifty right moves in a row in a Train session.', group: 'Train', name: 'Word for word', need: 'Play fifty right moves in a row in a Train session.', tier: 'gold', glyph: '50', n: x => x.tcombo, at: 50},
@@ -11818,11 +11780,11 @@ function badgeStats(){
   const open = COURSE.filter(U => !U.soon);
   let qzp = 0, qzx = 0, qz100 = 0; for (const k in (Prog.d.qz || {})){ const b = (Prog.d.qz[k] || [])[0] || 0; if (k[0] === 'q'){ if (b >= 70) qzp++; if (b >= 100) qz100++; } else if (b >= 80) qzx++; }
   const rt = typeof Rating !== 'undefined', top = rt && typeof Lead !== 'undefined' && ['o', 'e'].some(k => Lead.list(k)[0].you) ? 1 : 0, mbest = id => ((Prog.d.mg || {})[id] || {}).best || 0;
-  // Train's: the ideas found, the session records, and the openings whose crest is gold or better (over the lines that are on)
+  // Train's: the session records, and the openings whose crest is gold or better (over the lines that are on)
   const tg = Prog.d.tg || {}; let tgold = 0, tmast = 0;
   if (typeof Train !== 'undefined') for (const s of ['w', 'b']){ if (!BOOKS[s]) continue; const by = {}; for (const x of bookLines(s)) (by[x.ch] = by[x.ch] || []).push(x.id);
     for (const ch in by){ const T = Train.tier(Train.tally(by[ch])); if (T && (T[1] === 'gold' || T[1] === 'master')) tgold++; if (T && T[1] === 'master') tmast++; } }
-  return {ideas: Object.keys(Prog.d.wn || {}).length, tcombo: tg.c || 0, tperf: tg.p || 0, tgold, tmast, clean, solid, best: Daily.best(), units: open.filter(unitPassed).length, open: Math.max(1, open.length), spar: (Prog.d.sb || {}).games || 0, deep: DEEP.filter(deepDone).length,
+  return {tcombo: tg.c || 0, tperf: tg.p || 0, tgold, tmast, clean, solid, best: Daily.best(), units: open.filter(unitPassed).length, open: Math.max(1, open.length), spar: (Prog.d.sb || {}).games || 0, deep: DEEP.filter(deepDone).length,
     ro: rt ? Rating.best('o') : 0, re: rt ? Rating.best('e') : 0, top, mcol: mbest('colours'), mfind: mbest('find'), mfol: mbest('follow'), mfoln: mbest('follow-n'), mfolq: mbest('follow-q'),
     mls: Squares.TEACH.filter(id => Squares.passed(id)).length, mlsOf: Squares.TEACH.length, mln: Squares.passed('names') ? 1 : 0, mlc: Squares.passed('colours') ? 1 : 0, qzp, qzx, qz100};
 }
@@ -11867,7 +11829,7 @@ function profileHTML(){
   const week = weekHTML();
   const one = B => { const at = have[B.id], need = badgeNeed(B, x), cur = Math.min(need, B.n(x));
     return `<li class="bdg ${at ? 'got' : 'lock'}" title="${esc(B.need)}">${medalSVG(at ? B.tier : 'locked', B.glyph)}<b>${esc(B.name)}<\/b>${at ? '' : `<span>${esc(B.need)}<\/span>`}${at ? '' : `<i class="bprog" aria-hidden="true"><i style="width:${Math.round(cur / need * 100)}%"><\/i><\/i>`}<\/li>`; };
-  const L = Level.of(), pts = [['A line without a slip', XP.clean], ['A line with a slip', XP.slip], ['A lesson studied', XP.lesson], ['A practice game', XP.game], ['Today\'s five', XP.day], ['A unit passed', XP.pass], ['An idea found', XP.idea], ['A perfect Train session', XP.perfect]];
+  const L = Level.of(), pts = [['A line without a slip', XP.clean], ['A line with a slip', XP.slip], ['A lesson studied', XP.lesson], ['A practice game', XP.game], ['Today\'s five', XP.day], ['A unit passed', XP.pass], ['A perfect Train session', XP.perfect]];
   const ft = flameTier(st), from = FLAMES[ft.k][0], pct = Math.round(L.into / L.need * 100);
   // two boxes built the same way: a picture, a number with its words, one thing on the right, a bar or a row under them
   return `<div class="prof">
@@ -14015,7 +13977,6 @@ const Help = {
         ['Can I add a second opening with White?', ['Yes: the Queen\'s Gambit. Open <b>Your book<\/b> and tap <b>Add<\/b> at the foot of White\'s column.', 'It sits beside your e-pawn openings. Nothing is put away, and practice games as White open with either first move.', 'To work on it alone, switch the other openings off there, or open one of its openings and tap <b>Drill only this<\/b>.', 'Its units lead the course on Home. Advanced settings takes it out again.<span hidden> d4 d-pawn new opening learn another<\/span>']],
         ['What does Train this mean?', ['The openings that need you most. Each weighs by how much of your games it holds that you would not play from memory today: how often you meet its lines, times how well you know them now.', 'Where your games say so it also weighs how you score there against your average, and where your own move left your book.']],
         ['How long does a session take?', ['The time on a card counts your moves in each branch, slower for lines that are new or slipped, with the slips you are likely to make.', 'It learns your own pace as you play.']],
-        ['What is an idea?', ['A move where something could be taken and your book plays another move first. The card with the bulb says why: what taking would cost, or that it can wait and when you take it.', 'It shows in the lesson, on Train\'s spots, on a move shown to you, and in a drill right after you play the move.', 'Play the move from memory at the first try and the idea is found. Train counts them for each opening.']],
         ['What are the flame, the stars and the crest in Train?', ['The flame counts your right moves in a row through a session, from three. A slip puts it out.', 'A branch earns three stars clean, two when its slips gave little away, one otherwise, and none when a move was shown.', 'An opening\'s crest is how much of it is solid: bronze from a quarter of its lines, silver from half, gold from four fifths, and mastered when every line is.']],
         ['When does a line come back?', ['Play it clean and it comes back after a day, then after 2, 4, 8 and 16 days.', 'A slip starts it again: it is due at once.']],
         ['What happens when I play a wrong move?', ['The move goes back. The coach says why it isn\'t your book\'s move and what your book plays: play the green arrow to carry on.', 'A slip counts once, before anything is said.']],
@@ -14138,20 +14099,10 @@ the book's own lines, and puts the facts on the node (`wn`). `whyNot(idx)` says 
   - the capture is as good a move: said plainly, and then why the book waits (in how many of its lines you take the
     same thing later, and when; what the book answers when the other side guards it).
 
-A reason the engine does not back is never given. It is said in a lesson (on the move's card), in Train (a spot's
-move, a move shown first), in a course's step, and in a drill from memory only after the move is played: never before.
-
-Each one is also an idea to find (`Wn`): played right from memory for the first time, it is kept in the record
-(`Prog.d.wn`, by the position and the move, so two orders of moves find the same one; merged as the earliest), counted
-on Train's page and in the profile, and worth a few points. */
+A reason the engine does not back is never given. It is read in one place: the coach's word on a wrong move, when the
+move played is that capture (app/why.js). As cards beside every such move, with a count of the ones found, it was
+sent back: off the point for training, and not what was wanted (common tactics were: see app/tactics.js). */
 const WN_PC = {p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen'};
-function wnMerge(o, r){
-  if (!o.wn && !r.wn) return;
-  const x = o.wn || {}, y = r.wn || {}, m = {};
-  for (const k of new Set(Object.keys(x).concat(Object.keys(y)))) m[k] = x[k] && y[k] ? Math.min(x[k], y[k]) : (x[k] || y[k]);
-  o.wn = m;
-}
-function wnXP(d){ return Object.keys((d && d.wn) || {}).length * XP.idea; }
 function whyNot(idx){
   const nd = N[idx], w = nd && nd.wn; if (!w || nd.p === null || nd.p === undefined || !DATA._ix) return null;
   const memo = DATA._ix.wnm || (DATA._ix.wnm = new Map()); if (memo.has(idx)) return memo.get(idx);
@@ -14194,50 +14145,10 @@ function whyNot(idx){
       }
       if (w.d && /attack|hits?\b|takes|wins|pins|check|fork/i.test(w.d[1]) && lines.length < 3) lines.push(`If ${OPP} guards it (${lc(w.d[0])}), your book answers: ${lc(w.d[1])}.`);
     }
-    out = {q, lines: lines.slice(0, 3), key: Wn.key(idx), g: w.g, t: w.t, fen};
+    out = {q, lines: lines.slice(0, 3), g: w.g, t: w.t, fen};
   } catch(e){ out = null; }
   memo.set(idx, out); return out;
 }
-
-const Wn = {
-  rd(){ return (Prog.d && Prog.d.wn) || {}; },
-  hash(t){ let h = 2166136261; for (let i = 0; i < t.length; i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); },
-  // an idea's name in the record: the position before the move and the move (what the build keyed it by), shortened
-  keyIn(nd, i){ const x = nd[i]; return this.hash(`${nd[x.p].f} ${x.w ? 'w' : 'b'} ${x.u}`); },
-  key(idx){ return this.keyIn(N, idx); },
-  has(idx){ return !!this.rd()[this.key(idx)]; },
-  mine(nd, i, me){ const x = nd[i]; return !!x.wn && x.w === me && x.p !== null && x.p !== undefined; },
-  // every idea on the lines a book has in play: Map(key → a node that has it), made once a book
-  all(s){
-    const B = BOOKS[s]; if (!B) return new Map(); if (B._wn && B._wnOf === B.drillAll) return B._wn;
-    const m = new Map(), nd = B.nodes, me = s === 'w' ? 1 : 0, lm = new Map(B.lines.map(x => [x.id, x]));
-    for (const id of (B.drillAll || [])){ const l = lm.get(id); if (!l) continue; for (const i of l.n) if (this.mine(nd, i, me)){ const k = this.keyIn(nd, i); if (!m.has(k)) m.set(k, i); } }
-    B._wnOf = B.drillAll; return (B._wn = m);
-  },
-  // [found, all]: over both books, over one book, or over some lines of the book on the page
-  count(s){ const d = this.rd(); let f = 0, n = 0; for (const x of (s ? [s] : ['w', 'b'])) for (const k of this.all(x).keys()){ n++; if (d[k]) f++; } return [f, n]; },
-  of(ids){ const d = this.rd(), seen = new Set(); let f = 0; for (const id of ids){ const l = LINES[id]; if (!l) continue; for (const i of l.n) if (this.mine(N, i, ME)){ const k = this.key(i); if (!seen.has(k)){ seen.add(k); if (d[k]) f++; } } } return [f, seen.size]; },
-  // the move was just played right from memory: its idea is found (true the first time)
-  find(idx){
-    if (!whyNot(idx)) return false; const k = this.key(idx); if (this.rd()[k]) return false;
-    (Prog.d.wn || (Prog.d.wn = {}))[k] = Date.now(); Prog.save(); return true;
-  },
-  // the card: the question and the lines; fresh: just found (the count beside it); quiet: no word on whether it is found
-  html(idx, o = {}){
-    const w = whyNot(idx); if (!w) return '';
-    const got = o.fresh || this.has(idx), c = o.fresh ? this.count() : null;
-    const tag = o.fresh ? `<span class="wnnew"><b>Idea found<\/b><span class="tnum">${c[0]} of ${c[1]}<\/span><\/span>` : o.quiet ? '' : `<span class="wntag">${got ? 'Found' : 'Play it from memory to find it'}<\/span>`;
-    return `<div class="wn${o.fresh ? ' fresh' + (reduced || SET.anim === false ? ' still' : '') : ''}${got ? ' got' : ''}${o.cls ? ' ' + o.cls : ''}" role="note"><span class="wni" aria-hidden="true">${PIC.idea}<\/span><div class="wntx"><b class="wnq">${esc(w.q)}<\/b>
-      <ul class="bul wnl">${w.lines.map(x => `<li>${esc(String(x).replace(/\.$/, ''))}<\/li>`).join('')}<\/ul>${tag}<\/div><\/div>`;
-  },
-  // a drill's own: the idea of the move just played (D.wn: {i, fresh}), under the word on that move
-  drill(D){ const x = D && D.wn; return x && D.state === 'play' && !D.why ? this.html(x.i, {fresh: x.fresh, quiet: true}) : ''; },
-  // found of all, with the bulb (nothing where there are none)
-  meterHTML(f, n, cls = ''){ return n ? `<span class="wnmeter ${cls}${f >= n ? ' full' : ''}" aria-label="${f} of ${n} ideas found"><i aria-hidden="true">${PIC.idea}<\/i><b class="tnum">${f}<\/b><span class="tnum">/ ${n}<\/span>${cls.includes('w') ? `<em>${n === 1 ? 'idea' : 'ideas'}<\/em>` : ''}<\/span>` : ''; },
-  // a right move in a drill from memory: what the panel shows of its idea, and whether it was just found
-  played(D, ni, first){ D.wn = null; if (!whyNot(ni)) return; const fresh = !!first && !D.tour && this.find(ni); D.wn = {i: ni, fresh};
-    if (fresh){ try { Sound.play('tick'); } catch(e){} if (S.trs) S.trs.ideas = (S.trs.ideas || 0) + 1; } }
-};
 
 /* Train: the tab that was Drill (the view keeps its old name, `drill`, as Home keeps `course`). Not a list of lines to
    pick from (that was sent back as an old copy of the Sandbox) but a place to work on your book:
@@ -14405,14 +14316,14 @@ const Train = {
   timeWords(t){ return t < 45 ? 'under a minute' : `about ${Math.max(1, Math.round(t / 60))} min`; },
   // how well a set of lines is known: one bar, the numbers in words beside it
   sayOf(t){ return [['solid', 'solid'], ['learn', 'learning'], ['slip', 'slipped'], ['new', 'new']].filter(([k]) => t[k]).map(([k, w]) => `${t[k]} ${w}`).join(' · '); },
-  // the records Train keeps, over the openings' list: the ideas found, the longest run, the perfect sessions, the crests
+  // the records Train keeps, over the openings' list: the longest run, the perfect sessions, the crests
   shelfHTML(){
-    const [f, n] = Wn.count(), g = this.rec(); let ops = 0, have = 0; const cr = {bronze: 0, silver: 0, gold: 0, master: 0};
+    const g = this.rec(); let ops = 0, have = 0; const cr = {bronze: 0, silver: 0, gold: 0, master: 0};
     for (const s of ['w', 'b']){ if (!BOOKS[s]) continue; const by = {}; for (const x of bookLines(s)) (by[x.ch] = by[x.ch] || []).push(x.id);
       for (const ch in by){ ops++; const T = this.tier(this.tally(by[ch])); if (T){ cr[T[1]]++; have++; } } }
     const best = cr.master ? 'master' : cr.gold ? 'gold' : cr.silver ? 'silver' : cr.bronze ? 'bronze' : 'none';
     const tile = (cls, pic, num, word) => `<span class="trnsh ${cls}"><i aria-hidden="true">${pic}<\/i><span><b class="tnum">${num}<\/b><em>${word}<\/em><\/span><\/span>`;
-    return `<div class="trnshelf" role="group" aria-label="Your Train records">${n ? tile('idea', PIC.idea, `${f}<small>/ ${n}<\/small>`, 'ideas found') : ''}${tile('run', FLAME, g.c || 0, 'right moves in a row, your best')}${tile('star', TR_STAR, g.p || 0, g.p === 1 ? 'perfect session' : 'perfect sessions')}${tile('crest', `<span class="trncrest t-${best}">${TR_CREST}<\/span>`, `${have}<small>/ ${ops}<\/small>`, 'openings with a crest')}<\/div>`;
+    return `<div class="trnshelf" role="group" aria-label="Your Train records">${tile('run', FLAME, g.c || 0, 'right moves in a row, your best')}${tile('star', TR_STAR, g.p || 0, g.p === 1 ? 'perfect session' : 'perfect sessions')}${tile('crest', `<span class="trncrest t-${best}">${TR_CREST}<\/span>`, `${have}<small>/ ${ops}<\/small>`, 'openings with a crest')}<\/div>`;
   },
   meterHTML(t, words){
     const seg = [['solid', 'solid'], ['learn', 'learning'], ['slip', 'slipped'], ['new', 'new']].filter(([k]) => t[k]);
@@ -14468,8 +14379,7 @@ const Train = {
     return withBook(s, () => {
       const lines = bookLines(s), rows = DATA.chapters.map(Ch => { const ids = lines.filter(x => x.ch === Ch.id).map(x => x.id); if (!ids.length || !(Ch.roots || []).length) return '';
         const t = this.tally(ids), h = W && W.hot.get(s + ':' + Ch.id);
-        const [wf, wn] = Wn.of(ids);
-        return `<button type="button" class="trnrow ${h ? 'hot' : ''}" data-trch="${s}:${Ch.id}">${h ? `<span class="trnhot"><b>Train this<\/b>${esc(h.why)}<\/span>` : ''}<span class="trnn">${this.crestHTML(t)}<b>${esc(Ch.name)}<\/b>${(T => T ? `<span class="trntier t-${T[1]}">${T[2]}<\/span>` : '')(this.tier(t))}${t.due ? `<i class="due now">${t.due} due<\/i>` : ''}<i class="trnchev" aria-hidden="true">›<\/i><\/span>${this.meterHTML(t)}<span class="trnfoot"><span class="trnsay">${this.sayOf(t)}<\/span>${Wn.meterHTML(wf, wn, 'w')}<\/span><\/button>`; }).join('');
+        return `<button type="button" class="trnrow ${h ? 'hot' : ''}" data-trch="${s}:${Ch.id}">${h ? `<span class="trnhot"><b>Train this<\/b>${esc(h.why)}<\/span>` : ''}<span class="trnn">${this.crestHTML(t)}<b>${esc(Ch.name)}<\/b>${(T => T ? `<span class="trntier t-${T[1]}">${T[2]}<\/span>` : '')(this.tier(t))}${t.due ? `<i class="due now">${t.due} due<\/i>` : ''}<i class="trnchev" aria-hidden="true">›<\/i><\/span>${this.meterHTML(t)}<span class="trnfoot"><span class="trnsay">${this.sayOf(t)}<\/span><\/span><\/button>`; }).join('');
       const off = Lines.dark(s).length;
       return rows || off ? `<div class="trnbook" data-bk="${s}">${colHead(s)}${rows}${off ? `<button type="button" class="trnoff" data-book="drill">${plural(off, 'opening')} off<\/button>` : ''}<\/div>` : '';
     });
@@ -14527,11 +14437,11 @@ const Train = {
         <div class="controls"><button class="ctl" id="trTop" aria-label="The opening's first position" data-key="Home" ${at === root ? 'disabled' : ''}>${ICO.first}<\/button><button class="ctl" id="trBk" aria-label="Back up the tree" data-key="←" ${at === root ? 'disabled' : ''}>${ICO.prev}<\/button><\/div><\/div>
       <div class="ccol">
         <div class="dpanel trnhere">${opnHTML(name) || `<h3>${esc(Ch ? Ch.name : '')}<\/h3>`}
-          ${ids.length ? `<div class="trnfrom"><p class="trnfh"><b>${plural(ids.length, 'line')} from here<\/b>${t.due ? `<i class="due now">${t.due} due<\/i>` : ''}${(w => Wn.meterHTML(w[0], w[1]))(Wn.of(ids))}<\/p>${this.meterHTML(t, true)}
+          ${ids.length ? `<div class="trnfrom"><p class="trnfh"><b>${plural(ids.length, 'line')} from here<\/b>${t.due ? `<i class="due now">${t.due} due<\/i>` : ''}<\/p>${this.meterHTML(t, true)}
             <div class="lesson-actions">${wait ? `<button class="btn primary" id="trCont" data-key="${wait.key}">Carry on · branch ${wait.k + 1} of ${wait.ids.length}<\/button><button class="btn" id="trTest">Start again<\/button>` : '<button class="btn primary" id="trTest">Train from here<\/button>'}<\/div>
             ${many ? `<p class="trnnote">The ${TR_MAX} that need it most, in the tree's order.<\/p>` : ''}<\/div>`
             : (linesByNode.get(at) || []).some(id => DATA.drillAllSet.has(id)) ? `<div class="trnfrom"><p class="trnfh"><b>Switched off<\/b><\/p><div class="lesson-actions"><button class="btn" data-book="drill">Your book<\/button><\/div><\/div>` : ''}<\/div>
-        ${mv !== undefined ? `<div class="trnmine"><p class="kicker">Your book here<\/p><p class="trnmv">${pieceIcon(N[mv].pc, N[mv].w === 1)}<b>${esc(N[mv].l)}<\/b><\/p>${say ? `<p class="trnsay2">${esc(say)}<\/p>` : ''}${Wn.html(mv)}<\/div>` : ''}
+        ${mv !== undefined ? `<div class="trnmine"><p class="kicker">Your book here<\/p><p class="trnmv">${pieceIcon(N[mv].pc, N[mv].w === 1)}<b>${esc(N[mv].l)}<\/b><\/p>${say ? `<p class="trnsay2">${esc(say)}<\/p>` : ''}<\/div>` : ''}
         ${reps.length ? `<div class="trnreps"><p class="kicker">${mv !== undefined ? `Then ${OPP} plays` : `${OPP} plays`}<\/p>${reps.map(rep).join('')}<\/div>` : ''}
         ${end ? `<div class="dpanel"><p class="trnend">Your book ends here.<\/p><\/div>${planCardHTML(pl)}` : ''}
         ${timeline}
@@ -14598,7 +14508,7 @@ const Train = {
     if (o.from === 'tree') S.tr = {s: o.s, at: o.spot, ch: (S.tr && S.tr.ch) || (this.chapterAt(o.spot) || {}).id || null}; else S.tr = null;
     const path = this.pathOf(o.s, o.spot);
     S.trs = {key: o.s + ':' + this.hash(path + '|' + o.ids.join(',')), s: o.s, spot: o.spot, path, ids: o.ids.slice(), k: 0, res: {}, out: [], back: {}, from: o.from || 'home', title: o.title || '', rv: o.rv || null, r0: Rating.now().o, t0: Date.now()};
-    S.trs.tier0 = this.tiersNow(o.s, [...this.chaptersOf(o.ids).keys()]); S.trs.i0 = Wn.count()[0];
+    S.trs.tier0 = this.tiersNow(o.s, [...this.chaptersOf(o.ids).keys()]);
     this.run();
   },
   run(){
@@ -14635,7 +14545,6 @@ const Train = {
     if (perfect){ g.p = (g.p || 0) + 1; T.perfect = true; }
     const now = this.tiersNow(T.s, Object.keys(T.tier0 || {})), rank = x => ['', 'bronze', 'silver', 'gold', 'master'].indexOf(x || '');
     T.up = Object.keys(now).filter(ch => rank(now[ch]) > rank((T.tier0 || {})[ch])).map(ch => [ch, now[ch]]);
-    T.found = Math.max(0, Wn.count()[0] - (T.i0 || 0));
   },
   again(){ this.run(); },
   // a new session on the branches that slipped
@@ -14665,7 +14574,7 @@ const Train = {
     if (e.s !== SIDE) useSide(e.s);
     S.tr = e.from === 'tree' ? {s: e.s, at: e.spot, ch: (this.chapterAt(e.spot) || {}).id || null} : null;
     S.trs = {key, s: e.s, spot: e.spot, path: e.path, ids: e.ids.slice(), k: e.k, res: e.res || {}, out: e.out || [], back: e.back || {}, from: e.from, title: e.title, rv: e.rv, r0: Rating.now().o, t0: e.t0, combo: 0, best: e.best || 0, st: e.st || {}};
-    S.trs.tier0 = this.tiersNow(e.s, [...withBook(e.s, () => this.chaptersOf(e.ids)).keys()]); S.trs.i0 = Wn.count()[0];
+    S.trs.tier0 = this.tiersNow(e.s, [...withBook(e.s, () => this.chaptersOf(e.ids)).keys()]);
     this.run();
   },
   // a session left half-way, given up from its card
@@ -14677,7 +14586,7 @@ const Train = {
     const m = D.taught, nx = N[m], why = sayAfter(walkNote(moveWhy(m, 1)[0], 2), nx.l);
     const face = typeof knightSVG === 'function' && SET.coach ? `<span class="cnface">${knightSVG('think')}<\/span>` : '';
     return `<div class="coachnote gcoach trnteach" role="status">${face}<div class="cntx"><p class="kicker">${D.teach.get(m) === 'slip' ? 'You slip here' : 'A new move'}<\/p>
-      <p class="gmove">${pieceIcon(nx.pc, nx.w === 1)}${esc(nx.l)}<\/p>${why ? `<p class="gwhy">${esc(why)}<\/p>` : ''}${Wn.html(m, {quiet: true, cls: 'in'})}${D.flash && !D.flash.ok && D.msg ? `<p class="gwarn">${esc(D.msg)}<\/p>` : ''}<\/div><\/div>`;
+      <p class="gmove">${pieceIcon(nx.pc, nx.w === 1)}${esc(nx.l)}<\/p>${why ? `<p class="gwhy">${esc(why)}<\/p>` : ''}${D.flash && !D.flash.ok && D.msg ? `<p class="gwarn">${esc(D.msg)}<\/p>` : ''}<\/div><\/div>`;
   },
   panelHTML(D){
     const T = S.trs, id = D.id, n = LINES[id].n, of = T.ids.length, k = Math.min(T.k, of - 1);
@@ -14699,17 +14608,16 @@ const Train = {
     }
     if (D.taught !== null && D.taught !== undefined) return `<div class="dpanel wpanel">${head}${this.teachHTML(D)}${D.feed && D.feed.length > 1 ? `<p class="feedback">${D.feed[1]}<\/p>` : ''}<\/div>`;
     return `<div class="dpanel wpanel">${head}<div class="status ${D.busy ? 'wait' : ''} ${D.tries ? 'bad' : ''}"><span class="bub"><\/span>Your move<\/div>
-      ${D.why ? Why.html(D.why) : `<p class="feedback">${D.msg || (D.feed && D.feed.length ? D.feed.join('') : '&nbsp;')}<\/p>${Wn.drill(D)}`}<\/div>`;
+      ${D.why ? Why.html(D.why) : `<p class="feedback">${D.msg || (D.feed && D.feed.length ? D.feed.join('') : '&nbsp;')}<\/p>`}<\/div>`;
   },
   // the end of a session: how each branch went (the first time it counted), and the ones that slipped again
   sumHTML(){
     const T = S.trs, ids = [...new Set(T.ids)], bad = ids.filter(id => T.res[id] && T.res[id].first === false), ok = ids.length - bad.length;
     const dr = Rating.rated('o') ? Rating.now().o - (T.r0 || Rating.now().o) : 0;
     const st = T.st || {}, got = ids.reduce((a, id) => a + (st[id] || 0), 0), first = !T.summed && !reduced; T.summed = true;
-    // what the session was worth, a tile each, counted: its stars, its longest run, the ideas it found
+    // what the session was worth, a tile each, counted: its stars, its longest run
     const tiles = [`<span class="trnstat"><b class="tnum">${got}<small>/ ${ids.length * 3}<\/small><\/b><em>stars<\/em><\/span>`,
-      (T.best || 0) >= this.COMBO ? `<span class="trnstat${T.newBest ? ' best' : ''}"><b class="tnum">${T.best}<\/b><em>${T.newBest ? 'in a row · your best' : 'in a row'}<\/em><\/span>` : '',
-      T.found ? `<span class="trnstat idea"><b class="tnum">${T.found}<\/b><em>${T.found === 1 ? 'idea found' : 'ideas found'}<\/em><\/span>` : ''].join('');
+      (T.best || 0) >= this.COMBO ? `<span class="trnstat${T.newBest ? ' best' : ''}"><b class="tnum">${T.best}<\/b><em>${T.newBest ? 'in a row · your best' : 'in a row'}<\/em><\/span>` : ''].join('');
     const ups = (T.up || []).map(([ch, t]) => { const C = withBook(T.s, () => CHAPTERS[ch]), w = (this.TIERS.find(x => x[1] === t) || [])[2]; return C && w ? `<p class="trnup${first ? ' in' : ''}"><span class="trncrest t-${t}" aria-hidden="true">${TR_CREST}<\/span><span><b>${esc(C.name)}<\/b> is now ${w}<\/span><\/p>` : ''; }).join('');
     return `<div class="donebox ${bad.length ? 'bad' : ''} trnsum${T.perfect ? ' perfect' : ''}"><h4>${T.perfect ? 'Perfect session' : `${ok} of ${ids.length} clean`}<\/h4>
       <div class="trnstats${first ? ' in' : ''}">${tiles}<\/div>${ups}${dr ? `<p class="trnrt">Opening rating <b class="tnum">${Rating.fmt(Rating.now().o)}<\/b> ${Rating.deltaHTML(dr)}<\/p>` : ''}
@@ -16696,7 +16604,7 @@ const Qz = {
       <h3>Line ${k + 1} <small>of ${of}<\/small><\/h3>${name ? `<p class="wopn">${esc(name)}<\/p>` : ''}<div class="progressbar" aria-hidden="true"><i style="width:${Math.round((T.k + (over ? 1 : doneN / Math.max(1, mineN))) / of * 100)}%"><\/i><\/div>`;
     if (over){ const r = T.res[T.k] || {}; return `<div class="dpanel wpanel qzpanel">${head}<p class="qzres ${r.slips ? 'bad' : 'ok'}" role="status">${r.slips ? plural(r.slips, 'slip') : 'Clean'}<\/p><\/div>`; }
     return `<div class="dpanel wpanel qzpanel">${head}<div class="status ${D.busy ? 'wait' : ''} ${D.tries ? 'bad' : ''}"><span class="bub"><\/span>Your move<\/div>
-      ${D.why ? Why.html(D.why) : `<p class="feedback">${D.msg || (D.feed && D.feed.length ? D.feed.join('') : '&nbsp;')}<\/p>${Wn.drill(D)}`}<\/div>`;
+      ${D.why ? Why.html(D.why) : `<p class="feedback">${D.msg || (D.feed && D.feed.length ? D.feed.join('') : '&nbsp;')}<\/p>`}<\/div>`;
   },
   wirePanel(){ const ws = document.getElementById('whyShow'); if (ws) ws.onclick = () => Why.show(renderDrillPanel); },
   // the grade as a stamp: red, with a thick dark outline, in a ring

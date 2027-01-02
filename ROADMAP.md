@@ -104,6 +104,14 @@ Facts that shape the design:
 - **Next.** The house player's own question after the rook mate could be a short step of its own; a Train session could end with a position from its spot.
 
 
+## Phase 1.61: the ideas taken out (done, January 2)
+
+- **What came back.** *Not a big fan of the ideas collection, it feels very off for the training, and the ideas themselves are unhelpful.* What was meant by confusing moves was common tactics: how a Greek gift is set up and what to do when the king comes forward, the forks and discoveries in a position, and the easy ones fallen for in blitz.
+- **What went.** The card beside every move that leaves a capture alone, *Idea found*, the count for each opening and the book, its points and three badges, its tile on Train's shelf, its question in Help.
+- **What stayed.** The word on a right move in a drill is still its name and its reason. A capture the book leaves alone, tried in a drill, still gets its reason in the coach's word. Train's run, stars, crests and shelf.
+- **Also.** The README's top (its links, its grid of what the app does, its count of suites) had stopped before Your book, Quizzes, Analysis, Mini games and the Sandbox's stage; it has them now, and the count of suites is checked by the build.
+- **Next.** Tactics in the openings themselves, and Train made less repetitive.
+
 ## Phase 1.60: Mini games and the Sandbox open on a stage (done, December 31)
 
 - **What was asked.** The way into the Mini games tab and the Sandbox *the same style of magnitude* as the Quizzes' first screens: not the same thing, since two colours on a slant and a report card would make no sense there, but what fits each tab.

@@ -846,23 +846,14 @@ with sync_playwright() as p:
         q.evaluate("document.getElementById('qzPaper').dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}))"); q.wait_for_timeout(1900); q.evaluate('document.fonts.ready'); three.append(snap(q))
         phones_png(three, 'quiz-phone.png', 1600)
         c.close()
-        # Why not the obvious move (whynot.png: the Queen's Gambit Accepted from memory, just after the knight came out, its
-        # idea found) and Train's game (train-game.png: the end of a session over four known lines, one slip)
+        # Train's game (train-game.png: the end of a session over four known lines, one slip)
         c = b.new_context(viewport={'width': 1280, 'height': 800}, device_scale_factor=2); local_fonts(c)
-        q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(app + '#course'); q.wait_for_function("typeof Wn !== 'undefined' && typeof COURSE !== 'undefined'"); q.wait_for_timeout(700)
+        q = c.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.goto(app + '#course'); q.wait_for_function("typeof Train !== 'undefined' && typeof COURSE !== 'undefined'"); q.wait_for_timeout(700)
         q.evaluate("""(() => { const now = Date.now(), D = 864e5; if (packOf('whiteQG') !== 'qg') setPack('whiteQG', 'qg');
           const ch = BOOKS.w.chapters[0].id; bookLines('w').filter(x => x.ch === ch).forEach((x, k) => Prog.d.lines[x.id] = {box: 1 + (k % 2), seen: 3, clean: 3, last: now - 2 * D, due: now - 1, g: [100, 100, 100], v: VER[x.id] || 1});
-          Prog.d.wn = {}; delete Prog.d.tg; Prog.d.lvl = 99; Prog.save(); Badges.queue = []; ['course', 'drill'].forEach(k => Coach.mark('tab-' + k)); Coach.mark('train'); Coach.mark('train-tree'); Coach.hush(); })()""")
-        q.reload(); q.wait_for_function("typeof Wn !== 'undefined' && typeof COURSE !== 'undefined'"); q.wait_for_timeout(700)
+          delete Prog.d.tg; Prog.d.lvl = 99; Prog.save(); Badges.queue = []; ['course', 'drill'].forEach(k => Coach.mark('tab-' + k)); Coach.mark('train'); Coach.mark('train-tree'); Coach.hush(); })()""")
+        q.reload(); q.wait_for_function("typeof Train !== 'undefined' && typeof COURSE !== 'undefined'"); q.wait_for_timeout(700)
         free = "S.drill && !S.drill.busy && !S.drill.intro && S.drill.state === 'play'"
-        qi = q.evaluate("(() => { useSide('w'); return N.findIndex(x => x.u === 'g1f3' && x.wn && x.wn.t === 'f1c4' && x.wn.g < 9 && N[x.p].u === 'e7e6'); })()")
-        lid = q.evaluate(f"(linesByNode.get({qi}) || []).find(id => DATA.drillAllSet.has(id))"); q.evaluate(f"startDrillLine('{lid}')"); q.wait_for_function(free, timeout=9000)
-        while True:
-            at = q.evaluate("LINES[S.drill.id].n[S.drill.i + 1]"); u = q.evaluate("expectedMove()[0]"); q.evaluate(f"tryMove('{u[:2]}', '{u[2:4]}')")
-            if at == qi: break
-            q.wait_for_timeout(200); q.wait_for_function(free, timeout=9000)
-        q.wait_for_timeout(700); q.evaluate("Coach.hush(); document.querySelectorAll('.xpf').forEach(e => e.remove())"); settle(q, 300); save(q.screenshot(), 'whynot.png')
-        q.evaluate("S.drill = S.drillState = null; Prog.d.wn = {}; Prog.save()")
         q.evaluate("""(() => { useSide('w'); const ch = BOOKS.w.chapters[0].id, ids = bookLines('w').filter(x => x.ch === ch).map(x => x.id).sort((a, b) => LINES[b].n.length - LINES[a].n.length || (a < b ? -1 : 1)).slice(0, 4);
           Train.start({s: 'w', spot: Train.meet(ids), ids, from: 'home', title: 'The Italian'}); })()""")
         k = 0

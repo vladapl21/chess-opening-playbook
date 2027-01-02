@@ -202,10 +202,10 @@ with sync_playwright() as p:
     bp.evaluate("Prog.d.qz['q:w:x:1'] = [92, 1, 1700000010000, 92]; Prog.d.qz['q:w:y:1'] = [60, 1, 1700000010000, 60]; Prog.save()"); bp.wait_for_timeout(1200)
     got = a.evaluate("[Prog.d.qz['q:w:x:1'], Prog.d.qz['q:w:y:1'], Object.keys(Prog.d.qz).length]"); assert got == [[92, 2, 1700000010000, 92], [60, 1, 1700000010000, 60], 3] and stored()['qz']['q:w:x:1'][0] == 92, ('the better mark, the higher count, the newer sitting', got)
     # ---- the ideas found and Train's own records: found on either copy is found (the earlier time), the higher of each record
-    a.evaluate("Prog.d.wn = {aaa: 1700000011000, bbb: 1700000012000}; Prog.d.tg = {c: 14, n: 3, p: 1, at: 1700000012000}; Prog.save()"); a.wait_for_timeout(1200)
-    got = bp.evaluate("[Prog.d.wn, Prog.d.tg, wnXP(Prog.d), tgXP(Prog.d)]"); print('ideas and Train records on the other device:', got); assert got == [{'aaa': 1700000011000, 'bbb': 1700000012000}, {'c': 14, 'n': 3, 'p': 1, 'at': 1700000012000}, 6, 10], got
-    bp.evaluate("Prog.d.wn.aaa = 1700000010000; Prog.d.wn.ccc = 1700000013000; Prog.d.tg = {c: 9, n: 5, p: 2, at: 1700000013000}; Prog.save()"); bp.wait_for_timeout(1200)
-    got = a.evaluate("[Prog.d.wn, Prog.d.tg]"); assert got == [{'aaa': 1700000010000, 'bbb': 1700000012000, 'ccc': 1700000013000}, {'c': 14, 'n': 5, 'p': 2, 'at': 1700000013000}] and stored()['tg']['c'] == 14 and len(stored()['wn']) == 3, ('found on either is found, the earlier time; the higher of each record', got)
+    a.evaluate("Prog.d.tg = {c: 14, n: 3, p: 1, at: 1700000012000}; Prog.save()"); a.wait_for_timeout(1200)
+    got = bp.evaluate("[Prog.d.tg, tgXP(Prog.d)]"); print('Train records on the other device:', got); assert got == [{'c': 14, 'n': 3, 'p': 1, 'at': 1700000012000}, 10], got
+    bp.evaluate("Prog.d.tg = {c: 9, n: 5, p: 2, at: 1700000013000}; Prog.save()"); bp.wait_for_timeout(1200)
+    got = a.evaluate("Prog.d.tg"); assert got == {'c': 14, 'n': 5, 'p': 2, 'at': 1700000013000} and stored()['tg']['c'] == 14, ('the higher of each record', got)
     # ---- the Sandbox's run of clean games: the newest copy stands on both devices, and the best run is the higher
     bp.evaluate("Prog.d.sb = Object.assign({games: 0, clean: 0, slips: 0, seen: {}}, Prog.d.sb, {run: [4, 1700000004000], best: 4}); Prog.save()"); bp.wait_for_timeout(1200)
     assert a.evaluate("[Prog.d.sb.run, Prog.d.sb.best]") == [[4, 1700000004000], 4]

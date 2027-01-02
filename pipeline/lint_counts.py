@@ -60,12 +60,9 @@ def shop():
     return dict(shelf=shelf, priced=len(priced), badge=sum(1 for r in priced if 'needs:' in r))
 
 
-def whynot():
-    """The moves that leave a capture alone, by what the page says of each (app/whynot.js: the book's move mates,
-    taking costs something, taking is fine too)."""
-    W = json.loads((ROOT / 'data' / 'whynot.json').read_text()); es = [e for s in ('w', 'b') for e in W[s].values()]
-    mate = [e for e in es if 'm' in e and e['m'] <= 4]; rest = [e for e in es if not ('m' in e and e['m'] <= 4)]
-    return dict(all=len(es), mate=len(mate), cost=sum(1 for e in rest if e['g'] >= 9), fine=sum(1 for e in rest if e['g'] < 9))
+def suites():
+    """The browser suites (tests/e2e_*.py): the README's badge counts them."""
+    return len(list((ROOT / 'tests').glob('e2e_*.py')))
 
 
 def numbers():
@@ -92,7 +89,7 @@ def numbers():
                 skill=len(skill), threats=positions(skill['threats']), finish=positions(skill['finish']), endings=positions(skill['endings']),
                 deep=len(deep), parts=len(parts), deep_games=sum(len(p.get('lines') or []) for p in parts),
                 lib={s: (len(BOOK[s]['chapters']), len(BOOK[s]['lessons']), len(BOOK[s]['lines'])) for s in BOOK},
-                all_units=len(units), all_deep=len(COURSE['deep']), systems=systems, shop=shop(), whynot=whynot())
+                all_units=len(units), all_deep=len(COURSE['deep']), systems=systems, shop=shop(), suites=suites())
 
 
 WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen',
@@ -129,10 +126,7 @@ def expected(n):
          [*W, *B, n['all_units'], n['all_deep']]),
         ('the daily shop', r'(\d+) pieces a day \(two hats, two colours, one pair of glasses, one thing for the neck\) out of (\d+)', [n['shop']['shelf'], n['shop']['priced']]),
         ('pieces behind a badge', r'(\w+) pieces need a badge first', [word(n['shop']['badge'])]),
-        ('moves that leave a capture alone', r'There are (\d+) such positions', [n['whynot']['all']]),
-        ('captures that would cost something', r'\*\*Taking would cost something\*\* \((\d+) of them\)', [n['whynot']['cost']]),
-        ('captures that are fine too', r'\*\*Taking is fine too\*\* \((\d+)\)', [n['whynot']['fine']]),
-        ("moves that mate instead", r"\*\*The book's move is mate\*\*, or forces it \((\d+)\)", [n['whynot']['mate']]),
+        ('browser suites', r'browser%20tests-(\d+)%20suites', [n['suites']]),
     ]
 
 
