@@ -320,6 +320,20 @@
   .qzpaper{padding:40px 16px 16px 30px} .qzpaper h3{font-size:22px}
   .qzrows{max-height:min(27vh,224px)} .qzsum{padding-right:108px;min-height:100px} .qzstamp{width:108px;height:108px;margin-top:-54px;right:-6px}
   .qzacts .btn{min-height:46px}
+  /* Train on a phone. The page: the rating and today's five are a row each, so the spots for you are on the first screen.
+     An opening's tree: the one action sits beside the steps under the board, and the panel leads with the lines from
+     here. A session: the panel leads with what was just said (the branch's name is the bar's own). */
+  .trntop{display:contents} .trnpage > .tacseg{order:-3} .trnpage .trnhcell{order:-2} .trnpage > .trnbk{order:-1}      /* the spot to train, then Your book, then today's five and the rating */
+  .trnpage{gap:14px} .trnside > .rcard{padding:10px 14px} .trnside > .rcard .kicker{margin:0} .trnside{gap:10px}
+  .trncard.trnhero{grid-template-columns:minmax(0,36%) minmax(0,1fr);gap:14px;padding:14px} .trnhero .trnt{font-size:23px} .trnhero .trnwhy{font-size:14px} .trnhero .thumb{box-shadow:5px 5px 0 var(--kn-sh)} .trnhbtn{min-height:44px;font-size:15.5px;padding:8px 18px}
+  .trnside > .today{padding:12px 14px} .trnside > .today .tside{display:none} .trnside > .today .tring{width:52px;height:52px} .trnside > .today .tring i{width:42px;height:42px} .trnside > .today .tring b{font-size:18px} .trnside > .today .tring small{font-size:9.5px}
+  .trnside > .today .tmain > .kicker{display:none} .trnside > .today .lesson-actions{margin:0} .trnside > .today .lesson-actions .btn{width:100%}
+  .trntree .controls{display:grid;grid-template-columns:44px 44px minmax(0,1fr);gap:8px;align-items:center;margin:8px 0 2px} .trntree .controls .ctl{width:44px}
+  .trncta{display:inline-flex;min-height:44px;width:100%;justify-content:center}
+  .trntree .trnfrom .lesson-actions{display:none} .trntree .trnhere .oname{font-size:21px} .trntree .trnhere{padding:12px 14px;gap:9px}
+  html.inplay .wpanel > h3,html.inplay .wpanel > .progressbar{display:none} html.inplay .wpanel > .wopn{order:3;margin:0;font-size:12.5px}
+  html.inplay .wpanel > .trnhead{order:2} html.inplay .wpanel > :is(.feedback,.status,.trnteach,.trnflow,.wycard,.tacplate,.taccv){order:1}
+  html.inplay .wpanel > .status{display:none}
 }
 @keyframes qzint{from{translate:0 -5%;opacity:0}} @keyframes qzinu{from{translate:0 5%;opacity:0}}
 @media (max-width:360px){

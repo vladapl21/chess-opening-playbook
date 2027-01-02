@@ -1,0 +1,103 @@
+/* Tactics (app/tactics.js): Train's other half. Two colours carry it: yours (a shot they hand you) and theirs (a trap
+   you could walk into). The page's top is the next position itself, on the ground of its colour; the rest is quiet. */
+:root{--tac-g1:#0E6148;--tac-g2:#08382B;--tac-r1:#A3362B;--tac-r2:#631E18;--tac-o1:#8A5A0B;--tac-o2:#4E3206;--tac-ink:#FFFFFF;--tac-dim:rgba(255,255,255,.8);--tac-rim:rgba(255,255,255,.28);--tac-sh:rgba(6,18,13,.42)}
+.tacseg .gseg{margin:0}
+.tacpage{gap:22px}
+/* the next position: its board beside what just happened, in the display face */
+.tachero{display:grid;grid-template-columns:minmax(150px,280px) minmax(0,1fr);gap:clamp(16px,3vw,34px);align-items:center;padding:clamp(16px,2.6vw,28px);border-radius:var(--r-4);color:var(--tac-ink);
+  background:linear-gradient(135deg,var(--tac-g1),var(--tac-g2));overflow:hidden;position:relative;isolation:isolate}
+.tachero:has(.tactease.trap){background:linear-gradient(135deg,var(--tac-r1),var(--tac-r2))}
+.tachero::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.1;background:repeating-linear-gradient(90deg,var(--tac-ink) 0 1px,transparent 1px 12.5%),repeating-linear-gradient(0deg,var(--tac-ink) 0 1px,transparent 1px 12.5%);
+  mask-image:linear-gradient(100deg,transparent 30%,#000);-webkit-mask-image:linear-gradient(100deg,transparent 30%,#000)}
+.tactease{min-width:0} .tacboard{border-radius:8px;overflow:hidden;box-shadow:10px 10px 0 var(--tac-sh);aspect-ratio:1}
+.tacboard svg{display:block;width:100%;height:auto}
+.tacheroX{display:grid;gap:12px;min-width:0;align-content:center}
+.tach{margin:0;font:700 clamp(26px,3.5vw,46px)/1.02 var(--f-display);letter-spacing:.005em;text-wrap:balance}
+.tacsubh{margin:0;font-size:15px;line-height:1.45;color:var(--tac-dim);max-width:52ch}
+.tachero .lesson-actions{margin:6px 0 0;gap:10px}
+.tachero .btn.primary{background:var(--tac-ink);color:var(--tac-g2);box-shadow:none} .tachero:has(.tactease.trap) .btn.primary{color:var(--tac-r2)}
+.tacbzgo{background:none;color:var(--tac-ink);box-shadow:inset 0 0 0 2px var(--tac-rim);gap:10px}
+.tacbzgo .tacbzt{font:700 19px/1 var(--f-body);font-variant-numeric:tabular-nums;padding:5px 8px;border-radius:var(--r-1);background:var(--tac-rim)}
+.tacbzgo small{font-size:12.5px;font-weight:600;color:var(--tac-dim)}
+@media (hover:hover){ .tacbzgo:hover{box-shadow:inset 0 0 0 2px var(--tac-ink)} .tackindb:hover,.tacgift:hover{border-color:var(--accent)} }
+/* yours and theirs, counted */
+.tactwo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tacside{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r-3);background:var(--surface);border-top:4px solid var(--accent)}
+.tacside.trap{border-top-color:var(--rosso)}
+.tacsn{margin:0;display:flex;align-items:baseline;gap:5px} .tacsn b{font:700 40px/1 var(--f-display)} .tacsn span{font-size:13px;color:var(--muted)}
+.tacsl{margin:0;font-size:13px;line-height:1.35;color:var(--muted)} .tacsl b{display:block;font-size:15px;font-weight:650;color:var(--ink)}
+.tacside .tacmeter{grid-column:1 / -1;margin-top:6px}
+.tacside.trap .tacmeter .m-solid{background:var(--rosso)} .tacmeter .m-slip{background:var(--oro)}
+/* the pattern's card */
+.tacgift{display:grid;grid-template-columns:minmax(96px,150px) minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 14px 12px 12px;border:1px solid var(--line);border-radius:var(--r-3);background:var(--surface);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:border-color .12s ease}
+.tacgift:active,.tackindb:active{transform:scale(.99)}
+.tacgb{display:block;border-radius:var(--r-1);overflow:hidden} .tacgb svg{display:block;width:100%;height:auto}
+.tacgx{display:grid;gap:6px;min-width:0} .tacgt{font:700 24px/1.05 var(--f-display)} .tacgw{font-size:14px;line-height:1.4;color:var(--muted)}
+.tacgbr{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.tacgbr i{font-style:normal;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.tacgbr i.tgsome{background:var(--oro-soft);color:var(--oro)} .tacgbr i.tgall{background:var(--accent-soft);color:var(--accent)}
+/* a kind to pick */
+.tackinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:8px}
+.tackindb{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:8px 14px;border:1px solid var(--line);border-radius:var(--r-2);background:var(--surface);color:var(--ink);font:inherit;font-size:14.5px;text-align:left;cursor:pointer;transition:border-color .12s ease}
+.tackindb b{font-weight:650} .tackindb span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tacop .tacmeter{margin:0}
+/* the pattern's own page */
+.tacgpage{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start}
+.tacgboard{border-radius:8px;overflow:hidden;max-width:520px} .tacgboard svg{display:block;width:100%;height:auto}
+.tacgcap{margin:8px 0 0;font-size:13px;color:var(--muted)}
+.tacgtext{display:grid;gap:22px;min-width:0} .tacgtext .tach{color:var(--ink);font-size:clamp(30px,3.6vw,48px)} .tacgtext .tacsubh{color:var(--muted);font-size:16px}
+.taccheck{margin:0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:tck}
+.taccheck li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;font-size:15px;line-height:1.4;counter-increment:tck}
+.taccheck li::before{content:counter(tck);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:13px}
+.tacbrs{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.tacbr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-2);background:var(--surface)}
+.tacbrx{display:grid;gap:5px;min-width:0} .tacbrx b{font-size:16px;font-weight:650} .tacbrx p{margin:0;font-size:14px;line-height:1.4;color:var(--ink)} .tacbrx small{font-size:12.5px;color:var(--muted)}
+.tacworks{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;border-radius:var(--r-2);background:var(--surface-2)} .tacworks p{margin:0;font-size:14px;line-height:1.4}
+@media (min-width:981px){ .tacgpage{grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:34px} .tacgcol{position:sticky;top:calc(var(--crumb,56px) + 12px)} }
+/* the panel beside the board */
+.tacp{gap:12px}
+.tachead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap} .tachead .kicker{margin:0}
+.tacdots{display:flex;flex-wrap:wrap;gap:4px} .tacdots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.tacdots i.ok{background:var(--accent)} .tacdots i.miss{background:var(--oro)} .tacdots i.shown{background:var(--rosso)} .tacdots i.cur{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)}
+.tacplate{display:grid;gap:8px;padding:14px;border-radius:var(--r-2);color:var(--tac-ink);background:linear-gradient(135deg,var(--tac-g1),var(--tac-g2))}
+.tacplate.trap{background:linear-gradient(135deg,var(--tac-r1),var(--tac-r2))} .tacplate.gift{background:linear-gradient(135deg,var(--tac-o1),var(--tac-o2))}
+.tactag{justify-self:start;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--tac-rim)}
+.tacask{margin:0;font-size:15px;line-height:1.4;color:var(--tac-dim)} .tacask b{display:block;font:700 22px/1.12 var(--f-display);color:var(--tac-ink);margin-bottom:3px;text-wrap:balance}
+.tacwhere{margin:-4px 0 0;font-size:13px;color:var(--muted)}
+.tacdone h4{margin:0} .tackind,.tacidea,.tacmeta,.tacrule{margin:0;font-size:14.5px;line-height:1.45} .tacmeta{font-size:13px;color:var(--muted)}
+.tacyn{display:grid;grid-template-columns:1fr 1fr;gap:10px} .tacyn .btn{width:100%}
+.tacyes{background:var(--accent);color:var(--accent-ink)} .tacno{background:var(--surface-2);color:var(--ink)}
+.tacverdict{display:grid;gap:4px;padding:12px 14px;border-radius:var(--r-2);background:var(--accent-soft)} .tacverdict.bad{background:var(--rosso-soft)} .tacverdict h4,.tacverdict p{margin:0} .tacverdict p{font-size:14.5px;line-height:1.45}
+/* the blitz: the clock, the strikes and the count ride in the bar */
+.upbar:has(> .tacbz){display:flex;align-items:center;gap:10px} .upbar:has(> .tacbz) .btn.up{flex:1 1 auto;width:auto;min-width:0}
+.tacbz{display:flex;align-items:center;gap:10px;flex:none;padding:0 4px}
+.tacclock{font:700 26px/1 var(--f-body);font-variant-numeric:tabular-nums;min-width:3.1ch;text-align:right} .tacclock.low{color:var(--rosso)}
+.tacstr{display:flex;gap:4px} .tacstr i{width:12px;height:12px;border-radius:3px;background:var(--line);transform:rotate(45deg)} .tacstr i.x{background:var(--rosso)}
+.tacscore{display:grid;place-items:center;min-width:38px;height:38px;padding:0 8px;border-radius:var(--r-2);background:var(--accent);color:var(--accent-ink);font:700 19px/1 var(--f-body);font-variant-numeric:tabular-nums}
+/* a set's end */
+.tacsum{gap:14px} .tacbig{margin:0;font:700 30px/1.08 var(--f-display)} .tacbig b{font-size:1.5em} .tacsub{margin:-6px 0 0;color:var(--muted);font-size:14.5px} .tacstars{margin:-4px 0 0}
+.tacrows{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+.tacrow{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;align-items:center;padding:7px 2px;border-top:1px solid var(--line)}
+.tacrow b{display:block;font-size:14.5px;font-weight:650} .tacrow small{font-size:12.5px;color:var(--muted)}
+.tacr{width:12px;height:12px;border-radius:50%;background:var(--accent)} .tacrow.miss .tacr{background:var(--oro)} .tacrow.shown .tacr{background:var(--rosso)}
+@media (max-width:640px){
+  .tachero{grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:14px;padding:14px} .tachero .lesson-actions{grid-column:1 / -1} .tacheroX{display:contents} .tach{font-size:24px;align-self:center} .tacsubh{grid-column:1 / -1;font-size:14px}
+  .tacboard{box-shadow:6px 6px 0 var(--tac-sh)}
+  .tachero .lesson-actions{display:grid;grid-template-columns:1fr 1fr;margin:0} .tachero .lesson-actions .btn{width:100%;padding-inline:10px}
+  .tacbzgo small{display:none}
+  .tactwo{gap:8px} .tacside{padding:12px;grid-template-columns:minmax(0,1fr)} .tacsn b{font-size:32px} .tacsl{font-size:12.5px}
+  .tacgift{grid-template-columns:96px minmax(0,1fr);gap:12px} .tacgift > .trnchev{display:none} .tacgt{font-size:21px}
+  .tackinds{grid-template-columns:repeat(2,minmax(0,1fr))} .tackindb{padding-inline:12px;font-size:14px;min-width:0} .tackindb b{min-width:0;overflow-wrap:anywhere}
+  .tacbr{grid-template-columns:minmax(0,1fr)} .tacbr .btn{justify-self:start} .tacworks{grid-template-columns:minmax(0,1fr)} .tacworks .btn{justify-self:start}
+  .tacseg .gseg{display:flex} .tacseg .gseg button{flex:1}
+  .tacclock{font-size:22px} .tacscore{min-width:34px;height:34px;font-size:17px} .tacbz{gap:8px}
+  .tacask b{font-size:19px} .tacplate{padding:11px 12px;gap:6px}
+}
+/* the tactics at a spot of an opening's tree */
+.trnrep.tacrep{grid-template-columns:10px minmax(0,1fr) 14px} .tacrt{width:10px;height:28px;border-radius:3px;background:var(--accent)} .tacrep.trap .tacrt{background:var(--rosso)}
+.taccv .tackind,.taccv .tacmeta{margin:0}
+.tacwas{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:0;font-size:13px;color:var(--muted)}
+.tacwas .tactag{background:var(--tac-g1);color:var(--tac-ink)} .tacwas .tactag.trap{background:var(--tac-r1)} .tacwas .tactag.gift{background:var(--tac-o1)}
+/* the coach stands in the corner: the rows' buttons keep out of its way */
+@media (min-width:641px){ .tacgtext{padding-right:64px} }
+@media (max-width:350px){ .tackinds{grid-template-columns:minmax(0,1fr)} .tach{font-size:21px} }

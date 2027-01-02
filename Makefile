@@ -1,6 +1,6 @@
 PY ?= python3
 
-.PHONY: build test check shots tables4
+.PHONY: build test check shots tables4 tactics
 
 # Rebuild both books and the page (needs only python-chess while data/cache covers every position and every line end)
 build:
@@ -11,6 +11,11 @@ build:
 	$(PY) pipeline/build_endings.py
 	$(PY) pipeline/whynot.py
 	$(PY) pipeline/assemble.py
+
+# The tactics in the lines (data/tactics.json): the common mistakes on the way down them and what wins. Run it after a
+# change to the lines, then build again. Both engines where data/cache has nothing yet; about four minutes from the cache.
+tactics:
+	$(PY) pipeline/tactics.py
 
 # The exact tables for two pieces against a lone king (33 MB each, not committed). Only a changed step-by-step mate in
 # content/endings.py needs them: what the build works out with them is kept in data/cache/end_build_cache.json.
@@ -46,6 +51,7 @@ test: build
 	$(PY) tests/e2e_still.py
 	$(PY) tests/e2e_train.py
 	$(PY) tests/e2e_traingame.py
+	$(PY) tests/e2e_tactics.py
 	$(PY) tests/e2e_entry.py
 	$(PY) tests/e2e_help.py
 	$(PY) tests/e2e_board.py

@@ -127,6 +127,12 @@ def site_html(body, site=None):
     return head + body + tail
 
 
+def base36(n):
+    d = '0123456789abcdefghijklmnopqrstuvwxyz'; out = ''
+    while n: n, r = divmod(n, 36); out = d[r] + out
+    return out or '0'
+
+
 def main():
 
     syms = ''.join(f'<symbol id="p-{c}{k}" viewBox="0 0 45 45">{piece_svg_inner(c, k)}</symbol>' for c in 'wb' for k in 'kqrbnp')
@@ -147,6 +153,30 @@ def main():
                 _e = _wn[_s].get(f"{_N[_nd['p']]['f']} {'w' if _nd['w'] else 'b'} {_nd['u']}")
                 if _e: _nd['wn'] = dict(_e); _n += 1
         assert _n >= len(_wn[_s]), (_s, _n, len(_wn[_s]))
+    # the tactics in the lines (pipeline/tactics.py), each on the node of its position: found again by its moves, since a
+    # build renumbers the nodes. One whose moves the book no longer has is left out, with a note.
+    _tp = paths.DATA / 'tactics.json'
+    _tc = json.load(open(_tp)) if _tp.exists() else {'items': [], 'gifts': []}
+    _lost = 0
+    for _s, _D in (('w', W), ('b', B)):
+        _N = _D['nodes']; _out = []
+        for _x in _tc['items'] + _tc['gifts']:
+            if _x['s'] != _s: continue
+            _j = 0
+            for _u in _x['path'].split():
+                _j = next((c for c in (_N[_j].get('k') or []) if _N[c]['u'] == _u), None)
+                if _j is None: break
+            if _j is None: _lost += 1; continue
+            _id = base36(int(hashlib.sha256(f"{_s}|{_x['path']}|{_x['m']}|{' '.join(_x['sol'][:4]) if _x['k'] in ('gift', 'nogift') else ''}".encode()).hexdigest()[:11], 16))
+            _it = dict(i=_id, n=_j, k={'shot': 's', 'trap': 't', 'gift': 'g', 'nogift': 'x'}[_x['k']], l=' '.join(_x['sol']), r=_x.get('r', 0))
+            if _x.get('m'): _it['m'] = _x['m']
+            for _a, _b in (('t', 't'), ('g', 'g'), ('p', 'p'), ('br', 'b'), ('pc', 'pc'), ('bk', 'bk'), ('q', 'q')):
+                if _x.get(_a) is not None: _it[_b] = _x[_a]
+            if _x.get('alt'): _it['a'] = _x['alt']
+            _out.append(_it)
+        assert len({x['i'] for x in _out}) == len(_out), 'two tactics with one id'
+        _D['tac'] = _out
+    if _lost: print(f'  tactics: {_lost} left out (the book no longer has their moves): python3 pipeline/tactics.py')
     C = json.load(open(paths.BUILD / 'data_course.json'))
     # White book extras (the White data was built before the Black book existed)
     W['side'] = 'w'; W['oddsRoot'] = W['e4']
@@ -244,7 +274,7 @@ def main():
     assert body.count("/*__OPENINGS__*/''") == 1
     body = body.replace("/*__OPENINGS__*/''", dump(NAMES.page_table()))
     # the game analysis, the move explainer and the product shell (welcome, games in, choices, the coach, the tour) live in their own files
-    for mark, name in (('/*__INSIGHT__*/', 'insight.js'), ('/*__ANALYZE__*/', 'analyze.js'), ('/*__IDEAS__*/', 'ideas.js'), ('/*__WHY_JS__*/', 'why.js'), ('/*__PRODUCT_JS__*/', 'product.js'), ('/*__PRODUCT_CSS__*/', 'product.css'), ('/*__DASH_JS__*/', 'dash.js'), ('/*__DASH_CSS__*/', 'dash.css'), ('/*__HELP_JS__*/', 'help.js'), ('/*__HELP_CSS__*/', 'help.css'), ('/*__WHYNOT_JS__*/', 'whynot.js'), ('/*__TRAIN_JS__*/', 'train.js'), ('/*__TRAIN_CSS__*/', 'train.css'), ('/*__LINES_JS__*/', 'lines.js'), ('/*__LINES_CSS__*/', 'lines.css'), ('/*__RATING_JS__*/', 'rating.js'), ('/*__SOCIAL_CSS__*/', 'social.css'), ('/*__MINI_JS__*/', 'mini.js'), ('/*__MINI_CSS__*/', 'mini.css'), ('/*__SQUARES_JS__*/', 'squares.js'), ('/*__SQUARES_CSS__*/', 'squares.css'), ('/*__LAB_JS__*/', 'lab.js'), ('/*__LAB_CSS__*/', 'lab.css'), ('/*__QUIZ_JS__*/', 'quizzes.js'), ('/*__QUIZ_CSS__*/', 'quizzes.css'),
+    for mark, name in (('/*__INSIGHT__*/', 'insight.js'), ('/*__ANALYZE__*/', 'analyze.js'), ('/*__IDEAS__*/', 'ideas.js'), ('/*__WHY_JS__*/', 'why.js'), ('/*__PRODUCT_JS__*/', 'product.js'), ('/*__PRODUCT_CSS__*/', 'product.css'), ('/*__DASH_JS__*/', 'dash.js'), ('/*__DASH_CSS__*/', 'dash.css'), ('/*__HELP_JS__*/', 'help.js'), ('/*__HELP_CSS__*/', 'help.css'), ('/*__WHYNOT_JS__*/', 'whynot.js'), ('/*__TRAIN_JS__*/', 'train.js'), ('/*__TRAIN_CSS__*/', 'train.css'), ('/*__TACTICS_JS__*/', 'tactics.js'), ('/*__TACTICS_CSS__*/', 'tactics.css'), ('/*__LINES_JS__*/', 'lines.js'), ('/*__LINES_CSS__*/', 'lines.css'), ('/*__RATING_JS__*/', 'rating.js'), ('/*__SOCIAL_CSS__*/', 'social.css'), ('/*__MINI_JS__*/', 'mini.js'), ('/*__MINI_CSS__*/', 'mini.css'), ('/*__SQUARES_JS__*/', 'squares.js'), ('/*__SQUARES_CSS__*/', 'squares.css'), ('/*__LAB_JS__*/', 'lab.js'), ('/*__LAB_CSS__*/', 'lab.css'), ('/*__QUIZ_JS__*/', 'quizzes.js'), ('/*__QUIZ_CSS__*/', 'quizzes.css'),
                        ('/*__ENDINGS_JS__*/', 'endings.js'), ('/*__ENDINGS_CSS__*/', 'endings.css'), ('/*__DESK_CSS__*/', 'desk.css'), ('/*__PHONE_CSS__*/', 'phone.css')):
         assert body.count(mark) == 1, mark
         src = (paths.APP / name).read_text()

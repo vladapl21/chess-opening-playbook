@@ -769,6 +769,13 @@ const BADGES = [
   {id: 'tp10', did: 'Ten perfect Train sessions.', group: 'Train', name: 'Ten perfect', need: 'Finish ten Train sessions with every branch clean.', tier: 'gold', glyph: '10', n: x => x.tperf, at: 10},
   {id: 'tm1', did: 'A gold crest: four fifths of an opening solid.', group: 'Train', name: 'Gold crest', need: 'Make four fifths of an opening\'s lines solid.', tier: 'silver', glyph: 'star', n: x => x.tgold, at: 1},
   {id: 'tmm', did: 'An opening mastered: every line solid.', group: 'Train', name: 'Mastered', need: 'Make every line of an opening solid.', tier: 'gold', glyph: 'crown', n: x => x.tmast, at: 1},
+  {id: 'tk10', did: 'Ten tactics of your openings found at the first try.', group: 'Tactics', name: 'Sharp eye', need: 'Find ten tactics in your openings at the first try.', tier: 'bronze', glyph: '10', n: x => x.tacn, at: 10},
+  {id: 'tk50', did: 'Fifty tactics of your openings found.', group: 'Tactics', name: 'Tactician', need: 'Find fifty tactics in your openings at the first try.', tier: 'silver', glyph: '50', n: x => x.tacn, at: 50},
+  {id: 'tk150', did: 'A hundred and fifty tactics of your openings found.', group: 'Tactics', name: 'Nothing gets past', need: 'Find 150 tactics in your openings at the first try.', tier: 'gold', glyph: '150', n: x => x.tacn, at: 150},
+  {id: 'tt25', did: 'Twenty-five traps in your lines seen through.', group: 'Tactics', name: 'Trap-proof', need: 'See through 25 traps in your own lines.', tier: 'silver', glyph: '25', n: x => x.tact, at: 25},
+  {id: 'tz10', did: 'Ten found in one blitz.', group: 'Tactics', name: 'Quick hands', need: 'Find ten in one tactics blitz.', tier: 'bronze', glyph: '10', n: x => x.tacz, at: 10},
+  {id: 'tz20', did: 'Twenty found in one blitz.', group: 'Tactics', name: 'Blitz eyes', need: 'Find twenty in one tactics blitz.', tier: 'gold', glyph: '20', n: x => x.tacz, at: 20},
+  {id: 'tgg', did: 'The Greek gift: every answer of the king met.', group: 'Tactics', name: 'The gift, wrapped', need: 'Find the line against every answer of the king to the Greek gift.', tier: 'gold', glyph: 'crown', n: x => x.tacg, at: 1},
   {id: 'rtop', did: 'Top of a leaderboard.', group: 'Leaderboard', name: 'Top of the board', need: 'Top a leaderboard on the Social tab.', tier: 'gold', glyph: 'crown', n: x => x.top, at: 1}
 ];
 const badgeNeed = (B, x) => typeof B.at === 'function' ? B.at(x) : B.at;
@@ -781,7 +788,12 @@ function badgeStats(){
   const tg = Prog.d.tg || {}; let tgold = 0, tmast = 0;
   if (typeof Train !== 'undefined') for (const s of ['w', 'b']){ if (!BOOKS[s]) continue; const by = {}; for (const x of bookLines(s)) (by[x.ch] = by[x.ch] || []).push(x.id);
     for (const ch in by){ const T = Train.tier(Train.tally(by[ch])); if (T && (T[1] === 'gold' || T[1] === 'master')) tgold++; if (T && T[1] === 'master') tmast++; } }
-  return {tcombo: tg.c || 0, tperf: tg.p || 0, tgold, tmast, clean, solid, best: Daily.best(), units: open.filter(unitPassed).length, open: Math.max(1, open.length), spar: (Prog.d.sb || {}).games || 0, deep: DEEP.filter(deepDone).length,
+  // the tactics: found at the first try (any kind, and the traps by themselves), the best blitz, and the gift when every
+  // answer of the king it has in the book in play has been met once
+  const tp = (Prog.d.tac || {}).p || {}, tall = typeof Tac !== 'undefined' ? Tac.both() : [], tfound = x => ((tp[x.i] || [])[1] || 0) > 0;
+  const tacn = Object.keys(tp).filter(id => (tp[id][1] || 0) > 0).length, tact = tall.filter(x => x.k === 't' && tfound(x)).length, tacz = ((Prog.d.tac || {}).bz || [0])[0] || 0;
+  const tgb = [...new Set(tall.filter(x => x.k === 'g').map(x => x.b))], tacg = tgb.length >= 3 && tgb.every(b => tall.some(x => x.k === 'g' && x.b === b && tfound(x))) ? 1 : 0;
+  return {tacn, tact, tacz, tacg, tcombo: tg.c || 0, tperf: tg.p || 0, tgold, tmast, clean, solid, best: Daily.best(), units: open.filter(unitPassed).length, open: Math.max(1, open.length), spar: (Prog.d.sb || {}).games || 0, deep: DEEP.filter(deepDone).length,
     ro: rt ? Rating.best('o') : 0, re: rt ? Rating.best('e') : 0, top, mcol: mbest('colours'), mfind: mbest('find'), mfol: mbest('follow'), mfoln: mbest('follow-n'), mfolq: mbest('follow-q'),
     mls: Squares.TEACH.filter(id => Squares.passed(id)).length, mlsOf: Squares.TEACH.length, mln: Squares.passed('names') ? 1 : 0, mlc: Squares.passed('colours') ? 1 : 0, qzp, qzx, qz100};
 }
@@ -1263,7 +1275,7 @@ const Coach = {
       endings: S.view === 'endings' && !S.drill && typeof EG !== 'undefined' && EG.tab() === 'learn' ? ['Each ending a step at a time', 'Watch a step, then play it yourself'] : ['Pick the endings you want', 'Then win them against the engine'],
       course: 'The big button is always your next step.',
       learn: 'Tap a lesson to step through it.',
-      drill: S.tr ? ['Follow their replies down the tree', 'Train from here takes every branch below'] : ['I pick the spots you slip on', 'Openings marked Train this need you most'],
+      drill: S.tac ? (S.tac.pg === 'gift' ? ['A sacrifice your own book plays', 'Learn each answer of their king by itself'] : ['Their mistakes in your lines, and the traps in them', 'Miss one and it comes back first']) : S.tr ? ['Follow their replies down the tree', 'Train from here takes every branch below'] : ['I pick the spots you slip on', 'Openings marked Train this need you most'],
       games: ['Every game you have played, in numbers', 'My read is on top'],
       study: ['Step through with the arrows', 'Move a piece to try something else'],
       explore: ['Move for either side', 'The engine answers'],
@@ -1319,7 +1331,7 @@ const Coach = {
     if (v === 'quizzes' && !(S.qz && S.qz.s)) return this.hush();      // the two colours are the whole of that page: its first word waits for the colour's own page
     const tab = ['course', 'learn', 'drill', 'games', 'sandbox', 'endings', 'shop', 'study', 'explore', 'book', 'mini', 'quizzes'].includes(v) ? v : null;
     // a part of Your games has its own first word
-    const part = v === 'games' && S.gseg === 'games' ? 'games-last' : v === 'games' && (S.gseg === 'recap' || S.gseg === 'open') ? 'games-' + S.gseg : v === 'drill' && !S.drill ? (S.tr ? 'train-tree' : 'train') : v === 'mini' && S.mini ? 'mini-' + S.mini : typeof Lab !== 'undefined' && Lab.on() ? 'analysis' : tab;      // (Train's page, an opening's tree and a mini game are places of their own)
+    const part = v === 'games' && S.gseg === 'games' ? 'games-last' : v === 'games' && (S.gseg === 'recap' || S.gseg === 'open') ? 'games-' + S.gseg : v === 'drill' && !S.drill ? (S.tac ? (S.tac.pg === 'gift' ? 'tactics-gift' : 'tactics') : S.tr ? 'train-tree' : 'train') : v === 'mini' && S.mini ? 'mini-' + S.mini : typeof Lab !== 'undefined' && Lab.on() ? 'analysis' : tab;      // (Train's page, an opening's tree and a mini game are places of their own)
     if (part && this.once('tab-' + part, this.tip())) return;
     const n = tab && this.news(tab); if (n && this.today('news-' + tab, n)) return;
     this.hush();

@@ -202,7 +202,9 @@ try:
         print('4. every board whole on the screen')
         PLACES = [("useSide('w'); openLine('fried-liver', 4)", 'a lesson'), ("openUnit(COURSE[0].id)", 'a unit'), ("go('sandbox')", 'the sandbox'), ("go('sandbox'); document.getElementById('sbGo').click()", 'a practice game'),
                   ("go('endings')", 'the endings'), ("exploreFrom(START_FEN, {})", 'the board with the engine'), ("go('analysis')", 'the Analysis tab'), ("S.drill = S.drillState = null; S.tr = null; go('drill')", 'Train'),
-                  ("Mini.open('learn')", 'the board\'s trainer'), ("Mini.open('learn'); Squares.begin('count'); Squares.start()", 'a drill of the trainer'), ("go('mini')", 'the mini games'), ("S.gseg = 'open'; go('games')", 'your openings')]
+                  ("Mini.open('learn')", 'the board\'s trainer'), ("Mini.open('learn'); Squares.begin('count'); Squares.start()", 'a drill of the trainer'), ("go('mini')", 'the mini games'), ("S.gseg = 'open'; go('games')", 'your openings'),
+                  ("S.drill = S.drillState = null; S.tac = null; Train.openChapter('w', BOOKS.w.chapters[0].id)", 'an opening\'s tree in Train'), ("S.drill = S.drillState = null; S.tr = null; S.tac = {pg: 'home'}; go('drill')", 'Tactics'), ("S.drill = S.drillState = null; S.tr = null; S.tac = {pg: 'gift'}; go('drill')", 'the Greek gift'),
+                  ("S.tac = {pg: 'home'}; go('drill'); Tac.start({mode: 'set', title: 'Tactics', ids: Tac.pick(Tac.pool())})", 'a tactic'), ("S.tac = {pg: 'home'}; go('drill'); Tac.blitz()", 'the blitz')]
         BOARDS = "(() => { " + R + " const a = pager(); return {boards: [...document.querySelectorAll('#view .board')].filter(e => e.offsetParent && e.getBoundingClientRect().width >= 200).map(R), wide: Math.max(document.documentElement.scrollWidth, a.scrollWidth), small: " + SMALL + "}; })()"
         for w, h in [(320, 568), (360, 640), (390, 664), (430, 932)]:
             c, pg = phone(b, w, h, 'home')
@@ -211,9 +213,9 @@ try:
                 r = pg.evaluate(BOARDS)
                 assert r['wide'] <= w and not r['small'], (w, name, 'nothing wider than the screen, every target a thumb', r['wide'], r['small'])
                 for bd in r['boards']: assert bd[0] >= -0.6 and bd[2] <= w + 0.6 and abs((bd[2] - bd[0]) - (bd[3] - bd[1])) <= 1, (w, name, 'the board whole on the screen, and square', bd)
-                assert r['boards'] or name in ('the sandbox', 'Train', 'the mini games', 'your openings', 'the endings'), (w, name, 'a board')
+                assert r['boards'] or name in ('the sandbox', 'Train', 'the mini games', 'your openings', 'the endings', 'Tactics', 'the Greek gift'), (w, name, 'a board')
             c.close()
-        print('   twelve places on four phones')
+        print('   seventeen places on four phones')
 
         # ------------------------------------------------------------------ 5. the trainer and the Analysis tab stay where they are
         print('5. the page stays where it is')

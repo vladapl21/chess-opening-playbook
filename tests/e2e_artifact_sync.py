@@ -206,6 +206,11 @@ with sync_playwright() as p:
     got = bp.evaluate("[Prog.d.tg, tgXP(Prog.d)]"); print('Train records on the other device:', got); assert got == [{'c': 14, 'n': 3, 'p': 1, 'at': 1700000012000}, 10], got
     bp.evaluate("Prog.d.tg = {c: 9, n: 5, p: 2, at: 1700000013000}; Prog.save()"); bp.wait_for_timeout(1200)
     got = a.evaluate("Prog.d.tg"); assert got == {'c': 14, 'n': 5, 'p': 2, 'at': 1700000013000} and stored()['tg']['c'] == 14, ('the higher of each record', got)
+    # the tactics found (app/tactics.js): a position as the copy played last, the bests as the higher
+    a.evaluate("Prog.d.tac = {p: {t1: [1, 1, 1700000020000, 1, 1700090000000], t2: [1, 0, 1700000020500, 0, 1700000020500]}, bz: [7, 1, 1700000021000]}; Prog.save()"); a.wait_for_timeout(1200)
+    got = bp.evaluate("[Prog.d.tac.p.t1, Prog.d.tac.bz, tacXP(Prog.d), XP.pos]"); print('tactics on the other device:', got); assert got[0] == [1, 1, 1700000020000, 1, 1700090000000] and got[1] == [7, 1, 1700000021000] and got[2] == got[3], got
+    bp.evaluate("Prog.d.tac.p.t2 = [2, 1, 1700000030000, 1, 1700090000000]; Prog.d.tac.bz = [4, 3, 1700000031000]; Prog.d.tac.dw = [6, 1, 1700000032000]; Prog.save()"); bp.wait_for_timeout(1200)
+    got = a.evaluate("[Prog.d.tac.p.t2, Prog.d.tac.bz, Prog.d.tac.dw]"); assert got == [[2, 1, 1700000030000, 1, 1700090000000], [7, 3, 1700000031000], [6, 1, 1700000032000]] and stored()['tac']['bz'][0] == 7, ('a position as played last, the bests the higher', got)
     # ---- the Sandbox's run of clean games: the newest copy stands on both devices, and the best run is the higher
     bp.evaluate("Prog.d.sb = Object.assign({games: 0, clean: 0, slips: 0, seen: {}}, Prog.d.sb, {run: [4, 1700000004000], best: 4}); Prog.save()"); bp.wait_for_timeout(1200)
     assert a.evaluate("[Prog.d.sb.run, Prog.d.sb.best]") == [[4, 1700000004000], 4]

@@ -15,9 +15,14 @@ HOUSE = """(() => { const K = 'italian-playbook-progress-v1'; if (!localStorage.
 # the tour starts by itself for anyone who hasn't taken it; the suites mark it as taken on this device, except the tour's own
 TOURED = "localStorage.setItem('playbook-tour', 'done')"
 
-def launch(p, house=True, tour=False):
+# a Train session deals two things by chance: the order of branches that are known, and now and then a move of the other
+# side's that is not the book's (a gift: app/tactics.js). The suites that play sessions move for move want neither;
+# tests/e2e_tactics.py asks for them with launch(p, steady=False)
+STEADY = "window.__steady = true"
+
+def launch(p, house=True, tour=False, steady=True):
     b = p.chromium.launch(executable_path=CH, args=['--no-sandbox']) if CH else p.chromium.launch()
-    marks = ([HOUSE] if house else []) + ([] if tour else [TOURED])
+    marks = ([HOUSE] if house else []) + ([] if tour else [TOURED]) + ([STEADY] if steady else [])
     # every context: the marks above, and no service worker (the website registers one that keeps a copy of the page;
     # between a test and the build it would only be in the way: tests/e2e_pwa.py asks for it)
     new_context, new_page = b.new_context, b.new_page

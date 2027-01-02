@@ -83,7 +83,7 @@ try:
     W = pg.evaluate("Train.weak().all.slice(0, 2).map(o => o.s + ':' + o.ch)")
     assert 1 <= len(hot) <= 2 and [h[0] for h in hot] == [x for x in W if x in [h[0] for h in hot]] and all(h[1].lower().startswith('train this') for h in hot), (hot, W)
     # the opening rating, at the top of the page
-    assert pg.locator('.trnpage > .rcard').count() == 1 and 'opening rating' in pg.inner_text('.trnpage > .rcard').lower()
+    assert pg.locator('.trnside > .rcard').count() == 1 and 'opening rating' in pg.inner_text('.trnside > .rcard').lower()
     pg.screenshot(path=out + 't_home.png', full_page=True)
 
     # ---- a card: the session it names, from Train's page and back to it
@@ -207,12 +207,17 @@ try:
     q.goto(URL + '#train'); q.wait_for_timeout(1200); q.evaluate(SEED); q.evaluate("S.drill = S.drillState = null; render()"); q.wait_for_timeout(500); q.evaluate("Coach.hush && Coach.hush()")
     wide = lambda: q.evaluate("Math.max(document.documentElement.scrollWidth, document.getElementById('app').scrollWidth)")
     assert wide() <= 390 and q.locator('.trncard').count() >= 1, 'nothing sideways'
+    hero = q.evaluate("(() => { const h = document.querySelector('.trncard.trnhero'), b = h && h.querySelector('.trnhbtn').getBoundingClientRect(), t = document.querySelector('.trnside > .today'); return h ? [b.bottom <= innerHeight - 56, Math.round(b.height) >= 44, t.getBoundingClientRect().top > h.getBoundingClientRect().bottom - 1, !t.querySelector('.tside').offsetParent] : null; })()")
+    assert hero == [True, True, True, True], ('a phone: the spot to train now first, its button on the first screen, today\'s five a row after it', hero)
     small = q.evaluate("[...document.querySelectorAll('#view button')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect()).filter(r => r.width < 40 || r.height < 40).length"); assert small == 0, small
     q.screenshot(path=out + 't_phone_home.png', full_page=True)
     q.tap('.trnrow'); q.wait_for_timeout(500); assert wide() <= 390 and q.evaluate("!!S.tr")
     edge = q.evaluate("(() => { const r = document.querySelector('#trb').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; })()"); assert edge == [0, 390], ('the board runs edge to edge', edge)
     q.screenshot(path=out + 't_phone_tree.png', full_page=True)
-    q.tap('#trTest'); q.wait_for_timeout(600); assert q.evaluate("document.documentElement.classList.contains('inplay')"), 'a session on a phone: the board and its panel'
+    # the tree on a phone is the screen: no header, no tabs, and its one action beside the steps under the board
+    tr = q.evaluate("(() => { const g = document.getElementById('trGo2').getBoundingClientRect(), t = document.getElementById('trTest'), h = document.querySelector('header.top'); return [document.documentElement.classList.contains('inplay'), !h || !h.offsetParent, Math.round(g.height) >= 44, g.bottom <= innerHeight, g.top >= document.querySelector('#trb').getBoundingClientRect().bottom, !t.offsetParent, document.getElementById('trGo2').textContent, !!document.querySelector('.trnhere').offsetParent]; })()")
+    assert tr[:6] == [True, True, True, True, True, True] and tr[6] == 'Train from here' and tr[7], ('the tree on a phone', tr)
+    q.tap('#trGo2'); q.wait_for_timeout(600); assert q.evaluate("document.documentElement.classList.contains('inplay') && !!S.trs"), 'a session on a phone: the board and its panel'
     play_session(q); q.wait_for_timeout(300)
     bar = q.evaluate("(() => { const d = document.querySelector('.sbtool > .dbar'); return d && [d.querySelector('b').innerText, d.querySelector('button').innerText]; })()"); print('a phone, the end:', bar)
     assert bar and 'clean' in bar[0], bar

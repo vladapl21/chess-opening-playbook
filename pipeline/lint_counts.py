@@ -60,6 +60,16 @@ def shop():
     return dict(shelf=shelf, priced=len(priced), badge=sum(1 for r in priced if 'needs:' in r))
 
 
+def tactics():
+    """What pipeline/tactics.py found: shots, traps, the positions where the book plays the bishop's sacrifice, and the
+    ones where it only looks the same."""
+    p = ROOT / 'data' / 'tactics.json'
+    if not p.exists(): return dict(shots=0, traps=0, gifts=0, nogifts=0)
+    T = json.load(open(p))
+    return dict(shots=sum(x['k'] == 'shot' for x in T['items']), traps=sum(x['k'] == 'trap' for x in T['items']),
+                gifts=len({(x['s'], x['path']) for x in T['gifts'] if x['k'] == 'gift'}), nogifts=sum(x['k'] == 'nogift' for x in T['gifts']))
+
+
 def suites():
     """The browser suites (tests/e2e_*.py): the README's badge counts them."""
     return len(list((ROOT / 'tests').glob('e2e_*.py')))
@@ -89,7 +99,7 @@ def numbers():
                 skill=len(skill), threats=positions(skill['threats']), finish=positions(skill['finish']), endings=positions(skill['endings']),
                 deep=len(deep), parts=len(parts), deep_games=sum(len(p.get('lines') or []) for p in parts),
                 lib={s: (len(BOOK[s]['chapters']), len(BOOK[s]['lessons']), len(BOOK[s]['lines'])) for s in BOOK},
-                all_units=len(units), all_deep=len(COURSE['deep']), systems=systems, shop=shop(), suites=suites())
+                all_units=len(units), all_deep=len(COURSE['deep']), systems=systems, shop=shop(), suites=suites(), tac=tactics())
 
 
 WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen',
@@ -127,6 +137,7 @@ def expected(n):
         ('the daily shop', r'(\d+) pieces a day \(two hats, two colours, one pair of glasses, one thing for the neck\) out of (\d+)', [n['shop']['shelf'], n['shop']['priced']]),
         ('pieces behind a badge', r'(\w+) pieces need a badge first', [word(n['shop']['badge'])]),
         ('browser suites', r'browser%20tests-(\d+)%20suites', [n['suites']]),
+        ('the tactics', r'across the whole library it found ([\d,]+) shots and (\d+) traps, the sacrifice in (\d+) positions and (\d+) where it only looks the same', [num(n['tac']['shots']), n['tac']['traps'], n['tac']['gifts'], n['tac']['nogifts']]),
     ]
 
 
